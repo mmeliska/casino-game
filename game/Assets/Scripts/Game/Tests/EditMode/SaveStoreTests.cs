@@ -50,7 +50,25 @@ namespace Starflare.Tests
             Assert.That(loaded.Place, Is.EqualTo("kasias-tap"));
             Assert.That(loaded.Clock.TimeLabel, Is.EqualTo("6:10 PM"));
             Assert.That(loaded.Scales.Straight, Is.EqualTo(-1));
+            Assert.That(loaded.Clock.WeatherSeed, Is.EqualTo(state.Clock.WeatherSeed), "the same weather after a restart");
             Assert.That(loaded.Version, Is.EqualTo(PlayerState.CurrentVersion));
+        }
+
+        /// <summary>A version 5 save has no weather seed; it reads as seed 0 and keeps everything else.</summary>
+        [Test]
+        public void VersionFive_MigratesForward_WithSeedZeroWeather()
+        {
+            const string versionFive = @"{
+                ""Version"": 5,
+                ""BankrollNow"": 300,
+                ""Place"": ""kasias-tap"",
+                ""Clock"": { ""Day"": 6, ""MinuteOfDay"": 1200 }
+            }";
+            var state = SaveStore.Parse(versionFive);
+            Assert.That(state.Version, Is.EqualTo(PlayerState.CurrentVersion));
+            Assert.That(state.BankrollNow, Is.EqualTo(300));
+            Assert.That(state.Clock.Day, Is.EqualTo(6));
+            Assert.That(state.Clock.WeatherSeed, Is.EqualTo(0));
         }
 
         [Test]

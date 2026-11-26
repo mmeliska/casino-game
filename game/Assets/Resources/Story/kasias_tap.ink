@@ -72,7 +72,8 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 
 // Walking in on a regular night: Kasia says hello before you sit down.
 === walk_in ===
-# plate: kasia_bar_night
+// The bare view, so the bar behind her has the rain or snow she's talking about.
+# plate: kasia_bar
 # pose: kasia_neutral
 {
 - day == wedding_day && hour >= 18:
@@ -81,6 +82,16 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
     KASIA: Wedding's tonight. Upstairs, six o'clock. Eat something first.
 - book > 0:
     KASIA: Evening. Book's still open. No rush.
+- sky == "storm":
+    KASIA: {~Lights flickered twice already. The machines don't care.|Shut that door before it takes the sign with it.}
+- raining():
+    KASIA: {~Shake off by the door, not on my floor.|Rain brings them in. Sit anywhere.|Coats on the hooks. The floor's slick enough.}
+- snowing():
+    KASIA: {~Stamp your boots. I just mopped.|Coming down sideways out there. Sit by the radiator.|Plows won't see this street till spring.}
+- bitter():
+    KASIA: {~Get in, you're letting the heat out.|Cold enough for you? Furnace is working, for once.}
+- sweltering():
+    KASIA: {~Fan's on. Beer's colder.|Hot one. The stools by the door get the breeze.}
 - else:
     KASIA: {~Evening. Machines are warm, beer's cold.|Back again. Your stool's where you left it.|Wind brought you in? Sit anywhere.}
 }

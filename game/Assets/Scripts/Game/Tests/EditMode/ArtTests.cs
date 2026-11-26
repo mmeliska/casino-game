@@ -9,10 +9,8 @@ namespace Starflare.Tests
 {
     public class ArtTests
     {
-        static GameClock At(PartOfDay part, int day = 1) => new GameClock { Day = day, MinuteOfDay = GameClock.StartOf(part) };
-
-        // Day 1 is May 4 (spring); day 212 is Dec 1 (winter).
-        const int WinterDay = 212;
+        // Day 1, the arrival, is always fair (Forecast), so these clocks never rain or snow.
+        static GameClock At(PartOfDay part) => new GameClock { MinuteOfDay = GameClock.StartOf(part) };
 
         static System.Func<string, bool> Have(params string[] plates)
         {
@@ -45,7 +43,6 @@ namespace Starflare.Tests
             var have = Have("bridgehead_store_day", "bridgehead_store_night", "bridgehead_store_night_winter");
             Assert.That(Art.ScenePlate("bridgehead_store", At(PartOfDay.Afternoon), have), Is.EqualTo("bridgehead_store_day"));
             Assert.That(Art.ScenePlate("bridgehead_store", At(PartOfDay.Night), have), Is.EqualTo("bridgehead_store_night"));
-            Assert.That(Art.ScenePlate("bridgehead_store", At(PartOfDay.Night, WinterDay), have), Is.EqualTo("bridgehead_store_night_winter"));
         }
 
         [Test]
@@ -63,32 +60,56 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void Winter_UsesOneSnowPlate_ForAnyTimeOfDay()
+        public void Snowing_UsesOneSnowPlate_ForAnyTimeOfDay()
         {
             var have = Have("kasia_bar_day", "kasia_bar_night", "kasia_bar_winter");
-            Assert.That(Art.PlateAt("kasia_bar", At(PartOfDay.Morning, WinterDay), have), Is.EqualTo("kasia_bar_winter"));
-            Assert.That(Art.PlateAt("kasia_bar", At(PartOfDay.Night, WinterDay), have), Is.EqualTo("kasia_bar_winter"));
+            Assert.That(Art.PlateAt("kasia_bar", false, Sky.Snow, have), Is.EqualTo("kasia_bar_winter"));
+            Assert.That(Art.PlateAt("kasia_bar", true, Sky.Snow, have), Is.EqualTo("kasia_bar_winter"));
         }
 
         [Test]
-        public void Winter_PrefersASnowPlateForThisTimeOfDay()
+        public void Snowing_PrefersASnowPlateForThisTimeOfDay()
         {
             var have = Have("kasia_front_day", "kasia_front_night", "kasia_front_day_winter", "kasia_front_night_winter", "kasia_front_winter");
-            Assert.That(Art.PlateAt("kasia_front", At(PartOfDay.Night, WinterDay), have), Is.EqualTo("kasia_front_night_winter"));
+            Assert.That(Art.PlateAt("kasia_front", true, Sky.Snow, have), Is.EqualTo("kasia_front_night_winter"));
         }
 
-        [Test]
-        public void Winter_WithoutASnowPlate_KeepsTheUsualOne()
+        [TestCase(Sky.Rain)]
+        [TestCase(Sky.Storm)]
+        public void Raining_UsesTheRainPlateForThisTimeOfDay(Sky sky)
+        {
+            var have = Have("motel_lot_day", "motel_lot_night", "motel_lot_day_rain", "motel_lot_night_rain", "motel_lot_day_winter");
+            Assert.That(Art.PlateAt("motel_lot", false, sky, have), Is.EqualTo("motel_lot_day_rain"));
+            Assert.That(Art.PlateAt("motel_lot", true, sky, have), Is.EqualTo("motel_lot_night_rain"));
+        }
+
+        [TestCase(Sky.Rain)]
+        [TestCase(Sky.Snow)]
+        public void Weather_WithoutAPlateForIt_KeepsTheUsualOne(Sky sky)
         {
             var have = Have("motel_room_day", "motel_room_night");
-            Assert.That(Art.PlateAt("motel_room", At(PartOfDay.Night, WinterDay), have), Is.EqualTo("motel_room_night"));
+            Assert.That(Art.PlateAt("motel_room", true, sky, have), Is.EqualTo("motel_room_night"));
+        }
+
+        /// <summary>The snow plates show it falling, so a dry day in January keeps the usual plate.</summary>
+        [TestCase(Sky.Clear)]
+        [TestCase(Sky.PartlyCloudy)]
+        [TestCase(Sky.Cloudy)]
+        public void ADrySky_KeepsTheUsualPlate(Sky sky)
+        {
+            var have = Have("kasia_front_day", "kasia_front_night", "kasia_front_day_winter", "kasia_front_day_rain");
+            Assert.That(Art.PlateAt("kasia_front", false, sky, have), Is.EqualTo("kasia_front_day"));
         }
 
         [Test]
-        public void TheSnowPlate_IsOnlyForWinter()
+        public void TheClock_ChoosesThePlateByItsWeather()
         {
-            var have = Have("kasia_bar_day", "kasia_bar_winter");
-            Assert.That(Art.PlateAt("kasia_bar", At(PartOfDay.Morning), have), Is.EqualTo("kasia_bar_day"));
+            var clock = new GameClock { WeatherSeed = 7, Day = 30, MinuteOfDay = GameClock.StartOf(PartOfDay.Morning) };
+            int toRain = Forecast.MinutesUntil(clock.WeatherSeed, clock.Day, clock.MinuteOfDay, Sky.Rain);
+            Assume.That(toRain, Is.GreaterThan(0));
+            clock.Advance(toRain);
+            var have = Have("kasia_front_day", "kasia_front_night", "kasia_front_day_rain", "kasia_front_night_rain");
+            Assert.That(Art.PlateAt("kasia_front", clock, have), Is.EqualTo(clock.AfterDark ? "kasia_front_night_rain" : "kasia_front_day_rain"));
         }
 
         [TestCase("kasia_bar_night", "kasia_bar")]

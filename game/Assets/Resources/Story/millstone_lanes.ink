@@ -78,7 +78,16 @@ JUAN: Shoes go back on the counter. Not the ball return.
     JUAN: Lane six is running dry tonight. Move left two boards.
 - else:
     # pose: juan_flat
-    JUAN: {~Pinsetter on four's jamming again. Don't stand there.|League's Tuesday. You're not league.|Rentals are two dollars. The ball you pick is your business.|You again. Shoes are where they always are.}
+    {
+    - raining():
+        JUAN: {~Wet shoes on my approaches. Rentals, or wipe them.|Rain fills the lanes on a weeknight. Wait your turn.}
+    - snowing():
+        JUAN: {~Salt on your shoes. Rentals, or stay off my lanes.|Snow nights, the league still shows. Nobody else.}
+    - sweltering():
+        JUAN: {~Heat's bad for the oil. Lanes play different today.|AC's for the lanes, not for you.}
+    - else:
+        JUAN: {~Pinsetter on four's jamming again. Don't stand there.|League's Tuesday. You're not league.|Rentals are two dollars. The ball you pick is your business.|You again. Shoes are where they always are.}
+    }
 }
 + [Nod at the steel door out back.]
     # pose: juan_shrug

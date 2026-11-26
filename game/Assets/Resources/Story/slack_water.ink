@@ -65,7 +65,20 @@ DOT: So. What brings you to Northlight?
 {ray_asking && has_envelope && not dot_warned_envelope: -> dot_envelope_warning}
 {met_pete && not dot_asked_after_gus: -> asks_after_him}
 # pose: dot_neutral
-DOT: {~There you are.|Back again, hon.|Door sticks. Lift and push.}
+{
+- sky == "storm":
+    DOT: {~Get in, hon, before you blow away.|Power's held so far. Candles under the desk if not.}
+- raining():
+    DOT: {~Look at you, hon. Towel's on the radiator.|Wipe your feet, hon. That carpet's older than me.}
+- snowing():
+    DOT: {~Snow on your shoulders, hon. Brush off out there.|Lot won't get plowed till noon. If then.}
+- bitter():
+    DOT: {~Shut that door, hon. Heat costs money.|Cold one. Space heater's under the desk if you need it.}
+- sweltering():
+    DOT: {~Hot one, hon. Ice machine's earning its keep.|Fan's for the guests. Pull it closer.}
+- else:
+    DOT: {~There you are.|Back again, hon.|Door sticks. Lift and push.}
+}
 -> desk
 
 // Dot's side of R1 (A1.7): once you're becoming a regular over there (you've met Pete), she asks how he is, and changes the
@@ -85,7 +98,16 @@ DOT: Never mind me. Ice machine's working again. You kick it low.
     -> news
 + [Head back out to the lot.]
     # pose: dot_neutral
-    DOT: Night, hon. Mind the puddles.
+    {
+    - raining():
+        DOT: Night, hon. Mind the puddles.
+    - snowing():
+        DOT: Night, hon. Lot's slick. Small steps.
+    - temperature <= 32:
+        DOT: Night, hon. Steps are icy. Hold the rail.
+    - else:
+        DOT: Night, hon. Lock your door.
+    }
     -> END
 
 // Night one, sleepless: she points you at the bar down the block, and at your phone.

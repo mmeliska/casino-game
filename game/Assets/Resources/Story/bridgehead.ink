@@ -50,7 +50,20 @@ MITCH: Going over? Everybody's going over.
 === mitch ===
 # plate: bridgehead_store
 # pose: mitch_neutral
-MITCH: {~Coffee's a dollar. Same as yesterday.|Gas went up four cents. Nobody asked me.|Scratchers are a buck to five. The good ones went this morning.|You again. Machines are where you left them.|Track's dark this week. Nothing to watch but the pumps.}
+{
+- sky == "storm":
+    MITCH: {~Power goes, the register still works. Cash only.|Nobody pumps in this. Suits me.}
+- raining():
+    MITCH: {~Mop's by the door. Use it.|Canopy leaks over pump three. Has for years.}
+- snowing():
+    MITCH: {~Salt's ten bucks a bag today. Was eight yesterday.|Plow driver buys a coffee and leaves. Best customer I've got.}
+- bitter():
+    MITCH: {~Diesel gels in this. Truckers love me today.|Door doesn't close all the way. Keep your coat on.}
+- sweltering():
+    MITCH: {~Cooler's out of ice. Don't ask.|Blacktop's soft out there. Mind your shoes.}
+- else:
+    MITCH: {~Coffee's a dollar. Same as yesterday.|Gas went up four cents. Nobody asked me.|Scratchers are a buck to five. The good ones went this morning.|You again. Machines are where you left them.|Track's dark this week. Nothing to watch but the pumps.}
+}
 + [Pour a coffee. (-$1)]
     ~ spend(1)
     MITCH: {~Lid's on the left.|Burnt since six.|Cream's out.}

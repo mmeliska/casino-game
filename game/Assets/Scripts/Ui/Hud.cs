@@ -8,8 +8,8 @@ using static Starflare.Ui.UiKit;
 namespace Starflare.Ui
 {
     /// <summary>
-    /// The bar across the top of place screens and scenes: where you are, the date and time,
-    /// your cash, and the phone. On a portrait place screen the eye sits under the phone, to
+    /// The bar across the top of place screens and scenes: where you are, the date and time with
+    /// the weather (<see cref="ClockRow"/>), your cash, and the phone. On a portrait place screen the eye sits under the phone, to
     /// look around the plate; while you look, it all steps aside for a close button.
     /// During a scene the buttons step away, since you can't leave.
     /// The same in portrait and landscape, except the eye, which only portrait needs.
@@ -22,10 +22,11 @@ namespace Starflare.Ui
         PlayerState _state;
         GameObject _root, _info, _corner, _phone, _eye, _close;
         Image _shade, _backing, _phoneGlow;
-        TMP_Text _title, _date, _cash, _owed;
+        TMP_Text _title, _cash, _owed;
+        ClockRow _clock;
         RectTransform _pill;
         bool _buttons, _looking;
-        (int cash, int owed, int day, int minutes) _shown;
+        (int cash, int owed, int day, int minutes, int weather) _shown;
 
         public void Init(PlayerState state, UnityAction openPhone, UnityAction look, UnityAction stopLooking)
         {
@@ -94,7 +95,7 @@ namespace Starflare.Ui
             if (Mathf.Approximately(backing.offsetMax.x, right)) return;
             backing.offsetMax = new Vector2(right, backing.offsetMax.y);
             _title.rectTransform.offsetMax = new Vector2(right - 24, _title.rectTransform.offsetMax.y);
-            _date.rectTransform.offsetMax = new Vector2(right - 24, _date.rectTransform.offsetMax.y);
+            _clock.Rect.offsetMax = new Vector2(right - 24, _clock.Rect.offsetMax.y);
         }
 
         /// <summary>Redraws from the state: on Show, and whenever the state says it changed (a scene can spend or borrow).</summary>
@@ -102,10 +103,10 @@ namespace Starflare.Ui
         {
             if (!_root.activeSelf) return;
             var clock = _state.Clock;
-            var now = (_state.BankrollNow, _state.Debts, clock.Day, clock.MinuteOfDay);
+            var now = (_state.BankrollNow, _state.Debts, clock.Day, clock.MinuteOfDay, clock.WeatherSeed);
             if (now == _shown) return;
             _shown = now;
-            _date.text = $"{clock.DateLabel}  •  {clock.TimeLabel}";
+            _clock.Show(clock);
             _cash.text = Money(_state.BankrollNow);
             _owed.text = "Owed " + Money(_state.Debts);
             _owed.gameObject.SetActive(_state.Debts > 0);
@@ -154,16 +155,10 @@ namespace Starflare.Ui
             Shadowed(_title);
             Pin(_title.rectTransform, Vector2.up, Vector2.one, new Vector2(Margin + 36, -96), new Vector2(-460, -34));
 
-            _date = MakeText(info.transform, "", 34, TextAnchor.MiddleLeft, 0);
-            _date.fontStyle = FontStyles.Italic;
-            _date.color = new Color(Paper.r, Paper.g, Paper.b, 0.85f);
-            NoWrap(_date);
             // Like the title, it shrinks rather than run past the backing when room is short.
-            _date.enableAutoSizing = true;
-            _date.fontSizeMin = 24;
-            _date.fontSizeMax = 34;
-            Shadowed(_date);
-            Pin(_date.rectTransform, Vector2.up, Vector2.one, new Vector2(Margin + 36, -140), new Vector2(-460, -96));
+            _clock = ClockRow.Make(info.transform, 34, 24, new Color(Paper.r, Paper.g, Paper.b, 0.85f), FontStyles.Italic);
+            foreach (var text in _clock.Texts) Shadowed(text);
+            Pin(_clock.Rect, Vector2.up, Vector2.one, new Vector2(Margin + 36, -140), new Vector2(-460, -96));
 
             // Top right: the cash pill, then the phone. The pill slides into the corner when the phone steps away.
             var rowGo = new GameObject("Corner", typeof(RectTransform), typeof(HorizontalLayoutGroup));

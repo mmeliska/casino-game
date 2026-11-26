@@ -128,33 +128,38 @@ namespace Starflare.Game
             tag.EndsWith(suffix) ? tag.Substring(0, tag.Length - suffix.Length) : tag;
 
         /// <summary>
-        /// The plate tag for a view at this time: <c>view_day</c> (morning and afternoon) or
-        /// <c>view_night</c> (night and before dawn). In winter it's the snow plate when the view has one: first
-        /// <c>view_day_winter</c> or <c>view_night_winter</c>, else <c>view_winter</c>, one snow
-        /// plate for any time of day. A view drawn only at night shows its night plate all day.
-        /// Rain plates follow the same rule (<c>view_night_rain</c>, else <c>view_rain</c>) once
-        /// there's weather to choose them. A view that is itself a whole plate, such as a decline
-        /// stage (<c>flare_floor_night_decline</c>), shows as it is.
+        /// The plate tag for a view at this time and weather: <c>view_day</c> (morning and
+        /// afternoon) or <c>view_night</c> (night and before dawn). While it rains it's the rain
+        /// plate when the view has one, first <c>view_day_rain</c> or <c>view_night_rain</c>, else
+        /// <c>view_rain</c>, one for any time of day; while it snows, the snow plate the same way
+        /// (<c>view_night_winter</c>, else <c>view_winter</c>). The plates show it coming down, so
+        /// they follow the sky, not the season (Mike, 2026-11-25). A view drawn only at night shows
+        /// its night plate all day. A view that is itself a whole plate, such as a decline stage
+        /// (<c>flare_floor_night_decline</c>), shows as it is.
         /// </summary>
         public static string PlateAt(string view, GameClock clock) => PlateAt(view, clock, HasPlate);
 
         /// <summary><see cref="PlateAt(string, GameClock)"/> with the plates that exist given, for tests.</summary>
-        public static string PlateAt(string view, GameClock clock, System.Func<string, bool> hasPlate)
+        public static string PlateAt(string view, GameClock clock, System.Func<string, bool> hasPlate) =>
+            PlateAt(view, clock.AfterDark, clock.Weather.Sky, hasPlate);
+
+        /// <summary><see cref="PlateAt(string, GameClock)"/> for a given time of day and sky, for tests.</summary>
+        public static string PlateAt(string view, bool dark, Sky sky, System.Func<string, bool> hasPlate)
         {
             if (hasPlate(view)) return view;
-            bool dark = clock.Part == PartOfDay.Night || clock.Part == PartOfDay.BeforeDawn;
             string tag = dark ? $"{view}_night" : $"{view}_day";
-            if (clock.Season == Season.Winter)
+            string weather = sky == Sky.Snow ? "_winter" : sky == Sky.Rain || sky == Sky.Storm ? "_rain" : null;
+            if (weather != null)
             {
-                if (hasPlate($"{tag}_winter")) return $"{tag}_winter";
-                if (hasPlate($"{view}_winter")) return $"{view}_winter";
+                if (hasPlate(tag + weather)) return tag + weather;
+                if (hasPlate(view + weather)) return view + weather;
             }
             return hasPlate(tag) ? tag : $"{view}_night";
         }
 
         /// <summary>
         /// A scene's "# plate:" tag: a whole plate (<c>kasia_bar_night</c>) shows as it is; a bare
-        /// view (<c>bridgehead_store</c>) shows its plate for this time and season, as the place
+        /// view (<c>bridgehead_store</c>) shows its plate for this time and weather, as the place
         /// screen does, for scenes that play by day and by night.
         /// </summary>
         public static string ScenePlate(string tag, GameClock clock) => ScenePlate(tag, clock, HasPlate);

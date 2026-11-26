@@ -134,6 +134,15 @@ namespace Starflare.Game
                     ("Until " + (clock.NextPart == PartOfDay.BeforeDawn ? "midnight" : clock.NextPart.ToString().ToLowerInvariant()), () => state.PassTime(clock.MinutesToNextPart)),
                     ("Sleep till morning", state.Sleep));
 
+            // The plates change with the sky, so the game boots again on close to redraw them.
+            Heading($"Weather: {clock.Weather} (the game boots again when you close)");
+            Buttons(UntilSky("Until rain", Sky.Rain), UntilSky("Until snow", Sky.Snow), UntilSky("Until clear", Sky.Clear),
+                    ("New weather", () =>
+                    {
+                        _reloadOnClose = true;
+                        state.ChangeWeather();
+                    }));
+
             var pace = _host.Pace;
             Heading("Pace (story minutes per real minute; hours a sitting)");
             Buttons(Array.ConvertAll(Rates, rate => PaceButton($"{rate} min", rate == pace.StoryMinutesPerRealMinute,
@@ -211,6 +220,16 @@ namespace Starflare.Game
 
         /// <summary>The box checkpoints sign with; this device remembers it, like the pace.</summary>
         static RegisterBox CheckpointBox => (RegisterBox)PlayerPrefs.GetInt(BoxKey, (int)RegisterBox.Ms);
+
+        /// <summary>Moves the clock on to the next spell with this sky, if there's one within a year.</summary>
+        (string, UnityAction) UntilSky(string label, Sky sky) => (label, () =>
+        {
+            var clock = _host.State.Clock;
+            int minutes = Forecast.MinutesUntil(clock.WeatherSeed, clock.Day, clock.MinuteOfDay, sky);
+            if (minutes <= 0) return;
+            _reloadOnClose = true;
+            _host.State.PassTime(minutes);
+        });
 
         (string, UnityAction) BoxButton(string label, RegisterBox box) =>
             (CheckpointBox == box ? $"<color=#5cc9d1>{label}</color>" : label, () =>

@@ -204,7 +204,7 @@ namespace Starflare.Blackjack
         {
             var clock = _state.Clock;
             _gameHeader.Show(Money(_state.BankrollNow), $"Best {Money(_state.BestBankroll)}",
-                GameHeader.ClockLine(clock, _sitting.ClockStopped ? " (late)" : ""));
+                clock, _sitting.ClockStopped ? " (late)" : "");
 
             ClearChildren(_dealerCards);
             ClearChildren(_playerHands);

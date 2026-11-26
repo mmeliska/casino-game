@@ -20,8 +20,8 @@ handed to it through `Init` or a constructor.
 
 | Folder | Assembly | Engine? | What's in it |
 | --- | --- | --- | --- |
-| `Core/` | `Starflare.Core` | no | The game state every module shares: `PlayerState`, `GameClock`, `Sitting`, `ClockPace`, `BreakPoint`, the hidden scales |
-| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `LookAround`, `Reveal`) and `ICoachable` |
+| `Core/` | `Starflare.Core` | no | The game state every module shares: `PlayerState`, `GameClock` (and its weather, `Forecast`), `Sitting`, `ClockPace`, `BreakPoint`, the hidden scales |
+| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `LookAround`, `Reveal`, `ClockRow`, the date, time and weather line) and `ICoachable` |
 | `Games/Shared/<Kit>/` | `Starflare.<Kit>` | no | Kits used across many games, one assembly each. Today `Cards` (`Card`, `Shoe`); craps will add `Dice` |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |
 | `Games/<Game>/Table/` | `Starflare.<Game>` | yes | The MonoBehaviour you sit at (`BlackjackTable`, `VideoPokerMachine`) |

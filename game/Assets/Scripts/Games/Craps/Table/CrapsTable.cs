@@ -499,9 +499,9 @@ namespace Starflare.Craps
         {
             var game = Current;
             var clock = _state.Clock;
-            string clockLine = GameHeader.ClockLine(clock, _sitting.ClockStopped ? " (late)" : "");
-            if (Practicing) _gameHeader.Show("Practice", $"{Money(_practiceStake)} of Juan's, pretend", clockLine, Gold);
-            else _gameHeader.Show(Money(_state.BankrollNow), game.Staked > 0 ? $"Down {Money(game.Staked)}" : "", clockLine);
+            string late = _sitting.ClockStopped ? " (late)" : "";
+            if (Practicing) _gameHeader.Show("Practice", $"{Money(_practiceStake)} of Juan's, pretend", clock, late, Gold);
+            else _gameHeader.Show(Money(_state.BankrollNow), game.Staked > 0 ? $"Down {Money(game.Staked)}" : "", clock, late);
 
             // Between throws, the message says what the circle's waiting on; after one, what it did.
             bool broke = !Practicing && game.Staked == 0 && _state.BankrollNow < _rules.MinBet;

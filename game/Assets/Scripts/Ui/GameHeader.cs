@@ -8,8 +8,8 @@ using static Starflare.Ui.UiKit;
 namespace Starflare.Ui
 {
     /// <summary>
-    /// The bar across the top of every game: your cash (and what you owe), the date and time, and
-    /// the way out. One look for all the games, the glass of the place screens' bar (<see cref="Hud"/>):
+    /// The bar across the top of every game: your cash (and what you owe), the date and time with
+    /// the weather (<see cref="ClockRow"/>), and the way out. One look for all the games, the glass of the place screens' bar (<see cref="Hud"/>):
     /// a rounded dark panel with a teal edge, the cash glyph, padding all round, solid enough to read
     /// over any table, lane or machine (Mike, 2026-11-24). The game says what the numbers are; the
     /// header only shows them.
@@ -18,7 +18,8 @@ namespace Starflare.Ui
     {
         public const float Height = 128;
 
-        TMP_Text _cash, _owed, _clock;
+        TMP_Text _cash, _owed;
+        ClockRow _clock;
 
         /// <summary>The way out. A game registers it with its coach like its other controls.</summary>
         public Button Leave { get; private set; }
@@ -71,11 +72,13 @@ namespace Starflare.Ui
             header._owed.color = Gold;
             NoWrap(header._owed);
 
-            header._clock = MakeText(info.transform, "", 30, TextAnchor.MiddleLeft, 40);
-            header._clock.name = "Clock";
-            header._clock.color = new Color(Paper.r, Paper.g, Paper.b, 0.85f);
-            NoWrap(header._clock);
-            header._clock.overflowMode = TextOverflowModes.Ellipsis;
+            header._clock = ClockRow.Make(info.transform, 30, 22, new Color(Paper.r, Paper.g, Paper.b, 0.85f), FontStyles.Normal);
+            // It takes the room the money line leaves rather than asking for its own, so fitting
+            // its text never widens the column it fits in.
+            var clockLayout = header._clock.gameObject.AddComponent<LayoutElement>();
+            clockLayout.minWidth = clockLayout.preferredWidth = 0;
+            clockLayout.flexibleWidth = 1;
+            clockLayout.preferredHeight = 40;
 
             header.Leave = MakeButton(panel.transform, "Leave game", leave ?? (() => { }));
             var leaveLayout = header.Leave.GetComponent<LayoutElement>();
@@ -97,26 +100,22 @@ namespace Starflare.Ui
 
         /// <summary>
         /// Shows the cash and what's owed (nothing shows when nothing is), and the clock line: the
-        /// date and time, and anything the game adds after it (" (late)").
+        /// date and time, anything the game adds after it (" (late)"), and the weather.
         /// </summary>
         public void Show(int cash, int owed, GameClock clock, string after = "") =>
-            Show(Money(cash), owed > 0 ? $"Owed {Money(owed)}" : "", ClockLine(clock, after));
+            Show(Money(cash), owed > 0 ? $"Owed {Money(owed)}" : "", clock, after);
 
         /// <summary>
         /// Shows a game's own words in the money line (a coached roll's "Practice"), with a gold
-        /// note beside it ("Down $10"), and a clock line.
+        /// note beside it ("Down $10"), and the clock line.
         /// </summary>
-        public void Show(string money, string beside, string clockLine, Color? moneyColour = null)
+        public void Show(string money, string beside, GameClock clock, string after = "", Color? moneyColour = null)
         {
             _cash.text = money;
             _cash.color = moneyColour ?? Color.white;
             _owed.text = beside ?? "";
             _owed.gameObject.SetActive(!string.IsNullOrEmpty(beside));
-            _clock.text = clockLine;
+            _clock.Show(clock, after);
         }
-
-        /// <summary>The date and time, as the place screens' bar shows them, and anything after (" (late)").</summary>
-        public static string ClockLine(GameClock clock, string after = "") =>
-            clock == null ? after : $"{clock.DateLabel}  •  {clock.TimeLabel}{after}";
     }
 }

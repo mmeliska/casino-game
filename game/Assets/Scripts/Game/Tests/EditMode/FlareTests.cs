@@ -33,19 +33,19 @@ namespace Starflare.Tests
             (state, story) = At(Checkpoints.MetJalen);
             Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, true), Is.EqualTo(StoryContract.Knots.FlareDecline));
             (state, story) = At(Checkpoints.ARegular);
-            Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, true), Is.Null);
+            Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, true), Is.EqualTo(StoryContract.Knots.FlareGreet));
         }
 
-        /// <summary>Coming back the same day plays nothing new, and two beats never share a day.</summary>
+        /// <summary>Coming back the same day plays no new beat, only a hello, and two beats never share a day.</summary>
         [Test]
         public void TheSameDay_PlaysNoNewBeat()
         {
             var (state, story) = At(Checkpoints.MetGus);
-            Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, newVisit: false), Is.Null);
+            Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, newVisit: false), Is.EqualTo(StoryContract.Knots.FlareGreet));
 
             story.Set(StoryContract.MetPete, true);
             story.Set(StoryContract.MetPeteDay, state.Clock.Day);
-            Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, newVisit: true), Is.Null, "Jalen waits for another day");
+            Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, newVisit: true), Is.EqualTo(StoryContract.Knots.FlareGreet), "Jalen waits for another day");
         }
 
         [Test]

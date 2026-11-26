@@ -30,5 +30,26 @@ VAR next_saturday = 6
 VAR hour = 18
 // The box on Dot's register (A1.1): "mr", "ms" or "none".
 VAR register_box = "none"
+// The weather right now: the sky ("clear", "partly_cloudy", "cloudy", "rain", "storm" or
+// "snow") and the temperature in °F. Snow only falls at 34° or colder, rain only above it.
+// People notice it in their greetings: a storm, rain, snow, a bitter cold or a hot day, in that
+// order, and otherwise their usual lines (Mike, 2026-11-25).
+VAR sky = "clear"
+VAR temperature = 60
 
 -> END
+
+// Rain or a thunderstorm.
+=== function raining() ===
+~ return sky == "rain" || sky == "storm"
+
+=== function snowing() ===
+~ return sky == "snow"
+
+// Cold enough that people say so: 15° or colder.
+=== function bitter() ===
+~ return temperature <= 15
+
+// Hot enough that people say so: 85° or warmer.
+=== function sweltering() ===
+~ return temperature >= 85

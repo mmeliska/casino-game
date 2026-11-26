@@ -17,6 +17,11 @@ namespace Starflare.Game
         public const string Hour = "hour";
         public const string RegisterBox = "register_box";
 
+        // The weather right now (Forecast), for lines that notice it: the sky as
+        // StoryBridge.SkyName spells it, and the temperature in °F.
+        public const string Sky = "sky";
+        public const string Temperature = "temperature";
+
         // Set by the venue before a scene at its machine.
         public const string Broke = "broke";
         public const string SittingNet = "sitting_net";
@@ -131,7 +136,7 @@ namespace Starflare.Game
 
         public static readonly string[] Variables =
         {
-            PlayerName, Bankroll, Book, Day, NextSaturday, Hour, RegisterBox, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            PlayerName, Bankroll, Book, Day, NextSaturday, Hour, RegisterBox, Sky, Temperature, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
             MetKasia, MetJuan, CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, MetRaffy, HasEnvelope, OpenedEnvelope, MetMitch, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             OfferedCoupons, OfferedBarBack, MetRosa, RolledWithJuan, SawLateGame,
@@ -224,6 +229,7 @@ namespace Starflare.Game
             public const string FlareGetUp = "flare_get_up";
             public const string FlareMachineGetUp = "flare_machine_get_up";
             public const string FlareLounge = "flare_lounge";
+            public const string FlareGreet = "flare_greet";
 
             // Raffy's envelope comes due (A1.5)
             public const string RayAsks = "ray_asks";
@@ -242,7 +248,7 @@ namespace Starflare.Game
                 BackLot, BackLotEmpty, BackLotPractice, BackLotGetUp,
                 BowlFirst, BowlGetUp, LeagueSubAsk, LeagueSubDone, BowlShirts,
                 BridgeheadFirst, Mitch, Trucker, BridgeheadGetUp, BridgeheadSlotsGetUp, BridgeheadScratchersGetUp,
-                FlareFirst, Spaceman, PeteFirst, JalenFirst, FlareDecline, PeteName, FlareGetUp, FlareMachineGetUp, FlareLounge,
+                FlareFirst, Spaceman, PeteFirst, JalenFirst, FlareDecline, PeteName, FlareGetUp, FlareMachineGetUp, FlareLounge, FlareGreet,
                 RayAsks, RaffyHiding, KeepEnvelope, RayReturn, RayNamesYou, RaffysMother, RaffyPays, PlugInDrive,
             };
         }

@@ -114,20 +114,20 @@ namespace Starflare.Ui
         });
 
         /// <summary>Signed distance from a point to a rounded box: negative inside, positive outside.</summary>
-        static float Box(float x, float y, float centreX, float centreY, float halfWidth, float halfHeight, float radius)
+        internal static float Box(float x, float y, float centreX, float centreY, float halfWidth, float halfHeight, float radius)
         {
             float qx = Mathf.Abs(x - centreX) - halfWidth + radius, qy = Mathf.Abs(y - centreY) - halfHeight + radius;
             return new Vector2(Mathf.Max(qx, 0), Mathf.Max(qy, 0)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0) - radius;
         }
 
         /// <summary>Coverage of a line <paramref name="width"/> thick along a shape's edge, from its signed distance.</summary>
-        static float Stroke(float distance, float width) => Mathf.Clamp01(width / 2 - Mathf.Abs(distance) + 0.5f);
+        internal static float Stroke(float distance, float width) => Mathf.Clamp01(width / 2 - Mathf.Abs(distance) + 0.5f);
 
         /// <summary>Coverage of a shape's inside, from its signed distance.</summary>
-        static float Fill(float distance) => Mathf.Clamp01(0.5f - distance);
+        internal static float Fill(float distance) => Mathf.Clamp01(0.5f - distance);
 
         /// <summary>Draws a white sprite from a coverage function of the pixel centre.</summary>
-        static Sprite Draw(int size, System.Func<float, float, float> alpha)
+        internal static Sprite Draw(int size, System.Func<float, float, float> alpha)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             var pixels = new Color32[size * size];

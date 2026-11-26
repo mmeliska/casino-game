@@ -146,6 +146,8 @@ namespace Starflare.Game
             json => json,
             // 4 -> 5: Ray's part of what you owe (A1.5). A save without it owes Ray nothing.
             json => json,
+            // 5 -> 6: the weather seed (Mike, 2026-11-25).
+            WeatherSeedZero,
         };
 
         static readonly Regex ClockObject = new Regex("\"Clock\"\\s*:\\s*\\{[^}]*\\}");
@@ -162,6 +164,19 @@ namespace Starflare.Game
             int minutes = GameClock.MorningStart + old.Part * GameClock.MinutesPerPart + old.MinutesIntoPart;
             int day = old.Day + minutes / GameClock.MinutesPerDay;
             string clock = $"\"Clock\": {{ \"Day\": {day}, \"MinuteOfDay\": {minutes % GameClock.MinutesPerDay} }}";
+            return json.Substring(0, match.Index) + clock + json.Substring(match.Index + match.Length);
+        }
+
+        /// <summary>
+        /// Saves from before the weather get seed 0, as good a run of weather as any, written in
+        /// so it doesn't depend on what a new clock would have picked.
+        /// </summary>
+        static string WeatherSeedZero(string json)
+        {
+            var match = ClockObject.Match(json);
+            if (!match.Success) return json;
+            string body = match.Value.Substring(match.Value.IndexOf('{') + 1).TrimEnd('}').Trim();
+            string clock = $"\"Clock\": {{ \"WeatherSeed\": 0{(body.Length > 0 ? ", " + body : "")} }}";
             return json.Substring(0, match.Index) + clock + json.Substring(match.Index + match.Length);
         }
 

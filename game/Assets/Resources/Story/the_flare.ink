@@ -131,6 +131,165 @@ GUS: Pete runs the pit. He'll find you. He finds everybody.
 - -> END
 
 
+// Arriving with no beat to play: whoever's at the doors says hello (Mike, 2026-11-26). Who it
+// is goes by the hour and the weather, and only staff you've met: Gus by day, with his coffee,
+// and whenever it storms or bites; Pete or Jalen at night, in the rain and snow too, Gus with
+// them in the evening. Each has a few lines for each, shuffled.
+=== flare_greet ===
+# plate: flare_front
+~ temp who = flare_greeter()
+{
+- who == "pete":
+    -> pete
+- who == "jalen":
+    -> jalen
+}
+-> gus
+
+= gus
+{
+- sky == "storm":
+    Gus stands under the canopy, watching the sign buzz.
+    # pose: gus_old_days
+    GUS: {~Hear her hum? My dad said she sings in a storm. Anyway.|Get in before it gets you. She's held through worse.|Thunder used to fill the place. Nobody wanted to drive home.}
+- raining():
+    Gus holds the door with one hand, a mug in the other.
+    # pose: gus_welcome
+    GUS: {~Shake it off. The spaceman doesn't mind getting wet. I do.|Rain on the river. My dad called it a full-house night. Anyway.|There's a towel by the coat check. Coffee's on.}
+- snowing():
+    Gus is out front with a shovel, his jacket buttoned wrong.
+    # pose: gus_neutral
+    GUS: {~Mind the steps. I salted. Mostly.|Snow on the sign. She looks like a postcard. Anyway.|My dad's first rule: shovel the front before you open the bar.}
+- bitter():
+    Gus meets you at the doors with a mug already poured.
+    # pose: gus_welcome
+    GUS: {~Here. Hold this before your hands fall off.|Nights like this my dad kept the furnace roaring. Anyway. Drink.}
+- sweltering():
+    Gus stands in the open doorway, fanning himself with a menu.
+    # pose: gus_neutral
+    GUS: {~The air conditioning's older than Pete. It tries. Come in anyway.|Hot one. Iced coffee? I've never made one. I'll try.}
+- hour >= 6 && hour < 12:
+    Gus props the door with his foot, a mug in each hand.
+    # pose: gus_welcome
+    GUS: {~{player_name}. Early bird. Coffee's fresh. Fresh enough.|Mornings are the best time. You can hear the building think.|You're up early. My dad never slept either. Anyway. Coffee?}
+- hour >= 12 && hour < 17:
+    Gus waves from the doors, coffee in hand.
+    # pose: gus_welcome
+    GUS: {~Afternoon. Tables are open, the seats are warm, coffee's free.|There's my regular. Come in, come in.|Afternoon. Slow, but the good kind of slow. Anyway.}
+- hour >= 17:
+    Gus is at the doors, greeting every car like an old friend.
+    # pose: gus_welcome
+    GUS: {~Evening! Come in. The band used to start about now. Anyway.|{player_name}. Good. I was hoping you'd come by.|Evening. Rub the boot, grab a coffee, find a seat.}
+- else:
+    Gus is under the canopy, alone, finishing a cold coffee.
+    # pose: gus_old_days
+    GUS: {~Late one. My dad closed at four sharp. I never could.|Can't sleep either? Come in. The pot's still warm.}
+}
+-> END
+
+= pete
+Pete stands by the doors, hands behind his back, counting the cars.
+# pose: pete_neutral
+{
+- raining():
+    PETE: {~Wipe your feet, {kid()}. The carpet's older than you.|Rain. Head count's down a third. Come in.}
+- snowing():
+    PETE: {~Eleven cars in the lot. You're twelve.|Steps are salted. Gus did it. Watch the left side.}
+- hour < 6:
+    PETE: {~After midnight. Four players on the floor. Now five.|Late, {kid()}. The shoe's tired. So am I.}
+- hour < 17:
+    PETE: {~Afternoon, {kid()}. Pit's open. Seat three's free.|Walt's late. First time in nine years. Go on in.}
+- else:
+    PETE: {~Evening, {kid()}. Five-dollar table's open.|Walt's up tonight. Don't sit next to him.|Count everything, {kid()}. You know the rest.}
+}
+-> END
+
+= jalen
+{
+- raining():
+    Jalen meets you under the canopy with a big umbrella.
+    # pose: jalen_neutral
+    JALEN: {~{evening()}{sir()}. Let me get the door. Watch the mat.|There's a towel by the coat check{sir()}. Gus insists.}
+- snowing():
+    Jalen is salting the steps, sleeves pushed up.
+    # pose: jalen_neutral
+    JALEN: {~Careful{sir()}. The top step's the worst one.|Snow brings the regulars early. Miss Lorraine beat you here.}
+- sweltering():
+    Jalen holds out a glass of ice water at the doors.
+    # pose: jalen_neutral
+    JALEN: {~Ice water{sir()}. It's on Gus. Everything's on Gus, honestly.|The air conditioning's doing its best{sir()}. So am I.}
+- hour < 6:
+    Jalen holds the door, hiding a yawn.
+    # pose: jalen_tired
+    JALEN: {~Late one{sir()}. I've got a midterm at nine. I'm good.|Sorry{sir()}. Long shift. Welcome back.}
+- else:
+    Jalen holds the door, a rocket on his vest.
+    # pose: jalen_neutral
+    JALEN: {~{evening()}{sir()}. Good to see you again.|Mr. Walt's at seat one. He's in a good mood. So far.|Welcome back{sir()}. Coffee, or something stronger?}
+}
+-> END
+
+// Who greets you at the doors (see flare_greet): "gus", "pete" or "jalen".
+=== function flare_greeter() ===
+~ temp night = hour >= 17 || hour < 6
+{
+- sky == "storm" || bitter():
+    ~ return "gus"
+- raining() || snowing():
+    {night:
+        ~ return on_shift(false, true, true)
+    }
+    ~ return "gus"
+- sweltering():
+    {night:
+        ~ return on_shift(false, false, true)
+    }
+    ~ return "gus"
+- hour >= 6 && hour < 12:
+    ~ return "gus"
+- hour >= 6 && hour < 17:
+    ~ return on_shift(true, true, false)
+- hour >= 17:
+    ~ return on_shift(true, true, true)
+- else:
+    ~ return on_shift(false, true, true)
+}
+
+// One of the staff asked for, at random, out of those you've met; Gus if that leaves nobody.
+=== function on_shift(gus_on, pete_on, jalen_on) ===
+~ temp pete_here = pete_on && met_pete
+~ temp jalen_here = jalen_on && met_jalen
+~ temp count = 0
+{gus_on:
+    ~ count++
+}
+{pete_here:
+    ~ count++
+}
+{jalen_here:
+    ~ count++
+}
+{count == 0:
+    ~ return "gus"
+}
+~ temp roll = RANDOM(1, count)
+{gus_on:
+    {roll == 1:
+        ~ return "gus"
+    }
+    ~ roll--
+}
+{pete_here:
+    {roll == 1:
+        ~ return "pete"
+    }
+}
+{jalen_here:
+    ~ return "jalen"
+}
+~ return "pete"
+
+
 // Out front, any visit after the first: rub the boot on the way in, like the regulars.
 === spaceman ===
 ~ rubbed_boot = true

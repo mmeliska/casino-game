@@ -17,7 +17,7 @@ namespace Starflare.State
     public sealed class PlayerState
     {
         /// <summary>The save schema this code writes. Bump it with a migration step in the save store.</summary>
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         /// <summary>You drive in with about $200 and a car (A1.1).</summary>
         public const int StartingBankroll = 200;
@@ -47,8 +47,8 @@ namespace Starflare.State
         /// <summary>Where you are: a place id, as on the docs' place pages. You start at the motel.</summary>
         public string Place = "slack-water";
 
-        /// <summary>You arrive at night (A1.1).</summary>
-        public GameClock Clock = new GameClock { MinuteOfDay = GameClock.NightStart };
+        /// <summary>You arrive at night (A1.1), under weather of this playthrough's own.</summary>
+        public GameClock Clock = new GameClock { MinuteOfDay = GameClock.NightStart, WeatherSeed = NewWeatherSeed() };
 
         /// <summary>The four hidden scales, nudged by choices in scenes and jobs.</summary>
         public Scales Scales = new Scales();
@@ -189,6 +189,15 @@ namespace Starflare.State
             ClockMoved();
             Changed?.Invoke();
         }
+
+        /// <summary>Different weather from now on, and back through the days already played (the debug panel).</summary>
+        public void ChangeWeather()
+        {
+            Clock.WeatherSeed = NewWeatherSeed();
+            Changed?.Invoke();
+        }
+
+        static int NewWeatherSeed() => Guid.NewGuid().GetHashCode();
 
         /// <summary>Arriving somewhere on the map, after the trip's minutes. Staying put takes none.</summary>
         public void MoveTo(string place, int travelMinutes = 0)

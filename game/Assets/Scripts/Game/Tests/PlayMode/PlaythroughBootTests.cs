@@ -161,15 +161,14 @@ namespace Starflare.Tests
         }
 
         [UnityTest]
-        public IEnumerator ARegularsVisit_OpensOnTheFlaresFront()
+        public IEnumerator ARegularsVisit_IsGreetedAtTheDoors()
         {
             SaveAt(Checkpoints.ARegular);
             var game = Boot();
             yield return null;
 
             Assert.That(game.State.Place, Is.EqualTo(TheFlare.PlaceId));
-            Assert.That(game.GetComponent<StoryPlayer>().IsPlaying, Is.False);
-            Assert.That(PlaceScreen(game).activeSelf, Is.True, "the Flare's front should be showing");
+            Assert.That(game.GetComponent<StoryPlayer>().IsPlaying, Is.True, "whoever's at the doors should be saying hello");
         }
 
         [UnityTest]

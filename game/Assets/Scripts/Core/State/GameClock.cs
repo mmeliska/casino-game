@@ -18,6 +18,10 @@ namespace Starflare.State
     /// starts the next Jan 1. Years have 365 days, no leap years. Seasons follow the months:
     /// spring is March to May, summer June to August, fall September to November, winter
     /// December to February.
+    ///
+    /// The clock also carries the playthrough's weather seed: the weather is read wherever the
+    /// clock is (the plates, the top bars), so it rides along rather than being handed round
+    /// separately (<see cref="Forecast"/>).
     /// </summary>
     [Serializable]
     public sealed class GameClock
@@ -38,8 +42,17 @@ namespace Starflare.State
 
         public int Day = 1;
 
+        /// <summary>Picks this playthrough's weather (<see cref="Forecast"/>); set once, at a new game.</summary>
+        public int WeatherSeed;
+
         /// <summary>Minutes since midnight.</summary>
         public int MinuteOfDay = MorningStart;
+
+        /// <summary>Night and before dawn: the night plates, and the moon on the weather icon.</summary>
+        public bool AfterDark => Part == PartOfDay.Night || Part == PartOfDay.BeforeDawn;
+
+        /// <summary>The weather right now: the icon by the clock, the temperature, the rain and snow plates.</summary>
+        public Weather Weather => Forecast.At(WeatherSeed, Day, MinuteOfDay);
 
         public PartOfDay Part =>
             MinuteOfDay < MorningStart ? PartOfDay.BeforeDawn
@@ -78,6 +91,12 @@ namespace Starflare.State
         /// <summary>Days since Jan 1 of year 1.</summary>
         int DaysSinceYearOne => ArrivalDayOfYear + Day - 1;
 
+        /// <summary>Any day's place in its year, Jan 1 as 0, for the weather's seasons.</summary>
+        public static int DayOfYearOf(int day) => ((ArrivalDayOfYear + day - 1) % DaysPerYear + DaysPerYear) % DaysPerYear;
+
+        /// <summary>The month a day of the year falls in, 1 for January to 12 for December.</summary>
+        public static int MonthOf(int dayOfYear) => DateOf(dayOfYear).month;
+
         public int Year => DaysSinceYearOne / DaysPerYear + 1;
 
         /// <summary>The month, 1 for January to 12 for December.</summary>
@@ -88,14 +107,13 @@ namespace Starflare.State
         // March to May is spring (Season 0), so the season is the month counted from March, in threes.
         public Season Season => (Season)((Month + 9) % 12 / 3);
 
-        (int month, int day) MonthAndDay
+        (int month, int day) MonthAndDay => DateOf(DaysSinceYearOne % DaysPerYear);
+
+        static (int month, int day) DateOf(int dayOfYear)
         {
-            get
-            {
-                int day = DaysSinceYearOne % DaysPerYear, month = 0;
-                while (day >= DaysInMonth[month]) day -= DaysInMonth[month++];
-                return (month + 1, day + 1);
-            }
+            int day = dayOfYear, month = 0;
+            while (day >= DaysInMonth[month]) day -= DaysInMonth[month++];
+            return (month + 1, day + 1);
         }
 
         /// <summary>Clock time as h:mm, on a 24-hour clock.</summary>

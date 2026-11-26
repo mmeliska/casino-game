@@ -6,6 +6,8 @@ Gus's rocket-age casino, the Starflare Club, called "the Flare": once the best i
 | --- | --- | --- | --- | --- |
 | The Levee | Rocket-themed slots, video poker, blackjack, craps, roulette, poker, keno, the Rocket Wheel | $5–$100 | Anyone | Gus, Pete, Jalen, Stella, the regulars (Walt, Lorraine, Augie), Miles/Audrey in the lounge, Ray at the bar (from A1.5 on) |
 
+**At the doors.** Any arrival with no story beat opens with whoever's out front saying hello, by the hour and the weather, out of the staff you've met: Gus by day with his coffee and whenever it storms or bites; Gus or Pete in the afternoon; any of the three in the evening; Pete or Jalen after midnight and in the rain and snow after dark; Jalen with ice water on a hot night. A few shuffled lines each (Mike, 2026-11-26; proposed, to tune).
+
 **Gus's office.** Where Gus's secrets live: the tape of Rosa's table and the framed photo of Dot and her sister Alice.
 
 **The lounge.** A half-empty piano lounge; Miles or Audrey plays nightly and overhears everything. The piano is covered as the Flare declines. Alice picked the piano and repainted the lounge's star ceiling with one constellation wrong on purpose.

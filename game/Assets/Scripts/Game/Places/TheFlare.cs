@@ -18,7 +18,8 @@ namespace Starflare.Game
     /// bar, then the decline and Gus's secret, the notice on his desk, with Gus asking after Dot
     /// (R1). After a few sittings Pete says your name. While you hold Raffy's envelope and Ray's
     /// asking (A1.5), he's at the bar to hand it back to; if you lied to Raffy, Ray comes to you
-    /// here a few days later. The floor has blackjack at the Flare's
+    /// here a few days later. Any other arrival, whoever's at the doors says hello: Gus, Pete or
+    /// Jalen, by the hour and the weather. The floor has blackjack at the Flare's
     /// limits and a full-pay poker machine by the bar; the felt craps table, roulette, rocket
     /// slots, keno and the Rocket Wheel aren't built yet.
     /// </summary>
@@ -80,27 +81,29 @@ namespace Starflare.Game
             string knot = RaffysEnvelope.RayNamesYouToday(story, today)
                 ? StoryContract.Knots.RayNamesYou
                 : ArrivalKnot(story, today, newVisit);
-            if (knot == null) ShowFront();
-            else PlayScene(knot, ShowFloor);
+            // The greeting is at the doors, so you're left out front; a beat takes you in.
+            PlayScene(knot, knot == StoryContract.Knots.FlareGreet ? ShowFront : ShowFloor);
         }
 
         public void Leave() { }
 
         /// <summary>
-        /// The scene arriving plays, or null for the front: the first time, Gus (A1.6); then on
-        /// each new visit, a day after the last beat, the next of A1.7's: Pete (if you haven't
-        /// sat down yet), Jalen, then Gus's office and the notice.
+        /// The scene arriving plays: the first time, Gus (A1.6); then on each new visit, a day
+        /// after the last beat, the next of A1.7's: Pete (if you haven't sat down yet), Jalen,
+        /// then Gus's office and the notice. Any other time, whoever's at the doors says hello,
+        /// by the hour and the weather (Mike, 2026-11-26).
         /// </summary>
         public static string ArrivalKnot(StoryBridge story, int today, bool newVisit)
         {
+            const string greet = StoryContract.Knots.FlareGreet;
             if (!story.Flag(StoryContract.MetGus)) return StoryContract.Knots.FlareFirst;
-            if (!newVisit) return null;
+            if (!newVisit) return greet;
             if (!story.Flag(StoryContract.MetPete)) return StoryContract.Knots.PeteFirst;
             if (!story.Flag(StoryContract.MetJalen))
-                return today > story.Int(StoryContract.MetPeteDay) ? StoryContract.Knots.JalenFirst : null;
+                return today > story.Int(StoryContract.MetPeteDay) ? StoryContract.Knots.JalenFirst : greet;
             if (!story.Flag(StoryContract.SawNotice))
-                return today > story.Int(StoryContract.MetJalenDay) ? StoryContract.Knots.FlareDecline : null;
-            return null;
+                return today > story.Int(StoryContract.MetJalenDay) ? StoryContract.Knots.FlareDecline : greet;
+            return greet;
         }
 
         /// <summary>

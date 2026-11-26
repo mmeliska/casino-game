@@ -81,7 +81,17 @@ namespace Starflare.Game
             Set(StoryContract.NextSaturday, state.Clock.NextSaturday);
             Set(StoryContract.Hour, state.Clock.MinuteOfDay / 60);
             Set(StoryContract.RegisterBox, BoxName(state.Box));
+            var weather = state.Clock.Weather;
+            Set(StoryContract.Sky, SkyName(weather.Sky));
+            Set(StoryContract.Temperature, weather.Temperature);
         }
+
+        /// <summary>The sky as the story spells it (northlight.ink's <c>sky</c>).</summary>
+        public static string SkyName(Sky sky) => sky switch
+        {
+            Sky.PartlyCloudy => "partly_cloudy",
+            _ => sky.ToString().ToLowerInvariant(),
+        };
 
         /// <summary>The register box as the story spells it; an unticked box reads as no answer.</summary>
         static string BoxName(RegisterBox box) => box switch

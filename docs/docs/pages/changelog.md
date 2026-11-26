@@ -1,4 +1,18 @@
+## 26 Nov 2026
+
+### Hello at the Flare's doors
+
+A repeat visit to the Flare opens with a hello at the doors (Mike). Any arrival with no A1.7 beat to play, same day or not, has someone out front, picked by the hour and the weather from the staff you've met: Gus by day with his coffee, and whenever it storms or drops to 15° or colder; Gus or Pete in the afternoon; Gus, Pete or Jalen in the evening; Pete or Jalen after midnight, and in the rain and snow after dark (Gus has the umbrella and the shovel by day). Jalen brings ice water on a hot night. Each has two or three lines for each, shuffled, in their own voices: Gus's trailing "Anyway", Pete's numbers and "kid", Jalen's "sir" or "ma'am". You're left out front afterwards, by the spaceman. Proposed, to tune.
+
 ## 25 Nov 2026
+
+### Weather
+
+Northlight has weather (Mike). An icon and the temperature in °F sit after the time in the top bar and in every game's header. It's random for each playthrough and seasonal: the sky holds for three-hour spells, a day is fair, mixed, wet or stormy by the month's odds, and temperatures follow Great Lakes normals with warm and cold runs. Snow falls only from Oct 25 to Apr 10 and only at 34° or colder; rain is always warmer, so the icon, the number and the picture agree. The plates follow the sky: the rain plates while it rains, the snow plates while it snows, and the usual plates otherwise, in winter too (they used to show snow all winter). The arrival night is always dry. Numbers proposed, to tune; the details are on the [GDD](#gdd) under "Time and pacing".
+
+### People notice the weather
+
+Greetings follow the weather (Mike). Kasia, Dot, Mitch and Juan each have lines for a storm, rain, snow, a bitter cold and a hot day, and their usual lines otherwise: Kasia wants your boots stamped, Dot points you at the towel on the radiator, Mitch has put the salt up two dollars, and Juan wants wet shoes off his approaches. Dot's goodnight follows it too ("Mind the puddles" only when it's raining). Kasia's greeting now shows the bar at the time and weather it's said in. How to write them is on [Writing](#writing).
 
 ### Teal and coral stay in the Levee
 

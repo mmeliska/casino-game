@@ -64,6 +64,24 @@ namespace Starflare.Tests
                 Assert.That(Right(text.rectTransform), Is.LessThanOrEqualTo(Right(backing)), $"'{text.text}' sits on the backing");
         }
 
+        [UnityTest]
+        public IEnumerator TheDateLine_ShowsTheWeather_AndFollowsIt()
+        {
+            var hud = Make();
+            hud.Show("Kasia's Tap", buttons: true);
+            yield return null;
+            var row = Named(hud, "Clock").GetComponent<ClockRow>();
+            var clock = _state.Clock;
+            Assert.That(row.TimeText, Does.EndWith(clock.TimeLabel));
+            Assert.That(row.TemperatureText, Is.EqualTo(clock.Weather.TemperatureLabel));
+            Assert.That(row.SkyIcon, Is.EqualTo(WeatherGlyphs.For(clock.Weather.Sky, clock.AfterDark)));
+
+            _state.PassTime(Forecast.MinutesUntil(clock.WeatherSeed, clock.Day, clock.MinuteOfDay, Sky.Rain));
+            yield return null;
+            Assert.That(row.SkyIcon, Is.EqualTo(WeatherGlyphs.For(Sky.Rain, clock.AfterDark)), "it redraws as the sky changes");
+            Assert.That(row.TemperatureText, Is.EqualTo(clock.Weather.TemperatureLabel));
+        }
+
         static float Left(RectTransform rect) => rect.TransformPoint(new Vector3(rect.rect.xMin, 0, 0)).x;
 
         static float Right(RectTransform rect) => rect.TransformPoint(new Vector3(rect.rect.xMax, 0, 0)).x;

@@ -23,6 +23,7 @@ Each district's light, palette, recurring image and weather now live in [Northli
 
 - **Noir by night, warm by day.** Northlight is a city people like. Daylight scenes are warm and busy (pierogi at Kasia's, league night at Millstone Lanes); the grit belongs to the hours after the tables close.
 - **Weather is a free mood layer.** A static rain, fog or snow overlay changes a reused background more than a new pose would. Seasons do the same.
+- **People notice the weather.** A greeting can branch on it in Ink: `sky == "storm"`, `raining()`, `snowing()`, `bitter()` (15° or colder), `sweltering()` (85° or warmer), in that order, then the usual lines. Weather lines stay small talk in the character's voice and never carry story; a scene with weather lines uses the bare view as its plate (`# plate: kasia_bar`), so the picture shows the same weather (Mike, 2026-11-25). Where a place has several staff, who greets you can go by the hour and the weather as well, as at the Flare's doors (`flare_greeter()` in `the_flare.ink`, Mike, 2026-11-26).
 - **Show the clue, say nothing.** Clues arrive as inserts with no caption. The player who notices is rewarded; the one who doesn't hasn't been told.
 - **Props replace exposition.** City history is never a paragraph: it's the old meeting sign on Kasia's back-room door, Pete's 25-year rocket pin, the Stacks outside every Levee window, the founder's jacket straining on Gus.
 - **Let decline show.** The Flare's plate gets darker over time (more lights out, a roped-off table, the piano covered) without anyone saying so.
