@@ -16,9 +16,14 @@ namespace Starflare.Game
     /// are buttons. It knows nothing about money or games: whoever owns the state binds the
     /// story's external functions and sets its variables.
     ///
-    /// Tags: "# plate: tag", "# pose: tag" (or "none"), "# insert: tag" (this line only),
-    /// "# black" (this line on black), "# point: control". Lines read "NAME: text" for
-    /// dialogue, plain for narration.
+    /// Tags: "# plate: tag", "# pose: tag" (or "none"), "# with: tag" (or "none"), "# insert: tag"
+    /// (this line only), "# black" (this line on black), "# point: control". Lines read "NAME: text"
+    /// for dialogue, plain for narration.
+    ///
+    /// The figures, and the way the plate steps back behind them, are the <see cref="SceneStage"/>'s:
+    /// "# pose:" names who's speaking and "# with:" who stands beside them in a two-shot. In
+    /// landscape the speaker stands at the side of the screen (the left, unless the place's look
+    /// puts them on the right) and the dialogue takes the rest, level with their chest; in portrait the speaker stands above the dialogue, which may cover their legs.
     ///
     /// A scene can also play over a game (<see cref="PlayOver"/>), so a teacher talks while you
     /// see the table: no backdrop or plate, and along the bottom, the full width of the screen,
@@ -35,7 +40,6 @@ namespace Starflare.Game
     public sealed class StoryPlayer : MonoBehaviour
     {
         const float CharsPerSecond = 70f;
-        const float PoseFadeSeconds = 0.18f;
         const float PlateFadeSeconds = 0.3f;
         const float BlackFadeSeconds = 0.25f;
         static readonly Color OverShade = new Color(0f, 0f, 0f, 0.3f);
@@ -48,6 +52,10 @@ namespace Starflare.Game
         const float FaceCropHeight = 0.2f;
         const float FaceCropTop = 0.01f;
 
+        // The dialogue column in landscape: its bottom and top edges inside the safe area, under the top bar.
+        const float ColumnBottom = 32f;
+        const float ColumnTop = 170f;
+
         static readonly Regex SpeakerLine = new Regex(@"^([A-Z][A-Z .'\-]*):\s*(.*)$");
 
         Story _story;
@@ -57,19 +65,24 @@ namespace Starflare.Game
         GameObject _root;
         RectTransform _insertArea;
         AspectRatioFitter _insertFit;
-        Image _backdrop, _plate, _lastPlate, _pose, _insert, _insertPicture, _black, _rule, _glow, _faceFrame, _face;
+        Image _backdrop, _plate, _lastPlate, _boxImage, _insert, _insertPicture, _black, _rule, _glow, _faceFrame, _face;
         Button _help;
         CoverFit _plateFit;
         TMP_Text _speaker, _line, _blackLine, _more;
         RectTransform _bottom, _choices, _box;
         LayoutElement _boxLayout;
-        Reveal _blackReveal;
+        Reveal _blackReveal, _panelReveal;
+        SceneStage _stage;
+        RectTransform _stageArea;
+
+        // The pose of whoever's speaking: the figure on stage, or over a game the face beside the line.
+        Sprite _speakerPose;
 
         string _fullLine = "";
         float _shown;
-        float _poseFade = 1f;
         float _plateFade = 1f;
         bool _playing, _waitingOnChoice;
+        Vector2 _columnSize;
 
         // Playing over a game: what's coached, the control the line just read points at, the
         // control being waited on, and the lines since the last instruction, for Help.
@@ -79,6 +92,19 @@ namespace Starflare.Game
         int _replay = -1;
 
         public bool IsPlaying => _playing;
+
+        /// <summary>Someone came on stage (true) or the stage emptied (false), in a scene played on its own.</summary>
+        public event Action<bool> ConversationChanged
+        {
+            add => _stage.ConversationChanged += value;
+            remove => _stage.ConversationChanged -= value;
+        }
+
+        /// <summary>The look of the scene showing now (<see cref="SceneLooks"/>).</summary>
+        public SceneLook Look => _stage.Look;
+
+        /// <summary>The stage the figures stand on, for tests.</summary>
+        public SceneStage Stage => _stage;
 
         /// <summary>
         /// <paramref name="plateFor"/> turns a "# plate:" tag into the plate to show (a bare view
@@ -102,7 +128,9 @@ namespace Starflare.Game
         /// <summary>Takes down the last panel of a scene that's ended, once the screen is dark.</summary>
         public void Clear()
         {
-            if (!_playing) _root.SetActive(false);
+            if (_playing) return;
+            _stage.Clear();
+            _root.SetActive(false);
         }
 
         void Begin(string knot, ICoachable game, Action onDone)
@@ -126,7 +154,8 @@ namespace Starflare.Game
             _plate.enabled = false;
             _lastPlate.enabled = false;
             _plateFade = 1f;
-            _pose.enabled = false;
+            _speakerPose = null;
+            _stage.Begin(ReducedMotion.Asked());
             _speaker.text = _fullLine = _line.text = "";
             _box.gameObject.SetActive(false);
             _faceFrame.gameObject.SetActive(false);
@@ -144,20 +173,23 @@ namespace Starflare.Game
             }
             if (!_playing) return;
 
+            // A turn rearranges before the canvas has resized; fit the box again once it has.
+            if (_bottom.rect.size != _columnSize)
+            {
+                _columnSize = _bottom.rect.size;
+                FitBox();
+            }
+
             if (_shown < _fullLine.Length)
             {
                 _shown = Mathf.Min(_fullLine.Length, _shown + CharsPerSecond * Time.deltaTime);
                 SetVisibleText(_fullLine.Substring(0, (int)_shown));
             }
-            _more.enabled = !_waitingOnChoice && _shown >= _fullLine.Length && Mathf.Repeat(Time.time, 1f) < 0.65f;
+            // A quiet pulse, not a blink; still for anyone who's asked for less motion.
+            _more.enabled = !_waitingOnChoice && _shown >= _fullLine.Length;
+            if (_more.enabled) _more.alpha = _stage.ReducedMotion ? 0.7f : 0.5f + 0.3f * Mathf.Sin(Time.time * 3f);
             if (_glow.gameObject.activeSelf)
                 _glow.color = new Color(Gold.r, Gold.g, Gold.b, 0.55f + 0.45f * Mathf.Sin(Time.time * 5f));
-
-            if (_poseFade < 1f)
-            {
-                _poseFade = Mathf.Min(1f, _poseFade + Time.deltaTime / PoseFadeSeconds);
-                _pose.color = new Color(1, 1, 1, _poseFade);
-            }
         }
 
         void OnTap()
@@ -198,7 +230,7 @@ namespace Starflare.Game
                 bool black = ApplyTags();
                 if (text.Length == 0) continue;
                 ShowLine(text, black);
-                _step.Add((text, black, _pose.enabled ? _pose.sprite : null));
+                _step.Add((text, black, _speakerPose));
                 return;
             }
 
@@ -240,14 +272,16 @@ namespace Starflare.Game
                         var plate = Art.Plate(value);
                         if (_plate.enabled && plate != _plate.sprite) HoldLastPlate();
                         _plateFit.Show(_plate, plate, Art.Focus(value));
-                        _pose.enabled = false;
+                        _speakerPose = null;
+                        _stage.SetPlate(value);
+                        Rearrange(OrientationLayout.IsLandscape);
                         break;
                     case "pose":
-                        var pose = value == "none" ? null : Art.Pose(value);
-                        if (pose != null && pose != _pose.sprite || !_pose.enabled)
-                            _poseFade = 0f;
-                        _pose.sprite = pose;
-                        _pose.enabled = pose != null;
+                        _speakerPose = value == "none" ? null : Art.Pose(value);
+                        if (_game == null) _stage.Speak(value == "none" ? null : value);
+                        break;
+                    case "with":
+                        if (_game == null) _stage.Beside(value == "none" ? null : value);
                         break;
                     case "insert":
                         var insert = Art.Insert(value);
@@ -323,7 +357,44 @@ namespace Starflare.Game
             float width = _bottom.rect.width - padding.horizontal - 96 - (face ? FaceSide + FaceGap : 0);
             float height = _line.GetPreferredValues(_fullLine, width, 0).y;
             _boxLayout.preferredHeight = Mathf.Max(top + height + 44, face ? FaceSide : 0);
+            _boxImage.color = new Color(Panel.r, Panel.g, Panel.b, _stage.Look.PanelOpacity);
+            if (showing && !_box.gameObject.activeSelf) _panelReveal.Play(_stage.Look.Timing.Panel);
             _box.gameObject.SetActive(showing);
+            PlaceColumn();
+        }
+
+        /// <summary>
+        /// In landscape the box's top sits level with the speaker's chest (the look's PanelTop)
+        /// and the choices hang under it; when the text and choices need more room than that
+        /// leaves, the whole column rises, as far as the top bar. Portrait, and over a game, they
+        /// stack up from the bottom.
+        /// </summary>
+        void PlaceColumn()
+        {
+            var group = _bottom.GetComponent<VerticalLayoutGroup>();
+            var framing = OrientationLayout.IsLandscape ? _stage.Look.Landscape : _stage.Look.Portrait;
+            int top = 0;
+            if (_game != null || framing.PanelTop <= 0)
+            {
+                group.childAlignment = TextAnchor.LowerCenter;
+            }
+            else
+            {
+                float content = _box.gameObject.activeSelf ? _boxLayout.preferredHeight : 0;
+                if (_choices.gameObject.activeSelf)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(_choices);
+                    content += group.spacing + LayoutUtility.GetPreferredHeight(_choices);
+                }
+                float safeHeight = ((RectTransform)_bottom.parent).rect.height;
+                float room = _bottom.rect.height;
+                float wanted = safeHeight - ColumnTop - framing.PanelTop * safeHeight;
+                top = Mathf.RoundToInt(Mathf.Clamp(room - content, 0, Mathf.Max(0, wanted)));
+                group.childAlignment = TextAnchor.UpperCenter;
+            }
+            if (group.padding.top == top) return;
+            group.padding.top = top;
+            LayoutRebuilder.MarkLayoutForRebuild(_bottom);
         }
 
         /// <summary>
@@ -333,7 +404,7 @@ namespace Starflare.Game
         /// </summary>
         void ShowFace(bool showing)
         {
-            var sprite = _pose.enabled ? _pose.sprite : null;
+            var sprite = _speakerPose;
             bool show = showing && _game != null && sprite != null;
             _faceFrame.gameObject.SetActive(show);
             if (!show) return;
@@ -406,8 +477,7 @@ namespace Starflare.Game
         void ShowStepLine(int index)
         {
             var (text, black, pose) = _step[index];
-            _pose.sprite = pose;
-            _pose.enabled = pose != null;
+            _speakerPose = pose;
             ShowLine(text, black);
         }
 
@@ -421,7 +491,7 @@ namespace Starflare.Game
         void SetTalking(bool on)
         {
             _backdrop.enabled = on;
-            _pose.gameObject.SetActive(on && _game == null);
+            _stageArea.gameObject.SetActive(on && _game == null);
             _bottom.gameObject.SetActive(on);
             if (!on) _insert.gameObject.SetActive(false);
         }
@@ -436,6 +506,7 @@ namespace Starflare.Game
                 MakeChoiceButton(_choices, choice.text.Trim(), () => Choose(index));
             }
             _choices.gameObject.SetActive(true);
+            PlaceColumn();
         }
 
         void Choose(int index)
@@ -473,9 +544,13 @@ namespace Starflare.Game
             safe.transform.SetParent(canvas.transform, false);
             Stretch((RectTransform)safe.transform);
 
-            _pose = MakeImage(safe.transform, "Pose", Color.white);
-            _pose.preserveAspect = true;
-            _pose.raycastTarget = false;
+            // The figures stand behind the close-up and the dialogue, in front of the plate.
+            var stageGo = new GameObject("Stage", typeof(RectTransform));
+            stageGo.transform.SetParent(safe.transform, false);
+            _stageArea = (RectTransform)stageGo.transform;
+            Stretch(_stageArea);
+            _stage = gameObject.AddComponent<SceneStage>();
+            _stage.Init(_stageArea, _plate, _lastPlate);
 
             BuildInsert(safe.transform);
 
@@ -484,6 +559,7 @@ namespace Starflare.Game
             var bottomGo = new GameObject("Dialogue", typeof(RectTransform));
             bottomGo.transform.SetParent(safe.transform, false);
             _bottom = AddVertical(bottomGo, 24, new RectOffset(0, 0, 0, 0));
+            _panelReveal = bottomGo.AddComponent<Reveal>();
             _bottom.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
             BuildDialogueBox(_bottom);
 
@@ -543,23 +619,32 @@ namespace Starflare.Game
                 FitBox();
                 return;
             }
+            // The figures stand where the scene's look puts them (SceneStage); the column goes
+            // beside the speaker in landscape and under them in portrait.
+            var framing = landscape ? _stage.Look.Landscape : _stage.Look.Portrait;
             if (landscape)
             {
-                // In the foreground, cut off at the knees by the bottom edge, so the figure
-                // doesn't float over the plate's floor; the head stays clear of the top bar
-                // (about 170 high).
-                var poseFoot = new Vector2(0.28f, 0);
-                Pin(_pose.rectTransform, poseFoot, poseFoot, new Vector2(-450, -440), new Vector2(450, 880));
-                Pin(_insertArea, Vector2.zero, new Vector2(0.5f, 1), new Vector2(48, 48), new Vector2(-24, -190));
-                Pin(_bottom, new Vector2(0.5f, 0), Vector2.one, new Vector2(0, 32), new Vector2(-8, -170));
+                // A close-up goes over the figures' half, the dialogue across the rest.
+                if (framing.OnRight)
+                {
+                    Pin(_insertArea, new Vector2(0.5f, 0), Vector2.one, new Vector2(24, 48), new Vector2(-48, -190));
+                    Pin(_bottom, new Vector2(1 - framing.PanelRight, 0), new Vector2(1 - framing.PanelLeft, 1),
+                        new Vector2(0, ColumnBottom), new Vector2(0, -ColumnTop));
+                }
+                else
+                {
+                    Pin(_insertArea, Vector2.zero, new Vector2(0.5f, 1), new Vector2(48, 48), new Vector2(-24, -190));
+                    Pin(_bottom, new Vector2(framing.PanelLeft, 0), new Vector2(framing.PanelRight, 1),
+                        new Vector2(0, ColumnBottom), new Vector2(0, -ColumnTop));
+                }
             }
             else
             {
-                var foot = new Vector2(0.5f, 0);
-                Pin(_pose.rectTransform, foot, foot, new Vector2(-500, 150), new Vector2(500, 1650));
                 Pin(_insertArea, Vector2.zero, Vector2.one, new Vector2(48, 520), new Vector2(-48, -240));
-                Pin(_bottom, Vector2.zero, Vector2.right, new Vector2(0, 40), new Vector2(0, 1400));
+                Pin(_bottom, new Vector2(framing.PanelLeft, 0), new Vector2(framing.PanelRight, 0),
+                    new Vector2(0, 40), new Vector2(0, 1400));
             }
+            _stage.Arrange();
             FitBox();
         }
 
@@ -633,6 +718,7 @@ namespace Starflare.Game
 
             var box = MakePanel(rowGo.transform, "Dialogue Box", Panel);
             box.raycastTarget = false;
+            _boxImage = box;
             _box = box.rectTransform;
             _boxLayout = box.gameObject.AddComponent<LayoutElement>();
             _boxLayout.flexibleWidth = 1;
@@ -659,7 +745,7 @@ namespace Starflare.Game
             _line.rectTransform.offsetMax = new Vector2(-48, -112);
             _line.lineSpacing = 10; // a tenth of the size between lines, as the legacy 1.1 did
 
-            _more = MakeText(box.transform, "▼", 32, TextAnchor.LowerRight, 0);
+            _more = MakeText(box.transform, "▼", 28, TextAnchor.LowerRight, 0);
             _more.color = Teal;
             Stretch(_more.rectTransform);
             _more.rectTransform.offsetMin = new Vector2(0, 18);

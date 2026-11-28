@@ -11,7 +11,8 @@ namespace Starflare.Ui
     /// The bar across the top of place screens and scenes: where you are, the date and time with
     /// the weather (<see cref="ClockRow"/>), your cash, and the phone. On a portrait place screen the eye sits under the phone, to
     /// look around the plate; while you look, it all steps aside for a close button.
-    /// During a scene the buttons step away, since you can't leave.
+    /// During a scene the buttons step away, since you can't leave; while someone's talking the
+    /// name and date step back a little (<see cref="Quiet"/>), but the cash never does.
     /// The same in portrait and landscape, except the eye, which only portrait needs.
     /// </summary>
     public sealed class Hud : MonoBehaviour
@@ -25,6 +26,8 @@ namespace Starflare.Ui
         TMP_Text _title, _cash, _owed;
         ClockRow _clock;
         RectTransform _pill;
+        CanvasGroup _infoGroup;
+        Tween _infoAlpha = new Tween(1);
         bool _buttons, _looking;
         (int cash, int owed, int day, int minutes, int weather) _shown;
 
@@ -45,12 +48,20 @@ namespace Starflare.Ui
             _buttons = buttons;
             _phone.SetActive(buttons);
             Looking(false);
+            _infoAlpha.Set(1);
+            _infoGroup.alpha = 1;
             _shown = default;
             _root.SetActive(true);
             Refresh();
         }
 
         public void Hide() => _root.SetActive(false);
+
+        /// <summary>
+        /// Eases the place name, date, time and weather to <paramref name="opacity"/> (1 is full),
+        /// so a conversation reads before the bar does. The cash stays at full strength.
+        /// </summary>
+        public void Quiet(float opacity, float seconds) => _infoAlpha.To(opacity, seconds);
 
         /// <summary>While you look around, everything steps aside but the close button.</summary>
         public void Looking(bool on)
@@ -77,6 +88,7 @@ namespace Starflare.Ui
         // leaving the backing where the pill used to be.
         void LateUpdate()
         {
+            if (_infoAlpha.Step(Mathf.Min(Time.unscaledDeltaTime, 1f / 30f))) _infoGroup.alpha = _infoAlpha.Value;
             if (_phoneGlow.gameObject.activeInHierarchy)
                 _phoneGlow.color = new Color(Gold.r, Gold.g, Gold.b, 0.55f + 0.45f * Mathf.Sin(Time.time * 5f));
             if (_root.activeSelf && _info.activeSelf) FitBacking();
@@ -126,6 +138,8 @@ namespace Starflare.Ui
             info.transform.SetParent(safe.transform, false);
             Stretch((RectTransform)info.transform);
             _info = info;
+            _infoGroup = info.AddComponent<CanvasGroup>();
+            _infoGroup.blocksRaycasts = false;
 
             // A shade from the top of the screen, under the notch too, keeps the text readable on any plate.
             var shade = _shade = MakeImage(canvas.transform, "Shade", new Color(0, 0, 0, 0.7f));

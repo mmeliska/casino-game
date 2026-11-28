@@ -95,7 +95,7 @@ namespace Starflare.Tests
             player.PlayOver("lesson", table, () => { });
 
             Assert.That(Shown(go, "Face Frame"), Is.True, "her face sits beside the line");
-            Assert.That(Shown(go, "Pose"), Is.False, "no full figure over the table");
+            Assert.That(AnyShown(go, "Pose"), Is.False, "no full figure over the table");
             var face = go.GetComponentsInChildren<Image>(true).First(i => i.name == "Face");
             Assert.That(face.sprite, Is.Not.Null.And.EqualTo(Art.Pose("rosa_neutral")));
             Tap(go); // finish typing
@@ -108,8 +108,11 @@ namespace Starflare.Tests
             scene.Init(Compile("=== talk ===\n# pose: rosa_neutral\nROSA: Sit.\n-> END\n"));
             scene.Play("talk", () => { });
             Assert.That(Shown(alone, "Face Frame"), Is.False);
-            Assert.That(Shown(alone, "Pose"), Is.True);
+            Assert.That(AnyShown(alone, "Pose"), Is.True);
         }
+
+        static bool AnyShown(GameObject root, string name) =>
+            root.GetComponentsInChildren<Transform>(true).Any(t => t.name == name && t.gameObject.activeInHierarchy);
 
         static bool Shown(GameObject root, string name) =>
             root.GetComponentsInChildren<Transform>(true).First(t => t.name == name).gameObject.activeInHierarchy;

@@ -21,7 +21,7 @@ handed to it through `Init` or a constructor.
 | Folder | Assembly | Engine? | What's in it |
 | --- | --- | --- | --- |
 | `Core/` | `Starflare.Core` | no | The game state every module shares: `PlayerState`, `GameClock` (and its weather, `Forecast`), `Sitting`, `ClockPace`, `BreakPoint`, the hidden scales |
-| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `LookAround`, `Reveal`, `ClockRow`, the date, time and weather line) and `ICoachable` |
+| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `LookAround`, `Reveal`, `ClockRow`, the date, time and weather line), the picture grade (`Grade`, `PictureGrade` and its shader), `Tween`, `ReducedMotion` and `ICoachable` |
 | `Games/Shared/<Kit>/` | `Starflare.<Kit>` | no | Kits used across many games, one assembly each. Today `Cards` (`Card`, `Shoe`); craps will add `Dice` |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |
 | `Games/<Game>/Table/` | `Starflare.<Game>` | yes | The MonoBehaviour you sit at (`BlackjackTable`, `VideoPokerMachine`) |
@@ -102,7 +102,9 @@ Inside `Game/`, the features:
 - `Places/`: one class per place implementing `IPlace`, listed once in `PlaceList.cs`. A place
   owns its screens, its scene triggers (the Slack Water owns the arrival and Dot's register,
   A1.1) and the games it seats you at.
-- `Story/`: the Ink boundary (`StoryContract`, `StoryBridge`) and the scene player.
+- `Story/`: the Ink boundary (`StoryContract`, `StoryBridge`), the scene player and its stage
+  (`SceneStage`, `Staging`), and the conversation look (`SceneLook`, `SceneLooks`: design data,
+  defaults with overrides by place and character).
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.
 

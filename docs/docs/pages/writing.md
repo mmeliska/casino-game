@@ -7,7 +7,7 @@ There is no character animation, so the screen is the panel. Build every scene f
 | Unit | What it is | Use it for |
 | --- | --- | --- |
 | Plate | Full background, no characters | Opening a scene, time passing, a beat of silence |
-| Two-shot | Background plus one or two portrait poses | Normal dialogue |
+| Two-shot | Background plus one or two portrait poses: `# pose:` for the speaker, `# with:` for a second figure beside them, who stays on, dimmed, while the other talks (`# with: none` sends them off) | Normal dialogue |
 | Pose swap | Same frame, one portrait changes | A reaction, a lie, a tell: the cheapest drama you have |
 | Insert | Close-up of a prop or a hand | Clues and tells: the chipped mug, the torn patch, a palmed chip, the envelope |
 | Black panel | One line of text on black | A hard cut, a threat, the moment before a reveal |
@@ -61,7 +61,7 @@ Write scenes in Ink, the proposed engine, with a tag on every beat, so the scrip
 
 ```ink
 // SCENE TITLE: venue, time of day. Story moment or regular?
-// Tags: #plate (background), #pose (portrait swap), #insert (close-up), #black (text on black)
+// Tags: #plate (background), #pose (portrait swap), #with (a second figure), #insert (close-up), #black (text on black)
 
 === scene_name ===
 # plate: venue_area_time_weather

@@ -73,6 +73,9 @@ namespace Starflare.Game
             _map = gameObject.AddComponent<PhoneMap>();
             _hud = gameObject.AddComponent<Hud>();
             _hud.Init(State, OpenMap, () => Look(true), () => Look(false));
+            // While someone's talking in a scene, the bar's name and date step back; the cash doesn't.
+            _player.ConversationChanged += on =>
+                _hud.Quiet(on ? _player.Look.HudOpacity : 1f, _player.Look.Timing.Hud);
             BuildPlaceScreen();
             _places = PlaceList.Build(this, gameObject);
         }

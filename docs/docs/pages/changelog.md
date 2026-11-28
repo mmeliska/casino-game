@@ -1,3 +1,9 @@
+## 28 Nov 2026
+
+### Conversations look like panels
+
+Scenes put the person talking first (Mike). The speaker stands a quarter bigger, in the foreground, cut off at the hips in landscape (the knees in portrait), with their head clear of the top bar. Behind them the plate steps back: a quarter darker, a little greyer, a touch soft, with a light vignette that keeps their face in the clear, and it comes back as drawn when they leave. Figures pick up the room's light, warm lamps in a bar at night and a cool cast outdoors after dark, plus a soft shadow to lift them off the plate. In landscape the speaker stands at the side of the screen, the left unless a place's look puts them on the right, so the dialogue gets most of the width, level with their chest, with the choices hanging under it; in portrait it stays along the bottom. The top bar's place and date step back a little while someone's talking; the cash never does. Changes ease in and out in a quarter of a second, and a new expression is a quick crossfade, not a new entrance. A two-shot can now keep a second figure on stage (`# with:` on [Writing](#writing)), dimmed while the other speaks. Starting values from the brief, to tune by eye.
+
 ## 26 Nov 2026
 
 ### Hello at the Flare's doors

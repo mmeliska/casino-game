@@ -37,6 +37,7 @@ namespace Starflare.EditorTools
             }
             ConfigurePlayer();
             ConfigureRenderPipeline();
+            IncludeShaders();
             SetUpTextMeshPro();
             ReimportArt();
             BuildScene(MainScenePath, "Playthrough", typeof(Playthrough));
@@ -111,6 +112,33 @@ namespace Starflare.EditorTools
             }
             QualitySettings.SetQualityLevel(current, false);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Shaders the game finds by name at run time (Shader.Find) are only in a build if
+        /// they're always included: the scene picture shader that dims a scene's plate behind a
+        /// conversation and lights its figures (PictureGrade).
+        /// </summary>
+        static void IncludeShaders()
+        {
+            var settings = new SerializedObject(AssetDatabase.LoadAssetAtPath<Object>("ProjectSettings/GraphicsSettings.asset"));
+            var included = settings.FindProperty("m_AlwaysIncludedShaders");
+            foreach (string name in new[] { Starflare.Ui.PictureGrade.ShaderName })
+            {
+                var shader = Shader.Find(name);
+                if (shader == null)
+                {
+                    Debug.LogWarning($"No shader named {name} to include in the build.");
+                    continue;
+                }
+                bool listed = false;
+                for (int i = 0; i < included.arraySize; i++)
+                    listed |= included.GetArrayElementAtIndex(i).objectReferenceValue == shader;
+                if (listed) continue;
+                included.InsertArrayElementAtIndex(included.arraySize);
+                included.GetArrayElementAtIndex(included.arraySize - 1).objectReferenceValue = shader;
+            }
+            settings.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void ConfigurePlayer()

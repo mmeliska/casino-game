@@ -1,0 +1,147 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Ink;
+using NUnit.Framework;
+using Starflare.Game;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Starflare.Tests
+{
+    /// <summary>
+    /// A conversation on its own (not over a game): the plate steps back while anyone's on stage
+    /// and comes back when they've gone; a new expression changes in place; in a two-shot the
+    /// figures keep their spots and whoever isn't speaking dims.
+    /// </summary>
+    public class SceneStageTests
+    {
+        const string Scene = @"=== talk ===
+# plate: kasia_bar_night
+The neon buzzes.
+# pose: kasia_neutral
+KASIA: Evening.
+# pose: kasia_joke
+KASIA: Still evening.
+# with: dot_neutral
+KASIA: Dot's here.
+# pose: dot_story
+DOT: Hello, hon.
+# pose: none
+The bar hums.
+-> END
+";
+
+        GameObject _go;
+
+        [TearDown]
+        public void CleanUp()
+        {
+            if (_go != null) Object.Destroy(_go);
+        }
+
+        [UnityTest]
+        public IEnumerator AConversation_StepsThePlateBack_LightsTheSpeaker_AndRestoresThePlate()
+        {
+            _go = new GameObject("Story");
+            var player = _go.AddComponent<StoryPlayer>();
+            player.Init(Compile(Scene));
+            var changes = new List<bool>();
+            player.ConversationChanged += changes.Add;
+            player.Play("talk", () => { });
+            var stage = player.Stage;
+
+            // Narration over the plate alone: the plate as drawn.
+            yield return null;
+            Assert.That(stage.Conversation, Is.False);
+            Assert.That(Plate().material.GetFloat("_Brightness"), Is.EqualTo(1f));
+
+            yield return Next();
+            Assert.That(changes, Is.EqualTo(new[] { true }));
+            Assert.That(stage.PoseIn(0), Is.EqualTo("kasia_neutral"));
+            yield return Wait(0.4f);
+            Assert.That(Plate().material.GetFloat("_Brightness"), Is.EqualTo(0.75f).Within(0.001f), "the plate steps back");
+            Assert.That(Plate().material.GetVector("_Vignette").w, Is.EqualTo(0.25f).Within(0.001f));
+            Assert.That(Pose("Figure").material.GetFloat("_Brightness"), Is.EqualTo(1f), "the speaker isn't dimmed");
+            Assert.That(Pose("Figure").material.GetColor("_Light").a, Is.GreaterThan(0), "Kasia's at night is lamplit");
+
+            yield return Next();
+            Assert.That(stage.PoseIn(0), Is.EqualTo("kasia_joke"));
+            Assert.That(Holder("Figure").GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f), "a new expression doesn't walk on again");
+
+            yield return Next();
+            Assert.That(stage.PoseIn(1), Is.EqualTo("dot_neutral"));
+            Assert.That(stage.IsLit(0), Is.True);
+            Assert.That(stage.IsLit(1), Is.False);
+
+            yield return Next();
+            Vector2 kasiaAt = Holder("Figure").anchoredPosition;
+            yield return Wait(0.4f);
+            Assert.That(stage.IsLit(1), Is.True, "Dot speaks");
+            Assert.That(stage.PoseIn(0), Is.EqualTo("kasia_joke"), "Kasia stays on");
+            Assert.That(Holder("Figure").anchoredPosition, Is.EqualTo(kasiaAt), "and where she stood");
+            Assert.That(Pose("Figure").material.GetFloat("_Brightness"), Is.EqualTo(SceneLooks.Default.ListenerBrightness).Within(0.001f));
+            Assert.That(Pose("Figure Beside").material.GetFloat("_Brightness"), Is.EqualTo(1f).Within(0.001f));
+
+            yield return Next();
+            Assert.That(changes, Is.EqualTo(new[] { true, false }));
+            yield return Wait(0.5f);
+            Assert.That(Plate().material.GetFloat("_Brightness"), Is.EqualTo(1f), "back as drawn");
+            Assert.That(Plate().material.GetVector("_Blur").x, Is.EqualTo(0f));
+            Assert.That(Holder("Figure").gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>
+        /// A phone turning rearranges before the canvas has its new size; once the stage's area
+        /// has it, the figure stands on the new floor, head clear of the top bar.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WhenTheStageResizes_TheFigureStandsAgainOnTheNewFloor()
+        {
+            _go = new GameObject("Stage Test", typeof(RectTransform));
+            var area = (RectTransform)_go.transform;
+            area.sizeDelta = new Vector2(1920, 1080);
+            var plate = new GameObject("Plate", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            plate.transform.SetParent(area, false);
+            var stage = _go.AddComponent<SceneStage>();
+            stage.Init(area, plate);
+            stage.Begin(reducedMotion: true);
+            stage.Speak("kasia_neutral");
+            yield return null;
+
+            var framing = Starflare.Ui.OrientationLayout.IsLandscape ? SceneLooks.Default.Landscape : SceneLooks.Default.Portrait;
+            var figure = (RectTransform)_go.transform.Find("Figure");
+            Assert.That(figure.anchoredPosition.y, Is.EqualTo(1080 - framing.HeadRoom - framing.FigureHeight).Within(0.5f));
+
+            area.sizeDelta = new Vector2(1080, 1920);
+            yield return null;
+            Assert.That(figure.anchoredPosition.y, Is.EqualTo(1920 - framing.HeadRoom - framing.FigureHeight).Within(0.5f));
+        }
+
+        /// <summary>Lets the line type out (and anything fading settle), then taps on to the next.</summary>
+        IEnumerator Next()
+        {
+            yield return Wait(0.5f);
+            _go.GetComponentsInChildren<Button>(true).First(b => b.name == "Backdrop").onClick.Invoke();
+        }
+
+        static IEnumerator Wait(float seconds)
+        {
+            for (float t = 0; t < seconds; t += Mathf.Min(Time.unscaledDeltaTime, 1f / 30f)) yield return null;
+        }
+
+        Image Plate() => _go.GetComponentsInChildren<Image>(true).First(i => i.name == "Plate");
+
+        RectTransform Holder(string name) =>
+            (RectTransform)_go.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+
+        Image Pose(string figure) => Holder(figure).GetComponentsInChildren<Image>(true).First(i => i.name == "Pose");
+
+        static Ink.Runtime.Story Compile(string source)
+        {
+            var story = new Compiler(source, new Compiler.Options { sourceFilename = "inline.ink" }).Compile();
+            return new Ink.Runtime.Story(story.ToJson());
+        }
+    }
+}

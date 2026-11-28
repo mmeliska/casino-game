@@ -82,6 +82,22 @@ namespace Starflare.Tests
             Assert.That(row.TemperatureText, Is.EqualTo(clock.Weather.TemperatureLabel));
         }
 
+        /// <summary>During a conversation the name and date step back to 80%; the cash stays full, and the next place screen is full again.</summary>
+        [UnityTest]
+        public IEnumerator Quiet_StepsTheNameAndDateBack_ButNotTheCash()
+        {
+            var hud = Make();
+            hud.Show("Kasia's Tap", buttons: false);
+            hud.Quiet(0.8f, 0.2f);
+            for (float t = 0; t < 0.5f; t += Time.unscaledDeltaTime) yield return null;
+
+            Assert.That(Named(hud, "Info").GetComponent<CanvasGroup>().alpha, Is.EqualTo(0.8f).Within(0.01f));
+            Assert.That(Named(hud, "Cash").GetComponentInParent<CanvasGroup>(), Is.Null, "nothing dims the cash");
+
+            hud.Show("Kasia's Tap", buttons: true);
+            Assert.That(Named(hud, "Info").GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f), "a place screen shows the bar in full");
+        }
+
         static float Left(RectTransform rect) => rect.TransformPoint(new Vector3(rect.rect.xMin, 0, 0)).x;
 
         static float Right(RectTransform rect) => rect.TransformPoint(new Vector3(rect.rect.xMax, 0, 0)).x;
