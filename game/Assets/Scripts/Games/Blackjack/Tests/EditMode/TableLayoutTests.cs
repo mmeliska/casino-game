@@ -7,18 +7,20 @@ namespace Starflare.Tests
     /// <summary>
     /// The felt and the dealer on screens of every shape: a 9:16 and a tall 19.5:9 phone, an
     /// iPad, each turned both ways. The canvas is 1080 wide in portrait and 1920 in landscape.
+    /// Portrait's felt stands on a band of controls; landscape's lies under a bar.
     /// </summary>
     public sealed class TableLayoutTests
     {
         const float Header = 128;
-        const float Band = 560;
+        const float Band = 382;
+        const float Bar = 138;
         static readonly TableSpots Spots = TableSpots.Template;
 
         static readonly Vector2[] Portraits = { new Vector2(1080, 1920), new Vector2(1080, 2340), new Vector2(1080, 1440) };
         static readonly Vector2[] Landscapes = { new Vector2(1920, 1080), new Vector2(1920, 886), new Vector2(1920, 1440) };
 
         static Rect Portrait(Vector2 screen) => TableLayout.Felt(screen, false, Band, screen.y - Header, Spots);
-        static Rect Landscape(Vector2 screen) => TableLayout.Felt(screen, true, 0, screen.y, Spots);
+        static Rect Landscape(Vector2 screen) => TableLayout.Felt(screen, true, Bar, screen.y, Spots);
 
         /// <summary>Screen height of a point on the felt picture, y measured down from its top.</summary>
         static float At(Rect felt, float y) => felt.y + felt.height * (1 - y);
@@ -38,7 +40,9 @@ namespace Starflare.Tests
             var felt = Landscape(new Vector2(1920, 1080));
             Assert.That(felt.x, Is.EqualTo(0).Within(0.5f));
             Assert.That(felt.width, Is.EqualTo(1920).Within(0.5f));
-            Assert.That(felt.y, Is.EqualTo(0).Within(0.5f));
+            Assert.That(felt.y, Is.LessThanOrEqualTo(0.5f), "down behind the bar to the screen's bottom");
+            Assert.That(felt.yMax, Is.GreaterThanOrEqualTo(1080 - 0.5f), "up to the screen's top");
+            Assert.That(At(felt, CardsBottom(Spots)), Is.GreaterThanOrEqualTo(Bar - 0.5f), "your cards above the bar");
         }
 
         [Test]
@@ -55,7 +59,7 @@ namespace Starflare.Tests
             {
                 var felt = Landscape(screen);
                 Assert.That(felt.width, Is.GreaterThanOrEqualTo(screen.x - 0.5f), $"{screen}: full width");
-                Assert.That(At(felt, Spots.Bet.y + Spots.BetRadius), Is.GreaterThanOrEqualTo(-0.5f), $"{screen}: circle on screen");
+                Assert.That(At(felt, CardsBottom(Spots)), Is.GreaterThanOrEqualTo(Bar - 0.5f), $"{screen}: your cards above the bar");
             }
         }
 
@@ -68,9 +72,6 @@ namespace Starflare.Tests
                 Assert.That(top - TableLayout.Rail(Portrait(screen), Spots),
                     Is.GreaterThanOrEqualTo(TableLayout.MinDealerShare * screen.y - 0.5f), $"{screen}");
             }
-            foreach (var screen in Landscapes)
-                Assert.That(screen.y - TableLayout.Rail(Landscape(screen), Spots),
-                    Is.GreaterThanOrEqualTo(TableLayout.MinDealerShare * screen.y - 0.5f), $"{screen}");
         }
 
         [Test]
@@ -135,20 +136,16 @@ namespace Starflare.Tests
         /// <summary>Rosa's table: her hair at the picture's top, her bet in the worn ring.</summary>
         static TableSpots Painted() => new TableSpots
         {
-            RailY = 0.585f, DealerCards = new Vector2(0.5f, 0.68f), PlayerCards = new Vector2(0.5f, 0.8f),
-            Bet = new Vector2(0.5f, 0.92f), HeadTop = 0.02f,
+            RailY = 0.585f, DealerCards = new Vector2(0.5f, 0.68f), PlayerCards = new Vector2(0.5f, 0.79f),
+            Bet = new Vector2(0.5f, 0.86f), HeadTop = 0.02f,
         };
 
         [Test]
-        public void ADealerPaintedInNeverHasTheirHeadCutAndTheBetStaysInView()
+        public void InPortraitADealerPaintedInNeverHasTheirHeadCutAndTheBetStaysInView()
         {
             var spots = Painted();
             foreach (var screen in Portraits)
                 Check(screen, TableLayout.Felt(screen, false, Band, screen.y - Header, spots), Band, screen.y - Header);
-            foreach (var screen in Landscapes)
-                Check(screen, TableLayout.Felt(screen, true, 0, screen.y, spots), 0, screen.y);
-            var wide = new Vector2(2338, 1080);
-            Check(wide, TableLayout.Felt(wide, true, 0, wide.y, spots), 0, wide.y);
 
             void Check(Vector2 screen, Rect felt, float band, float top)
             {
@@ -159,16 +156,42 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void APaintedInTableStillFillsAScreenItsOwnShapeAndOnlyAWidePhoneShowsDarkSides()
+        public void APaintedInTableFillsAPortraitScreenAndShrinksOnlyAsFarAsHerHeadNeeds()
         {
             var spots = Painted();
-            Assert.That(TableLayout.Felt(new Vector2(1920, 1080), true, 0, 1080, spots).width, Is.EqualTo(1920).Within(0.5f));
             foreach (var screen in Portraits)
                 Assert.That(TableLayout.Felt(screen, false, Band, screen.y - Header, spots).width, Is.GreaterThanOrEqualTo(screen.x - 0.5f), $"{screen}");
-            var wide = TableLayout.Felt(new Vector2(2338, 1080), true, 0, 1080, spots);
-            Assert.That(wide.width, Is.LessThan(2338), "shrunk to keep her head");
-            Assert.That(wide.width, Is.GreaterThan(0.8f * 2338), "but not by much");
         }
+
+        [Test]
+        public void InLandscapeAWidePaintedInTableShowsAllOfHerAcrossTheScreenLosingOnlyItsSides()
+        {
+            var spots = Painted();
+            spots.Aspect = 2.25f;
+            spots.DealerCards = new Vector2(0.5f, 0.72f);
+            spots.PlayerCards = new Vector2(0.5f, 0.84f);
+            foreach (var screen in new[] { new Vector2(1920, 1080), new Vector2(2338, 1080), new Vector2(2400, 1080) })
+            {
+                var felt = TableLayout.Felt(screen, true, Bar, screen.y, spots);
+                Assert.That(felt.width, Is.GreaterThanOrEqualTo(screen.x - 0.5f), $"{screen}: full width");
+                Assert.That(felt.center.x, Is.EqualTo(screen.x / 2).Within(0.5f), $"{screen}: centred");
+                Assert.That(At(felt, spots.HeadTop.Value), Is.LessThanOrEqualTo(screen.y + 0.5f), $"{screen}: all her hair");
+                Assert.That(At(felt, CardsBottom(spots)), Is.GreaterThanOrEqualTo(Bar - 0.5f), $"{screen}: your cards above the bar");
+            }
+        }
+
+        [Test]
+        public void InLandscapeANarrowPaintedInTableLosesTheTopOfHerHairOnAWidePhoneRatherThanNarrow()
+        {
+            var spots = Painted();
+            var wide = TableLayout.Felt(new Vector2(2338, 1080), true, Bar, 1080, spots);
+            Assert.That(wide.width, Is.EqualTo(2338).Within(0.5f), "full width");
+            Assert.That(At(wide, CardsBottom(spots)), Is.EqualTo(Bar).Within(0.5f), "your cards just above the bar");
+            Assert.That(At(wide, 0.2f), Is.LessThan(1080), "her face shows");
+        }
+
+        /// <summary>The bottom edge of your cards, as a fraction of the picture down from its top.</summary>
+        static float CardsBottom(TableSpots spots) => spots.PlayerCards.y + spots.PlayerCardHeight / 2;
 
         [Test]
         public void EverythingYouPlayWithFitsInThePortraitColumn()

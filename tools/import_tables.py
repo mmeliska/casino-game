@@ -50,7 +50,9 @@ TABLES = {
 # Tables with the dealer painted in: the box round them, as fractions of the picture (left, top,
 # right, bottom), wide enough for a lifted hand and the shadows on the felt; and their expressions.
 DEALERS = {
-    "table_rosa": ((0.28, 0.0, 0.74, 0.76), ("cards", "teaching", "nod")),
+    # Rosa's wide picture (2.25:1, Mike, 2026-12-01): her hair to her hands, and the teaching
+    # hand reaching out on the viewer's left.
+    "table_rosa": ((0.3, 0.0, 0.67, 0.81), ("cards", "teaching", "nod")),
 }
 
 # How soft the edge of a dealer's box is, in pixels.
@@ -62,17 +64,17 @@ ASPECT = 16 / 9
 RAIL_Y = 0.5
 DEALER_CARDS = (0.5, 0.575)
 PRINT = (0.5, 0.655)
-PLAYER_CARDS = (0.5, 0.775)
-BET = (0.5, 0.9)
+PLAYER_CARDS = (0.5, 0.765)
+BET = (0.5, 0.87)
 BET_RADIUS = 0.048
 DEALER_CARD_HEIGHT = 0.1
 PLAYER_CARD_HEIGHT = 0.12
 COLUMN = (0.3, 0.7)
 CARD_ASPECT = 5 / 7
 
-# Where the game puts its buttons in landscape, over plain felt (BlackjackTable.Corner).
-BUTTONS_LEFT = (0.0, 0.74, 0.31, 1.0)
-BUTTONS_RIGHT = (0.56, 0.83, 1.0, 1.0)
+# The bar of controls along the bottom in landscape (BlackjackTable.LandscapeBar), which the
+# betting circle sits just above (TableLayout.Felt): the near rail under it is hidden.
+BAR = (0.0, BET[1] + BET_RADIUS, 1.0, 1.0)
 
 # Where the shoe and the discard tray stand, outside the portrait column.
 SHOE = (0.8, 0.53)
@@ -83,15 +85,15 @@ TEMPLATE = ROOT / "docs/art/blackjack_felt_template.png"
 
 
 def to_shape(image):
-    """Keep it between 3:2 and 16:9: a taller picture loses its top, a wider one its sides."""
+    """
+    No taller than 3:2 (a taller picture loses its top). A wider one is kept whole: a wide
+    picture (Rosa's, 2.25:1) fills a wide phone without zooming in, and the game crops its
+    sides on narrower screens (TableLayout).
+    """
     w, h = image.size
     if h / w > 2 / 3:
         keep = round(w * 2 / 3)
         return image.crop((0, h - keep, w, h))
-    if h / w < 1 / ASPECT:
-        keep = round(h * ASPECT)
-        left = (w - keep) // 2
-        return image.crop((left, 0, left + keep, h))
     return image
 
 
@@ -207,11 +209,10 @@ def draw_template():
         draw.rectangle([x - 70, y - 40, x + 70, y + 40], outline=(200, 200, 200), width=3)
         label((x, y), name, f=small)
 
-    # Where the buttons go in landscape: plain felt.
-    for x0, y0, x1, y1 in (BUTTONS_LEFT, BUTTONS_RIGHT):
-        a, b = at(x0, y0), at(x1, y1)
-        draw.rectangle([a, b], fill=(60, 98, 78), outline=(150, 200, 170), width=2)
-        label(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), "plain felt:\nbuttons sit here", (200, 235, 215), small)
+    # Where the bar of controls covers the picture in landscape: just the near rail.
+    a, b = at(BAR[0], BAR[1]), at(BAR[2], BAR[3])
+    draw.rectangle([a, b], fill=(40, 52, 58), outline=(150, 200, 170), width=2)
+    label(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), "the controls cover this: the near rail", (200, 235, 215), small)
 
     # The portrait column.
     for x in COLUMN:

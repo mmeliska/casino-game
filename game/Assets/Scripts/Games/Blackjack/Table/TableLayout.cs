@@ -4,11 +4,12 @@ namespace Starflare.Blackjack
 {
     /// <summary>
     /// Where the felt and the dealer go on a screen of any shape, in canvas units from its
-    /// bottom-left corner. Landscape shows the felt's whole width with the controls over its
-    /// bottom corners, as at a real table; portrait shows its centre column bigger, above a band
-    /// of controls. Either way the felt drops (cutting off only the near rail, never the betting
-    /// circle) or shrinks to leave the dealer room above it, and the dealer is cut by the far rail
-    /// and kept clear of the header. Plain arithmetic, so it's tested without a screen.
+    /// bottom-left corner. Landscape shows the felt's whole width down to the screen's bottom,
+    /// under a bar of controls, with the betting circle just above the bar; portrait shows its
+    /// centre column bigger, standing on a band of controls (Mike, 2026-11-30). Either way the
+    /// felt drops (cutting off only the near rail, never the betting circle) or shrinks to leave
+    /// the dealer room above it, and the dealer is cut by the far rail and kept clear of the
+    /// header. Plain arithmetic, so it's tested without a screen.
     /// </summary>
     public static class TableLayout
     {
@@ -23,10 +24,11 @@ namespace Starflare.Blackjack
         /// above their hair, so on a wide phone it shrinks narrower than the screen.
         /// </remarks>
         /// <param name="screen">The safe area's size.</param>
-        /// <param name="band">The height of the controls band along the bottom (portrait), or 0.</param>
+        /// <param name="band">The height of the controls along the bottom: the band the felt stands on in portrait, the bar it lies under in landscape.</param>
         /// <param name="top">How high the dealer can reach: the screen's top, or the header's bottom.</param>
         public static Rect Felt(Vector2 screen, bool landscape, float band, float top, TableSpots spots)
         {
+            if (landscape) return Wide(screen, band, top, spots);
             float column = spots.ColumnRight - spots.ColumnLeft;
             float width = landscape ? screen.x : screen.x / column;
             float height = width / spots.Aspect;
@@ -44,7 +46,8 @@ namespace Starflare.Blackjack
                 width = height * spots.Aspect;
             }
 
-            float y = band;
+            // Portrait stands the felt on the band; landscape fills the screen to its bottom edge.
+            float y = landscape ? 0 : band;
             float rail = y + height * (1 - spots.RailY);
             if (rail > railHigh) y -= rail - railHigh;
             if (spots.HeadTop is float hair)
@@ -52,10 +55,38 @@ namespace Starflare.Blackjack
                 float headAt = y + height * (1 - hair);
                 if (headAt > top) y -= headAt - top;
             }
+            // Never so low that the betting circle goes under the controls.
+            y = Mathf.Max(y, band - height * (1 - betEdge));
 
             float centre = landscape ? 0.5f : (spots.ColumnLeft + spots.ColumnRight) / 2;
             float x = screen.x / 2 - width * centre;
             return new Rect(x, y, width, height);
+        }
+
+        /// <summary>
+        /// Landscape: the picture fills the screen's width and runs down behind the bar of
+        /// controls (Mike, 2026-12-01), never so low that your cards go under the bar. A dealer
+        /// painted in shows whole, hair to hands: a picture wider than the screen (Rosa's, 2.25:1)
+        /// is drawn big enough for that and loses its sides; only on a screen wider than the
+        /// picture allows does the top of her hair go. No chips are drawn on the felt, so the
+        /// betting circle may go under the bar.
+        /// </summary>
+        static Rect Wide(Vector2 screen, float band, float top, TableSpots spots)
+        {
+            float width = screen.x, height = width / spots.Aspect;
+            float cardsBottom = Mathf.Min(1f, spots.PlayerCards.y + spots.PlayerCardHeight / 2);
+            if (spots.HeadTop is float head)
+            {
+                float whole = (top - band) / Mathf.Max(0.01f, cardsBottom - head);
+                if (whole > height)
+                {
+                    height = whole;
+                    width = height * spots.Aspect;
+                }
+            }
+            float lowest = band - height * (1 - cardsBottom);
+            float y = Mathf.Max(lowest, Mathf.Min(top - height, 0));
+            return new Rect((screen.x - width) / 2, y, width, height);
         }
 
         /// <summary>

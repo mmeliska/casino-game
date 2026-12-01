@@ -1,4 +1,18 @@
+## 1 Dec 2026
+
+### Rosa's table, redrawn wide
+
+Rosa's table picture is redrawn at 2.25:1 rather than 16:9 (Mike), with her three other expressions made as edits of it, so a wide phone shows all of her at full width without zooming in; a 16:9 phone loses a little of each side. Her spots are re-measured, and the import now keeps a picture wider than 16:9 whole.
+
+### The table's bar, in three parts
+
+The blackjack bar is one rounded glass panel along the bottom, like the header (Mike). On the left, +$1, +$5, +$25 and Clear buttons (back from before the − and +); in the middle, your bet; on the right, Deal or the actions, centred, each an icon before its name; and over all three, the table's limits in larger type. What just happened now pops up over the felt above the bar and fades, rather than sitting in the bar. The readouts for your hand and the dealer's are gone, since the totals sit beside the cards. Portrait stacks the parts, with bigger buttons, bet and type; the table gives up the height. Every button is one line, its icon before its name, to keep the bar low. The chips drawn on the felt for your stake are gone, since the bar shows the bet. With them gone, landscape shows the table picture at the full width of every phone, running down behind the bar as far as your cards allow; on a wide phone the top of Rosa's hair goes off the screen rather than the sides fading.
+
 ## 30 Nov 2026
+
+### A bar of controls at the table
+
+The blackjack table's controls are one bar along the bottom (Mike), built like the reference in the game's teal glass: what just happened after a coral slash; your bet, your hand and the dealer's as readouts; the bet amount with − and + either side of casino chips in their usual colours; and Deal or Hit, Stand, ×2 Double and Split with icons, Deal and Hit edged in coral. A chip you tap goes on your bet, and − and + then take it off and put it on again. Landscape lays it in a row; portrait stacks it. The table runs down under it, so the betting circle and your cards sit just above the bar, and the template's circle moved up to match; on Rosa's table your chips sit just in front of your cards. The dealer's cards stay on the felt, in front of the dealer.
 
 ### Rosa painted into her table
 

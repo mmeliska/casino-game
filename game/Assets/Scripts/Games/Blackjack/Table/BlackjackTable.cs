@@ -27,16 +27,11 @@ namespace Starflare.Blackjack
     /// </summary>
     public sealed class BlackjackTable : MonoBehaviour, ICoachable
     {
-        /// <summary>The controls band along the bottom in portrait, above the safe area's inset.</summary>
-        const float PortraitBand = 560;
-
         /// <summary>The header's width in landscape, in the top-right corner clear of the dealer.</summary>
         const float LandscapeHeaderWidth = 760;
 
-        const float ButtonHeight = 120;
         const float CardAspect = 5f / 7f;
         static readonly Color RailWood = new Color(0.17f, 0.1f, 0.06f);
-        static readonly Color ChipRed = new Color(0.72f, 0.12f, 0.12f);
 
         /// <summary>Raised at a break point, where story beats and seed reveals may fire.</summary>
         public event Action<BreakPoint> BreakPointReached;
@@ -63,22 +58,20 @@ namespace Starflare.Blackjack
         BlackjackRound _round;
         int _bet;
         int _sittingStartBankroll;
-        string _message = "";
 
         GameObject _root;
-        RectTransform _canvasRect, _safe, _felt, _dealerCut, _play, _band, _leftColumn, _betPanel, _playPanel;
-        Image _roomImage, _dealerImage, _tableDealerImage, _feltImage, _topFade, _leftFade, _rightFade, _messagePanel;
+        RectTransform _canvasRect, _safe, _felt, _dealerCut, _play;
+        Image _roomImage, _dealerImage, _tableDealerImage, _feltImage, _topFade, _leftFade, _rightFade;
 
         /// <summary>The dealer's look now, which picks their pose or, painted in, the table's picture.</summary>
         DealerMood _mood;
         CoverFit _roomFit;
         GameObject _plainFelt;
         GameHeader _gameHeader;
-        TMP_Text _messageText, _betText, _limitsText;
-        GameObject _chipsRow, _dealRow, _actionRow, _insuranceRow;
-        Button _dealButton, _hitButton, _standButton, _doubleButton, _splitButton, _getUpButton;
-        TMP_Text _insureLabel;
-        Button[] _chipButtons;
+        TableBar _bar;
+        Button _getUpButton;
+
+        /// <summary>The chip − and + take off and put on: the last one you tapped.</summary>
         bool _landscape;
         Vector2 _laidOutFor;
         Rect _safeLaidOutFor;
@@ -140,7 +133,7 @@ namespace Starflare.Blackjack
             _sittingStartBankroll = _state.BankrollNow;
             _sitting = new Sitting(_pace);
             _bet = Mathf.Min(_rules.MinBet, _state.BankrollNow);
-            _message = "Place your bet.";
+            _bar.Say(null);
             LayOut();
             Refresh();
         }
@@ -156,6 +149,7 @@ namespace Starflare.Blackjack
         void LateUpdate()
         {
             if (_root == null || !_root.activeSelf) return;
+            _bar.Tick(Time.unscaledDeltaTime);
             if (_canvasRect.rect.size != _laidOutFor || _safe.rect != _safeLaidOutFor) LayOut();
         }
 
@@ -163,12 +157,14 @@ namespace Starflare.Blackjack
         int MaxAffordableBet => Mathf.Min(_rules.MaxBet, _state.BankrollNow);
         bool Broke => _state.BankrollNow < _rules.MinBet;
 
+        /// <summary>A chip tapped: on your bet, and the one − and + use from now.</summary>
         void AddChip(int value)
         {
             _bet = Mathf.Min(_bet + value, MaxAffordableBet);
             Refresh();
         }
 
+        /// <summary>Back to the table's minimum.</summary>
         void ClearBet()
         {
             _bet = Mathf.Min(_rules.MinBet, _state.BankrollNow);
@@ -184,7 +180,7 @@ namespace Starflare.Blackjack
                 _round = new BlackjackRound(_rules, Shoe.Stacked(_practice.Cards), _practice.Bet, _practice.Bet * 4);
                 _practice = null;
                 _practicing = true;
-                _message = "";
+                _bar.Say(null);
                 AfterAction();
                 return;
             }
@@ -199,8 +195,8 @@ namespace Starflare.Blackjack
             }
 
             _round = new BlackjackRound(_rules, _shoe, _bet, _state.BankrollNow);
-            _message = _round.InsuranceTooSmall ? $"Dealer shows an ace. Insurance needs a {Money(2)} bet."
-                : shuffled ? "The dealer shuffles a fresh shoe." : "";
+            _bar.Say(_round.InsuranceTooSmall ? $"Dealer shows an ace. Insurance needs a {Money(2)} bet."
+                : shuffled ? "The dealer shuffles a fresh shoe." : null);
             AfterAction();
         }
 
@@ -215,17 +211,17 @@ namespace Starflare.Blackjack
             if (_round.Phase == RoundPhase.Settled && _practicing)
             {
                 _practicing = false;
-                _message = "Practice hand, so it doesn't count.\n" + DescribeResult(_round);
+                _bar.Say("Practice hand, so it doesn't count.\n" + DescribeResult(_round));
             }
             else if (_round.Phase == RoundPhase.Settled)
             {
                 _state.ApplyRoundResult(_round.Net, _sitting.TakeMinutes());
-                _message = DescribeResult(_round);
+                _bar.Say(DescribeResult(_round));
                 _bet = Mathf.Min(_bet, MaxAffordableBet);
             }
             else if (_round.CanInsure)
             {
-                _message = "Dealer shows an ace. Insurance?";
+                _bar.Say("Dealer shows an ace. Insurance?");
             }
             Refresh();
         }
@@ -285,44 +281,45 @@ namespace Starflare.Blackjack
             if (_look.DealerAtTable != null) _tableDealerImage.sprite = _look.DealerFor(_mood);
             if (_look.Scene != null) _feltImage.sprite = _look.SceneFor(_mood);
 
-            int stake = _practice != null ? _practice.Bet : Betting ? (Broke ? 0 : _bet) : _round.TotalStake;
-            if (stake > 0) MakeStake(stake);
-
             if (Broke && Betting && _practice == null)
-                _message = "You're broke. Get up and find another way back in.";
-            _messageText.text = _message;
-            _messagePanel.gameObject.SetActive(!string.IsNullOrEmpty(_message));
-
-            _betText.text = _practice != null ? $"Practice hand · {Money(_practice.Bet)} on the house"
-                : _practicing ? $"Practice hand · {Money(_round.TotalStake)}, doesn't count"
-                : Betting ? $"Bet {Money(_bet)}" : $"In play {Money(_round.TotalStake)}";
-            _betText.color = _practice != null || _practicing ? Gold : Color.white;
+                _bar.Say("You're broke. Get up and find another way back in.", stays: true);
+            ShowBet();
 
             bool betting = Betting;
             bool insuring = !betting && _round.CanInsure;
-            _chipsRow.SetActive(betting);
-            _dealRow.SetActive(betting);
-            _actionRow.SetActive(!betting && !insuring);
-            _insuranceRow.SetActive(insuring);
-            if (insuring) _insureLabel.text = $"Insurance {Money(_round.InsuranceCost)}";
+            _bar.ShowPlay(betting, insuring, insuring ? $"Insurance {Money(_round.InsuranceCost)}" : null);
+            var controls = _bar.Controls;
             // Every control starts each redraw usable, then the rules and any coach's lock narrow it.
             foreach (var control in _controls.Values) control.interactable = true;
-            _dealButton.interactable = betting && (!Broke || _practice != null);
-            foreach (var chip in _chipButtons) chip.interactable = betting && !Broke && _practice == null && _bet < MaxAffordableBet;
+            controls[BlackjackControls.Deal].interactable = betting && (!Broke || _practice != null);
+            bool chipsOpen = betting && !Broke && _practice == null;
+            foreach (int value in _chipValues)
+                controls[BlackjackControls.Chip(value)].interactable = chipsOpen && _bet < MaxAffordableBet;
+            controls[BlackjackControls.Clear].interactable = chipsOpen && _bet > _rules.MinBet;
             _getUpButton.interactable = betting && _practice == null;
 
-            if (!betting && !insuring)
-            {
-                _hitButton.interactable = _round.CanHit;
-                _standButton.interactable = _round.CanStand;
-                _doubleButton.interactable = _round.CanDouble;
-                _splitButton.interactable = _round.CanSplit;
-            }
+            bool acting = !betting && !insuring;
+            controls[BlackjackControls.Hit].interactable = acting && _round.CanHit;
+            controls[BlackjackControls.Stand].interactable = acting && _round.CanStand;
+            controls[BlackjackControls.Double].interactable = acting && _round.CanDouble;
+            controls[BlackjackControls.Split].interactable = acting && _round.CanSplit;
 
             // While a teacher coaches, only the control they point at works.
             if (_lock != null)
                 foreach (var control in _controls)
                     if (control.Key != _lock) control.Value.interactable = false;
+            _bar.Dim();
+        }
+
+        /// <summary>
+        /// The bar's readouts: your bet (a practice hand's in gold), the total of the hand you're
+        /// playing, and what the dealer shows.
+        /// </summary>
+        /// <summary>Your bet while you bet, the stake in play during a hand; gold for the practice hand.</summary>
+        void ShowBet()
+        {
+            int bet = _practice != null ? _practice.Bet : Betting ? _bet : _round.TotalStake;
+            _bar.ShowBet(Money(bet), _practice != null || _practicing);
         }
 
         static string DescribeResult(BlackjackRound round)
@@ -410,36 +407,6 @@ namespace Starflare.Blackjack
             text.color = bust ? CardRed : active ? Gold : Paper;
         }
 
-        /// <summary>Your stake in the betting circle: a chip, and the amount under it.</summary>
-        void MakeStake(int stake)
-        {
-            float chip = _spots.BetRadius * 1.1f;
-            var disc = MakeImage(_play, "Chip", ChipRed);
-            disc.sprite = Circle;
-            disc.raycastTarget = false;
-            OnFelt(disc.rectTransform, _spots.Bet, new Vector2(chip / _spots.Aspect, chip));
-            var inner = MakeImage(disc.transform, "Inlay", new Color(1, 1, 1, 0.85f));
-            inner.sprite = Circle;
-            inner.raycastTarget = false;
-            Pin(inner.rectTransform, new Vector2(0.22f, 0.22f), new Vector2(0.78f, 0.78f), Vector2.zero, Vector2.zero);
-            var core = MakeImage(disc.transform, "Core", ChipRed);
-            core.sprite = Circle;
-            core.raycastTarget = false;
-            Pin(core.rectTransform, new Vector2(0.3f, 0.3f), new Vector2(0.7f, 0.7f), Vector2.zero, Vector2.zero);
-
-            var pill = MakeImage(_play, "Stake", Panel);
-            pill.sprite = Rounded;
-            pill.type = Image.Type.Sliced;
-            pill.raycastTarget = false;
-            OnFelt(pill.rectTransform, _spots.Bet + new Vector2(0, _spots.BetRadius * 0.95f), new Vector2(0.075f, 0.05f));
-            var text = MakeText(pill.transform, Money(stake), 36, TextAnchor.MiddleCenter, 0);
-            Stretch(text.rectTransform);
-            text.rectTransform.offsetMin = new Vector2(6, 2);
-            text.rectTransform.offsetMax = new Vector2(-6, -2);
-            FitText(text, 40);
-            text.color = Gold;
-        }
-
         /// <summary>
         /// Pins a box to the felt by its centre and size, as fractions of the felt picture (y down
         /// from the top), so it scales and moves with the felt on every screen.
@@ -483,8 +450,6 @@ namespace Starflare.Blackjack
             _safe = (RectTransform)safe.transform;
             Stretch(_safe);
 
-            BuildMessage();
-
             var header = new GameObject("Header Holder", typeof(RectTransform));
             header.transform.SetParent(_safe, false);
             AddVertical(header, 0, new RectOffset());
@@ -492,7 +457,7 @@ namespace Starflare.Blackjack
             _getUpButton = _gameHeader.Leave;
             _controls[BlackjackControls.GetUp] = _getUpButton;
 
-            BuildControls();
+            BuildBar();
             OnTurn(canvas, Rearrange);
         }
 
@@ -606,143 +571,43 @@ namespace Starflare.Blackjack
             text.gameObject.AddComponent<FeltPrint>().Radius = radius;
         }
 
+        /// <summary>The bar along the bottom (<see cref="TableBar"/>), its controls the coach's to point at.</summary>
+        void BuildBar()
+        {
+            UnityEngine.Events.UnityAction Pressing(string id, Action action) => () => Press(id, action);
+            _bar = new TableBar(_canvasRect, _chipValues, Pressing, AddChip, ClearBet, Deal,
+                () => Act(_round.Hit), () => Act(_round.Stand), () => Act(_round.Double), () => Act(_round.Split),
+                () => Act(_round.TakeInsurance), () => Act(_round.DeclineInsurance));
+            foreach (var control in _bar.Controls) _controls[control.Key] = control.Value;
+            _bar.ShowLimits(Limits());
+        }
+
         /// <summary>
-        /// What just happened, in a box over your bet: the bottom-left column in landscape, the top
-        /// of the controls band in portrait. It used to stand on the far rail, over the dealer's
-        /// chest (Mike, 2026-11-30).
+        /// The table's limits, and for a felt with no printing (Rosa's) its rules after them, since
+        /// they aren't on the felt.
         /// </summary>
-        void BuildMessage()
+        string Limits()
         {
-            _messagePanel = MakeImage(_safe, "Message", Panel);
-            _messagePanel.sprite = Rounded;
-            _messagePanel.type = Image.Type.Sliced;
-            _messagePanel.raycastTarget = false;
-            AddVertical(_messagePanel.gameObject, 0, new RectOffset(24, 24, 12, 12));
-            _messageText = MakeText(_messagePanel.transform, "", 38, TextAnchor.MiddleCenter, 0);
-            _messageText.color = Gold;
-
-            var left = new GameObject("Left Column", typeof(RectTransform), typeof(ContentSizeFitter));
-            left.transform.SetParent(_safe, false);
-            _leftColumn = (RectTransform)left.transform;
-            _leftColumn.anchorMin = _leftColumn.anchorMax = _leftColumn.pivot = Vector2.zero;
-            _leftColumn.anchoredPosition = new Vector2(24, 24);
-            _leftColumn.sizeDelta = new Vector2(560, 0);
-            AddVertical(left, 12, new RectOffset()).GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
-            left.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            string limits = $"{Money(_rules.MinBet)} to {Money(_rules.MaxBet)}";
+            if (_look.Printed) return limits;
+            string soft17 = _rules.DealerHitsSoft17 ? "hits" : "stands on";
+            return $"{limits} · {soft17} soft 17 · pays {_rules.BlackjackPayNumerator} to {_rules.BlackjackPayDenominator}";
         }
 
         /// <summary>
-        /// The controls in two panels: your bet and the chips, and the play (Deal, the actions,
-        /// insurance). Landscape puts them in the felt's bottom corners, as in the reference
-        /// (Mike, 2026-11-30); portrait stacks them in a band along the bottom.
-        /// </summary>
-        void BuildControls()
-        {
-            var band = new GameObject("Controls", typeof(RectTransform), typeof(Image));
-            band.transform.SetParent(_safe, false);
-            _band = (RectTransform)band.transform;
-            var bandFill = band.GetComponent<Image>();
-            bandFill.color = new Color(Panel.r, Panel.g, Panel.b, 0.9f);
-            bandFill.raycastTarget = false;
-            var bandColumn = AddVertical(band, 12, new RectOffset(24, 24, 20, 20)).GetComponent<VerticalLayoutGroup>();
-            bandColumn.childAlignment = TextAnchor.LowerCenter;
-
-            _betPanel = Group("Bet", Panel);
-            _betText = MakeText(_betPanel, "", 44, TextAnchor.MiddleCenter, 56);
-            _limitsText = MakeText(_betPanel, "", 28, TextAnchor.MiddleCenter, 0);
-            _limitsText.color = new Color(1, 1, 1, 0.7f);
-            _limitsText.text = $"{Money(_rules.MinBet)} to {Money(_rules.MaxBet)}" + (_look.Printed ? ""
-                : $" · dealer {(_rules.DealerHitsSoft17 ? "hits" : "stands on")} soft 17 · blackjack pays {_rules.BlackjackPayNumerator} to {_rules.BlackjackPayDenominator}");
-
-            var chips = MakeRow(_betPanel, "Chips");
-            _chipsRow = chips.gameObject;
-            _chipButtons = new Button[_chipValues.Length];
-            for (int i = 0; i < _chipValues.Length; i++)
-            {
-                int value = _chipValues[i];
-                _chipButtons[i] = Control(chips, BlackjackControls.Chip(value), "+" + Money(value), () => AddChip(value));
-            }
-            Control(chips, BlackjackControls.Clear, "Clear", ClearBet);
-
-            _playPanel = Group("Play", Color.clear);
-            var deal = MakeRow(_playPanel, "Deal");
-            _dealRow = deal.gameObject;
-            _dealButton = Control(deal, BlackjackControls.Deal, "Deal", Deal);
-            _dealButton.GetComponent<Image>().color = Gold;
-            _dealButton.GetComponentInChildren<TMP_Text>().color = CardBlack;
-
-            var actions = MakeRow(_playPanel, "Actions");
-            _actionRow = actions.gameObject;
-            _hitButton = Control(actions, BlackjackControls.Hit, "Hit", () => Act(_round.Hit));
-            _standButton = Control(actions, BlackjackControls.Stand, "Stand", () => Act(_round.Stand));
-            _doubleButton = Control(actions, BlackjackControls.Double, "Double", () => Act(_round.Double));
-            _splitButton = Control(actions, BlackjackControls.Split, "Split", () => Act(_round.Split));
-
-            var insurance = MakeRow(_playPanel, "Insurance");
-            _insuranceRow = insurance.gameObject;
-            _insureLabel = Control(insurance, BlackjackControls.Insurance, "Insurance", () => Act(_round.TakeInsurance))
-                .GetComponentInChildren<TMP_Text>();
-            Control(insurance, BlackjackControls.NoInsurance, "No insurance", () => Act(_round.DeclineInsurance));
-        }
-
-        /// <summary>A column of controls that sizes to what's showing in it.</summary>
-        RectTransform Group(string name, Color fill)
-        {
-            var panel = MakeImage(_safe, name, fill);
-            panel.sprite = Rounded;
-            panel.type = Image.Type.Sliced;
-            panel.raycastTarget = false;
-            var column = AddVertical(panel.gameObject, 12, new RectOffset(20, 20, 14, 14));
-            column.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
-            // On in landscape, where the panel stands alone in a corner; off in portrait's band, which lays it out.
-            panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            return column;
-        }
-
-        /// <summary>
-        /// Portrait: the header across the top, the felt's centre column above a band of controls.
-        /// Landscape: the felt's whole width, the header in the top-right corner, the bet panel in
-        /// the bottom-left and the play panel in the bottom-right.
+        /// Portrait: the header across the top, the felt's centre column above the bar. Landscape:
+        /// the felt's whole width, the header in the top-right corner, the bar along the bottom
+        /// (Mike, 2026-11-30).
         /// </summary>
         void Rearrange(bool landscape)
         {
             _landscape = landscape;
             var header = (RectTransform)_gameHeader.transform.parent;
             if (landscape)
-            {
                 Pin(header, Vector2.one, Vector2.one, new Vector2(-LandscapeHeaderWidth - 24, -GameHeader.Height - 20), new Vector2(-24, -20));
-                _band.gameObject.SetActive(false);
-                _leftColumn.gameObject.SetActive(true);
-                Arrange(_leftColumn, _messagePanel, _betPanel);
-                _betPanel.GetComponent<Image>().enabled = true;
-                _betPanel.GetComponent<ContentSizeFitter>().enabled = false;
-                Corner(_playPanel, new Vector2(1, 0), 820);
-            }
             else
-            {
                 Pin(header, new Vector2(0, 1), Vector2.one, new Vector2(0, -GameHeader.Height), Vector2.zero);
-                _band.gameObject.SetActive(true);
-                Pin(_band, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, PortraitBand));
-                _leftColumn.gameObject.SetActive(false);
-                Arrange(_band, _messagePanel, _betPanel, _playPanel);
-                foreach (var panel in new[] { _betPanel, _playPanel })
-                {
-                    panel.GetComponent<Image>().enabled = false;
-                    panel.GetComponent<ContentSizeFitter>().enabled = false;
-                }
-            }
             LayOut();
-        }
-
-        /// <summary>Stands a panel in a corner of the safe area, as wide as given and as tall as what's in it.</summary>
-        void Corner(RectTransform panel, Vector2 corner, float width)
-        {
-            panel.SetParent(_safe, false);
-            panel.anchorMin = panel.anchorMax = panel.pivot = corner;
-            panel.anchoredPosition = new Vector2(corner.x == 0 ? 24 : -24, 24);
-            panel.sizeDelta = new Vector2(width, 0);
-            panel.GetComponent<Image>().enabled = false;
-            panel.GetComponent<ContentSizeFitter>().enabled = true;
         }
 
         /// <summary>Sets the felt and the dealer for the screen's shape now (<see cref="TableLayout"/>).</summary>
@@ -755,7 +620,8 @@ namespace Starflare.Blackjack
 
             float bottomInset = _safe.anchorMin.y * screen.y;
             float topInset = (1 - _safe.anchorMax.y) * screen.y;
-            float band = _landscape ? 0 : PortraitBand + bottomInset;
+            _bar.Fit(screen.x, _safe.anchorMin.x * screen.x, (1 - _safe.anchorMax.x) * screen.x, bottomInset);
+            float band = _bar.Taken + bottomInset;
             float top = screen.y - topInset - (_landscape ? 0 : GameHeader.Height);
 
             var felt = TableLayout.Felt(screen, _landscape, band, top, _spots);
@@ -785,20 +651,6 @@ namespace Starflare.Blackjack
         {
             rect.anchoredPosition = at.position;
             rect.sizeDelta = at.size;
-        }
-
-        /// <summary>A button a coach can point at by <paramref name="id"/>.</summary>
-        Button Control(Transform parent, string id, string label, Action onClick)
-        {
-            var button = MakeButton(parent, label, () => Press(id, onClick));
-            button.GetComponent<LayoutElement>().preferredHeight = ButtonHeight;
-            // One line, shrinking to fit: four actions share a corner in landscape ("Double").
-            var text = button.GetComponentInChildren<TMP_Text>();
-            text.rectTransform.offsetMin = new Vector2(12, 0);
-            text.rectTransform.offsetMax = new Vector2(-12, 0);
-            FitText(text, 44);
-            _controls[id] = button;
-            return button;
         }
     }
 }

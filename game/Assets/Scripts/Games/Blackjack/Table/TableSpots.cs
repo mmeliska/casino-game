@@ -24,10 +24,13 @@ namespace Starflare.Blackjack
         public Vector2 Print { get; set; } = new Vector2(0.5f, 0.655f);
 
         /// <summary>The centre of your cards.</summary>
-        public Vector2 PlayerCards { get; set; } = new Vector2(0.5f, 0.775f);
+        public Vector2 PlayerCards { get; set; } = new Vector2(0.5f, 0.765f);
 
-        /// <summary>The betting circle's centre.</summary>
-        public Vector2 Bet { get; set; } = new Vector2(0.5f, 0.9f);
+        /// <summary>
+        /// The betting circle's centre: just below your cards, clear of the bar of controls along
+        /// the bottom of a landscape screen (Mike, 2026-11-30).
+        /// </summary>
+        public Vector2 Bet { get; set; } = new Vector2(0.5f, 0.87f);
 
         /// <summary>The betting circle's radius, as a fraction of the picture's height.</summary>
         public float BetRadius { get; set; } = 0.048f;

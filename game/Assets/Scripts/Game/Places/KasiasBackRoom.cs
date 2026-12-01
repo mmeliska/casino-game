@@ -47,16 +47,21 @@ namespace Starflare.Game
         }
 
         /// <summary>
-        /// Measured on her picture: the far edge is lower than the template's, her cards go between
-        /// her hands, yours below them, and the bet sits in the worn ring. Her hair reaches the
-        /// top, which the screen never cuts (Mike, 2026-11-30).
+        /// Measured on her wide picture (2.25:1, Mike, 2026-12-01), so a wide phone shows all of
+        /// her at full width: the far edge, her cards between her hands, yours below them, the
+        /// worn ring in front (under the bar in landscape). Portrait shows the column round her,
+        /// her teaching hand included. Her hair reaches the top, which portrait never cuts.
         /// </summary>
         static TableSpots RosasSpots() => new TableSpots
         {
-            RailY = 0.585f,
-            DealerCards = new Vector2(0.5f, 0.68f),
-            PlayerCards = new Vector2(0.5f, 0.8f),
+            Aspect = 1882f / 836f,
+            RailY = 0.62f,
+            DealerCards = new Vector2(0.5f, 0.72f),
+            PlayerCards = new Vector2(0.5f, 0.84f),
             Bet = new Vector2(0.5f, 0.92f),
+            BetRadius = 0.045f,
+            ColumnLeft = 0.325f,
+            ColumnRight = 0.675f,
             HeadTop = 0.02f,
         };
 
