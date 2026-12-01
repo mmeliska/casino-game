@@ -14,7 +14,14 @@ A sheet with loose dark hair against the grey (Kasia's) leaves a pale haze betwe
 strands; add --wisp 20 for it. Leave it off for pale grey hair (Dot's), which it thins.
 A sheet whose grey is uneven, with narrow gaps between panels (Raffy's), leaves grey
 between the legs and a sliver of the next pose; add --tolerance 54 --pad 4 for it.
+Grey left in shaded gaps (behind the neck, between the knees: the alt maid of honor's
+sheet) is background a little darker than the rest; add --pocket-match 0.75 for it.
+Pale specks left between curls of dark hair (hers, and the alt Kasia's) are cleared with
+--grey-pockets 400 --pocket-min 10.
 Frame lines drawn round each pose (the alt style's sheets) are found and dropped.
+A sheet whose panels sit on a white page, with white gaps between them (the alt Rosa's
+table sheet), joins every pose that touches a panel's edge into one; add --white-border
+to paint the white page the panels' grey first.
 Needs Pillow, NumPy and SciPy.
 """
 
@@ -66,7 +73,7 @@ def pose_columns(ink, min_width):
     return [r for r in runs if r[1] - r[0] >= min_width]
 
 
-def cut_out(rgb, distance, background, tolerance, pocket_min, halo, wisp):
+def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey_pockets, halo, wisp):
     """RGBA for one pose: the background reached from the border, plus enclosed pockets
     of background (between an arm and the body) that match it closely, cleared; then the
     light halo the generator leaves outside the ink line; then a soft edge against the ink,
@@ -83,8 +90,33 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, halo, wisp):
         if i in border or size < pocket_min:
             continue
         pocket = labels == i
-        if tight[pocket].mean() > 0.9:
+        if tight[pocket].mean() > pocket_match:
             remove |= pocket
+
+    # Gaps between curls of dark hair can be too small and too noisy (a little lighter, a
+    # little bluer) to pass for background: colourless patches at the background's brightness,
+    # up to `grey_pockets` pixels, lying just inside the outline and ringed by dark hair or
+    # ink. Hair, skin and cloth all have colour; a grey eye white or a shadow on a shoe is the
+    # same grey but deep inside the figure, and the shading on a white towel is ringed by
+    # white, so neither is cleared.
+    if grey_pockets:
+        lum0 = rgb.mean(axis=2)
+        chroma0 = rgb.max(axis=2) - rgb.min(axis=2)
+        bg_lum0 = background.mean()
+        grey = (chroma0 < 30) & (np.abs(lum0 - bg_lum0) < 40) & ~remove
+        inside = ndimage.distance_transform_edt(~remove)
+        dark = lum0 < bg_lum0 - 40
+        glabels, gcount = ndimage.label(grey)
+        for i, box in enumerate(ndimage.find_objects(glabels), start=1):
+            rows, cols = box
+            near = (slice(max(rows.start - 3, 0), rows.stop + 3), slice(max(cols.start - 3, 0), cols.stop + 3))
+            pocket = glabels[near] == i
+            size = pocket.sum()
+            if size > grey_pockets or inside[near][pocket].min() > 12:
+                continue
+            ring = ndimage.binary_dilation(pocket, iterations=2) & ~pocket & ~remove[near]
+            if ring.any() and dark[near][ring].mean() >= 0.5:
+                remove[near] |= pocket
 
     # The generator sharpens its ink lines, which leaves a ring a pixel or two wide that is
     # lighter than the background just outside them. It reads as a white border on a dark
@@ -122,6 +154,18 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, halo, wisp):
     return np.dstack([colour, alpha * 255]).astype(np.uint8)
 
 
+def paint_white_border(rgb):
+    """The near-white page reaching the sheet's edge becomes the panels' grey, in place."""
+    white = rgb.min(axis=2) >= 240
+    labels, _ = ndimage.label(white)
+    edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    page = np.isin(labels, edge[edge > 0])
+    # The panels' own grey, from just inside their edges, where the poses rarely reach.
+    rim = ndimage.binary_dilation(page, iterations=8) & ~white
+    if page.any() and rim.any():
+        rgb[page] = np.median(rgb[rim], axis=0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("sheet", type=Path)
@@ -129,12 +173,17 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--tolerance", type=float, default=36, help="colour distance still counted as background")
     parser.add_argument("--pocket-min", type=int, default=400, help="smallest enclosed background pocket to clear, in pixels")
+    parser.add_argument("--pocket-match", type=float, default=0.9, help="share of an enclosed pocket that must be close to the background for it to be cleared; lower it for pockets in shadow")
+    parser.add_argument("--grey-pockets", type=int, default=0, help="clear colourless background-grey patches up to this many pixels, the gaps between curls of dark hair; 0 leaves them")
     parser.add_argument("--halo", type=int, default=3, help="how far in, in pixels, to clear the light ring outside the ink line")
     parser.add_argument("--wisp", type=int, default=0, help="how far, in pixels, to soften loose dark hair; it also thins pale grey hair, so only for sheets that need it")
     parser.add_argument("--pad", type=int, default=16)
+    parser.add_argument("--white-border", action="store_true", help="paint a white page round the panels (and the gaps between them) the panels' grey first")
     args = parser.parse_args()
 
     rgb = np.asarray(Image.open(args.sheet).convert("RGB")).astype(np.float32)
+    if args.white_border:
+        paint_white_border(rgb)
     background = background_colour(rgb)
     distance = np.abs(rgb - background).sum(axis=2)
     ink = distance > args.tolerance
@@ -158,7 +207,7 @@ def main():
     for tag, (left, right) in zip(args.tags, columns):
         x0, x1 = max(left - args.pad, 0), min(right + args.pad, rgb.shape[1])
         crop = rgb[top:bottom, x0:x1]
-        pose = cut_out(crop, distance[top:bottom, x0:x1], background, args.tolerance, args.pocket_min, args.halo, args.wisp)
+        pose = cut_out(crop, distance[top:bottom, x0:x1], background, args.tolerance, args.pocket_min, args.pocket_match, args.grey_pockets, args.halo, args.wisp)
 
         canvas = np.zeros((bottom - top, width, 4), dtype=np.uint8)
         offset = (width - (x1 - x0)) // 2

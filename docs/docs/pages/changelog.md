@@ -1,3 +1,13 @@
+## 30 Nov 2026
+
+### Rosa painted into her table
+
+Rosa is painted into her table's picture (Mike). Laid over the table as a pose she looked too small however she was scaled, so her table is now four pictures, one per expression (watching you bet, reading the cards, explaining while she coaches, the faint nod after you win), made in ChatGPT as edits of the first and brought in so only the box round her changes; the game swaps the whole picture. Her cards sit between her hands. The screen never cuts off her head: on a wide phone turned sideways the table shrinks a little and its sides fade to dark. The prompts are on [Table felts](#tables).
+
+### Blackjack from the seat
+
+The blackjack table is now seen from your seat (Mike). Each table is one picture of the room and the table together, drawn from the seat so the light and perspective agree; the dealer stands in it, cut off at the far rail, which runs straight and level across the picture because the dealer's side of a blackjack table is its straight edge (Rosa at her own table); and the cards are dealt onto fixed spots, so every table's picture is drawn to one template and swaps in without moving a card. Landscape shows the whole table with the bet panel bottom-left and the actions bottom-right; portrait shows its centre column above a band of controls. The pictures are drawn with the printed arc blank, and the game letters each table's real rules along it; Rosa's home game has no printing. A table that changes gets its own variant (the Flare after the notice). Seven tables are prompted on the new [Table felts](#tables) page, with a layout guide to attach in ChatGPT: Rosa's, the Flare, the Prairie Queen's table four, the Railyard, the Cinder Room, the Aurelian and Obsidian. Until a picture is drawn the table shows the place's plate behind a plain felt. Dealers get table poses of their own, waist up and leaning in with their hands on the table's edge, standing on the far rail at the table's scale, in four expressions the table picks from the play (watching you bet, reading the cards, explaining while she coaches, a faint approving look after you win; Rosa's are drawn); until it's drawn they stand in their scene pose, cut off at the rail. The result box moved off the rail, over your bet, so it doesn't cover the dealer. Spots and colours proposed, to tune by eye.
+
 ## 28 Nov 2026
 
 ### Conversations look like panels

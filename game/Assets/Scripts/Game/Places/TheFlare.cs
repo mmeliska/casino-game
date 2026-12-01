@@ -38,6 +38,19 @@ namespace Starflare.Game
         /// <summary>The Flare's table: $5 to $100 (the <see cref="BlackjackRules"/> defaults are the Flare's).</summary>
         static readonly int[] FlareChips = { 5, 25, 100 };
 
+        /// <summary>The Flare's table: teal felt, its rules printed in gold. No dealer's drawn yet, so the rail stands empty.</summary>
+        static BlackjackLook FlareLook() => new BlackjackLook
+        {
+            FeltColour = new Color(0.04f, 0.26f, 0.27f),
+        };
+
+        /// <summary>The table's picture: the floor lit, or its decline after the notice (A1.7), else the lit one.</summary>
+        static Sprite TablePicture(bool declined)
+        {
+            var decline = declined ? Art.Table("table_flare_decline") : null;
+            return decline != null ? decline : Art.Table("table_flare");
+        }
+
         IPlaceHost _host;
         BlackjackTable _table;
         VideoPokerMachine _machine;
@@ -52,7 +65,7 @@ namespace Starflare.Game
         {
             _host = host;
             _table = gameObject.AddComponent<BlackjackTable>();
-            _table.Init(new BlackjackRules(), FlareChips);
+            _table.Init(new BlackjackRules(), FlareChips, FlareLook());
             _table.BreakPointReached += OnTableBreakPoint;
 
             _machine = gameObject.AddComponent<VideoPokerMachine>();
@@ -129,7 +142,7 @@ namespace Starflare.Game
         /// <summary>The floor, lit in act 1 until you've seen the notice; then its decline plate (A1.7).</summary>
         void ShowFloor()
         {
-            string view = _host.Story.Flag(StoryContract.SawNotice) ? FloorDecline : Floor;
+            string view = FloorView();
             var actions = new List<(string, UnityAction)>
             {
                 ("Sit down at blackjack", () => _host.LeavePlaceScreen(SitDown)),
@@ -143,8 +156,14 @@ namespace Starflare.Game
             _host.ShowPlace(view, actions.ToArray());
         }
 
+        string FloorView() => _host.Story.Flag(StoryContract.SawNotice) ? FloorDecline : Floor;
+
+        /// <summary>The table's picture for now, or the floor's plate behind a plain felt until it's drawn.</summary>
         void SitDown()
         {
+            string plate = Art.PlateAt(FloorView(), _host.State.Clock);
+            _table.SetBackdrop(Art.Plate(plate), Art.Focus(plate));
+            _table.SetScene(TablePicture(_host.Story.Flag(StoryContract.SawNotice)));
             _table.SitDown(_host.State, _host.Pace);
             _lastNet = () => _table.SittingNet;
             _lastCheapest = _table.Rules.MinBet;

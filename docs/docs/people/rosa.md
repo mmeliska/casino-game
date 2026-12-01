@@ -30,6 +30,7 @@ Rosa: a short, slim Puerto Rican woman in her late 40s, about 5'1", warm medium-
 | `rosa_one_finger` | one finger raised, a quiet warning look | Warning you off a hand |
 | `rosa_teaching` | one hand turned palm-up, explaining, patient | The five lessons |
 | `rosa_eyes_down` | eyes down, hands at her sides, expressionless | The bad route: the Harborlight dealer who doesn't look up |
+| `table_rosa` | her table with her painted in, calm, watching you; and `table_rosa_cards` (eyes down), `table_rosa_teaching` (one hand palm-up, explaining), `table_rosa_nod` (the faintest approving look). Table pictures, not poses ([Table felts](#tables); Mike, 2026-11-30; they replaced the `rosa_table` sheet, which looked too small over the table) | Her table: while you bet, a hand is played, she coaches you, after you win |
 | `rosa_at_door` | one hand raised to shoulder height as if resting on a door frame, hesitating | Opening night, the door |
 | `rosa_landing` | arms folded, looking off toward the viewer's left, distant | The Prairie Queen landing |
 

@@ -27,7 +27,7 @@ namespace Starflare.Ui
         public static readonly Color ChoiceGlow = new Color(0.25f, 0.62f, 0.62f, 0.55f);
         public static readonly Color Paper = new Color(0.93f, 0.95f, 0.95f);
 
-        static Sprite _rounded, _roundedFrame, _circle, _fade, _phoneGlyph, _eyeGlyph, _closeGlyph, _cashGlyph;
+        static Sprite _rounded, _roundedFrame, _circle, _fade, _sideFade, _phoneGlyph, _eyeGlyph, _closeGlyph, _cashGlyph;
 
         /// <summary>
         /// The one typeface, TextMesh Pro's default (set up by Starflare > Rebuild Project Setup,
@@ -73,6 +73,9 @@ namespace Starflare.Ui
 
         /// <summary>White fading to clear from top to bottom, for a shade behind the top bar.</summary>
         public static Sprite Fade => _fade ??= Draw(64, (x, y) => y / 64);
+
+        /// <summary>White fading to clear from left to right, for a picture's edge fading into the dark beside it.</summary>
+        public static Sprite SideFade => _sideFade ??= Draw(64, (x, y) => 1 - x / 64);
 
         /// <summary>A white phone outline with its speaker slot, for the phone button.</summary>
         public static Sprite PhoneGlyph => _phoneGlyph ??= Draw(128, (x, y) =>

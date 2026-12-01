@@ -21,6 +21,45 @@ namespace Starflare.Game
 
         static readonly int[] RosasChips = { 1, 5, 25 };
 
+        const string Room = "kasia_backroom";
+
+        /// <summary>
+        /// Rosa behind her card table, the back room around her, painted into the table's picture
+        /// with an expression for each moment: watching you bet, reading the cards, explaining
+        /// the practice hand, the faintest nod when you win (Mike, 2026-11-30). Until the picture
+        /// exists, her scene pose stands behind a plain felt. A home game, so her felt has no
+        /// printing; the rules are under your bet instead.
+        /// </summary>
+        static BlackjackLook RosasLook()
+        {
+            var table = Art.Table("table_rosa");
+            return new BlackjackLook
+            {
+                Scene = table,
+                SceneReading = Art.Table("table_rosa_cards"),
+                SceneTeaching = Art.Table("table_rosa_teaching"),
+                ScenePleased = Art.Table("table_rosa_nod"),
+                Dealer = table == null ? Art.Pose("rosa_neutral") : null,
+                FeltColour = new Color(0.12f, 0.29f, 0.19f),
+                Printed = false,
+                Spots = table == null ? TableSpots.Template : RosasSpots(),
+            };
+        }
+
+        /// <summary>
+        /// Measured on her picture: the far edge is lower than the template's, her cards go between
+        /// her hands, yours below them, and the bet sits in the worn ring. Her hair reaches the
+        /// top, which the screen never cuts (Mike, 2026-11-30).
+        /// </summary>
+        static TableSpots RosasSpots() => new TableSpots
+        {
+            RailY = 0.585f,
+            DealerCards = new Vector2(0.5f, 0.68f),
+            PlayerCards = new Vector2(0.5f, 0.8f),
+            Bet = new Vector2(0.5f, 0.92f),
+            HeadTop = 0.02f,
+        };
+
         /// <summary>The back room is an illegal game: a heat point the nights you sit down (Mike, 2026-11-20).</summary>
         const int HeatPerNight = 1;
 
@@ -44,7 +83,7 @@ namespace Starflare.Game
             _host = host;
             _backToBar = backToBar;
             _table = gameObject.AddComponent<BlackjackTable>();
-            _table.Init(RosasRules, RosasChips);
+            _table.Init(RosasRules, RosasChips, RosasLook());
             _table.BreakPointReached += OnBreakPoint;
         }
 
@@ -53,7 +92,7 @@ namespace Starflare.Game
 
         void Show()
         {
-            _host.ShowPlace("kasia_backroom",
+            _host.ShowPlace(Room,
                 ("Sit down at Rosa's table", SitDown),
                 ("Back out to the bar", () => _backToBar()));
         }
@@ -64,6 +103,8 @@ namespace Starflare.Game
         void SitDownNow()
         {
             _host.State.PlayIllegalGame(KasiasTap.PlaceId, HeatPerNight);
+            string plate = Art.PlateAt(Room, _host.State.Clock);
+            _table.SetBackdrop(Art.Plate(plate), Art.Focus(plate));
             if (_host.Story.Flag(StoryContract.SatWithRosa))
             {
                 _table.SitDown(_host.State, _host.Pace);

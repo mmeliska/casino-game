@@ -122,6 +122,20 @@ namespace Starflare.Tests
             Assert.That(Art.ViewOf(plate), Is.EqualTo(view));
 
         [Test]
+        public void AStyleThatRedrewAPlate_FramesItItsOwnWay_AndOnlyThatPlate()
+        {
+            System.Func<string, string, bool> altDrew = (style, tag) => style == "alt";
+            Assert.That(Art.Focus("kasia_front_day", "alt", altDrew), Is.EqualTo(0.45f));
+            Assert.That(Art.Focus("kasia_front_night_winter", "alt", altDrew), Is.EqualTo(0.45f));
+            Assert.That(Art.Focus("kasia_bar_night", "alt", altDrew), Is.EqualTo(0.74f));
+            Assert.That(Art.Focus("kasia_front_day", ArtStyles.Base, altDrew), Is.EqualTo(0.64f));
+        }
+
+        [Test]
+        public void AStyleShowingTheBaseArt_UsesTheBaseFraming() =>
+            Assert.That(Art.Focus("kasia_front_day", "alt", (style, tag) => false), Is.EqualTo(0.64f));
+
+        [Test]
         public void TheBaseStyle_LooksOnlyInTheBaseFolders() =>
             Assert.That(ArtStyles.PathsFor(ArtStyles.Base, "Plates/kasia_bar_night"), Is.EqualTo(new[] { "Plates/kasia_bar_night" }));
 

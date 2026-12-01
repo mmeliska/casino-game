@@ -4,6 +4,7 @@
     "references": [
         "Starflare.Cards",
         "Starflare.Blackjack.Rules",
+        "Starflare.Blackjack",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

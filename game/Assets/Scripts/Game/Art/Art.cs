@@ -40,6 +40,20 @@ namespace Starflare.Game
         };
 
         /// <summary>
+        /// An art style's own framing for a plate it has redrawn with the building somewhere else,
+        /// by style and then by whole plate tag or by view; the base framing for everything else.
+        /// Alt's Kasia's front, redrawn with the bar left of centre, keeps the door and the sign in
+        /// view (Mike, 2026-11-29).
+        /// </summary>
+        static readonly Dictionary<string, Dictionary<string, float>> StyleFocus = new Dictionary<string, Dictionary<string, float>>
+        {
+            ["alt"] = new Dictionary<string, float>
+            {
+                ["kasia_front"] = 0.45f,
+            },
+        };
+
+        /// <summary>
         /// Views drawn on another view's plates, framed differently on a portrait screen: the
         /// motel lot looking across the river at the rocket sign (the arrival).
         /// </summary>
@@ -58,6 +72,7 @@ namespace Starflare.Game
 
         public static Sprite Plate(string tag) => Load("Plates", FileFor(tag));
         public static Sprite Pose(string tag) => Load("Poses", tag);
+
         public static Sprite Insert(string tag) => Load("Inserts", tag);
 
         /// <summary>
@@ -65,6 +80,13 @@ namespace Starflare.Game
         /// Quiet when it's missing: a machine draws its own symbols until the art exists.
         /// </summary>
         public static Sprite Symbol(string tag) => Find($"Symbols/{tag}");
+
+        /// <summary>
+        /// A blackjack table's picture, Resources/Tables/{tag} (<c>table_flare</c>, or a painted-in
+        /// dealer's expression, <c>table_rosa_nod</c>; tools/import_tables.py), or null. Quiet when it's missing: the table draws a plain
+        /// felt until the picture exists.
+        /// </summary>
+        public static Sprite Table(string tag) => Find($"Tables/{tag}");
 
         /// <summary>
         /// A scratcher's card, Resources/Scratchers/{ticket id} (or {ticket id}_wide, the landscape
@@ -102,6 +124,20 @@ namespace Starflare.Game
         public static float Focus(string plateTag)
         {
             if (Looked.TryGetValue(ViewOf(plateTag), out float looked)) return looked;
+            return Focus(plateTag, ArtStyles.Current, StyleHasPlate);
+        }
+
+        /// <summary>
+        /// A plate's own framing in this style: the style's, if it drew this plate itself and
+        /// frames it differently, else the base one; with the style's plates given, for tests.
+        /// </summary>
+        public static float Focus(string plateTag, string style, System.Func<string, string, bool> styleHasPlate)
+        {
+            if (style != null && StyleFocus.TryGetValue(style, out var own) && styleHasPlate(style, plateTag))
+            {
+                if (own.TryGetValue(plateTag, out float whole)) return whole;
+                if (own.TryGetValue(ViewOf(plateTag), out float byView)) return byView;
+            }
             foreach (var view in PlateFocus)
                 if (plateTag.StartsWith(view.Key + "_")) return view.Value;
             return 0.5f;
@@ -169,6 +205,10 @@ namespace Starflare.Game
             ViewOf(tag) == tag ? PlateAt(tag, clock, hasPlate) : tag;
 
         static bool HasPlate(string tag) => Find($"Plates/{FileFor(tag)}") != null;
+
+        /// <summary>Whether a style drew this plate itself, rather than showing the base art.</summary>
+        static bool StyleHasPlate(string style, string tag) =>
+            style != ArtStyles.Base && Resources.Load<Sprite>(ArtStyles.PathsFor(style, $"Plates/{FileFor(tag)}")[0]) != null;
 
         static string FileFor(string plateTag)
         {
