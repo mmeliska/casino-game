@@ -23,6 +23,7 @@ handed to it through `Init` or a constructor.
 | `Core/` | `Starflare.Core` | no | The game state every module shares: `PlayerState`, `GameClock` (and its weather, `Forecast`), `Sitting`, `ClockPace`, `BreakPoint`, the hidden scales |
 | `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `LookAround`, `Reveal`, `ClockRow`, the date, time and weather line), the picture grade (`Grade`, `PictureGrade` and its shader), `Tween`, `ReducedMotion` and `ICoachable` |
 | `Games/Shared/<Kit>/` | `Starflare.<Kit>` | no | Kits used across many games, one assembly each. Today `Cards` (`Card`, `Shoe`); craps will add `Dice` |
+| `Games/Shared/<Kit>/View/` | `Starflare.<Kit>.View` | yes | How a kit is drawn, for every game that uses it. Today `Cards/View`: the deck's art (`CardDeck`), a card flat or lying on a felt (`CardView`, `FeltPerspective`, `CardLighting`) and the layer that deals, turns and sweeps them (`CardLayer`) |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |
 | `Games/<Game>/Table/` | `Starflare.<Game>` | yes | The MonoBehaviour you sit at (`BlackjackTable`, `VideoPokerMachine`) |
 | `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneMap` today, its other apps as they come |
@@ -42,7 +43,7 @@ Every module keeps its tests beside it: `<Module>/Tests/EditMode/` and
 4   Editor
 3   Game                 Playthrough, City, Places, Story, Save, Art, Debug
 2   Games/<Game>/Table   Phone
-1   Games/<Game>/Rules   Ui
+1   Games/<Game>/Rules   Ui   Games/Shared/<Kit>/View
 0   Games/Shared/<Kit>   Core
 ```
 
@@ -54,8 +55,9 @@ game's `Rules` can't use `Ui`, for one: it has no engine):
 | `Core` | nothing |
 | `Games/Shared/<Kit>` | nothing (or another kit, if it truly builds on it) |
 | `Ui` | `Core` |
+| `Games/Shared/<Kit>/View` | its kit, uGUI (never `Ui`, `Core` or a game: a table hands it what it draws) |
 | `<Game>.Rules` | the kits it plays with |
-| `<Game>` (table) | `Core`, `Ui`, its own `Rules`, its kits, uGUI, TextMeshPro |
+| `<Game>` (table) | `Core`, `Ui`, its own `Rules`, its kits and their views, uGUI, TextMeshPro |
 | `Phone` | `Core`, `Ui`, uGUI, TextMeshPro, Input System |
 | `Game` | all of the above, plus Ink |
 | `Editor` | `Game` and what it needs to build the scene |
@@ -298,6 +300,12 @@ Copy an existing test `.asmdef` rather than writing one from scratch.
 - **`Resources`** until Addressables (see Unity mechanics).
 
 ## Decision log
+
+Mike, 2026-12-01: **a kit's drawing is its own assembly**, `Games/Shared/<Kit>/View`, beside the
+no-engine kit. Cards are drawn the same way by every card game (and flat in menus), so the deck's
+art and the card on a felt sit below the games; the kit itself stays free of the engine. Its art
+comes in from the venue (`Art.Deck`) like a table's picture.
+
 
 All Mike, 2026-11-06:
 

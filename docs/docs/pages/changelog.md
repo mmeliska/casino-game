@@ -1,5 +1,21 @@
 ## 1 Dec 2026
 
+### Cards on the felt
+
+The blackjack cards are real cards now, lying on the table (Mike). One deck everywhere: ivory stock with light wear, crimson and near-black suits, large corner indices, traditional pips, woodcut courts, a burgundy and ivory back. On the felt each card is drawn in the picture's perspective, the dealer's a little smaller and flatter than yours, lit by the room (warm and dim under Rosa's lamp) with tight contact shadows. They slide out of the shoe one after another and settle a little off true, the hole card rolls over where it lies before the dealer draws, a hand slides along as it grows, split hands spread apart when crowded, and the last round is swept into the discard tray. A phone set to reduce motion skips the movement. See [Table felts](#tables).
+
+### Totals back on the felt
+
+The dealer's total is back beside their cards on the felt, as well as in their window (Mike). At Rosa's table both totals sit in a column just past her hand, so neither covers it. The bar has a thin rule under the limits line, above the chips, bet and actions.
+
+### Insurance where the chips were
+
+When the dealer shows an ace, the insurance choice takes the chip buttons' place on the left of the bar, since the chips do nothing during a hand (Mike). Hit, Stand, Double and Split stay on the right, faded until you've answered, rather than giving way to the insurance buttons. At a $1 bet, which can't be insured in whole dollars, the Insurance button still shows, faded and reading "Insurance needs $2 bet", instead of only a popup that fades.
+
+### The hands in windows
+
+The dealer's cards also show in a glass window in the top-left corner, flat and easy to read, with the dealer's total, as in the reference, and yours in a second window right below it (Mike). After a split, your window has a row per hand, the one you're playing edged in gold. It follows the felt: a card appears as it lands, the hole card turns as it turns there, and the total counts only what's face up. The dealer's total no longer sits on the felt over the dealer's hands.
+
 ### Rosa's table, redrawn wide
 
 Rosa's table picture is redrawn at 2.25:1 rather than 16:9 (Mike), with her three other expressions made as edits of it, so a wide phone shows all of her at full width without zooming in; a 16:9 phone loses a little of each side. Her spots are re-measured, and the import now keeps a picture wider than 16:9 whole.

@@ -1,3 +1,4 @@
+using Starflare.Cards.View;
 using UnityEngine;
 
 namespace Starflare.Blackjack
@@ -35,10 +36,22 @@ namespace Starflare.Blackjack
         /// <summary>The betting circle's radius, as a fraction of the picture's height.</summary>
         public float BetRadius { get; set; } = 0.048f;
 
-        /// <summary>A card's height, as a fraction of the picture's height: the dealer's, further off, a little smaller.</summary>
+        /// <summary>
+        /// A card's height facing you, as a fraction of the picture's height: the dealer's, further
+        /// off, a little smaller. The two set how fast the felt recedes; lying on it, a card is
+        /// also squashed (<see cref="Tilt"/>).
+        /// </summary>
         public float DealerCardHeight { get; set; } = 0.1f;
 
         public float PlayerCardHeight { get; set; } = 0.12f;
+
+        /// <summary>
+        /// The least distance from the picture's left edge, as a fraction of its width, at which a
+        /// hand's total sits beside its cards; null to sit just right of them. Keeps the totals
+        /// clear of a dealer's hand painted on the felt (Rosa's, Mike, 2026-12-01). Not after a split,
+        /// when each hand's total sits by its own cards.
+        /// </summary>
+        public float? TotalsFrom { get; set; }
 
         /// <summary>After a split, each hand's centre sits this far either side of <see cref="PlayerCards"/>, as a fraction of the width.</summary>
         public float SplitOffset { get; set; } = 0.085f;
@@ -82,6 +95,38 @@ namespace Starflare.Blackjack
         /// dark on a wide phone (Mike, 2026-11-30).
         /// </summary>
         public float? HeadTop { get; set; }
+
+        /// <summary>Where the dealer's shoe stands, which cards slide out of: just in front of the far rail, outside the portrait column.</summary>
+        public Vector2 Shoe { get; set; } = new Vector2(0.8f, 0.53f);
+
+        /// <summary>How a card lies as it leaves the shoe, in degrees clockwise.</summary>
+        public float ShoeTurn { get; set; } = -24;
+
+        /// <summary>Where the discard tray stands, which the last round's cards are swept into.</summary>
+        public Vector2 Tray { get; set; } = new Vector2(0.2f, 0.53f);
+
+        /// <summary>
+        /// How flat a ring on the felt looks at the betting circle: its height over its width,
+        /// measured on the picture. With the two rows' card heights it fixes the felt's
+        /// perspective (<see cref="FeltPerspective.Fit"/>), so the cards lie in it.
+        /// </summary>
+        public float FeltSquash { get; set; } = 0.5f;
+
+        /// <summary>How much of the felt's narrowing a card's far edge takes, 0 (none) to 1 (all of it).</summary>
+        public float Keystone { get; set; } = 1;
+
+        /// <summary>
+        /// How much of the felt's squash a card takes, 0 (it faces you) to 1 (as flat as the
+        /// painted felt, too flat to read on a phone). Between, it lies on the felt and reads.
+        /// </summary>
+        public float Tilt { get; set; } = 0.6f;
+
+        /// <summary>The flattest a card is ever drawn, its height over its height facing you, so its corner stays readable.</summary>
+        public float MinCardSquash { get; set; } = 0.6f;
+
+        /// <summary>The felt's perspective for these spots, which every card dealt on it is drawn in.</summary>
+        public FeltPerspective Perspective() => FeltPerspective.Fit(Aspect, DealerCards.y, DealerCardHeight,
+            PlayerCards.y, PlayerCardHeight, Bet.y, FeltSquash, Keystone, Tilt, MinCardSquash, DealerCards.x);
 
         /// <summary>The one template every felt is drawn to.</summary>
         public static TableSpots Template => new TableSpots();

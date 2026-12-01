@@ -1,6 +1,7 @@
 using System;
 using Starflare.Blackjack;
 using Starflare.Cards;
+using Starflare.Cards.View;
 using Starflare.State;
 using UnityEngine;
 
@@ -43,14 +44,37 @@ namespace Starflare.Game
                 FeltColour = new Color(0.12f, 0.29f, 0.19f),
                 Printed = false,
                 Spots = table == null ? TableSpots.Template : RosasSpots(),
+                Deck = Art.Deck(),
+                CardLight = table == null ? CardLighting.Neutral : RosasLamp(),
             };
         }
+
+        /// <summary>
+        /// The one lamp over her table: warm, brightest on the felt between her hands and falling
+        /// off towards the edges, the cards' shadows falling a little towards you (Mike, 2026-12-01).
+        /// </summary>
+        static CardLighting RosasLamp() => new CardLighting
+        {
+            Tint = new Color(1f, 0.86f, 0.68f),
+            Brightness = 0.84f,
+            Pool = new Vector2(0.5f, 0.68f),
+            PoolRadius = 1.1f,
+            Falloff = 0.4f,
+            ShadowOffset = new Vector2(0.01f, 0.06f),
+            ShadowSoftness = 0.07f,
+            ShadowOpacity = 0.6f,
+            ContactOpacity = 0.55f,
+        };
 
         /// <summary>
         /// Measured on her wide picture (2.25:1, Mike, 2026-12-01), so a wide phone shows all of
         /// her at full width: the far edge, her cards between her hands, yours below them, the
         /// worn ring in front (under the bar in landscape). Portrait shows the column round her,
         /// her teaching hand included. Her hair reaches the top, which portrait never cuts.
+        /// The cards are bigger than a real card at that distance, to read on a phone; they lie
+        /// in the felt's perspective, read off the worn ring (a third as tall as it's wide), with
+        /// a little over half its squash. Her shoe's mouth and her glass tray, on the far rail,
+        /// are where cards come from and go (Mike, 2026-12-01).
         /// </summary>
         static TableSpots RosasSpots() => new TableSpots
         {
@@ -60,6 +84,15 @@ namespace Starflare.Game
             PlayerCards = new Vector2(0.5f, 0.84f),
             Bet = new Vector2(0.5f, 0.92f),
             BetRadius = 0.045f,
+            // Both totals in a column just past her left hand, on your right (Mike, 2026-12-01).
+            TotalsFrom = 0.645f,
+            DealerCardHeight = 0.13f,
+            PlayerCardHeight = 0.155f,
+            FeltSquash = 0.34f,
+            Tilt = 0.55f,
+            Shoe = new Vector2(0.77f, 0.69f),
+            ShoeTurn = -20,
+            Tray = new Vector2(0.19f, 0.62f),
             ColumnLeft = 0.325f,
             ColumnRight = 0.675f,
             HeadTop = 0.02f,

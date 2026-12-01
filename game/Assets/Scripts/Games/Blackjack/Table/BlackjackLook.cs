@@ -1,3 +1,4 @@
+using Starflare.Cards.View;
 using UnityEngine;
 
 namespace Starflare.Blackjack
@@ -80,7 +81,11 @@ namespace Starflare.Blackjack
         /// </summary>
         public bool Printed { get; set; } = true;
 
-        public Color CardBack { get; set; } = new Color(0.16f, 0.2f, 0.55f);
+        /// <summary>The deck's artwork (tools/make_deck.py), from the venue; with none the cards are blank.</summary>
+        public Texture Deck { get; set; }
+
+        /// <summary>The room's light on the cards and the shadows they cast on this felt.</summary>
+        public CardLighting CardLight { get; set; } = CardLighting.Neutral;
 
         public TableSpots Spots { get; set; } = TableSpots.Template;
 

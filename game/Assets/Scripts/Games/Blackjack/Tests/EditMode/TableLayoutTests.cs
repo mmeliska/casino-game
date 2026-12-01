@@ -7,12 +7,13 @@ namespace Starflare.Tests
     /// <summary>
     /// The felt and the dealer on screens of every shape: a 9:16 and a tall 19.5:9 phone, an
     /// iPad, each turned both ways. The canvas is 1080 wide in portrait and 1920 in landscape.
-    /// Portrait's felt stands on a band of controls; landscape's lies under a bar.
+    /// Portrait's felt sits at the top over a band of controls and the hands' windows; landscape's lies under a bar.
     /// </summary>
     public sealed class TableLayoutTests
     {
         const float Header = 128;
-        const float Band = 382;
+        /// <summary>Portrait's stacked bar (412 with its margin) and the hands' windows over it.</summary>
+        const float Band = 540;
         const float Bar = 138;
         static readonly TableSpots Spots = TableSpots.Template;
 
@@ -28,10 +29,23 @@ namespace Starflare.Tests
         [Test]
         public void PortraitShowsTheFeltsCentreColumnAcrossTheScreen()
         {
-            var felt = Portrait(new Vector2(1080, 1920));
+            var felt = Portrait(new Vector2(1080, 2340));
             Assert.That(felt.width * (Spots.ColumnRight - Spots.ColumnLeft), Is.EqualTo(1080).Within(0.5f));
             Assert.That(felt.x + felt.width * Spots.ColumnLeft, Is.EqualTo(0).Within(0.5f));
-            Assert.That(felt.y, Is.EqualTo(Band), "the felt stands on the controls band");
+            Assert.That(felt.yMax, Is.EqualTo(2340 - Header).Within(0.5f), "the felt's top just under the header");
+            Assert.That(At(felt, CardsBottom(Spots)), Is.GreaterThanOrEqualTo(Band - 0.5f), "your cards above the windows");
+        }
+
+        [Test]
+        public void InPortraitAThreeByTwoPictureStandsUnderTheHeaderWhenThereIsRoom()
+        {
+            float pictureTop = TableLayout.PictureTop(new Vector2(1536, 1024), Spots);
+            var screen = new Vector2(1080, 2340);
+            var felt = TableLayout.Felt(screen, false, Band, screen.y - Header, Spots, pictureTop);
+            Assert.That(felt.y + felt.height * pictureTop, Is.EqualTo(screen.y - Header).Within(0.5f), "its top at the header");
+            foreach (var s in Portraits)
+                Assert.That(At(TableLayout.Felt(s, false, Band, s.y - Header, Spots, pictureTop), CardsBottom(Spots)),
+                    Is.GreaterThanOrEqualTo(Band - 0.5f), $"{s}: your cards above the windows");
         }
 
         [Test]
@@ -46,14 +60,14 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void TheFeltNeverLeavesAGapAtTheSidesOrHidesTheBettingCircle()
+        public void TheFeltNeverLeavesAGapAtTheSidesOrHidesYourCards()
         {
             foreach (var screen in Portraits)
             {
                 var felt = Portrait(screen);
                 Assert.That(felt.x, Is.LessThanOrEqualTo(0.5f), $"{screen}: left edge");
                 Assert.That(felt.xMax, Is.GreaterThanOrEqualTo(screen.x - 0.5f), $"{screen}: right edge");
-                Assert.That(At(felt, Spots.Bet.y + Spots.BetRadius), Is.GreaterThanOrEqualTo(Band - 0.5f), $"{screen}: circle above the band");
+                Assert.That(At(felt, CardsBottom(Spots)), Is.GreaterThanOrEqualTo(Band - 0.5f), $"{screen}: cards above the band");
             }
             foreach (var screen in Landscapes)
             {
@@ -141,7 +155,7 @@ namespace Starflare.Tests
         };
 
         [Test]
-        public void InPortraitADealerPaintedInNeverHasTheirHeadCutAndTheBetStaysInView()
+        public void InPortraitADealerPaintedInNeverHasTheirHeadCutAndYourCardsStayInView()
         {
             var spots = Painted();
             foreach (var screen in Portraits)
@@ -150,7 +164,7 @@ namespace Starflare.Tests
             void Check(Vector2 screen, Rect felt, float band, float top)
             {
                 Assert.That(At(felt, spots.HeadTop.Value), Is.LessThanOrEqualTo(top + 0.5f), $"{screen}: hair");
-                Assert.That(At(felt, spots.Bet.y + spots.BetRadius), Is.GreaterThanOrEqualTo(band - 0.5f), $"{screen}: bet");
+                Assert.That(At(felt, CardsBottom(spots)), Is.GreaterThanOrEqualTo(band - 0.5f), $"{screen}: cards");
                 Assert.That(felt.center.x, Is.EqualTo(screen.x / 2).Within(0.5f), $"{screen}: centred");
             }
         }
@@ -191,7 +205,7 @@ namespace Starflare.Tests
         }
 
         /// <summary>The bottom edge of your cards, as a fraction of the picture down from its top.</summary>
-        static float CardsBottom(TableSpots spots) => spots.PlayerCards.y + spots.PlayerCardHeight / 2;
+        static float CardsBottom(TableSpots spots) => TableLayout.CardsBottom(spots);
 
         [Test]
         public void EverythingYouPlayWithFitsInThePortraitColumn()

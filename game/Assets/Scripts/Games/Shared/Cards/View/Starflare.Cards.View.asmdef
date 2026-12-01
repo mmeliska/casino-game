@@ -1,0 +1,17 @@
+{
+    "name": "Starflare.Cards.View",
+    "rootNamespace": "Starflare.Cards.View",
+    "references": [
+        "Starflare.Cards",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

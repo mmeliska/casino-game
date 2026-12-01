@@ -4,6 +4,7 @@
     "references": [
         "Starflare.Core",
         "Starflare.Cards",
+        "Starflare.Cards.View",
         "Starflare.Ui",
         "Starflare.Phone",
         "Starflare.Blackjack.Rules",

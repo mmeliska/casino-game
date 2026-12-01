@@ -42,6 +42,7 @@ namespace Starflare.Game
         static BlackjackLook FlareLook() => new BlackjackLook
         {
             FeltColour = new Color(0.04f, 0.26f, 0.27f),
+            Deck = Art.Deck(),
         };
 
         /// <summary>The table's picture: the floor lit, or its decline after the notice (A1.7), else the lit one.</summary>

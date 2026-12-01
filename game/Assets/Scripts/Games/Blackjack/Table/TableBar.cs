@@ -12,10 +12,13 @@ namespace Starflare.Blackjack
     /// <summary>
     /// The blackjack table's controls: one rounded glass bar along the bottom with a teal edge,
     /// like the header (Mike, 2026-12-01). On the left, a button for each of the table's chips
-    /// (+$1, +$5, +$25) and Clear; in the middle, your bet after a chip-stack icon; on the
-    /// right, Deal, the actions (Hit, Stand, Double, Split, each an icon before its name) or the
-    /// insurance choice, the main one edged in coral; and over all three, the table's limits.
-    /// What just happened (a win, a shuffle) pops up over the felt above the bar and fades. A
+    /// (+$1, +$5, +$25) and Clear, or while the dealer offers it the insurance choice in their
+    /// place, since the chips do nothing during a hand (Mike, 2026-12-01); in the middle, your
+    /// bet after a chip-stack icon; on the right, Deal or the actions (Hit, Stand, Double, Split,
+    /// each an icon before its name), faded until you've answered the insurance, the main one
+    /// edged in coral; and over all three, the table's limits.
+    /// What just happened (a win, a shuffle) pops up big in the middle of the table, a win in
+    /// green and a loss in red, and fades (Mike, 2026-12-01). A
     /// screen too narrow for the row stacks the parts: the limits, the bet, the chips, the play. Your hand's
     /// total and the dealer's are on the felt beside the cards. Only the look: the table says
     /// what each control does and what it shows.
@@ -25,34 +28,57 @@ namespace Starflare.Blackjack
         /// <summary>The narrowest screen (canvas units) that lays the bar's three parts in a row.</summary>
         const float RowWidth = 1600;
 
+        /// <summary>An insurance button's width: a little bigger than a chip's, centred where the chips were (Mike, 2026-12-01).</summary>
+        const float InsuranceWidth = 330;
+
         /// <summary>The gap between the bar and the screen's edges.</summary>
         const float Margin = 16;
 
         /// <summary>How long a popup stays, then how long it takes to fade, in seconds.</summary>
-        const float PopupSeconds = 2.6f, PopupFade = 0.4f;
+        const float PopupSeconds = 3.2f, PopupFade = 0.4f;
+
+        /// <summary>
+        /// The popup's type: big and bold, so the result reads at a glance (Mike, 2026-12-01).
+        /// It shrinks only to fit the screen's width.
+        /// </summary>
+        const float PopupText = 56, PopupLeast = 30;
+
+        /// <summary>A result's text: green when you came out ahead, red when the dealer did (Mike, 2026-12-01).</summary>
+        static readonly Color WinText = new Color(0.45f, 0.88f, 0.5f), LossText = new Color(0.96f, 0.36f, 0.36f);
+
+        /// <summary>How big the popup starts as it pops in, and how long it takes to settle, in seconds.</summary>
+        const float PopupStart = 1.18f, PopupSettle = 0.18f;
 
         /// <summary>Every button is one line tall, its icon before its name, to keep the bar low (Mike, 2026-12-01).</summary>
         const float ButtonHeight = 64, LimitsHeight = 34;
+
+        /// <summary>The rule under the limits: as thin as the rules between the three parts.</summary>
+        const float RuleThickness = 2;
 
         /// <summary>
         /// Portrait's bigger buttons, bet and type, for a thumb: the table gives up the height
         /// (Mike, 2026-12-01).
         /// </summary>
         const float TallButtonHeight = 104, TallBetHeight = 84, TallLimitsHeight = 42;
+
+        /// <summary>Stacked, the space between the bet's buttons and the play's, so a thumb doesn't hit the wrong row (Mike, 2026-12-01).</summary>
+        const float StackGap = 20;
         static readonly Color Coral = new Color(0.95f, 0.38f, 0.38f);
         static readonly Color CoralFill = new Color(0.2f, 0.06f, 0.07f, 0.95f);
         static readonly Color Label = new Color(Paper.r, Paper.g, Paper.b, 0.75f);
         static readonly Color Divider = new Color(Edge.r, Edge.g, Edge.b, 0.35f);
 
         readonly Dictionary<string, Button> _controls = new Dictionary<string, Button>();
-        readonly RectTransform _bar, _row, _left, _middle, _play, _popup;
+        readonly RectTransform _bar, _row, _left, _middle, _play, _popup, _underLimits, _stackGap;
         readonly VerticalLayoutGroup _stack;
         readonly CanvasGroup _popupFade;
         readonly TMP_Text _betTitle, _bet, _limits, _insureLabel, _popupText;
-        readonly GameObject _dealRow, _actionRow, _insuranceRow;
+        readonly GameObject _dealRow, _actionRow;
+        readonly List<GameObject> _betControls = new List<GameObject>();
+        readonly List<GameObject> _insuranceControls = new List<GameObject>();
         readonly List<LayoutElement> _playButtons = new List<LayoutElement>(), _betButtons = new List<LayoutElement>(), _icons = new List<LayoutElement>();
         readonly List<TMP_Text> _labels = new List<TMP_Text>();
-        float _height, _popupLeft;
+        float _height, _popupLeft, _popupAge, _screenWidth;
         bool _popupStays;
 
         public IReadOnlyDictionary<string, Button> Controls => _controls;
@@ -75,12 +101,25 @@ namespace Starflare.Blackjack
             // The row (on a wide screen): the chips, a rule, the bet, a rule, the play.
             _row = Row(_bar, "Row", 24, TextAnchor.MiddleCenter);
 
-            // Left: a button for each chip, and Clear.
-            _left = Row(_row, "Chips", 10, TextAnchor.MiddleLeft);
+            // Left: a button for each chip, and Clear; or, while it's offered, the insurance choice.
+            // Centred in their part of the row, as the play is in its own (Mike, 2026-12-01).
+            _left = Row(_row, "Chips", 10, TextAnchor.MiddleCenter);
             Height(_left, ButtonHeight);
             foreach (int value in chips)
-                Add(BlackjackControls.Chip(value), BetButton(_left, $"Chip {value}", "+$" + ChipFace(value), press(BlackjackControls.Chip(value), () => chip(value))));
-            Add(BlackjackControls.Clear, BetButton(_left, "Clear", "Clear", press(BlackjackControls.Clear, clear)));
+                _betControls.Add(Add(BlackjackControls.Chip(value), BetButton(_left, $"Chip {value}", "+$" + ChipFace(value), press(BlackjackControls.Chip(value), () => chip(value)))));
+            _betControls.Add(Add(BlackjackControls.Clear, BetButton(_left, "Clear", "Clear", press(BlackjackControls.Clear, clear))));
+            var insureButton = BetButton(_left, "Insurance", "Insurance", press(BlackjackControls.Insurance, insure), InsuranceWidth);
+            _insuranceControls.Add(Add(BlackjackControls.Insurance, insureButton));
+            _insureLabel = insureButton.GetComponentInChildren<TMP_Text>();
+            // Its label may be the longer "Insurance needs $2 bet", so it shrinks to fit.
+            _insureLabel.enableAutoSizing = true;
+            _insureLabel.fontSizeMin = 16;
+            _insureLabel.fontSizeMax = 28;
+            _insureLabel.rectTransform.offsetMin = new Vector2(20, 0);
+            _insureLabel.rectTransform.offsetMax = new Vector2(-20, 0);
+            _insuranceControls.Add(Add(BlackjackControls.NoInsurance, BetButton(_left, "No insurance", "No insurance", press(BlackjackControls.NoInsurance, noInsurance), InsuranceWidth)));
+            // The insurance buttons keep their size: wider than a chip's, never squeezed by the row.
+            foreach (var control in _insuranceControls) control.GetComponent<LayoutElement>().minWidth = InsuranceWidth;
             Rule(_row);
 
             // Middle: your bet.
@@ -98,7 +137,7 @@ namespace Starflare.Blackjack
             NoWrap(_bet);
             Rule(_row);
 
-            // Right: Deal, the actions, or the insurance choice, centred.
+            // Right: Deal or the actions, centred.
             _play = Column(_row, "Play", 0);
             var dealRow = Row(_play, "Deal", 12, TextAnchor.MiddleCenter);
             _dealRow = dealRow.gameObject;
@@ -109,12 +148,6 @@ namespace Starflare.Blackjack
             Add(BlackjackControls.Stand, PlayButton(actions, "Stand", "Stand", Glyphs.Hand, 165, press(BlackjackControls.Stand, stand)));
             Add(BlackjackControls.Double, PlayButton(actions, "Double", "Double", Glyphs.ChipStack, 165, press(BlackjackControls.Double, doubleDown)));
             Add(BlackjackControls.Split, PlayButton(actions, "Split", "Split", Glyphs.Cards, 165, press(BlackjackControls.Split, split)));
-            var insurance = Row(_play, "Insurance", 12, TextAnchor.MiddleCenter);
-            _insuranceRow = insurance.gameObject;
-            var insureButton = PlayButton(insurance, "Insurance", "Insurance", null, 250, press(BlackjackControls.Insurance, insure));
-            Add(BlackjackControls.Insurance, insureButton);
-            _insureLabel = insureButton.GetComponentInChildren<TMP_Text>();
-            Add(BlackjackControls.NoInsurance, PlayButton(insurance, "No insurance", "No insurance", null, 250, press(BlackjackControls.NoInsurance, noInsurance)));
             Primary(BlackjackControls.Deal);
             Primary(BlackjackControls.Hit);
 
@@ -124,25 +157,32 @@ namespace Starflare.Blackjack
             NoWrap(_limits);
             Height(_limits.rectTransform, LimitsHeight);
 
-            // What just happened, over the felt just above the bar, after a coral slash.
-            var popup = MakePanel(parent, "Popup", new Color(UiKit.Panel.r, UiKit.Panel.g, UiKit.Panel.b, 0.95f));
+            // A rule across the bar between the limits and the controls under them (Mike, 2026-12-01).
+            var under = MakeImage(_bar, "Under Limits", Divider);
+            under.raycastTarget = false;
+            _underLimits = under.rectTransform;
+            var underLayout = under.gameObject.AddComponent<LayoutElement>();
+            underLayout.preferredHeight = underLayout.minHeight = RuleThickness;
+            underLayout.flexibleWidth = 1;
+
+            _stackGap = (RectTransform)new GameObject("Stack Gap", typeof(RectTransform)).transform;
+            _stackGap.SetParent(_bar, false);
+            Height(_stackGap, StackGap);
+
+            // What just happened, in the middle of the table, edged like the bar.
+            var popup = MakePanel(parent, "Popup", new Color(UiKit.Panel.r, UiKit.Panel.g, UiKit.Panel.b, 0.97f));
             popup.raycastTarget = false;
             _popup = popup.rectTransform;
             _popup.Find("Edge").gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var line = popup.gameObject.AddComponent<HorizontalLayoutGroup>();
-            line.padding = new RectOffset(28, 32, 14, 14);
-            line.spacing = 14;
+            line.padding = new RectOffset(44, 44, 20, 20);
             line.childAlignment = TextAnchor.MiddleCenter;
             line.childControlWidth = line.childControlHeight = true;
             line.childForceExpandWidth = line.childForceExpandHeight = false;
             var fit = popup.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var slash = MakeImage(_popup, "Slash", Coral);
-            slash.sprite = Glyphs.Slash;
-            slash.raycastTarget = false;
-            Fixed(slash.rectTransform, 24, 40);
-            _popupText = MakeText(_popup, "", 40, TextAnchor.MiddleLeft, 0);
-            _popupText.fontStyle = FontStyles.Italic;
+            _popupText = MakeText(_popup, "", (int)PopupText, TextAnchor.MiddleCenter, 0);
+            _popupText.fontStyle = FontStyles.Bold;
             _popupText.color = Paper;
             NoWrap(_popupText);
             _popupFade = popup.gameObject.AddComponent<CanvasGroup>();
@@ -156,11 +196,13 @@ namespace Starflare.Blackjack
         /// </summary>
         public void Fit(float width, float left, float right, float bottom)
         {
+            _screenWidth = width - left - right;
             bool row = width >= RowWidth;
             if (row)
             {
                 Place(_limits.transform, _bar, 1);
-                _row.SetSiblingIndex(2);
+                Place(_underLimits, _bar, 2);
+                _row.SetSiblingIndex(3);
                 Place(_left, _row, 0);
                 Place(_middle, _row, 2);
                 Place(_play, _row, 4);
@@ -168,33 +210,38 @@ namespace Starflare.Blackjack
                 Width(_left, 1, 1);
                 Width(_middle, 360, 0);
                 Width(_play, 1, 1);
-                _height = 8 + LimitsHeight + 4 + ButtonHeight + 12;
+                _height = 8 + LimitsHeight + 4 + RuleThickness + 4 + ButtonHeight + 12;
                 Size(ButtonHeight, 64, LimitsHeight, 30, 34, 48, 28);
             }
             else
             {
                 Place(_limits.transform, _bar, 1);
-                Place(_middle, _bar, 2);
-                Place(_left, _bar, 3);
-                Place(_play, _bar, 4);
+                Place(_underLimits, _bar, 2);
+                Place(_middle, _bar, 3);
+                Place(_left, _bar, 4);
+                Place(_stackGap, _bar, 5);
+                Place(_play, _bar, 6);
                 Width(_left, 0, 1);
                 Width(_middle, 0, 1);
                 Width(_play, 0, 1);
-                _height = 8 + TallLimitsHeight + TallBetHeight + 2 * TallButtonHeight + 3 * 4 + 12;
+                _height = 8 + TallLimitsHeight + RuleThickness + TallBetHeight + 2 * TallButtonHeight + StackGap + 5 * 4 + 12;
                 Size(TallButtonHeight, TallBetHeight, TallLimitsHeight, 40, 48, 64, 34);
             }
             _row.gameObject.SetActive(row);
-            _left.GetComponent<HorizontalLayoutGroup>().childAlignment = row ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+            _stackGap.gameObject.SetActive(!row);
             foreach (var button in _playButtons) button.flexibleWidth = row ? 0 : 1;
             foreach (var button in _betButtons) button.flexibleWidth = row ? 0 : 1;
             float y = Margin + bottom;
             Pin(_bar, Vector2.zero, new Vector2(1, 0), new Vector2(Margin + left, y), new Vector2(-Margin - right, y + _height));
-            // Over the felt above the bar: on a wide screen above the chips, clear of your cards;
-            // on a narrow one, centred, where the felt below your cards is free.
-            _popup.anchorMin = _popup.anchorMax = _popup.pivot = row ? Vector2.zero : new Vector2(0.5f, 0);
-            _popup.anchoredPosition = row ? new Vector2(Margin + left, y + _height + 24)
-                : new Vector2((left - right) / 2, y + _height + 24);
             LayoutRebuilder.MarkLayoutForRebuild(_bar);
+        }
+
+        /// <summary>Centres the popup on this point of the screen: the table's, on the felt between the two hands.</summary>
+        public void PopupAt(Vector2 centre)
+        {
+            _popup.anchorMin = _popup.anchorMax = Vector2.zero;
+            _popup.pivot = new Vector2(0.5f, 0.5f);
+            _popup.anchoredPosition = centre;
         }
 
         /// <summary>Sets the buttons', the bet's and the limits' sizes for the row or the stack.</summary>
@@ -204,6 +251,7 @@ namespace Starflare.Blackjack
             foreach (var layout in _betButtons) layout.preferredHeight = layout.minHeight = button;
             foreach (var layout in _icons) layout.preferredWidth = layout.minWidth = layout.preferredHeight = layout.minHeight = icon;
             foreach (var text in _labels) text.fontSize = label;
+            _insureLabel.fontSizeMax = label;
             Height(_left, button);
             Height(_middle, bet);
             Height(_limits.rectTransform, limits);
@@ -216,24 +264,41 @@ namespace Starflare.Blackjack
         /// Pops up what just happened over the felt, then fades it; one that <paramref name="stays"/>
         /// (being broke) stays up until the next.
         /// </summary>
-        public void Say(string message, bool stays = false)
+        /// <param name="outcome">How the round came out for you: above 0 a win (green), below a loss (red), 0 neither.</param>
+        public void Say(string message, bool stays = false, int outcome = 0)
         {
             if (string.IsNullOrEmpty(message))
             {
                 _popup.gameObject.SetActive(false);
                 return;
             }
-            _popupText.text = message.Replace("\n", "  ·  ");
+            // Each line its own (a split's hands, a practice hand's note), as big as the screen allows.
+            _popupText.text = message;
+            _popupText.fontSize = PopupText;
+            _popupText.color = outcome > 0 ? WinText : outcome < 0 ? LossText : Paper;
+            float room = _screenWidth - 2 * Margin - 2 * 44;
+            float wide = _popupText.GetPreferredValues(message).x;
+            if (room > 0 && wide > room) _popupText.fontSize = Mathf.Max(PopupLeast, PopupText * room / wide);
             _popupLeft = PopupSeconds + PopupFade;
+            _popupAge = ReducedMotion.Asked() ? PopupSettle : 0;
             _popupStays = stays;
             _popupFade.alpha = 1;
+            _popup.localScale = Vector3.one * (_popupAge < PopupSettle ? PopupStart : 1);
             _popup.gameObject.SetActive(true);
         }
 
         /// <summary>Runs the popup's clock.</summary>
         public void Tick(float seconds)
         {
-            if (_popupStays || !_popup.gameObject.activeSelf) return;
+            if (!_popup.gameObject.activeSelf) return;
+            if (_popupAge < PopupSettle)
+            {
+                // Pops in: a little big, settling to its size.
+                _popupAge += seconds;
+                float t = Mathf.Clamp01(_popupAge / PopupSettle);
+                _popup.localScale = Vector3.one * Mathf.Lerp(PopupStart, 1, 1 - (1 - t) * (1 - t));
+            }
+            if (_popupStays) return;
             _popupLeft -= seconds;
             _popupFade.alpha = Mathf.Clamp01(_popupLeft / PopupFade);
             if (_popupLeft <= 0) _popup.gameObject.SetActive(false);
@@ -248,13 +313,20 @@ namespace Starflare.Blackjack
 
         public void ShowLimits(string limits) => _limits.text = limits;
 
-        /// <summary>Which controls the play shows: Deal while you bet, the actions or the insurance choice during a hand.</summary>
-        public void ShowPlay(bool betting, bool insuring, string insuranceLabel)
+        /// <summary>
+        /// Which controls show: Deal while you bet, the actions during a hand; the chips on the
+        /// left, or the insurance choice in their place while it's offered. Insurance out of reach
+        /// (a $1 bet) shows the Insurance button alone, its label saying why; the table fades it.
+        /// </summary>
+        /// <param name="declinable">Whether No insurance shows beside it: only when it's really offered.</param>
+        public void ShowPlay(bool betting, bool insurance, string insuranceLabel, bool declinable)
         {
             _dealRow.SetActive(betting);
-            _actionRow.SetActive(!betting && !insuring);
-            _insuranceRow.SetActive(insuring);
-            if (insuring) _insureLabel.text = insuranceLabel;
+            _actionRow.SetActive(!betting);
+            foreach (var control in _betControls) control.SetActive(!insurance);
+            _insuranceControls[0].SetActive(insurance);
+            _insuranceControls[1].SetActive(insurance && declinable);
+            if (insurance) _insureLabel.text = insuranceLabel;
         }
 
         /// <summary>Fades every control that can't be pressed now, after the table has set them.</summary>
@@ -267,10 +339,11 @@ namespace Starflare.Blackjack
         /// <summary>A chip's face: "25", "1K".</summary>
         public static string ChipFace(int value) => value >= 1000 && value % 1000 == 0 ? $"{value / 1000}K" : value.ToString();
 
-        void Add(string id, Button button)
+        GameObject Add(string id, Button button)
         {
             button.gameObject.AddComponent<CanvasGroup>();
             _controls[id] = button;
+            return button.gameObject;
         }
 
         /// <summary>Edges a control in coral: the one you'll press most (Deal, Hit).</summary>
@@ -324,12 +397,12 @@ namespace Starflare.Blackjack
         }
 
         /// <summary>A small glass button for the bet: a chip's +$5, or Clear.</summary>
-        Button BetButton(Transform parent, string name, string label, UnityAction onClick)
+        Button BetButton(Transform parent, string name, string label, UnityAction onClick, float width = 150)
         {
             var image = MakePanel(parent, name + " Button", ChoiceFill);
             var layout = image.gameObject.AddComponent<LayoutElement>();
             layout.preferredHeight = layout.minHeight = ButtonHeight;
-            layout.preferredWidth = 150;
+            layout.preferredWidth = width;
             layout.flexibleWidth = 1;
             _betButtons.Add(layout);
             var button = image.gameObject.AddComponent<Button>();

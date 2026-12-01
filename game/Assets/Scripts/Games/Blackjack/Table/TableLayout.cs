@@ -6,10 +6,10 @@ namespace Starflare.Blackjack
     /// Where the felt and the dealer go on a screen of any shape, in canvas units from its
     /// bottom-left corner. Landscape shows the felt's whole width down to the screen's bottom,
     /// under a bar of controls, with the betting circle just above the bar; portrait shows its
-    /// centre column bigger, standing on a band of controls (Mike, 2026-11-30). Either way the
-    /// felt drops (cutting off only the near rail, never the betting circle) or shrinks to leave
-    /// the dealer room above it, and the dealer is cut by the far rail and kept clear of the
-    /// header. Plain arithmetic, so it's tested without a screen.
+    /// centre column bigger, at the top under the header, the hands' windows and the controls
+    /// below it (Mike, 2026-12-01). Either way the felt shrinks if it must to keep your cards
+    /// above the controls and leave the dealer room above it, and the dealer is cut by the far
+    /// rail and kept clear of the header. Plain arithmetic, so it's tested without a screen.
     /// </summary>
     public static class TableLayout
     {
@@ -24,44 +24,42 @@ namespace Starflare.Blackjack
         /// above their hair, so on a wide phone it shrinks narrower than the screen.
         /// </remarks>
         /// <param name="screen">The safe area's size.</param>
-        /// <param name="band">The height of the controls along the bottom: the band the felt stands on in portrait, the bar it lies under in landscape.</param>
+        /// <param name="band">The height of what's along the bottom: in portrait the controls and the hands' windows over them, which your cards stay above; in landscape the bar the felt lies under.</param>
         /// <param name="top">How high the dealer can reach: the screen's top, or the header's bottom.</param>
-        public static Rect Felt(Vector2 screen, bool landscape, float band, float top, TableSpots spots)
+        /// <param name="pictureTop">How tall the table's picture stands over the felt (<see cref="PictureTop"/>); its top goes under the header in portrait when there's room.</param>
+        public static Rect Felt(Vector2 screen, bool landscape, float band, float top, TableSpots spots, float pictureTop = 1)
         {
             if (landscape) return Wide(screen, band, top, spots);
             float column = spots.ColumnRight - spots.ColumnLeft;
-            float width = landscape ? screen.x : screen.x / column;
+            float width = screen.x / column;
             float height = width / spots.Aspect;
 
-            // Lowest the felt may sit: its near rail cut away up to the betting circle's edge.
-            float betEdge = Mathf.Min(1f, spots.Bet.y + spots.BetRadius);
+            // Small enough that your cards stay above the band with the dealer's room above the rail.
+            float cardsBottom = CardsBottom(spots);
             float railHigh = top - MinDealerShare * screen.y;
-            float tallest = (railHigh - band) / Mathf.Max(0.01f, betEdge - spots.RailY);
-            // A dealer painted in keeps their whole head on screen, above the betting circle.
+            float tallest = (railHigh - band) / Mathf.Max(0.01f, cardsBottom - spots.RailY);
+            // A dealer painted in keeps their whole head on screen, above your cards.
             if (spots.HeadTop is float head)
-                tallest = Mathf.Min(tallest, (top - band) / Mathf.Max(0.01f, betEdge - head));
+                tallest = Mathf.Min(tallest, (top - band) / Mathf.Max(0.01f, cardsBottom - head));
             if (height > tallest)
             {
                 height = Mathf.Max(0, tallest);
                 width = height * spots.Aspect;
             }
 
-            // Portrait stands the felt on the band; landscape fills the screen to its bottom edge.
-            float y = landscape ? 0 : band;
-            float rail = y + height * (1 - spots.RailY);
-            if (rail > railHigh) y -= rail - railHigh;
-            if (spots.HeadTop is float hair)
-            {
-                float headAt = y + height * (1 - hair);
-                if (headAt > top) y -= headAt - top;
-            }
-            // Never so low that the betting circle goes under the controls.
-            y = Mathf.Max(y, band - height * (1 - betEdge));
+            // At the top: the picture's top (a painted-in dealer's hair) just under the header,
+            // the dealer's room kept above the rail; lower only so your cards stay above the band,
+            // the picture's extra room then going under the header.
+            float crown = spots.HeadTop is float hair ? 1 - hair : pictureTop;
+            float y = Mathf.Min(top - height * crown, railHigh - height * (1 - spots.RailY));
+            y = Mathf.Max(y, band - height * (1 - cardsBottom));
 
-            float centre = landscape ? 0.5f : (spots.ColumnLeft + spots.ColumnRight) / 2;
-            float x = screen.x / 2 - width * centre;
+            float x = screen.x / 2 - width * (spots.ColumnLeft + spots.ColumnRight) / 2;
             return new Rect(x, y, width, height);
         }
+
+        /// <summary>The bottom edge of your cards, as a fraction of the picture down from its top.</summary>
+        public static float CardsBottom(TableSpots spots) => Mathf.Min(1f, spots.PlayerCards.y + spots.PlayerCardHeight / 2);
 
         /// <summary>
         /// Landscape: the picture fills the screen's width and runs down behind the bar of
@@ -74,7 +72,7 @@ namespace Starflare.Blackjack
         static Rect Wide(Vector2 screen, float band, float top, TableSpots spots)
         {
             float width = screen.x, height = width / spots.Aspect;
-            float cardsBottom = Mathf.Min(1f, spots.PlayerCards.y + spots.PlayerCardHeight / 2);
+            float cardsBottom = CardsBottom(spots);
             if (spots.HeadTop is float head)
             {
                 float whole = (top - band) / Mathf.Max(0.01f, cardsBottom - head);

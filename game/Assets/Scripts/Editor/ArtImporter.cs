@@ -7,8 +7,8 @@ namespace Starflare.EditorTools
     /// Imports scene art (Resources/Plates, Poses and Inserts, and each art style's copy of them
     /// under Resources/Styles), the crowd faces (Resources/Faces), the scratcher tickets
     /// (Resources/Scratchers), the bowling pictures (Resources/Bowling), the blackjack felts (Resources/Tables) and the city map (Resources/Map)
-    /// as UI sprites, and the bowling lane's textures (Resources/Bowling/lane_*) as repeating
-    /// textures, so new images dropped in under their tag names work without touching the
+    /// as UI sprites, the bowling lane's textures (Resources/Bowling/lane_*) as repeating
+    /// textures, and the deck of cards (Resources/Cards) as a mipmapped atlas, so new images dropped in under their tag names work without touching the
     /// import settings.
     /// </summary>
     public sealed class ArtImporter : AssetPostprocessor
@@ -22,6 +22,11 @@ namespace Starflare.EditorTools
             if (IsLaneTexture(assetPath))
             {
                 LaneTexture((TextureImporter)assetImporter);
+                return;
+            }
+            if (IsDeck(assetPath))
+            {
+                DeckTexture((TextureImporter)assetImporter);
                 return;
             }
             bool isArt = false;
@@ -48,6 +53,25 @@ namespace Starflare.EditorTools
         static bool IsLaneTexture(string path) =>
             path.StartsWith("Assets/Resources/") && path.Contains("/Bowling/")
             && (path.Contains("/Bowling/lane_") || path.EndsWith("_surface.png"));
+
+        /// <summary>
+        /// The deck's atlas (Resources/Cards/deck.png, tools/make_deck.py) is drawn as cards lying
+        /// in perspective, small and squashed, so it keeps its mipmaps and filters across them;
+        /// at its full 2048 so every index stays sharp. Not a sprite: CardDeck picks its cells.
+        /// </summary>
+        static bool IsDeck(string path) => path.StartsWith("Assets/Resources/") && path.Contains("/Cards/");
+
+        static void DeckTexture(TextureImporter importer)
+        {
+            importer.textureType = TextureImporterType.Default;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.mipmapEnabled = true;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 4;
+            importer.maxTextureSize = 2048;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+        }
 
         static void LaneTexture(TextureImporter importer)
         {

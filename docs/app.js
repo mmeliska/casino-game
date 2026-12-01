@@ -374,7 +374,8 @@ ${part("pages/bowling","bowling","bowling")}</div>`;
 P.tables=()=>`<div class="page wide"><p class="eyebrow">World · art</p><h1>Table felts</h1>
 <p class="lede">How the blackjack table looks from your seat (one picture of the room and the table, the dealer standing at the far rail, and the fixed spots the cards are dealt to) and a ChatGPT prompt for every table's picture. Settled 30 Nov 2026 where stamped; the spots and colours are proposed.</p>
 <figure style="margin:1.5em 0"><img src="art/blackjack_felt_template.png" alt="The table layout guide: the room above the far rail with the dealer's place kept open, the dealer's cards, the blank printed arc, your cards, the betting circle, the shoe and tray, the button corners and the portrait column" style="max-width:100%;height:auto;border:1px solid var(--line,#444)"><figcaption>The layout guide to attach in ChatGPT with each table's prompt (<a href="art/blackjack_felt_template.png" target="_blank" rel="noopener">full size</a>).</figcaption></figure>
-${part("pages/tables","tables","tables")}</div>`;
+${part("pages/tables","tables","tables")}
+<figure style="margin:1.5em 0"><img src="art/deck_preview.png" alt="Seven cards and the back on a green felt: the ace of spades, king of hearts, queen of clubs, jack of diamonds, ten of hearts, seven of clubs, three of diamonds and the burgundy back" style="max-width:100%;height:auto;border:1px solid var(--line,#444)"><figcaption>The deck (tools/make_deck.py), as drawn before the room's light is added.</figcaption></figure></div>`;
 P.writing=()=>`<div class="page wide"><p class="eyebrow">Writing</p><h1>Writing guide</h1>
 <p class="lede">Read before writing any scene. It comes from the story and character review and the rules settled in planning.</p>
 ${part("pages/writing","wr","writing")}

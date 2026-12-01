@@ -89,6 +89,13 @@ namespace Starflare.Game
         public static Sprite Table(string tag) => Find($"Tables/{tag}");
 
         /// <summary>
+        /// The deck of playing cards every card table deals from, Resources/Cards/deck: one atlas
+        /// of the faces, the back and the pieces a card's edge and shadow are drawn with
+        /// (tools/make_deck.py; CardDeck reads its layout), or null.
+        /// </summary>
+        public static Texture2D Deck() => Find<Texture2D>("Cards/deck");
+
+        /// <summary>
         /// A scratcher's card, Resources/Scratchers/{ticket id} (or {ticket id}_wide, the landscape
         /// card), or null. Quiet when it's missing: the counter prints the ticket in its own
         /// colours until the art exists.

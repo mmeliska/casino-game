@@ -3,6 +3,7 @@
     "rootNamespace": "Starflare.Tests",
     "references": [
         "Starflare.Cards",
+        "Starflare.Cards.View",
         "Starflare.Blackjack.Rules",
         "Starflare.Blackjack",
         "UnityEngine.TestRunner",

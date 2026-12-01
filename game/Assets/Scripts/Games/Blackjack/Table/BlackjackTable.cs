@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Starflare.Cards;
+using Starflare.Cards.View;
 using Starflare.State;
 using Starflare.Ui;
 using TMPro;
@@ -23,14 +24,21 @@ namespace Starflare.Blackjack
     /// You're in the seat: the table's picture (the room and the table from where you sit), its
     /// dealer cut off at the far rail as if standing behind it (<see cref="BlackjackLook"/>), and
     /// the cards dealt onto the felt's fixed spots (<see cref="TableSpots"/>), so any picture
-    /// drawn to the template swaps in (Mike, 2026-11-30).
+    /// drawn to the template swaps in (Mike, 2026-11-30). The cards lie on the felt in its
+    /// perspective and the room's light, slid from the shoe and swept to the tray
+    /// (<see cref="CardLayer"/>, Mike, 2026-12-01).
     /// </summary>
     public sealed class BlackjackTable : MonoBehaviour, ICoachable
     {
         /// <summary>The header's width in landscape, in the top-right corner clear of the dealer.</summary>
         const float LandscapeHeaderWidth = 760;
 
-        const float CardAspect = 5f / 7f;
+        /// <summary>Portrait's gap around the hands' windows: from the bar, from each other, from your cards.</summary>
+        const float WindowGap = 16;
+
+        /// <summary>The gap between a hand's cards and its total, as a fraction of the picture's width.</summary>
+        const float BadgeGap = 0.008f;
+
         static readonly Color RailWood = new Color(0.17f, 0.1f, 0.06f);
 
         /// <summary>Raised at a break point, where story beats and seed reveals may fire.</summary>
@@ -60,7 +68,9 @@ namespace Starflare.Blackjack
         int _sittingStartBankroll;
 
         GameObject _root;
-        RectTransform _canvasRect, _safe, _felt, _dealerCut, _play;
+        RectTransform _canvasRect, _safe, _felt, _dealerCut, _totals;
+        CardLayer _cards;
+        readonly List<float> _handRights = new List<float>();
         Image _roomImage, _dealerImage, _tableDealerImage, _feltImage, _topFade, _leftFade, _rightFade;
 
         /// <summary>The dealer's look now, which picks their pose or, painted in, the table's picture.</summary>
@@ -69,6 +79,9 @@ namespace Starflare.Blackjack
         GameObject _plainFelt;
         GameHeader _gameHeader;
         TableBar _bar;
+        HandWindow _dealerWindow, _yourWindow;
+        static readonly string[] DealerRow = { "d" };
+        readonly List<string> _yourRows = new List<string>();
         Button _getUpButton;
 
         /// <summary>The chip − and + take off and put on: the last one you tapped.</summary>
@@ -96,6 +109,7 @@ namespace Starflare.Blackjack
         {
             _look.Scene = scene;
             ShowScene();
+            LayOut();
         }
 
         /// <summary>The place's plate behind the plain felt, for a table with no picture yet, by the hour and weather.</summary>
@@ -134,6 +148,8 @@ namespace Starflare.Blackjack
             _sitting = new Sitting(_pace);
             _bet = Mathf.Min(_rules.MinBet, _state.BankrollNow);
             _bar.Say(null);
+            _cards.Instant = ReducedMotion.Asked();
+            _cards.Clear();
             LayOut();
             Refresh();
         }
@@ -150,6 +166,9 @@ namespace Starflare.Blackjack
         {
             if (_root == null || !_root.activeSelf) return;
             _bar.Tick(Time.unscaledDeltaTime);
+            _dealerWindow.Mirror(_cards, DealerRow, -1, soft: false);
+            int playing = _round != null && _round.Phase == RoundPhase.PlayerTurn && _round.Hands.Count > 1 ? _round.ActiveHandIndex : -1;
+            _yourWindow.Mirror(_cards, _yourRows, playing, soft: true);
             if (_canvasRect.rect.size != _laidOutFor || _safe.rect != _safeLaidOutFor) LayOut();
         }
 
@@ -211,12 +230,12 @@ namespace Starflare.Blackjack
             if (_round.Phase == RoundPhase.Settled && _practicing)
             {
                 _practicing = false;
-                _bar.Say("Practice hand, so it doesn't count.\n" + DescribeResult(_round));
+                _bar.Say("Practice hand, so it doesn't count.\n" + DescribeResult(_round), outcome: _round.Net);
             }
             else if (_round.Phase == RoundPhase.Settled)
             {
                 _state.ApplyRoundResult(_round.Net, _sitting.TakeMinutes());
-                _bar.Say(DescribeResult(_round));
+                _bar.Say(DescribeResult(_round), outcome: _round.Net);
                 _bet = Mathf.Min(_bet, MaxAffordableBet);
             }
             else if (_round.CanInsure)
@@ -250,29 +269,26 @@ namespace Starflare.Blackjack
             _gameHeader.Show(Money(_state.BankrollNow), $"Best {Money(_state.BestBankroll)}",
                 clock, _sitting.ClockStopped ? " (late)" : "");
 
-            ClearChildren(_play);
+            // Each total beside its cards and in its hand's window (HandWindow).
+            var slots = DealtCards.Lay(_round, _spots, _cards.CardWidthAt, _handRights, out float dealerRight);
+            _cards.Show(_round, slots);
+            _yourRows.Clear();
+            for (int h = 0; h < (_round?.Hands.Count ?? 0); h++) _yourRows.Add($"h{h}.");
+            ClearChildren(_totals);
             if (_round != null)
             {
                 var dealer = _round.Dealer;
-                var faceUp = new bool[dealer.Cards.Count];
-                for (int i = 0; i < faceUp.Length; i++) faceUp[i] = i == 0 || _round.DealerHoleRevealed;
-                float right = DealRow(dealer.Cards, faceUp, _spots.DealerCards, _spots.DealerCardHeight);
                 string shows = _round.DealerHoleRevealed ? dealer.Total.ToString() : Hand.CountOf(dealer.Cards[0]).ToString();
-                MakeBadge(new Vector2(right, _spots.DealerCards.y), shows, active: false, bust: dealer.IsBust);
+                MakeBadge(new Vector2(TotalAt(dealerRight, false), _spots.DealerCards.y), shows, active: false, bust: dealer.IsBust);
 
                 int hands = _round.Hands.Count;
                 for (int i = 0; i < hands; i++)
                 {
                     var hand = _round.Hands[i];
-                    float x = _spots.PlayerCards.x + (hands == 1 ? 0 : (i - (hands - 1) / 2f) * 2 * _spots.SplitOffset);
-                    var spot = new Vector2(x, _spots.PlayerCards.y);
-                    var up = new bool[hand.Cards.Count];
-                    for (int c = 0; c < up.Length; c++) up[c] = true;
-                    right = DealRow(hand.Cards, up, spot, _spots.PlayerCardHeight);
                     string total = hand.IsSoft && !hand.IsBust && hand.Total < 21 ? $"soft {hand.Total}" : hand.Total.ToString();
                     if (hands > 1 || hand.Doubled) total += $"\n{Money(hand.Bet)}";
                     bool active = _round.Phase == RoundPhase.PlayerTurn && hands > 1 && i == _round.ActiveHandIndex;
-                    MakeBadge(new Vector2(right, spot.y), total, active, hand.IsBust);
+                    MakeBadge(new Vector2(TotalAt(_handRights[i], hands > 1), _spots.PlayerCards.y), total, active, hand.IsBust);
                 }
             }
 
@@ -287,7 +303,13 @@ namespace Starflare.Blackjack
 
             bool betting = Betting;
             bool insuring = !betting && _round.CanInsure;
-            _bar.ShowPlay(betting, insuring, insuring ? $"Insurance {Money(_round.InsuranceCost)}" : null);
+            // At a $1 bet the ace's insurance can't be halved in whole dollars: it's shown faded,
+            // saying why, until you first act, rather than only told in a popup (Mike, 2026-12-01).
+            bool outOfReach = !betting && _round.InsuranceTooSmall && _round.Phase == RoundPhase.PlayerTurn
+                && _round.Hands.Count == 1 && _round.Hands[0].Cards.Count == 2;
+            string insurance = insuring ? $"Insurance {Money(_round.InsuranceCost)}"
+                : outOfReach ? $"Insurance needs {Money(2)} bet" : null;
+            _bar.ShowPlay(betting, insuring || outOfReach, insurance, declinable: insuring);
             var controls = _bar.Controls;
             // Every control starts each redraw usable, then the rules and any coach's lock narrow it.
             foreach (var control in _controls.Values) control.interactable = true;
@@ -297,6 +319,9 @@ namespace Starflare.Blackjack
                 controls[BlackjackControls.Chip(value)].interactable = chipsOpen && _bet < MaxAffordableBet;
             controls[BlackjackControls.Clear].interactable = chipsOpen && _bet > _rules.MinBet;
             _getUpButton.interactable = betting && _practice == null;
+
+            controls[BlackjackControls.Insurance].interactable = insuring;
+            controls[BlackjackControls.NoInsurance].interactable = insuring;
 
             bool acting = !betting && !insuring;
             controls[BlackjackControls.Hit].interactable = acting && _round.CanHit;
@@ -349,47 +374,22 @@ namespace Starflare.Blackjack
             $"Blackjack pays {rules.BlackjackPayNumerator} to {rules.BlackjackPayDenominator}",
             rules.DealerHitsSoft17 ? "Dealer must hit soft 17" : "Dealer must stand on soft 17");
 
-        /// <summary>
-        /// Deals a row of cards onto the felt, centred on a spot: side by side while they fit,
-        /// then fanned closer. Returns the row's right edge, for the total beside it.
-        /// </summary>
-        float DealRow(IReadOnlyList<Card> cards, bool[] faceUp, Vector2 spot, float cardHeight)
-        {
-            float cardWidth = cardHeight * CardAspect / _spots.Aspect;
-            float step = cards.Count <= 3 ? cardWidth * 1.06f : cardWidth * 2.2f / (cards.Count - 1);
-            float first = spot.x - (cards.Count - 1) * step / 2;
-            for (int i = 0; i < cards.Count; i++)
-                MakeCard(cards[i], faceUp[i], new Vector2(first + i * step, spot.y), new Vector2(cardWidth, cardHeight));
-            return first + (cards.Count - 1) * step + cardWidth / 2;
-        }
-
-        void MakeCard(Card card, bool faceUp, Vector2 spot, Vector2 size)
-        {
-            var image = MakeImage(_play, faceUp ? card.ToString() : "Hole card", faceUp ? Color.white : _look.CardBack);
-            image.sprite = Rounded;
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
-            OnFelt(image.rectTransform, spot, size);
-            if (!faceUp) return;
-
-            var text = MakeText(image.transform, card.RankLabel + "\n" + card.SuitSymbol, 56, TextAnchor.MiddleCenter, 0);
-            Stretch(text.rectTransform);
-            text.rectTransform.offsetMin = new Vector2(4, 4);
-            text.rectTransform.offsetMax = new Vector2(-4, -4);
-            FitText(text, 72);
-            text.color = card.IsRed ? CardRed : CardBlack;
-        }
+        /// <summary>Where a total's box starts: just right of its cards, or for a single hand no further left than the table's <see cref="TableSpots.TotalsFrom"/>.</summary>
+        float TotalAt(float cardsRight, bool split) =>
+            split || _spots.TotalsFrom is not float least ? cardsRight : Mathf.Max(cardsRight, least - BadgeGap);
 
         /// <summary>A hand's total in a dark box just right of its cards; gold for the hand you're playing.</summary>
         void MakeBadge(Vector2 leftMiddle, string label, bool active, bool bust)
         {
             bool twoLines = label.Contains("\n");
-            var size = new Vector2(twoLines ? 0.075f : 0.06f, twoLines ? 0.1f : 0.06f);
-            var panel = MakeImage(_play, "Total", Panel);
+            // "soft 15" gets a wider box, the same room around it as a plain total (Mike, 2026-12-01).
+            float width = label.StartsWith("soft") ? 0.1f : twoLines ? 0.075f : 0.06f;
+            var size = new Vector2(width, twoLines ? 0.1f : 0.06f);
+            var panel = MakeImage(_totals, "Total", Panel);
             panel.sprite = Rounded;
             panel.type = Image.Type.Sliced;
             panel.raycastTarget = false;
-            OnFelt(panel.rectTransform, new Vector2(leftMiddle.x + 0.008f + size.x / 2, leftMiddle.y), size);
+            OnFelt(panel.rectTransform, new Vector2(leftMiddle.x + BadgeGap + size.x / 2, leftMiddle.y), size);
             if (active)
             {
                 var frame = MakeImage(panel.transform, "Active", Gold);
@@ -456,6 +456,9 @@ namespace Starflare.Blackjack
             _gameHeader = GameHeader.Make(header.transform, () => Press(BlackjackControls.GetUp, GetUp));
             _getUpButton = _gameHeader.Leave;
             _controls[BlackjackControls.GetUp] = _getUpButton;
+            var deck = new CardDeck(_look.Deck);
+            _dealerWindow = new HandWindow(_safe, deck, "Dealer's hand");
+            _yourWindow = new HandWindow(_safe, deck, "Your hand", "Your hands");
 
             BuildBar();
             OnTurn(canvas, Rearrange);
@@ -538,10 +541,17 @@ namespace Starflare.Blackjack
                 MakePrint(dealer, _spots.Print + new Vector2(0, 0.036f), new Vector2(0.27f, 0.026f), 2.0f);
             }
 
-            var play = new GameObject("Cards", typeof(RectTransform));
-            play.transform.SetParent(_felt, false);
-            _play = (RectTransform)play.transform;
-            Stretch(_play);
+            // The cards lie on the felt in its perspective, under the room's light; the hands' totals over them.
+            var cards = new GameObject("Cards", typeof(RectTransform));
+            cards.transform.SetParent(_felt, false);
+            Stretch((RectTransform)cards.transform);
+            _cards = cards.AddComponent<CardLayer>();
+            _cards.Init(new CardDeck(_look.Deck), _spots.Perspective(), _look.CardLight, _spots.Shoe, _spots.ShoeTurn, _spots.Tray, 12);
+
+            var totals = new GameObject("Totals", typeof(RectTransform));
+            totals.transform.SetParent(_felt, false);
+            _totals = (RectTransform)totals.transform;
+            Stretch(_totals);
         }
 
         /// <summary>The table's picture if it has one; else the place's plate behind the plain felt.</summary>
@@ -595,9 +605,10 @@ namespace Starflare.Blackjack
         }
 
         /// <summary>
-        /// Portrait: the header across the top, the felt's centre column above the bar. Landscape:
-        /// the felt's whole width, the header in the top-right corner, the bar along the bottom
-        /// (Mike, 2026-11-30).
+        /// Portrait: the header across the top, the felt's centre column under it, the hands'
+        /// windows side by side below the picture, the bar along the bottom (Mike, 2026-12-01).
+        /// Landscape: the felt's whole width, the header in the top-right corner, the hands'
+        /// windows down the left, the bar along the bottom (Mike, 2026-11-30).
         /// </summary>
         void Rearrange(bool landscape)
         {
@@ -607,6 +618,15 @@ namespace Starflare.Blackjack
                 Pin(header, Vector2.one, Vector2.one, new Vector2(-LandscapeHeaderWidth - 24, -GameHeader.Height - 20), new Vector2(-24, -20));
             else
                 Pin(header, new Vector2(0, 1), Vector2.one, new Vector2(0, -GameHeader.Height), Vector2.zero);
+            // Portrait's windows under the picture already give each total, and the felt's would
+            // stand outside the column, off screen (Rosa's, at TotalsFrom): only landscape shows them (Mike, 2026-12-01).
+            _totals.gameObject.SetActive(landscape);
+            // Landscape: the dealer's hand in the top-left corner, yours below it. Portrait's go under the picture (LayOut).
+            if (landscape)
+            {
+                _dealerWindow.Place(HandWindow.Margin);
+                _yourWindow.Place(HandWindow.Margin + HandWindow.OneRow + HandWindow.Gap);
+            }
             LayOut();
         }
 
@@ -621,11 +641,19 @@ namespace Starflare.Blackjack
             float bottomInset = _safe.anchorMin.y * screen.y;
             float topInset = (1 - _safe.anchorMax.y) * screen.y;
             _bar.Fit(screen.x, _safe.anchorMin.x * screen.x, (1 - _safe.anchorMax.x) * screen.x, bottomInset);
-            float band = _bar.Taken + bottomInset;
+            float barTop = _bar.Taken + bottomInset;
             float top = screen.y - topInset - (_landscape ? 0 : GameHeader.Height);
+            // Portrait keeps your cards above the hands' windows too.
+            float band = _landscape ? barTop : barTop + WindowGap + HandWindow.CompactHeight + WindowGap;
+            var scene = _feltImage.enabled ? _feltImage.sprite : null;
+            float pictureTop = scene != null ? TableLayout.PictureTop(scene.rect.size, _spots) : 1;
 
-            var felt = TableLayout.Felt(screen, _landscape, band, top, _spots);
+            var felt = TableLayout.Felt(screen, _landscape, band, top, _spots, pictureTop);
             Place(_felt, felt);
+            if (!_landscape) PlaceWindows(screen, felt, barTop);
+            // The result in the middle of the table, between the dealer's cards and yours, either way up (Mike, 2026-12-01).
+            float between = (_spots.DealerCards.y + _spots.PlayerCards.y) / 2;
+            _bar.PopupAt(new Vector2(screen.x / 2, felt.y + felt.height * (1 - between)));
             bool narrow = felt.width < screen.x - 1;
             _leftFade.enabled = _rightFade.enabled = narrow;
             if (_look.DealerAtTable != null)
@@ -643,6 +671,22 @@ namespace Starflare.Blackjack
                 dealer.position -= new Vector2(felt.x, TableLayout.Rail(felt, _spots));
                 Place(_dealerImage.rectTransform, dealer);
             }
+        }
+
+        /// <summary>
+        /// Portrait: the dealer's window and yours side by side just under the picture, never over
+        /// your cards and never down on the bar.
+        /// </summary>
+        void PlaceWindows(Vector2 screen, Rect felt, float barTop)
+        {
+            float cardsBottom = felt.y + felt.height * (1 - TableLayout.CardsBottom(_spots));
+            float windowsTop = Mathf.Clamp(felt.y, barTop + WindowGap + HandWindow.CompactHeight, Mathf.Max(barTop + WindowGap + HandWindow.CompactHeight, cardsBottom - WindowGap));
+            float safeLeft = _safe.anchorMin.x * screen.x, safeRight = (1 - _safe.anchorMax.x) * screen.x;
+            float half = (screen.x - safeLeft - safeRight - 2 * HandWindow.Margin - WindowGap) / 2;
+            // In the safe area's own units, from its bottom-left.
+            float bottom = windowsTop - HandWindow.CompactHeight - _safe.anchorMin.y * screen.y;
+            _dealerWindow.PlaceCompact(HandWindow.Margin, bottom, half);
+            _yourWindow.PlaceCompact(HandWindow.Margin + half + WindowGap, bottom, half);
         }
 
         static void BottomLeft(RectTransform rect) => rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
