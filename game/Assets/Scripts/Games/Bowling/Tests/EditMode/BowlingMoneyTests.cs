@@ -37,6 +37,30 @@ namespace Starflare.Tests
             Assert.Throws<InvalidOperationException>(() => _ = game.Result, "Open bowling isn't won or lost.");
         }
 
+        /// <summary>Getting up mid-game (Mike, 2026-12-01): the fee's spent, a challenge is conceded, a league game settles nothing.</summary>
+        [Test]
+        public void WalkingOutMidGame_SpendsTheFee_ConcedesAChallenge_AndLeavesTheSidePot()
+        {
+            var chuy = Bowler.WithAverage("Chuy", "", 185);
+            var open = BowlingGame.Open(4);
+            Assert.That(open.Started, Is.False);
+            open.Record(7);
+            Assert.That(open.Started, Is.True);
+            Assert.That(open.WalkOut(), Is.EqualTo(-4));
+
+            var challenge = BowlingGame.Challenge(chuy, 20);
+            challenge.Record(9);
+            Assert.That(challenge.WalkOut(), Is.EqualTo(-20), "Even when you're ahead.");
+
+            var league = BowlingGame.League(new[] { chuy, chuy, chuy }, new[] { chuy, chuy, chuy, chuy }, 5);
+            league.Record(9);
+            Assert.That(league.WalkOut(), Is.EqualTo(0));
+
+            var done = BowlingGame.Open(2);
+            Finish(done, _ => 9);
+            Assert.Throws<InvalidOperationException>(() => done.WalkOut(), "A finished game settles.");
+        }
+
         // Challenges
 
         [Test]

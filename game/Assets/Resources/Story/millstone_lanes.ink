@@ -28,6 +28,8 @@ VAR best_game = 0
 VAR challenges_won_tonight = 0
 VAR sub_games_won = 0
 VAR sub_finished = false
+VAR walked_out_on = ""
+VAR walked_out_stake = 0
 
 === function juan_standing() ===
 ~ return 2 * sub_nights + challenges_won
@@ -205,6 +207,7 @@ JUAN: You just have to find where it starts.
 === bowl_get_up ===
 # plate: lanes_lanes_night
 {
+- walked_out_on != "": {walked_out_on} takes your ${walked_out_stake} without a word. Then bowls your frames for practice.
 - games_bowled == 0: Shoes back on the counter. Not the ball return.
 - challenges_won_tonight >= 2: The league's money is in your pocket. Somebody's going to mention it.
 - challenges_won_tonight == 1: A league bowler counts out bills onto the seat beside you.

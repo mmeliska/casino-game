@@ -128,6 +128,10 @@ namespace Starflare.Game
         public const string SubGamesWon = "sub_games_won";
         public const string SubFinished = "sub_finished";
 
+        /// <summary>The regular whose challenge you walked out on as you got up ("" if none), and the stake you paid him.</summary>
+        public const string WalkedOutOn = "walked_out_on";
+        public const string WalkedOutStake = "walked_out_stake";
+
         // Set only by the debug panel's checkpoints, so a beat's "again" lines play as they would.
         public const string OfferedCoupons = "offered_coupons";
         public const string OfferedBarBack = "offered_bar_back";
@@ -141,7 +145,7 @@ namespace Starflare.Game
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, MetRaffy, HasEnvelope, OpenedEnvelope, MetMitch, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             OfferedCoupons, OfferedBarBack, MetRosa, RolledWithJuan, SawLateGame,
             BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, ShirtsAsked, ChippedInShirts,
-            GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished,
+            GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
             MetGus, MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPete, MetPeteDay,
             MetJalen, MetJalenDay, SawNotice, SawNoticeDay, KeptGusSecret, ToldPete, PeteSaidName,
             GusAskedAfterDot, DotAskedAfterGus, GusTrust,

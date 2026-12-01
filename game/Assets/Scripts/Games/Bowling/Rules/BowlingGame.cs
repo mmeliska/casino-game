@@ -137,5 +137,19 @@ namespace Starflare.Bowling
             var result = Result;
             return result == Outcome.Won ? Stake : result == Outcome.Lost ? -Stake : 0;
         }
+
+        /// <summary>
+        /// What getting up mid-game costs you, once a ball's been rolled (Mike, 2026-12-01): the
+        /// lane's paid for, a challenge walked out on is conceded, and a league game settles
+        /// nothing (the team remembers instead).
+        /// </summary>
+        public int WalkOut()
+        {
+            if (IsComplete) throw new InvalidOperationException("The game's over: it settles.");
+            return Kind == GameKind.Open ? -Fee : Kind == GameKind.Challenge ? -Stake : 0;
+        }
+
+        /// <summary>Someone's rolled a ball: from here, getting up costs what <see cref="WalkOut"/> says.</summary>
+        public bool Started => _seats.Exists(s => s.Sheet.Balls.Count > 0);
     }
 }

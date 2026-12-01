@@ -3,6 +3,7 @@ using System.Linq;
 using Ink;
 using NUnit.Framework;
 using Starflare.Blackjack;
+using Starflare.Bowling;
 using Starflare.Cards;
 using Starflare.Game;
 using Starflare.State;
@@ -79,6 +80,35 @@ namespace Starflare.Tests
             Tap(go);
             Tap(go);
             Assert.That(done, Is.True);
+        }
+
+        /// <summary>Getting up mid-lesson ends it there: the teacher steps out and the scene never finishes.</summary>
+        [Test]
+        public void LeavingTheLaneMidLesson_EndsTheSceneOverIt()
+        {
+            var state = new PlayerState();
+            var lane = Make("Lane").AddComponent<BowlingLane>();
+            lane.Init(new BowlingRules(), null);
+            lane.SitDown(state, new ClockPace(), new LaneSetup { Seed = 3, Practice = PracticeFrame.Juans() });
+            int points = 0;
+            lane.BreakPointReached += _ => points++;
+            var go = Make("Story");
+            var player = go.AddComponent<StoryPlayer>();
+            player.Init(Compile("=== lesson ===\nJUAN: First frame's on me.\nJUAN: Tap anywhere. # point: aim\n-> END\n"));
+            bool done = false;
+            player.PlayOver("lesson", lane, () => done = true);
+
+            Click(lane, "Leave game Button");
+            Assert.That(points, Is.EqualTo(1));
+            Assert.That(player.IsPlaying, Is.False);
+            Assert.That(done, Is.False);
+            Assert.That(Shown(go, "Story Canvas"), Is.False);
+            lane.SitDown(state, new ClockPace(), new LaneSetup { Seed = 3 });
+            Assert.That(lane.Control(BowlingControls.GetUp).GetComponent<Canvas>().overrideSorting, Is.False, "the lane's unlocked");
+
+            // The next scene plays normally.
+            player.Play("lesson", () => { });
+            Assert.That(player.IsPlaying, Is.True);
         }
 
         /// <summary>

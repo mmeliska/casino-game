@@ -1,5 +1,9 @@
 ## 1 Dec 2026
 
+### Leave the lane any time
+
+At Millstone Lanes you can now get up at any time, mid-game and in Juan's first frame, even while he's talking (Mike). Walking out after a game's first ball: an open game's lane fee (and the shoes) is spent; a challenge is conceded and you pay his stake, even if you're ahead; a sub-night game settles nothing for the side pot, and the night counts as unfinished ("Leaving us one short."). A game you walk out of isn't counted toward games bowled or your best game. Leaving Juan's frame partway costs nothing, and he coaches you again next time. Walk out on a challenge and the line when you get up is his: "Chuy takes your $20 without a word. Then bowls your frames for practice." (proposed, Claude). See [Bowling](#bowling).
+
 ### Cards on the felt
 
 The blackjack cards are real cards now, lying on the table (Mike). One deck everywhere: ivory stock with light wear, crimson and near-black suits, large corner indices, traditional pips, woodcut courts, a burgundy and ivory back. On the felt each card is drawn in the picture's perspective, the dealer's a little smaller and flatter than yours, lit by the room (warm and dim under Rosa's lamp) with tight contact shadows. They slide out of the shoe one after another and settle a little off true, the hole card rolls over where it lies before the dealer draws, a hand slides along as it grows, split hands spread apart when crowded, and the last round is swept into the discard tray. A phone set to reduce motion skips the movement. See [Table felts](#tables).

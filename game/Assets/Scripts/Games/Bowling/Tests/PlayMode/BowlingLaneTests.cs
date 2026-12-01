@@ -65,7 +65,7 @@ namespace Starflare.Tests
             int balls = 0;
             while (state.RoundsPlayed == 0 && balls < 30)
             {
-                Assert.That(Find(lane, "Leave game Button").IsInteractable(), Is.EqualTo(balls == 0), "No getting up mid-game.");
+                Assert.That(Find(lane, "Leave game Button").IsInteractable(), Is.True, "You can get up any time.");
                 BowlOne(lane);
                 balls++;
             }
@@ -110,9 +110,6 @@ namespace Starflare.Tests
             var lane = MakeLane(state);
             int points = 0;
             lane.BreakPointReached += p => { Assert.That(p, Is.EqualTo(BreakPoint.GotUpFromTable)); points++; };
-            BowlOne(lane);
-            Click(lane, "Leave game Button");
-            Assert.That(points, Is.EqualTo(0), "Not mid-game.");
             while (state.RoundsPlayed == 0) BowlOne(lane);
             Click(lane, "Leave game Button");
             Click(lane, "Leave game Button");
@@ -161,8 +158,9 @@ namespace Starflare.Tests
             {
                 lane.Lock("");
                 lane.Lock(BowlingControls.Aim);
-                foreach (var other in new[] { BowlingControls.StandLeft, BowlingControls.Hook, BowlingControls.Speed, BowlingControls.GetUp })
+                foreach (var other in new[] { BowlingControls.StandLeft, BowlingControls.Hook, BowlingControls.Speed })
                     Assert.That(lane.Control(other).GetComponent<Button>().IsInteractable(), Is.False, $"{other} is locked while Juan points at the aim");
+                Assert.That(lane.Control(BowlingControls.GetUp).GetComponent<Button>().IsInteractable(), Is.True, "Leave never locks");
                 Click(lane, "Aim Button");
                 Click(lane, "Aim Button");
                 lane.Lock(BowlingControls.Hook);
@@ -183,6 +181,59 @@ namespace Starflare.Tests
             Assert.That(state.RoundsPlayed, Is.EqualTo(0));
             Assert.That(state.Clock.TimeLabel, Is.EqualTo("6:00 PM"), "The clock doesn't move through a coached frame.");
             Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand), "Then it's your game.");
+        }
+
+        [Test]
+        public void JuansFrame_LeaveWorksMidThrow_EvenWhileHeTalks()
+        {
+            var state = new PlayerState();
+            var lane = MakeLane(state, new LaneSetup { Seed = 3, Practice = PracticeFrame.Juans() });
+            int points = 0;
+            lane.BreakPointReached += _ => points++;
+            lane.Lock("");
+            var leave = lane.Control(BowlingControls.GetUp).GetComponent<Canvas>();
+            Assert.That(leave.overrideSorting && leave.sortingOrder > Starflare.Ui.Coaching.TeacherLayer, Is.True, "Leave sits above his shade");
+            lane.Lock(BowlingControls.Aim);
+            Click(lane, "Aim Button");
+            Click(lane, "Leave game Button");
+            Assert.That(points, Is.EqualTo(1));
+            Assert.That(state.RoundsPlayed, Is.EqualTo(0));
+            Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll));
+            lane.Lock(null);
+            // A hidden canvas reads as a root one, so look once you're back on the lane.
+            lane.SitDown(state, new ClockPace(), new LaneSetup { Seed = 3 });
+            Assert.That(leave.overrideSorting, Is.False, "Back in the lane's canvas once the lesson's over");
+        }
+
+        [Test]
+        public void GettingUpMidGame_TheFeesSpent_AndAChallengeIsConceded()
+        {
+            var state = new PlayerState();
+            var lane = MakeLane(state);
+            int start = state.BankrollNow;
+            Click(lane, "Leave game Button");
+            Assert.That(state.BankrollNow, Is.EqualTo(start), "Up before the first ball: nothing's owed.");
+
+            lane.SitDown(state, new ClockPace(), new LaneSetup { Seed = 3 });
+            BowlOne(lane);
+            Click(lane, "Leave game Button");
+            Assert.That(state.BankrollNow, Is.EqualTo(start - 4), "The lane and the shoes are paid for.");
+            Assert.That(state.RoundsPlayed, Is.EqualTo(1));
+            Assert.That(lane.GamesBowled, Is.EqualTo(0), "A game walked out on isn't a game bowled.");
+
+            var chuy = Bowler.WithAverage("Chuy", "", 185);
+            lane = MakeLane(state, new LaneSetup { Seed = 3, Regulars = new[] { chuy }, OwnShoes = true }, new BowlingRules { ChallengeOdds = 2 });
+            int rounds = state.RoundsPlayed;
+            while (state.RoundsPlayed == rounds) BowlOne(lane);
+            Assert.That(lane.Offer, Is.Not.Null, "He comes over after the first game.");
+            int stake = lane.Offer.Stake, before = state.BankrollNow;
+            Click(lane, "Take the game Button");
+            BowlOne(lane);
+            Click(lane, "Leave game Button");
+            Assert.That(state.BankrollNow, Is.EqualTo(before - stake), "Walking out concedes his stake.");
+            Assert.That(lane.ChallengesLost, Is.EqualTo(1));
+            Assert.That(lane.WalkedOutOn, Is.SameAs(chuy), "The venue's line names him.");
+            Assert.That(lane.WalkedOutStake, Is.EqualTo(stake));
         }
 
         [Test]

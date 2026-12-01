@@ -141,6 +141,20 @@ namespace Starflare.Tests
             Assert.That(again, Does.Contain("I'll put you on the book."));
         }
 
+        /// <summary>Up from a challenge you walked out on: the regular's line comes first, with his name and your stake.</summary>
+        [Test]
+        public void BowlGetUp_AWalkedOutChallenge_NamesHimAndTheStake()
+        {
+            var bridge = new StoryBridge(_json, savedState: null, new PlayerState());
+            bridge.Set(StoryContract.GamesBowled, 2);
+            bridge.Set(StoryContract.WalkedOutOn, "Chuy");
+            bridge.Set(StoryContract.WalkedOutStake, 20);
+            Assert.That(Play(bridge, StoryContract.Knots.BowlGetUp), Does.Contain("Chuy takes your $20 without a word."));
+
+            bridge.Set(StoryContract.WalkedOutOn, "");
+            Assert.That(Play(bridge, StoryContract.Knots.BowlGetUp), Does.Not.Contain("takes your"));
+        }
+
         /// <summary>Leaving the bar without playing: the standalone scene leaves the envelope too.</summary>
         [Test]
         public void Raffy_OnTheWayOut_LeavesTheEnvelopeAndFifty()

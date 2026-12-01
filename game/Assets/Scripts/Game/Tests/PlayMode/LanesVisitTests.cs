@@ -69,10 +69,26 @@ namespace Starflare.Tests
             Assert.That(lane.Practicing, Is.True);
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.House));
 
-            // The scene sets the flag as it ends; the next sitting is a plain open game.
-            host.Story.Set(StoryContract.BowledAtLanes, true);
+        }
+
+        /// <summary>You can walk out of Juan's frame any time; it counts for nothing, so he coaches you again next time.</summary>
+        [Test]
+        public void JuansFrame_YouCanGetUpAnyTime_AndHeCoachesYouNextTime()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            var (_, lane) = Make(host);
+            host.Press(Bowl);
+            lane.Lock(""); // Juan's talking
             Click(lane, "Leave game Button");
-            Assert.That(lane.Practicing, Is.True, "No getting up out of Juan's frame.");
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BowlGetUp));
+            Assert.That(host.Story.Flag(StoryContract.BowledAtLanes), Is.False);
+            Assert.That(host.State.RoundsPlayed, Is.EqualTo(0));
+
+            lane.Lock(null);
+            host.Press(Bowl);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BowlFirst));
+            Assert.That(lane.Practicing, Is.True);
         }
 
         [Test]

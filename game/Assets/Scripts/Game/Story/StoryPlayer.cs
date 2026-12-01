@@ -135,6 +135,8 @@ namespace Starflare.Game
 
         void Begin(string knot, ICoachable game, Action onDone)
         {
+            // Getting up ends a lesson as the next scene starts, whichever comes first.
+            if (_game != null) WalkOut();
             _game = game;
             _pointAt = _waitingFor = null;
             _step.Clear();
@@ -451,6 +453,11 @@ namespace Starflare.Game
 
         void OnAction(string id)
         {
+            if (id == Coaching.Leave)
+            {
+                WalkOut();
+                return;
+            }
             if (id != _waitingFor) return;
             _waitingFor = null;
             _replay = -1;
@@ -460,6 +467,26 @@ namespace Starflare.Game
             _step.Clear();
             SetTalking(true);
             Advance();
+        }
+
+        /// <summary>
+        /// You got up mid-lesson: the teacher stops where they were and steps out of the way, and
+        /// the scene never finishes (the venue's break point takes over).
+        /// </summary>
+        void WalkOut()
+        {
+            _game.ActionTaken -= OnAction;
+            _game.Lock(null);
+            _game = null;
+            _playing = _waitingOnChoice = false;
+            _pointAt = _waitingFor = null;
+            _onDone = null;
+            _more.enabled = false;
+            HideGlow();
+            _help.gameObject.SetActive(false);
+            ClearChildren(_choices);
+            _choices.gameObject.SetActive(false);
+            _root.SetActive(false);
         }
 
         /// <summary>Help: the speaker comes back and says again what she said since the last instruction.</summary>
@@ -522,7 +549,7 @@ namespace Starflare.Game
 
         void Build()
         {
-            var canvas = MakeCanvas(transform, "Story Canvas", 10);
+            var canvas = MakeCanvas(transform, "Story Canvas", Coaching.TeacherLayer);
             _root = canvas.gameObject;
 
             var backdrop = MakeImage(canvas.transform, "Backdrop", Color.black);

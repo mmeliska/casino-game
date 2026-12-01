@@ -16,7 +16,8 @@ namespace Starflare.Bowling
     /// team. Each throw is four steps: drag the ball to a board, then stop the aim, hook and speed
     /// sweeps with a tap; the lane, the ball and the pins do the rest, and the trace shows what
     /// the ball did. Every finished game is a settled round, reported to the player state with the
-    /// story minutes played. You get up between games, never mid-game; that's the break point.
+    /// story minutes played. You can get up any time, a game walked out on settling as
+    /// <see cref="BowlingGame.WalkOut"/> says; that's the break point.
     ///
     /// It never reads story state, counts heat or saves: the venue hands it tonight's oil, your
     /// ball and shoes, who's on the lanes and a sub night's match (<see cref="LaneSetup"/>), and
@@ -63,6 +64,10 @@ namespace Starflare.Bowling
 
         public int ChallengesWon { get; private set; }
         public int ChallengesLost { get; private set; }
+
+        /// <summary>The regular whose challenge you got up from mid-game, if you did, and the stake it cost you.</summary>
+        public Bowler WalkedOutOn { get; private set; }
+        public int WalkedOutStake { get; private set; }
 
         /// <summary>A sub night: games your team took.</summary>
         public int GamesWon => _match?.GamesWon ?? 0;
@@ -174,7 +179,8 @@ namespace Starflare.Bowling
             _setup = setup ?? new LaneSetup();
             _sitting = new Sitting(pace);
             _sittingStartBankroll = _state.BankrollNow;
-            GamesBowled = BestGame = ChallengesWon = ChallengesLost = 0;
+            GamesBowled = BestGame = ChallengesWon = ChallengesLost = WalkedOutStake = 0;
+            WalkedOutOn = null;
             _lane = new LaneState(_setup.Oil ?? new LaneOil(LanePattern.House), _rules.Hand, _setup.Seed);
             _rng = new System.Random(unchecked(_setup.Seed * 7919 + 1));
             _challenges = new Challenges(_rules, _setup.Seed);
@@ -208,10 +214,12 @@ namespace Starflare.Bowling
         public void Lock(string id)
         {
             _lock = id;
+            Coaching.KeepAboveTeacher(Control(BowlingControls.GetUp), id != null);
             if (_state != null) Refresh();
         }
 
-        bool Allowed(string id) => _lock == null || _lock == id;
+        /// <summary>A teacher can hold every control but Leave: you can walk out of a lesson any time.</summary>
+        bool Allowed(string id) => _lock == null || _lock == id || id == BowlingControls.GetUp;
 
         void OnDestroy()
         {
@@ -629,17 +637,35 @@ namespace Starflare.Bowling
 
         bool CanBowlAgain => _step == Step.Between && _offer == null && !_settled && (_match != null || _rules.OpenGameCost(!_setup.OwnShoes, _shoesPaid) <= _state.BankrollNow);
 
-        /// <summary>Between games; or before the first ball of one, when nothing's been bowled yet.</summary>
-        bool CanGetUp => !Practicing && _state != null &&
-            (_step == Step.Between || _step == Step.Over || (_step == Step.Stand && _game != null && _game.Seats.All(s => s.Sheet.Balls.Count == 0)));
+        /// <summary>
+        /// Any time (Mike, 2026-12-01): Juan's frame counts for nothing, and a game you walk out
+        /// of after its first ball settles as <see cref="BowlingGame.WalkOut"/> says.
+        /// </summary>
+        bool CanGetUp => _state != null;
 
         void GetUp()
         {
             if (!CanGetUp) return;
+            if (!Practicing && _game != null && !_game.IsComplete && _game.Started) WalkOut();
             _state.PassTime(_sitting.TakeMinutes());
             _callout.Clear();
             _root.SetActive(false);
             BreakPointReached?.Invoke(BreakPoint.GotUpFromTable);
+        }
+
+        /// <summary>Out mid-game: the lane fee's spent, a challenge is his, a league game's left unbowled.</summary>
+        void WalkOut()
+        {
+            int net = _game.WalkOut();
+            if (net != 0) _state.ApplyRoundResult(net, _sitting.TakeMinutes());
+            if (_game.Kind == GameKind.Challenge)
+            {
+                _challenges.Settled(_game.Seats[1].Bowler, Outcome.Lost);
+                ChallengesLost++;
+                WalkedOutOn = _game.Seats[1].Bowler;
+                WalkedOutStake = _game.Stake;
+            }
+            _game = null;
         }
 
         // ---- The coached frame ----
@@ -681,6 +707,8 @@ namespace Starflare.Bowling
         void Refresh()
         {
             if (_state == null) return;
+            // Again here, on screen: a hidden canvas ignores the change Lock made while you were up.
+            Coaching.KeepAboveTeacher(Control(BowlingControls.GetUp), _lock != null);
             _gameHeader.Show(_state.BankrollNow, _state.Debts, _state.Clock);
             _messageText.text = _message;
 

@@ -324,6 +324,8 @@ namespace Starflare.Game
             story.Set(StoryContract.GamesBowled, _lane.GamesBowled);
             story.Set(StoryContract.BestGame, _lane.BestGame);
             story.Set(StoryContract.ChallengesWonTonight, _lane.ChallengesWon);
+            story.Set(StoryContract.WalkedOutOn, _lane.WalkedOutOn?.Name ?? "");
+            story.Set(StoryContract.WalkedOutStake, _lane.WalkedOutStake);
             story.Set(StoryContract.ChallengesWon, story.Int(StoryContract.ChallengesWon) + _lane.ChallengesWon);
             if (_lane.GamesBowled > 0) story.Set(StoryContract.BowledAtLanes, true);
 
