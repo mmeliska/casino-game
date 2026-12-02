@@ -18,7 +18,7 @@ Twenty more ideas for planning task 11, none using "Stakes". I searched each one
 | 7 | **Tap the Fin** | The lucky habit at the rocket sign (the fin was later replaced by the spaceman statue, 2026-10-24) | Clear |
 | 8 | **Over the Water** | Slang for heading to dry Backwater | Clear |
 | 9 | **The Long Bridge** | The city's main crossing ("don't carry winnings across before dawn") | Near miss: a map location in two games |
-| 10 | **Chips & Chimneys** | Casino chips next to the Stacks, the dead mill chimneys | Clear |
+| 10 | **Chips & Chimneys** | Casino chips next to the Stacks, the smoking mill chimneys | Clear |
 | 11 | **Neon Levee** | The old river district under neon | Clear |
 | 12 | **Levee Nights** | Mood first, softer on the casino side | Clear |
 | 13 | **Big Night on the Levee** | Fun and inviting, a night out | Clear |

@@ -52,7 +52,7 @@ Arriving at the Flare (A1.6): coffee with Gus under the rocket sign, rubbing the
 `flare_front_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of a low rocket-age supper-club casino: a boomerang-shaped entrance canopy with rows of bulbs, glass doors, a tall pylon carrying a big coral-and-teal neon rocket sign in the upper left, a life-size chrome astronaut statue waving beside the doors, old mill chimneys behind. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The front of a low rocket-age supper-club casino: a boomerang-shaped entrance canopy with rows of bulbs, glass doors, a tall pylon carrying a big coral-and-teal neon rocket sign in the upper left, a life-size chrome astronaut statue waving beside the doors, mill chimneys trailing smoke behind. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### Out front by day
@@ -62,7 +62,7 @@ Daytime visits. Make it from the night front.
 `flare_front_day` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of a low rocket-age supper-club casino in daylight: a boomerang-shaped entrance canopy, glass doors, a tall pylon with an unlit rocket sign in the upper left, a chrome astronaut statue waving beside the doors, paint faded, old mill chimneys behind. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The front of a low rocket-age supper-club casino in daylight: a boomerang-shaped entrance canopy, glass doors, a tall pylon with an unlit rocket sign in the upper left, a chrome astronaut statue waving beside the doors, paint faded, mill chimneys trailing smoke behind. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The floor, the last season
@@ -82,7 +82,7 @@ Act 3 (A3.1): a banner hung on the sign by Bennett's people. The banner is blank
 `flare_front_night_banner` (plate, portrait 9:16)
 
 ```
-Background plate, no people. The front of a low rocket-age supper-club casino at night: a boomerang canopy with rows of bulbs, glass doors, a tall pylon with a coral-and-teal neon rocket sign in the upper left with a long blank cloth banner tied across it, a chrome astronaut statue waving beside the doors, old mill chimneys behind. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The front of a low rocket-age supper-club casino at night: a boomerang canopy with rows of bulbs, glass doors, a tall pylon with a coral-and-teal neon rocket sign in the upper left with a long blank cloth banner tied across it, a chrome astronaut statue waving beside the doors, mill chimneys trailing smoke behind. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### Out front, the spaceman covered
@@ -112,7 +112,7 @@ After the last night (A3.5): the empty Flare waiting for demolition, sign still 
 `flare_front_condemned` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of an empty, condemned rocket-age casino at night: chained glass doors, a blank notice taped to them, a construction fence, the coral rocket sign still glowing on its pylon in the upper left, old mill chimneys behind. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The front of an empty, condemned rocket-age casino at night: chained glass doors, a blank notice taped to them, a construction fence, the coral rocket sign still glowing on its pylon in the upper left, mill chimneys trailing smoke behind. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The burned shell
@@ -122,7 +122,7 @@ Outcome O9: the empty Flare torched by Umbra. The sign is gone with it.
 `flare_burned_day` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The burned-out shell of a low rocket-age casino in grey daylight: blackened walls, a collapsed boomerang canopy, a charred, empty sign pylon, a construction fence, old mill chimneys behind. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The burned-out shell of a low rocket-age casino in grey daylight: blackened walls, a collapsed boomerang canopy, a charred, empty sign pylon, a construction fence, mill chimneys trailing smoke behind. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The floor
@@ -162,7 +162,7 @@ Pete alone at the dark pit after closing (A3.4). Make it from the floor plate.
 `flare_pit_dark` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A casino pit after closing: blackjack tables with their covers on in a ring, the floor lights off, one work light left on over the pit stand, the rest of the room in deep shadow, far windows showing old mill chimneys and a coral glow from the sign. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A casino pit after closing: blackjack tables with their covers on in a ring, the floor lights off, one work light left on over the pit stand, the rest of the room in deep shadow, far windows showing mill chimneys trailing smoke and a coral glow from the sign. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The bar
@@ -212,7 +212,7 @@ Ray's first visit (A1.10), Ray collecting (A2.1), the photo of the two sisters (
 `flare_office_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A casino owner's office: a heavy old desk, a leather chair, framed old photographs on wood-panelled walls, a shelf of old videotapes, a window with old mill chimneys outside, a lamp. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A casino owner's office: a heavy old desk, a leather chair, framed old photographs on wood-panelled walls, a shelf of old videotapes, a window with mill chimneys trailing smoke outside, a lamp. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### Gus's office, boxed up
@@ -222,7 +222,7 @@ Gus boxing up his office on the last night (A3.3). Make it from the office plate
 `flare_office_boxed` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A casino owner's office being emptied: a heavy old desk, cardboard boxes half packed on the floor, pale rectangles on the wood-panelled walls where photographs hung, an shelf of old videotapes still in place, a lamp, old mill chimneys outside the window. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A casino owner's office being emptied: a heavy old desk, cardboard boxes half packed on the floor, pale rectangles on the wood-panelled walls where photographs hung, an shelf of old videotapes still in place, a lamp, mill chimneys trailing smoke outside the window. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The count room

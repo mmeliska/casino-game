@@ -1,5 +1,9 @@
 ## 1 Dec 2026
 
+### The Stacks still smoke
+
+The mills were automated, not closed (Mike). The Stacks smoke day and night over a few hundred workers where there used to be thousands. The city still lost the jobs, so the mayor's casinos, Kasia's emptied shifts, Pete's father and the union all stand; only the cause changed, from closing to machines. Plate prompts that show the Levee's chimneys now ask for smoke; pictures already drawn are left as they are. See [the Levee streets](#levee-streets).
+
 ### Leave the lane any time
 
 At Millstone Lanes you can now get up at any time, mid-game and in Juan's first frame, even while he's talking (Mike). Walking out after a game's first ball: an open game's lane fee (and the shoes) is spent; a challenge is conceded and you pay his stake, even if you're ahead; a sub-night game settles nothing for the side pot, and the night counts as unfinished ("Leaving us one short."). A game you walk out of isn't counted toward games bowled or your best game. Leaving Juan's frame partway costs nothing, and he coaches you again next time. Walk out on a challenge and the line when you get up is his: "Chuy takes your $20 without a word. Then bowls your frames for practice." (proposed, Claude). See [Bowling](#bowling).

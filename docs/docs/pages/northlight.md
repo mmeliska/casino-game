@@ -8,7 +8,7 @@ Northlight has five districts, poorest to richest, and the climb from one to the
 | --- | --- | --- | --- | --- | --- |
 | Backwater | The district across the river that voted no on casinos: bars can run licensed video gaming terminals, but every table game and bet is illegal (Mike, 2026-11-06). Mill families, back rooms, street dice | Old yellow streetlamps and lit windows as small warm pools under a navy night, bar neon, bowling-alley sign | Brick red, tired green, navy | The rocket sign across the river from the motel lot | Rain on asphalt, steam from mill grates |
 | The Bridges | The main crossing; gas-station slots | Gas-station canopy fluorescents | Flat white, oil-slick purple | The Long Bridge's lights over black water | Fog before dawn |
-| The Levee | Old downtown on the river; the Starflare, the riverboats, the Stacks | The rocket sign, flickering | Teal, coral, chrome, rust | The Stacks against the sky; the bucket under the Flare's roof leak | River mist, the Prairie Queen's paddle lights |
+| The Levee | Old downtown on the river; the Starflare, the riverboats, the Stacks | The rocket sign, flickering | Teal, coral, chrome, rust | The Stacks smoking against the sky; the bucket under the Flare's roof leak | River mist, the Prairie Queen's paddle lights |
 | The Marquee Mile | Neon lakefront strip; hotel casinos and new money | Crisp white LED: hotel marquees, LED walls | Magenta, gold, lake blue | The North Light sweeping the strip | Wind off the lake, winter snow |
 | Silvershore | Old money; private clubs, resorts, yachts | Soft lamplight and candlelight in small pools, cool shadows | Ivory, deep green, brass | Yachts on a dark lake, the city glowing far off | Clear and still; no neon is the luxury |
 
@@ -66,7 +66,7 @@ Revaris cameras cover the city (Mike, 2026-10-26): casinos, bars, shops, motels 
 | --- | --- | --- |
 | The North Light | Harbor, seen from [the Marquee Mile](#marquee-mile) | The lighthouse the city is named for; when it flickers, the house is running cold |
 | [The Long Bridge](#long-bridge) | Between Backwater and the Levee | The main crossing; locals say don't carry winnings across before dawn |
-| The Stacks | [The Levee](#levee-streets) | The dead mill chimneys, outside every Levee window |
+| The Stacks | [The Levee](#levee-streets) | The mill chimneys, outside every Levee window, still smoking: the mills were automated, not closed (Mike, 2026-12-01) |
 | The Starflare rocket sign | Over [the Flare](#the-flare) | The Levee's key light; its fate (storage, the Field gate, Tae, the fire) is on the Flare's page. The new Starflare always gets a brand-new sign |
 | The spaceman | By [the Flare's](#the-flare) front doors | A life-size chrome astronaut statue, waving; regulars rub his boot toe for luck. Saved on the last night if you helped the trucker (S3) |
 
@@ -172,7 +172,7 @@ Sheet 3, the Levee: `map_prairie_queen`, `map_cinder_room`, `map_railyard`, `map
 ```
 Another sheet in exactly the same style, street-level view, night lighting, size and layout: four icons in a row on flat light grey, wide gaps, no text, no people. From left to right, in teal, coral, chrome and rust:
 1. A white old-time paddlewheel riverboat with a red paddlewheel, moored at a wooden landing with a small ticket booth.
-2. Four tall dead brick mill chimneys rising from a closed brick mill, with a steel door at the foot of a short stair going down and one caged bulb above it.
+2. Four tall brick mill chimneys trailing smoke, rising from a brick mill, with a steel door at the foot of a short stair going down and one caged bulb above it.
 3. An old brick rail depot with tall arched windows and a long iron train shed, rail tracks running out of it.
 4. A street corner of brick and terracotta buildings with blank neon signs, awnings and a streetlamp.
 ```

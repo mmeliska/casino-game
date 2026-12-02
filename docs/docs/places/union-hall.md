@@ -19,5 +19,5 @@ The co-op meeting (A5.5), and co-op nights at the people's Starflare (O4).
 `unionhall_day` (plate, portrait 9:16)
 
 ```
-Background plate, no people. An old union hall: folding chairs in rows, a long table at the front, faded blank banners on wood-panelled walls, a coffee urn, light through high windows with old mill chimneys outside. Flat daylight from tall windows. Muted, desaturated palette: wood brown, grey, faded green. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. An old union hall: folding chairs in rows, a long table at the front, faded blank banners on wood-panelled walls, a coffee urn, light through high windows with mill chimneys trailing smoke outside. Flat daylight from tall windows. Muted, desaturated palette: wood brown, grey, faded green. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```

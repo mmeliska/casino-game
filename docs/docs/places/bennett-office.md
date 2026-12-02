@@ -19,7 +19,7 @@ Meetings with Bennett.
 `bennett_office_day` (plate, portrait 9:16)
 
 ```
-Background plate, no people. An alderman's office: a broad polished desk, a flag on a stand, framed blank campaign posters, a window onto old mill chimneys, a leather chair. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. An alderman's office: a broad polished desk, a flag on a stand, framed blank campaign posters, a window onto mill chimneys trailing smoke, a leather chair. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The desk photo

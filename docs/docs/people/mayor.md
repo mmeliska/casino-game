@@ -32,7 +32,7 @@ Mayor Dabareski: a Polish-American woman in her late 60s, sturdy, short coiffed 
 
 ## Backstory
 
-The casino mayor, in office forever. She brought in the riverboats and land casinos after the mills closed and is openly friendly with the casino business and the Aurelian. She signed the city's "Safe Streets" contract that put Revaris plate readers on Northlight's streets and bridges, the one Bennett champions. Seen rarely. The name is a wink at "Da Bears" and one of only two exceptions to first names only, with Mr. Hamilton (Mike, 2026-10-29).
+The casino mayor, in office forever. She brought in the riverboats and land casinos after the mills were automated and the jobs went and is openly friendly with the casino business and the Aurelian. She signed the city's "Safe Streets" contract that put Revaris plate readers on Northlight's streets and bridges, the one Bennett champions. Seen rarely. The name is a wink at "Da Bears" and one of only two exceptions to first names only, with Mr. Hamilton (Mike, 2026-10-29).
 
 ## Role
 
@@ -62,4 +62,4 @@ Bennett, Tae.
 - **Role:** Head of the Machine
 - **Ties to:** The Machine
 - **Hangouts:** Northern Ledger, Gilded Pine
-- **Hook:** Seen rarely; the alderman's boss. Bennett is quietly maneuvering to replace the mayor (Mike, 2026-10-17). Settled 2026-10-17: the casino mayor, in office forever, who brought in the riverboats and land casinos after the mills closed and is openly friendly with the casino business and the Aurelian; Bennett runs on "clean up Northlight" against her while taking the same money; a quiet race between them drifts in the background. Look: a woman in her late 60s with a big laugh, a red blazer, a photographer always nearby. Called Mayor plus a last name (an exception to first names only)
+- **Hook:** Seen rarely; the alderman's boss. Bennett is quietly maneuvering to replace the mayor (Mike, 2026-10-17). Settled 2026-10-17: the casino mayor, in office forever, who brought in the riverboats and land casinos after the mills were automated and the jobs went and is openly friendly with the casino business and the Aurelian; Bennett runs on "clean up Northlight" against her while taking the same money; a quiet race between them drifts in the background. Look: a woman in her late 60s with a big laugh, a red blazer, a photographer always nearby. Called Mayor plus a last name (an exception to first names only)

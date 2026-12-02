@@ -19,7 +19,7 @@ Going to sleep; the phone at night. Shows the rocket sign: from the ground-break
 `levee_room_night` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A small rented room over a bar: an iron bed, a dresser, a radiator, a window full of teal and coral neon from the street, old mill chimneys and a coral rocket sign outside in the upper left. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A small rented room over a bar: an iron bed, a dresser, a radiator, a window full of teal and coral neon from the street, mill chimneys trailing smoke and a coral rocket sign outside in the upper left. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### Your room in the morning
@@ -29,5 +29,5 @@ Waking up. Make it from the night room.
 `levee_room_morning` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A small rented room over a bar in the morning: an iron bed, a dresser, a radiator, warm light through the window, old mill chimneys outside. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A small rented room over a bar in the morning: an iron bed, a dresser, a radiator, warm light through the window, mill chimneys trailing smoke outside. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```

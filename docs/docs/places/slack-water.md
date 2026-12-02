@@ -23,7 +23,7 @@ The game's first image (A1.1): you pull in, and across the river the rocket sign
 `motel_lot_night` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A cracked asphalt motel parking lot at the edge of a wide river, a low row of motel room doors along the right, one tall blank motel sign glowing. Across the black river in the upper left, a distant downtown with old mill chimneys and one small glowing coral rocket-shaped neon sign. Puddles reflect the light. Timeless retro details. Night: a deep navy sky and cool blue shadows, old yellow streetlamps and lit windows casting small warm pools, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A cracked asphalt motel parking lot at the edge of a wide river, a low row of motel room doors along the right, one tall blank motel sign glowing. Across the black river in the upper left, a distant downtown with mill chimneys trailing smoke and one small glowing coral rocket-shaped neon sign. Puddles reflect the light. Timeless retro details. Night: a deep navy sky and cool blue shadows, old yellow streetlamps and lit windows casting small warm pools, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The lot before dawn
@@ -33,7 +33,7 @@ You drive Gus over the Long Bridge to Dot's lot (A4.2), where Dot says "Two ten.
 `motel_lot_dawn` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A cracked asphalt motel parking lot at the edge of a wide river, a low row of motel room doors along the right, the office door lit. Across the river in the upper left, a distant downtown with old mill chimneys against the paling sky. Before dawn: cold blue-grey light, the last sodium lamps still on. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A cracked asphalt motel parking lot at the edge of a wide river, a low row of motel room doors along the right, the office door lit. Across the river in the upper left, a distant downtown with mill chimneys trailing smoke against the paling sky. Before dawn: cold blue-grey light, the last sodium lamps still on. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The picnic table by day
@@ -43,7 +43,7 @@ War with Richard (A3.7), Gus's confession while Dot watches from the office door
 `motel_picnic_day` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A weathered wooden picnic table on a strip of patchy grass at the river edge of a small motel lot, the motel office door in the background on the left. The river and the far bank's old mill chimneys behind. Timeless retro details. Clear, busy daylight. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A weathered wooden picnic table on a strip of patchy grass at the river edge of a small motel lot, the motel office door in the background on the left. The river and the far bank's mill chimneys trailing smoke behind. Timeless retro details. Clear, busy daylight. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The picnic table at night
@@ -53,7 +53,7 @@ Night scenes at the table: Dot's stories, a late game of War, a talk nobody reco
 `motel_picnic_night` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A weathered wooden picnic table on patchy grass at the river edge of a small motel lot under one sodium lamp. Across the black river in the upper left, a distant downtown with old mill chimneys and scattered lights. Night: a deep navy sky and cool blue shadows, old yellow streetlamps and lit windows casting small warm pools, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A weathered wooden picnic table on patchy grass at the river edge of a small motel lot under one sodium lamp. Across the black river in the upper left, a distant downtown with mill chimneys trailing smoke and scattered lights. Night: a deep navy sky and cool blue shadows, old yellow streetlamps and lit windows casting small warm pools, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The office desk at night
@@ -93,7 +93,7 @@ Gus's turn (act 5, after A4.2): he drives over on his own and puts Alice's mothe
 `motel_lot_morning` (plate, portrait 9:16)
 
 ```
-Background plate, no people. A cracked asphalt motel parking lot at the edge of a wide river in early morning, a low row of motel room doors along the right, the office door on the left, one old sedan parked. Across the river in the upper left, a distant downtown with old mill chimneys. Clear, busy daylight. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A cracked asphalt motel parking lot at the edge of a wide river in early morning, a low row of motel room doors along the right, the office door on the left, one old sedan parked. Across the river in the upper left, a distant downtown with mill chimneys trailing smoke. Clear, busy daylight. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The lot before dawn, the sedan

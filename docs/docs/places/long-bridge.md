@@ -19,7 +19,7 @@ Crossing the river (a break point), the first crossing to the Flare (A1.6).
 `longbridge_night` (plate, portrait 9:16)
 
 ```
-Background plate, no people. On a long old steel truss bridge at night, the roadway running away from the viewer, a row of lamps over black water, the lights of a downtown and old mill chimneys at the far end. Night: flat white gas-station fluorescents against black. Palette: flat white, oil-slick purple. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. On a long old steel truss bridge at night, the roadway running away from the viewer, a row of lamps over black water, the lights of a downtown and mill chimneys trailing smoke at the far end. Night: flat white gas-station fluorescents against black. Palette: flat white, oil-slick purple. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The bridge before dawn, fog

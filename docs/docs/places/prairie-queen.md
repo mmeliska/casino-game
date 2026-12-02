@@ -41,7 +41,7 @@ At the rail; the port side with Kiran (M3). Drawn without the rocket sign, so it
 `pq_deck_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. On the deck of an old-time paddlewheel riverboat at night: a white-painted railing and deck lamps, river mist, the red-lit paddlewheel churning at the stern on the left, the distant shore with old mill chimneys and a small coral rocket sign. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. On the deck of an old-time paddlewheel riverboat at night: a white-painted railing and deck lamps, river mist, the red-lit paddlewheel churning at the stern on the left, the distant shore with mill chimneys trailing smoke and a small coral rocket sign. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The salon
@@ -81,7 +81,7 @@ Rosa's hangout near the boat.
 `pq_landing_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A riverboat landing at night: a wooden dock with bollards and a ticket booth, the lit paddlewheel riverboat moored on the left, river mist, old mill chimneys on the shore. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. A riverboat landing at night: a wooden dock with bollards and a ticket booth, the lit paddlewheel riverboat moored on the left, river mist, mill chimneys trailing smoke on the shore. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The sister boat

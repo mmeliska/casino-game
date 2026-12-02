@@ -19,7 +19,7 @@ On the Starflare afloat.
 `afloat_deck_night` (plate, portrait 9:16)
 
 ```
-Background plate, no people. On the deck of a restored old paddlewheel riverboat at night: fresh paint, a small coral-and-teal neon rocket sign on the pilothouse in the upper left, river mist, the Levee's mill chimneys on the shore. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. On the deck of a restored old paddlewheel riverboat at night: fresh paint, a small coral-and-teal neon rocket sign on the pilothouse in the upper left, river mist, the Levee's smoking mill chimneys on the shore. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The floor
