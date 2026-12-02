@@ -52,7 +52,7 @@ Each character's sheet prompt and pose table is on their own page, under **Portr
 
 - Core: [Gus](#gus), [Kasia](#kasia), [Rosa](#rosa), [Jalen](#jalen), [Chase / Brooke](#chase), [Ray](#ray), [Bennett](#bennett), [Vivian](#vivian), [Tae](#tae)
 - Supporting: [Dot](#dot), [Stella](#stella), [Pete](#pete), [Mitch](#mitch), [Juan](#juan), [Raffy](#raffy), [Kiran](#kiran), [Wren](#wren), [Ed](#ed), [Mayor Dabareski](#mayor)
-- Minor, with portrait: [Richard](#richard), [Troy](#troy), Walt, Lorraine and Augie below, the maid of honor and the bride's brother, the trucker, and the back-lot regulars' faces below (they have no pages)
+- Minor, with portrait: [Richard](#richard), [Troy](#troy), [Jeff](#jeff), [Kristi](#kristi), Walt, Lorraine and Augie below, the maid of honor and the bride's brother, the trucker, and the back-lot regulars' faces below (they have no pages)
 - Romance: [Miles / Audrey](#miles), [Felix / Nora](#felix), [Graham / Claire](#graham)
 
 The player has no portrait: they're a blank slate.

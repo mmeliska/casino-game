@@ -35,6 +35,8 @@ const C=[
 {id:"ed",name:"Ed",full:"\"Big Ed\"",tier:"Supporting",group:"minor",where:"Anywhere your heat is high (Millstone Lanes dice, Kasia's back room, the Cinder Room); Lock Street Station",line:"Honest vice cop and the face of the heat system.",appears:["A4.4","A4.7","M3","M4","R4","S10","A4.3","A5.7"]},
 {id:"kiran",name:"Kiran",tier:"Supporting",group:"minor",where:"The Prairie Queen",line:"Friendly dealer who owes Ray and is squeezed into skimming.",appears:["A4.7","M3"]},
 {id:"troy",name:"Troy",tier:"Minor, with portrait",group:"minor",where:"Bridgehead Loan & Pawn, in the Bridges next to Bridgehead Fuel & Food",line:"Pawn shop owner who buys your items for a fraction.",appears:[]},
+{id:"jeff",name:"Jeff",tier:"Minor, with portrait",group:"minor",where:"Millstone Lanes front desk, mornings or nights (he and Kristi swap each day)",line:"Chatty desk clerk at the Lanes; knows every league average.",appears:[]},
+{id:"kristi",name:"Kristi",tier:"Minor, with portrait",group:"minor",where:"Millstone Lanes front desk, mornings or nights (she and Jeff swap each day)",line:"Quick desk clerk at the Lanes; knows you by your shoe size.",appears:[]},
 
 {id:"miles",name:"Miles / Audrey",tier:"Romance",group:"romance",where:"The Flare's half-empty lounge",line:"The Flare's piano player. Value: loyalty.",appears:["A3.3","A5.3","M1","R7","O1"]},
 {id:"felix",name:"Felix / Nora",tier:"Romance",group:"romance",where:"The Aurelian front desk",line:"The Aurelian's desk clerk. Value: honesty.",appears:["A2.5","M2","R8","A4.3","S13"]},

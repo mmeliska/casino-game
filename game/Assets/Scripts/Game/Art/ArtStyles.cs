@@ -8,14 +8,16 @@ namespace Starflare.Game
     /// files under the same tag names. A style needn't be complete: anything it hasn't drawn yet
     /// shows the base art, so a new look can be compared a plate at a time. The debug panel
     /// picks the style and this device remembers it, like the clock pace. Every build honours the
-    /// pick while every build carries the panel (Mike, 2026-11-25).
+    /// pick while every build carries the panel (Mike, 2026-11-25). The alt style became the
+    /// base (Mike, 2026-12-02): its art moved into the base folders and there's no other style
+    /// now; the switch stays for the next one.
     /// </summary>
     public static class ArtStyles
     {
         public const string Base = "base";
 
         /// <summary>Every style the debug panel offers. A new style is a line here and a folder.</summary>
-        public static readonly string[] All = { Base, "alt" };
+        public static readonly string[] All = { Base };
 
         const string Key = "debug.art.style";
 

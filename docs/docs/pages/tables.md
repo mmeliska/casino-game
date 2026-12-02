@@ -48,9 +48,9 @@ It's an exception to the portrait rule that every pose is full-body and standing
 
 **Making one.** In ChatGPT, attach the character's approved pose sheet (in the art style it's for) and the Dot proof of concept, paste the sheet prompt with the character's look line from their page in place of `[CHARACTER]`, and ask for a **landscape** picture. Cut it out with the slicer, tags left to right; Rosa's alt sheet needed these options (its panels sit on a white page, and the shade between her arms and her vest is darker than the panels' grey):
 
-`python3 tools/slice_sheet.py ImagesAlt/Characters/rosa_table.png rosa_table rosa_table_cards rosa_table_teaching rosa_table_nod --out game/Assets/Resources/Styles/alt/Poses --white-border --pocket-match 0.55 --grey-pockets 400 --pocket-min 10 --wisp 20 --tolerance 54`
+`python3 tools/slice_sheet.py Images/Characters/rosa_table.png rosa_table rosa_table_cards rosa_table_teaching rosa_table_nod --out game/Assets/Resources/Poses --white-border --pocket-match 0.55 --grey-pockets 400 --pocket-min 10 --wisp 20 --tolerance 54`
 
-(For the base style, `Images/` and `Resources/Poses`.)
+(The alt style is now the only one, so its sheets live in `Images/` and its poses in `Resources/Poses`; Mike, 2026-12-02.)
 
 ```
 Waist-up expression sheet: 4 poses of one person side by side, each in its own evenly spaced panel with clear gaps, no overlap, all the same size and framing. In every panel they stand behind a card table, seen from a seated player's eye level: leaning in a little, shoulders square, forearms forward, both hands resting flat on the table's edge. The bottom edge of the picture is the table's edge: every body is cut off there at the waist, hands right on it. Don't draw the table, cards or chips. [CHARACTER]

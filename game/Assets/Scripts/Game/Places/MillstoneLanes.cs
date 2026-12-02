@@ -11,9 +11,10 @@ namespace Starflare.Game
 {
     /// <summary>
     /// Millstone Lanes, Juan's bowling alley. Kasia's coupons put it on the map and are how you
-    /// first walk in (A1.3); after that Juan's at the counter, the lanes are open for bowling
-    /// (bowling spec), and the steel door opens on the back lot and his late game
-    /// (<see cref="MillstoneBackLot"/>). The licensed machines inside pay real money, like
+    /// first walk in (A1.3); after that you walk in to the front desk, where Jeff or Kristi,
+    /// whoever's on shift, greets you and sells the balls and shoes (Mike, 2026-12-02). Out on
+    /// the lanes Juan comes over, once a visit; the lanes are open for bowling (bowling spec),
+    /// and the steel door opens on the back lot and his late game (<see cref="MillstoneBackLot"/>). The licensed machines inside pay real money, like
     /// Kasia's (Mike, 2026-11-20), and aren't built yet.
     ///
     /// The lanes: open bowling any time but league night (Tuesdays 7 to 10, when you watch),
@@ -40,6 +41,15 @@ namespace Starflare.Game
         /// <summary>Juan's warmer greeting opens at this standing, and he's easy with you at the next.</summary>
         public const int Warmer = 2, Easy = 6;
 
+        /// <summary>
+        /// The front desk's two back-to-back shifts: morning from 6 a.m., night from 4 p.m. to
+        /// close (proposed). Jeff and Kristi swap every day, so whoever closed last night opens
+        /// this morning (Mike, 2026-12-02).
+        /// </summary>
+        public const int ShiftChange = 16 * 60;
+
+        public const string Jeff = "jeff", Kristi = "kristi";
+
         /// <summary>The averages of tonight's two other faces on the lanes, besides Chuy's 185.</summary>
         static readonly int[] OtherAverages = { 160, 135 };
 
@@ -53,6 +63,9 @@ namespace Starflare.Game
         MillstoneBackLot _backLot;
         BowlingLane _lane;
         readonly BowlingRules _rules = new BowlingRules();
+
+        /// <summary>Juan's come over this visit (or been in a scene already): he doesn't again till you come back.</summary>
+        bool _juanCameOver;
 
         /// <summary>You sat down to sub tonight: the get-up plays the league's word, not Juan's.</summary>
         bool _subbing;
@@ -77,7 +90,11 @@ namespace Starflare.Game
         }
 
         /// <summary>You arrive in the lot, under the sign.</summary>
-        public void Arrive() => ShowOutside();
+        public void Arrive()
+        {
+            _juanCameOver = false;
+            ShowOutside();
+        }
 
         public void Leave() { }
 
@@ -110,6 +127,21 @@ namespace Starflare.Game
         public static string LanesView(GameClock clock, Func<string, bool> hasPlate) =>
             LeagueOn(clock) ? Art.ViewOr(League, Lanes, clock, hasPlate) : Lanes;
 
+        /// <summary>
+        /// Who's at the front desk: Jeff opens on even days and Kristi closes them, and the
+        /// next day they swap. The hours before dawn belong to the night before's shift.
+        /// </summary>
+        public static string ClerkOn(GameClock clock)
+        {
+            bool morning = clock.MinuteOfDay >= GameClock.MorningStart && clock.MinuteOfDay < ShiftChange;
+            bool jeffOpens = clock.Night % 2 == 0;
+            return morning == jeffOpens ? Jeff : Kristi;
+        }
+
+        /// <summary>The clerk's greeting at the desk.</summary>
+        public static string DeskKnot(string clerk) =>
+            clerk == Jeff ? StoryContract.Knots.DeskJeff : StoryContract.Knots.DeskKristi;
+
         /// <summary>How warm Juan is: a sub night counts two, a challenge won one, open bowling nothing (Mike, 2026-11-23).</summary>
         public static int Standing(int subNights, int challengesWon) => 2 * subNights + challengesWon;
 
@@ -120,18 +152,14 @@ namespace Starflare.Game
         {
             if (!_host.Story.Flag(StoryContract.MetJuan))
             {
-                _host.ShowPlace("lanes_front", ("Go inside", () => _host.PlayScene(StoryContract.Knots.Coupons, ShowInside)));
+                _host.ShowPlace("lanes_front", ("Go inside", () => _host.PlayScene(StoryContract.Knots.Coupons, AfterCoupons)));
                 return;
             }
             _host.ShowPlace("lanes_front",
-                ("Go inside", ShowInside),
+                ("Go inside", WalkIn),
                 ("Go around back", _backLot.WalkAround));
         }
 
-        /// <summary>
-        /// Inside, at the lanes. On a short Tuesday between 6:30 and 7:30 the ask comes first,
-        /// once. Then bowling, unless the league has the lanes and you're not subbing.
-        /// </summary>
         /// <summary>
         /// The art Juan's lanes are drawn with (Bowling, "Art"): the textures for the maple, the
         /// approach, the gutter and the masking panel, and the pictures of the deck, the balls
@@ -155,22 +183,47 @@ namespace Starflare.Game
             SurfaceReactive = Art.Texture("ball_reactive_surface"),
         };
 
+        /// <summary>Through the front door: the clerk on shift greets you at the desk.</summary>
+        void WalkIn() => _host.PlayScene(DeskKnot(ClerkOn(_host.State.Clock)), ShowCounter);
+
+        /// <summary>The coupons night: Juan took the box at the counter himself, so he's been seen.</summary>
+        void AfterCoupons()
+        {
+            _juanCameOver = true;
+            ShowCounter();
+        }
+
+        /// <summary>
+        /// Out on the lanes. Raffy's scenes and, on a short Tuesday between 6:30 and 7:30, the
+        /// league's ask come first; any of them has Juan in it. Otherwise Juan comes over, once a
+        /// visit, unless he's out back running the late game. Then bowling, unless the league has the
+        /// lanes and you're not subbing.
+        /// </summary>
         void ShowInside()
         {
             var clock = _host.State.Clock;
             if (RaffysEnvelope.RaffyHidingToday(_host.Story))
             {
+                _juanCameOver = true;
                 _host.PlayScene(StoryContract.Knots.RaffyHiding, ShowInside);
                 return;
             }
             if (RaffysEnvelope.RaffyPaysToday(_host.Story, clock.Day))
             {
+                _juanCameOver = true;
                 _host.PlayScene(StoryContract.Knots.RaffyPays, ShowInside);
                 return;
             }
             if (_host.Story.Flag(StoryContract.MetJuan) && ShortTonight(clock) && _host.Story.Int(StoryContract.SubAskedDay) != clock.Day)
             {
+                _juanCameOver = true;
                 _host.PlayScene(StoryContract.Knots.LeagueSubAsk, ShowInside);
+                return;
+            }
+            if (!_juanCameOver && !MillstoneBackLot.GameOn(clock))
+            {
+                _juanCameOver = true;
+                _host.PlayScene(StoryContract.Knots.Juan, ShowInside);
                 return;
             }
             var actions = new List<(string, UnityAction)>();
@@ -187,16 +240,13 @@ namespace Starflare.Game
         bool SubbingTonight() => _host.Story.Int(StoryContract.SubTonightDay) == _host.State.Clock.Day;
 
         /// <summary>
-        /// Juan's counter: him, and the balls and shoes for sale, each gone once bought (Mike,
-        /// 2026-11-23). Only what you can pay for is on offer. Until Pockets is built, what you buy
+        /// The front desk: the balls and shoes for sale, each gone once bought (Mike, 2026-11-23),
+        /// sold by Jeff or Kristi, not Juan (Mike, 2026-12-02). Only what you can pay for is on offer. Until Pockets is built, what you buy
         /// is a flag on the save that Pockets adopts when it lands.
         /// </summary>
         void ShowCounter()
         {
-            var actions = new List<(string, UnityAction)>
-            {
-                ("Talk to Juan", () => _host.PlayScene(StoryContract.Knots.Juan, ShowCounter)),
-            };
+            var actions = new List<(string, UnityAction)>();
             int cash = _host.State.BankrollNow;
             foreach (var ball in _rules.BallsForSale(OwnedBall))
             {
@@ -205,7 +255,8 @@ namespace Starflare.Game
             }
             if (!_host.Story.Flag(StoryContract.OwnsShoes) && _rules.ShoesPrice <= cash)
                 actions.Add(($"Buy a pair of shoes, {UiKit.Money(_rules.ShoesPrice)}", BuyShoes));
-            actions.Add(("Back to the lanes", ShowInside));
+            actions.Add(("Out to the lanes", ShowInside));
+            actions.Add(("Step back outside", ShowOutside));
             _host.ShowPlace(Counter, actions.ToArray());
         }
 

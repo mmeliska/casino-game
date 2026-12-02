@@ -201,6 +201,8 @@ namespace Starflare.Game
             // Millstone Lanes (A1.3)
             public const string Coupons = "coupons";
             public const string Juan = "juan";
+            public const string DeskJeff = "desk_jeff";
+            public const string DeskKristi = "desk_kristi";
 
             // Millstone Lanes' back lot: the late game (street craps)
             public const string BackLot = "back_lot";
@@ -248,7 +250,7 @@ namespace Starflare.Game
             public static readonly string[] All =
             {
                 Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NightOne, WalkIn, GetUp, CouponJob, BarBackJob,
-                BackRoomInvite, Raffy, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan,
+                BackRoomInvite, Raffy, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi,
                 BackLot, BackLotEmpty, BackLotPractice, BackLotGetUp,
                 BowlFirst, BowlGetUp, LeagueSubAsk, LeagueSubDone, BowlShirts,
                 BridgeheadFirst, Mitch, Trucker, BridgeheadGetUp, BridgeheadSlotsGetUp, BridgeheadScratchersGetUp,

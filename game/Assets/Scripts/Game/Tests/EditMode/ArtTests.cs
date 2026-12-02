@@ -121,19 +121,20 @@ namespace Starflare.Tests
         public void ViewOf_DropsWeatherSeasonAndTimeOfDay(string plate, string view) =>
             Assert.That(Art.ViewOf(plate), Is.EqualTo(view));
 
+        /// <summary>The fronts drawn with the door and the sign left of centre are framed on them, in every weather.</summary>
         [Test]
-        public void AStyleThatRedrewAPlate_FramesItItsOwnWay_AndOnlyThatPlate()
+        public void TheFronts_AreFramedOnTheDoorAndTheSign()
         {
-            System.Func<string, string, bool> altDrew = (style, tag) => style == "alt";
-            Assert.That(Art.Focus("kasia_front_day", "alt", altDrew), Is.EqualTo(0.45f));
-            Assert.That(Art.Focus("kasia_front_night_winter", "alt", altDrew), Is.EqualTo(0.45f));
-            Assert.That(Art.Focus("kasia_bar_night", "alt", altDrew), Is.EqualTo(0.74f));
-            Assert.That(Art.Focus("kasia_front_day", ArtStyles.Base, altDrew), Is.EqualTo(0.64f));
+            System.Func<string, string, bool> none = (style, tag) => false;
+            Assert.That(Art.Focus("kasia_front_day", ArtStyles.Base, none), Is.EqualTo(0.45f));
+            Assert.That(Art.Focus("kasia_front_night_winter", ArtStyles.Base, none), Is.EqualTo(0.45f));
+            Assert.That(Art.Focus("lanes_front_night_rain", ArtStyles.Base, none), Is.EqualTo(0.42f));
+            Assert.That(Art.Focus("kasia_bar_night", ArtStyles.Base, none), Is.EqualTo(0.74f));
         }
 
         [Test]
         public void AStyleShowingTheBaseArt_UsesTheBaseFraming() =>
-            Assert.That(Art.Focus("kasia_front_day", "alt", (style, tag) => false), Is.EqualTo(0.64f));
+            Assert.That(Art.Focus("kasia_front_day", "alt", (style, tag) => false), Is.EqualTo(0.45f));
 
         [Test]
         public void TheBaseStyle_LooksOnlyInTheBaseFolders() =>

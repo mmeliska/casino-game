@@ -22,6 +22,8 @@ const PARTS=[
 {"path": "people/ed", "title": "Ed", "page": "ed"},
 {"path": "people/kiran", "title": "Kiran", "page": "kiran"},
 {"path": "people/troy", "title": "Troy", "page": "troy"},
+{"path": "people/jeff", "title": "Jeff", "page": "jeff"},
+{"path": "people/kristi", "title": "Kristi", "page": "kristi"},
 {"path": "people/miles", "title": "Miles / Audrey", "page": "miles"},
 {"path": "people/felix", "title": "Felix / Nora", "page": "felix"},
 {"path": "people/graham", "title": "Graham / Claire", "page": "graham"},

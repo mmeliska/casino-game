@@ -1,5 +1,27 @@
 ## 2 Dec 2026
 
+### One art style
+
+The alt style is now the game's only style (Mike). Its pictures replaced the old ones, and anything it hasn't redrawn yet keeps the old look until it's replaced. Kasia's front and the Lanes front are framed on the door and the sign, as the alt drawings need, and the debug panel's art style switch has nothing else to pick. The old pictures that were replaced are kept aside, not deleted.
+
+### Juan, a little nicer
+
+Juan is friendlier now (Mike). When he comes over on the lanes he says a few lines rather than one. To a casual he's polite and helpful but brief: a weather warning, a jammed pinsetter, an offer to bowl your first frame with you, a nudge to come watch league night. League bowlers, and players who've subbed or beaten his regulars, get the oil, the gossip and the late game. Ask how the lanes are playing and a casual hears "Find your mark and stick to it"; someone the league knows gets the oil pattern. See [Juan](#juan).
+
+### Walking in to the Lanes
+
+At Millstone Lanes you now walk in to the front desk, where Jeff or Kristi, whoever's on shift, greets you (Mike). The counter sells the balls and shoes and sends you out to the lanes, where Juan comes over to you once a visit (Mike); he no longer stands behind the counter. He doesn't come over if he's already in Raffy's scene or the league's ask, or while he's out back running the late game. The shift changes at 4 p.m. (proposed, Claude). See [Millstone Lanes](#millstone-lanes).
+
+### Juan, older and thinner, with more poses
+
+Juan is now in his early 50s, white Mexican-American and thin (Mike), so he's been at the Lanes about 35 years rather than 25. His portrait prompt has two sheets for the new look: his four poses as before, and four more proposed (Claude) for lines he already has: pointing down the lane, annoyed at a casual, standing silent, and wiping his hands mid-job. All eight poses are drawn in the alt style (Mike); the base style's drawing still shows the old look, with only the first four. See [Juan](#juan).
+
+### Jeff and Kristi at the Lanes desk
+
+Millstone Lanes has two front-desk clerks, Jeff and Kristi, who are never on together (Mike). The day is two back-to-back shifts, morning and night, and they swap every day, so each has league night every other Tuesday. Whoever's on runs the counter: the lane fee, rental shoes, and the balls and shoes for sale; Juan is under a pinsetter or out on the floor. Both are minor characters with portraits and no story, like Troy. Their looks, backgrounds and voices are proposed (Claude): Jeff a chatty retired bus driver who knows every league average, Kristi quick and short, who knows you by your shoe size. See [Jeff](#jeff) and [Kristi](#kristi).
+
+Their portraits are drawn in the alt style, three poses each (Mike). Jeff came out bald with a grey horseshoe moustache, and Kristi with a pencil behind her ear, so their pages now describe them as drawn.
+
 ### League night looks full
 
 Millstone Lanes has a league-night picture: on Tuesdays from 7 to 10, while the league has the lanes, the inside screen shows the lanes full of bowlers and teammates (Mike). It is drawn in the alt style so far; the base style shows the everyday lanes until its own picture is made. The alt style's Millstone Lanes front, lanes, counter, back lot and dice circle are in too. See [Millstone Lanes](#millstone-lanes).

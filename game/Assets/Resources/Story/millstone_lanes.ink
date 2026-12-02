@@ -7,6 +7,8 @@
 VAR met_juan = false
 VAR saw_late_game = false
 VAR rolled_with_juan = false
+VAR met_jeff = false
+VAR met_kristi = false
 
 // Bowling. Juan warms to subbing most, to challenges won half as much, to open bowling never
 // (Mike, 2026-11-23): his standing is 2 a sub night and 1 a challenge won (proposed numbers).
@@ -61,41 +63,157 @@ JUAN: Shoes go back on the counter. Not the ball return.
 -> END
 
 
-// Finding him at work, any night after: flat with a casual, and the back door's a shrug.
-// Sub for his league, or take his regulars' money, and he warms up (bowling spec).
+// THE FRONT DESK. Walking in, the clerk on shift greets you (Mike, 2026-12-02). Jeff and
+// Kristi swap mornings and nights every day; whoever's on sells the balls and shoes.
+// Neither says a word about the back lot.
+
+// Jeff: chatty, warm, a story for everything; "ope" when caught out.
+=== desk_jeff ===
+# plate: lanes_counter
+{not met_jeff:
+    ~ met_jeff = true
+    # pose: jeff_neutral
+    JEFF: Hi there! Welcome to Millstone. I'm Jeff.
+    # pose: jeff_story
+    JEFF: Lanes are past the machines. Rentals are two dollars, shoes behind me.
+    JEFF: Bowled here thirty years. Then the knee went. Now I hand out shoes.
+    -> END
+}
+{
+- raining():
+    # pose: jeff_wince
+    JEFF: Ope. Wipe your feet. Juan has a fit about the approaches.
+- snowing():
+    # pose: jeff_wince
+    JEFF: Ope, stamp that snow off. Salt eats the approaches.
+- owns_shoes:
+    # pose: jeff_neutral
+    JEFF: Your own shoes! Now you're a bowler.
+- else:
+    # pose: jeff_story
+    JEFF: {~There you are. Lane four's running nice.|Back again! Chuy's average went up two pins.|Hi there. You know where the shoes are.|Ope, nearly missed you. Lanes are open.}
+}
+-> END
+
+
+// Kristi: quick and short, warm underneath; knows you by your shoe size.
+=== desk_kristi ===
+# plate: lanes_counter
+{not met_kristi:
+    ~ met_kristi = true
+    # pose: kristi_sizing
+    KRISTI: Hi. I'm Kristi. Let me guess your size.
+    # pose: kristi_neutral
+    KRISTI: Lanes are past the machines. Rentals are two dollars.
+    -> END
+}
+{
+- raining():
+    # pose: kristi_flat
+    KRISTI: Wipe your feet. Juan's already mad about the rain.
+- owns_shoes:
+    # pose: kristi_neutral
+    KRISTI: Own shoes. Good. One less pair to spray.
+- bowled_at_lanes:
+    # pose: kristi_sizing
+    KRISTI: Same size as last time? I've got them.
+- else:
+    # pose: kristi_neutral
+    KRISTI: {~Hi again. Lanes are open.|Juan's on the lanes. He'll find you.|Shoes are right here when you want them.}
+}
+-> END
+
+
+// Out on the lanes, once a visit, Juan comes over (Mike, 2026-12-02). Nicer than he was
+// written (Mike, 2026-12-02): polite and helpful with anyone, but league bowlers get more of
+// him: the oil, the gossip, the late game. Sub for his league, or take his regulars' money,
+// and he warms up (bowling spec). Tuesday is day % 7 == 2.
 === juan ===
 # plate: lanes_lanes_night
+Juan comes up from the far lanes, wiping his hands.
 {
-- juan_standing() >= 6:
-    # pose: juan_neutral
-    JUAN: Lane six is running dry tonight. Move left two boards.
-    JUAN: And the late game's out back after the last frame.
-- juan_standing() >= 2:
-    # pose: juan_flat
-    {sub_nights > 0:
-        JUAN: Chuy says you filled in.
-    - else:
-        JUAN: Heard you've been taking the league's money.
-    }
-    JUAN: Lane six is running dry tonight. Move left two boards.
+- juan_standing() >= 6: -> easy
+- juan_standing() >= 2: -> warmer
+}
+// A casual: friendly enough, short, and the advice stays general.
+# pose: juan_flat
+{
+- raining():
+    JUAN: {~Wet shoes on my approaches. Wipe them on the mat first.|Rain fills the lanes on a weeknight. Grab one while you can.}
+    JUAN: Wet soles slide. I've seen grown men land on their backs.
+- snowing():
+    JUAN: {~Salt on your shoes eats my approaches. Knock it off first.|Snow nights, the league still shows. Nobody else.}
+    JUAN: Rentals sit by the heater, at least. Warm shoes.
+- sweltering():
+    JUAN: {~Heat's bad for the oil. Lanes play different today.|AC's for the lanes. You're welcome to stand in it.}
+    JUAN: Ball's going to hook early. Don't fight it.
+- not bowled_at_lanes:
+    JUAN: Kasia's friend. You brought the coupons.
+    JUAN: First time on my lanes, I'll throw a frame with you. On the house.
+    JUAN: Grab any lane when you're ready.
 - else:
-    # pose: juan_flat
-    {
-    - raining():
-        JUAN: {~Wet shoes on my approaches. Rentals, or wipe them.|Rain fills the lanes on a weeknight. Wait your turn.}
-    - snowing():
-        JUAN: {~Salt on your shoes. Rentals, or stay off my lanes.|Snow nights, the league still shows. Nobody else.}
-    - sweltering():
-        JUAN: {~Heat's bad for the oil. Lanes play different today.|AC's for the lanes, not for you.}
-    - else:
-        JUAN: {~Pinsetter on four's jamming again. Don't stand there.|League's Tuesday. You're not league.|Rentals are two dollars. The ball you pick is your business.|You again. Shoes are where they always are.}
+    {shuffle:
+    - JUAN: Pinsetter on four's jamming again. Take another lane.
+      JUAN: If one eats your ball, holler. I'll fish it out.
+    - JUAN: Slow night. Pick any lane but six.
+      JUAN: Six plays funny. The league guys know it. Takes a while.
+    - JUAN: You again. Good. Keep throwing.
+      JUAN: Stick around long enough, the league starts to notice.
+    - JUAN: Tuesday nights the lanes belong to the league. Seven to ten.
+      JUAN: Come watch sometime. That's real bowling.
     }
 }
-+ [Nod at the steel door out back.]
+-> talk
+
+// Somebody the league's talking about: he's heard, and he gives you the lane.
+= warmer
+# pose: juan_neutral
+{sub_nights > 0:
+    JUAN: Chuy says you filled in.
+    JUAN: Says you didn't embarrass him. From Chuy, that's a lot.
+- else:
+    JUAN: Heard you've been taking the league's money.
+    JUAN: Fair and square, they tell me. Keep it that way.
+}
+JUAN: Lane six is running dry tonight. Move left two boards.
+-> talk
+
+// League, near enough: easy, the way he is with his regulars.
+= easy
+# pose: juan_neutral
+{
+- day % 7 == 2 && hour < 19:
+    JUAN: There's my sub. League's at seven.
+    JUAN: Chuy's been asking if you're coming.
+- raining():
+    JUAN: Rain didn't keep you home. Good.
+    JUAN: Wipe those shoes anyway. You know the rule.
+- else:
+    JUAN: {~Hey. Good to see you.|There you are. Lanes are quiet. Take your pick.|Pinsetter on four's fixed. Took me all morning.}
+}
+JUAN: Lane six is running dry tonight. Move left two boards.
+JUAN: And the late game's out back after the last frame.
+-> talk
+
+= talk
++ [Ask how the lanes are playing.]
+    {juan_standing() >= 2:
+        JUAN: I oil at five. By nine the outside's broken down.
+        JUAN: Start straight up the second arrow. Move in as it breaks.
+        # pose: juan_shrug
+        JUAN: Or don't. Chuy never listens either.
+    - else:
+        # pose: juan_shrug
+        JUAN: Same as always. Find your mark and stick to it.
+        JUAN: Bowl a few nights, you'll feel the lanes change.
+    }
+    -> END
++ {juan_standing() < 6} [Nod at the steel door out back.]
     # pose: juan_shrug
     JUAN: Couldn't tell you.
     -> END
-+ [Leave him to his machines.]
++ [Let him get back to his machines.]
+    {juan_standing() >= 2: JUAN: Bowl good.}
     -> END
 
 

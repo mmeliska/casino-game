@@ -65,6 +65,28 @@ namespace Starflare.Tests
                 Is.EqualTo(MillstoneLanes.ShortTonight(new GameClock { Day = a, MinuteOfDay = 18 * 60 + 45 })), "the same on a reload");
         }
 
+        /// <summary>
+        /// Jeff and Kristi swap mornings and nights every day: whoever closed last night opens this
+        /// morning, and the hours after midnight are still the night clerk's (Mike, 2026-12-02).
+        /// </summary>
+        [Test]
+        public void TheDesk_TheTwoClerksSwapShiftsEveryDay()
+        {
+            static GameClock At(int day, int minute) => new GameClock { Day = day, MinuteOfDay = minute };
+            for (int day = 2; day < 10; day++)
+            {
+                string morning = MillstoneLanes.ClerkOn(At(day, 9 * 60));
+                string night = MillstoneLanes.ClerkOn(At(day, 20 * 60));
+                Assert.That(night, Is.Not.EqualTo(morning), "Never on together.");
+                Assert.That(MillstoneLanes.ClerkOn(At(day, MillstoneLanes.ShiftChange - 1)), Is.EqualTo(morning));
+                Assert.That(MillstoneLanes.ClerkOn(At(day, MillstoneLanes.ShiftChange)), Is.EqualTo(night));
+                Assert.That(MillstoneLanes.ClerkOn(At(day + 1, 2 * 60)), Is.EqualTo(night), "After midnight, still last night's shift.");
+                Assert.That(MillstoneLanes.ClerkOn(At(day + 1, 9 * 60)), Is.EqualTo(night), "Whoever closed opens.");
+            }
+            Assert.That(new[] { MillstoneLanes.ClerkOn(At(4, 9 * 60)), MillstoneLanes.ClerkOn(At(5, 9 * 60)) },
+                Is.EquivalentTo(new[] { MillstoneLanes.Jeff, MillstoneLanes.Kristi }));
+        }
+
         [Test]
         public void JuansStanding_CountsSubNightsDouble_AndOpenBowlingNever()
         {

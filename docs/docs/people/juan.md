@@ -2,26 +2,28 @@
 
 ## Look
 
-Early 40s, Mexican-American, warm medium-brown skin (Mike, 2026-10-30), dark stubble, a grease-stained work shirt with his name patch, a bowling-alley logo cap, a rag in his back pocket.
+Early 50s, white Mexican-American, thin (Mike, 2026-12-02; replaces early 40s, warm medium-brown skin and a solid build, Mike 2026-10-30), stubble going grey, a grease-stained work shirt with his name patch, a bowling-alley logo cap, a rag in his back pocket.
 
 ## Portrait prompt
 
 For ChatGPT (Mike, 2026-11-23). Every pose is full body and standing, facing the viewer or turned toward the viewer's left (the character's own right), with nothing in the hands; anything a character holds is an insert (Mike, 2026-10-30). The how-to, the single-pose template and the avoid list are on [Portrait prompts](#portraits). Each pose tag is also the image's file name and the scene's `# pose:` tag.
 
-**Proposed, not settled:** build; his facial features and hair; the colours of the shirt and cap; the trousers and boots.
+**Settled** (Mike, 2026-12-02): early 50s, white Mexican-American, thin. **Proposed, not settled:** his facial features and hair; the colours of the shirt and cap; the trousers and boots.
 
-**Sheet prompt** (16:9, work outfit):
+**Drawn** (Mike, 2026-12-02): `Images/Characters/juan_1.png` and `juan_2.png`, the two sheets below, sliced into all eight poses in `Resources/Poses`. They were drawn in the alt style, which is now the only style; the old early-40s sheet is in `Images/_old_style/`.
+
+**Sheet prompt 1** (16:9, work outfit; the four poses already in the game):
 
 ```
 Full-body expression sheet: 4 poses of one person, each in its own evenly spaced panel with clear gaps, no overlap. Standing, facing the viewer or turned toward the viewer's left, whole body in frame head to shoes, empty hands. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted colours, realistic proportions, expressive face and hands. Flat light-grey background. No text, no speech bubbles.
-Juan: a Mexican-American man in his early 40s of mestizo descent, solid build, warm medium-brown skin, a broad face, high cheekbones, a wide nose, dark brown eyes, thick black brows, dark stubble. A grey grease-stained work shirt with a name patch, a navy cap with a bowling-pin logo, dark work pants, a rag in the back pocket, black work boots.
+Juan: a white Mexican-American man in his early 50s, thin and wiry, fair skin with a light tan, a narrow, lined face, a straight nose, dark brown eyes, black brows, short black hair going grey at the temples, grey-flecked stubble. A grey grease-stained work shirt with a name patch, sleeves rolled to the elbow, a navy cap with a bowling-pin logo, dark work pants, a rag in the back pocket, black work boots.
 Panels: 1) thumbs hooked in his pockets, an easy, friendly grin; 2) arms crossed, a flat, indifferent look; 3) a shrug, palms up, a blank face; 4) leaning back, hands in pockets, quiet, looking off toward the viewer's left.
 ```
 
 **Look** (paste as `[CHARACTER]` in the single-pose prompt):
 
 ```
-Juan: a Mexican-American man in his early 40s of mestizo descent, solid build, warm medium-brown skin, a broad face, high cheekbones, a wide nose, dark brown eyes, thick black brows, dark stubble. A grey grease-stained work shirt with a name patch, a navy cap with a bowling-pin logo, dark work pants, a rag in the back pocket, black work boots.
+Juan: a white Mexican-American man in his early 50s, thin and wiry, fair skin with a light tan, a narrow, lined face, a straight nose, dark brown eyes, black brows, short black hair going grey at the temples, grey-flecked stubble. A grey grease-stained work shirt with a name patch, sleeves rolled to the elbow, a navy cap with a bowling-pin logo, dark work pants, a rag in the back pocket, black work boots.
 ```
 
 | Pose tag | Pose line | Used for |
@@ -30,14 +32,26 @@ Juan: a Mexican-American man in his early 40s of mestizo descent, solid build, w
 | `juan_flat` | arms crossed, a flat, indifferent look | With casuals |
 | `juan_shrug` | a shrug, palms up, a blank face | "Couldn't tell you." |
 | `juan_back_lot` | leaning back, hands in pockets, quiet, looking off toward the viewer's left | The mirror line, after the last frame |
+| `juan_pointing` | one arm out, pointing off toward the viewer's left with two fingers | "Move left two boards." Coaching the lane or the dice; "Door's that way." (sheet 2, proposed) |
+| `juan_annoyed` | hands on his hips, a tired scowl, looking off toward the viewer's left | Casuals: wet shoes, rentals on the ball return (sheet 2, proposed) |
+| `juan_still` | very still, arms at his sides, jaw tight, staring at the viewer | Ray, Umbra at the circle (R3); the night he says nothing (sheet 2, proposed) |
+| `juan_working` | wiping his palms on his trousers, glancing up mid-job | Out from under a pinsetter; talking while he works (sheet 2, proposed) |
+
+**Sheet prompt 2** (16:9, work outfit; four more poses, proposed, Claude, 2026-12-02):
+
+```
+Full-body expression sheet: 4 poses of one person, each in its own evenly spaced panel with clear gaps, no overlap. Standing, facing the viewer or turned toward the viewer's left, whole body in frame head to shoes, empty hands. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted colours, realistic proportions, expressive face and hands. Flat light-grey background. No text, no speech bubbles.
+Juan: a white Mexican-American man in his early 50s, thin and wiry, fair skin with a light tan, a narrow, lined face, a straight nose, dark brown eyes, black brows, short black hair going grey at the temples, grey-flecked stubble. A grey grease-stained work shirt with a name patch, sleeves rolled to the elbow, a navy cap with a bowling-pin logo, dark work pants, a rag in the back pocket, black work boots.
+Panels: 1) one arm out, pointing off toward the viewer's left with two fingers, explaining, eyes on where he points; 2) hands on his hips, a tired scowl, looking off toward the viewer's left; 3) very still, arms at his sides, jaw tight, staring straight at the viewer; 4) wiping his palms on his trousers, glancing up at the viewer mid-job.
+```
 
 ## Backstory
 
-Started as a teenager clearing jammed pins and learned the machines from the old mechanic, so he's been there about 25 years. About ten years ago the old owner, ready to retire, sold him the alley on a handshake payment plan, and the dice in the back lot after the last frame paid for it (Mike, 2026-10-30). The late game still keeps the ancient pinsetters running. He owns the place and still does his own repairs.
+Started as a teenager clearing jammed pins and learned the machines from the old mechanic, so he's been there about 35 years (Mike, 2026-12-02, with his age; was about 25). About ten years ago the old owner, ready to retire, sold him the alley on a handshake payment plan, and the dice in the back lot after the last frame paid for it (Mike, 2026-10-30). The late game still keeps the ancient pinsetters running. He owns the place and still does his own repairs.
 
 ## Personality
 
-Friendly with league bowlers, indifferent to everyone else, and annoyed by casuals. Keeps his game fair, knows every Backwater rumor, and Ed leaves him alone. Wants the pinsetters running one more season. Needs to admit the Lanes are a casino with a bowling problem (Mike, 2026-10-29).
+Friendly with league bowlers, indifferent to everyone else, and annoyed by casuals (Superseded 2026-12-02, Mike: nicer than that. Polite and helpful with anyone; league bowlers still get more of him). Keeps his game fair, knows every Backwater rumor, and Ed leaves him alone. Wants the pinsetters running one more season. Needs to admit the Lanes are a casino with a bowling problem (Mike, 2026-10-29).
 
 ## Story
 
@@ -52,6 +66,8 @@ You meet him when Kasia sends you over with the Tuesday league's free-drink coup
 **Badly:** if you bring heat to the Lanes (a raid traced to you), the late game stops, the parts money stops, and next time there's a sign in the window about the pinsetters. He's still there. He doesn't say "Couldn't tell you." He says nothing.
 
 ## Voice
+
+**Nicer** (Mike, 2026-12-02): he's polite and helpful with a casual, but short, and his advice stays general ("Find your mark and stick to it"). League bowlers, and anyone who's subbed or beaten his regulars, get more: the oil, the gossip, a joke at Chuy's expense, the late game. The preference shows in what he gives, not in being rude. He still never says "dice" inside and still lies with "Couldn't tell you." In the prototype he comes over a few lines at a time, by your standing with the league (Claude, 2026-12-02).
 
 Friendly and easy with league bowlers, flat and indifferent with everyone else; talks while he works. Respects serious bowlers and grumbles about casuals who don't know the rules and leave a mess on the lanes (Mike's real-world detail). Never says "dice" inside the alley; it's "the late game". Lies with a shrug and "Couldn't tell you." While the lanes are running, that's all you get about the late game. It runs after the last frame, 10 p.m. to 3 a.m., and the back lot is open to anyone any time. He runs the game from the edge of the circle without betting, and coaches your first turn as a practice roll with no money (Mike, 2026-11-20). Subbing for a short league team on a Tuesday is how you warm him up, and beating his regulars in a challenge game counts half as much; open bowling alone never does, and you're never in the league yourself (Mike, 2026-11-23; replaces bowling in the Tuesday league). "Lane six is running dry tonight. Move left two boards." (Settled 2026-10-23.)
 
@@ -78,7 +94,7 @@ Raffy, Ed, Kasia (the coupons), the Tuesday league (S1), Umbra.
 **Juan (Millstone Lanes mechanic and dice runner; named 2026-10-17)**
 
 - **Listed as:** Juan (Millstone Lanes mechanic and dice runner; named 2026-10-17) (Supporting)
-- **Role:** Runs the street dice. The alley's mechanic (Mike, 2026-10-17): keeps the ancient pinsetters running with spare parts and stubbornness, and runs the dice in the back lot after the last frame; the owner looks the other way because the dice money pays for the parts that keep the lanes open. Started as a teenager clearing jammed pins and learned the machines from the old mechanic, so he's been there about 25 years; keeps the game fair, knows every Backwater rumor, and Ed leaves him alone. Who (settled 2026-10-17): a Mexican-American man in his early 40s; dark stubble, a grease-stained work shirt with his name patch, a bowling-alley logo cap, a rag in his back pocket; gruff, with a soft spot for the league regulars (Superseded 2026-10-30: Juan owns Millstone Lanes, bought on a handshake about ten years ago with the dice money; there is no separate owner.)
+- **Role:** Runs the street dice. The alley's mechanic (Mike, 2026-10-17): keeps the ancient pinsetters running with spare parts and stubbornness, and runs the dice in the back lot after the last frame; the owner looks the other way because the dice money pays for the parts that keep the lanes open. Started as a teenager clearing jammed pins and learned the machines from the old mechanic, so he's been there about 25 years; keeps the game fair, knows every Backwater rumor, and Ed leaves him alone. Who (settled 2026-10-17): a Mexican-American man in his early 40s (Superseded 2026-12-02: early 50s, white Mexican-American, thin); dark stubble, a grease-stained work shirt with his name patch, a bowling-alley logo cap, a rag in his back pocket; gruff, with a soft spot for the league regulars (Superseded 2026-10-30: Juan owns Millstone Lanes, bought on a handshake about ten years ago with the dice money; there is no separate owner.)
 - **Ties to:** Backwater
 - **Hangouts:** The back lot of Millstone Lanes (Superseded 2026-10-30: he owns the whole alley; the back lot is where the late game runs.)
 - **Hook:** Fair in normal play. The opt-in loaded-dice story: Umbra tries to muscle in on his game, and you can help him push them out; as a machine guy he can show you how to spot a weighted die

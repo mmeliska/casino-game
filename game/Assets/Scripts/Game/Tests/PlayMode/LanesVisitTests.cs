@@ -14,8 +14,9 @@ using Object = UnityEngine.Object;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Millstone Lanes' bowling with a stand-in city: your first time on a lane is Juan's frame,
-    /// coached over it; league night is watch-only unless a short team's asked you; Juan's
+    /// Millstone Lanes' bowling with a stand-in city: you walk in to the clerk on shift and out
+    /// to the lanes, where Juan comes over once a visit; your first time on a lane is Juan's frame,
+    /// coached over it; league night is watch-only unless a short team's asked you; the
     /// counter sells the balls and shoes once each, and the lane gets what you bought; and a sub
     /// night bowled through is three settled rounds and a night Juan counts.
     /// </summary>
@@ -23,6 +24,7 @@ namespace Starflare.Tests
     {
         const string Bowl = "Bowl";
         const string Sub = "Bowl for Chuy's team";
+        const string ToLanes = "Out to the lanes";
 
         readonly List<GameObject> _made = new List<GameObject>();
 
@@ -46,6 +48,7 @@ namespace Starflare.Tests
             lanes.Init(host, go.AddComponent<MillstoneBackLot>(), lane);
             lanes.Arrive();
             host.Press("Go inside");
+            host.Press(ToLanes);
             return (lanes, lane);
         }
 
@@ -55,6 +58,55 @@ namespace Starflare.Tests
             int day = clock.Day;
             while ((DayOfWeek)(day % 7) != weekday || (day == clock.Day && clock.MinuteOfDay >= minute) || (dayOk != null && !dayOk(day))) day++;
             host.State.PassTime((day - clock.Day) * GameClock.MinutesPerDay + minute - clock.MinuteOfDay);
+        }
+
+        /// <summary>
+        /// In the front door, the clerk on shift greets you at the counter; out on the lanes Juan
+        /// comes over, once a visit (Mike, 2026-12-02).
+        /// </summary>
+        [Test]
+        public void WalkingIn_TheClerkGreetsYou_AndJuanComesOverOnTheLanesOnceAVisit()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.Story.Set(StoryContract.MetJuan, true);
+            var go = new GameObject("Lanes");
+            _made.Add(go);
+            var lanes = go.AddComponent<MillstoneLanes>();
+            lanes.Init(host, go.AddComponent<MillstoneBackLot>(), go.AddComponent<BowlingLane>());
+            lanes.Arrive();
+            host.Press("Go inside");
+            string desk = MillstoneLanes.DeskKnot(MillstoneLanes.ClerkOn(host.State.Clock));
+            Assert.That(host.Scenes, Is.EqualTo(new[] { desk }));
+            Assert.That(host.View, Is.EqualTo("lanes_counter"));
+            Assert.That(host.Labels, Has.Member(ToLanes));
+            Assert.That(host.Labels, Has.No.Member("Talk to Juan"), "Juan's not behind the counter.");
+
+            host.Press(ToLanes);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan));
+            Assert.That(host.Labels, Has.Member(Bowl));
+
+            host.Press("Go to the counter");
+            Assert.That(host.Scenes.Count, Is.EqualTo(2), "Back to the desk from the lanes: no second greeting.");
+            host.Press(ToLanes);
+            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.Juan), Is.EqualTo(1), "Once a visit.");
+
+            host.Press("Step back outside");
+            lanes.Arrive();
+            host.Press("Go inside");
+            host.Press(ToLanes);
+            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.Juan), Is.EqualTo(2), "A new visit, and he comes over again.");
+        }
+
+        /// <summary>From 10 p.m. Juan's out back running the late game, so he doesn't come over.</summary>
+        [Test]
+        public void DuringTheLateGame_JuanDoesntComeOver()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 22 * 60 + 30);
+            Make(host);
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan));
+            Assert.That(host.Labels, Has.Member(Bowl));
         }
 
         [Test]
@@ -104,6 +156,7 @@ namespace Starflare.Tests
             host.State.PassTime(2 * 60 + 5);
             host.Press("Step back outside");
             host.Press("Go inside");
+            host.Press(ToLanes);
             Assert.That(host.Labels, Has.Member(Bowl), "After the last frame the lanes open again.");
         }
 
@@ -127,7 +180,7 @@ namespace Starflare.Tests
             Assert.That(host.State.BankrollNow, Is.EqualTo(cash - 70));
             Assert.That(host.Labels.Any(l => l.Contains("shoes")), Is.False);
 
-            host.Press("Back to the lanes");
+            host.Press(ToLanes);
             host.Press(Bowl);
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.Urethane), "The ball you own.");
             Assert.That(lane.Game.Fee, Is.EqualTo(2), "Your own shoes: no rental.");
@@ -151,10 +204,11 @@ namespace Starflare.Tests
                 if (knot == StoryContract.Knots.BowlShirts) host.Story.Set(StoryContract.ShirtsAsked, true);
             };
             var (_, lane) = Make(host);
-            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.LeagueSubAsk }));
+            Assert.That(host.Scenes.Skip(1), Is.EqualTo(new[] { StoryContract.Knots.LeagueSubAsk }), "The ask is Juan's: he doesn't come over as well.");
             Assert.That(host.Labels, Has.Member(Sub));
             host.Press("Step back outside");
             host.Press("Go inside");
+            host.Press(ToLanes);
             Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.LeagueSubAsk), Is.EqualTo(1), "Asked once a night.");
 
             int cash = host.State.BankrollNow;
@@ -241,7 +295,13 @@ namespace Starflare.Tests
                 Coached = game;
             }
 
-            public void ShowPlace(string view, params (string label, UnityAction action)[] actions) => _actions = actions;
+            public string View;
+
+            public void ShowPlace(string view, params (string label, UnityAction action)[] actions)
+            {
+                View = view;
+                _actions = actions;
+            }
 
             public void LeavePlaceScreen(Action then) => then();
 

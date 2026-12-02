@@ -4,7 +4,13 @@ Juan's struggling bowling alley. He bought it from the old owner on a handshake 
 
 | District | Games | Bets | Getting in | Who you'll find |
 | --- | --- | --- | --- | --- |
-| Backwater | Street craps in the back lot; inside, licensed bowling-themed slots and video poker, and the lanes themselves: open bowling for a fee, a league regular may challenge you to a game for money between games, and some Tuesdays a short team asks you to sub; otherwise league night is watch only. The counter sells balls and shoes (spec on [Bowling](#bowling); Mike, 2026-11-23). Built in the prototype (2026-11-23): "Bowl" inside, "Go to the counter" for Juan and what he sells | $1–$20 | Anyone; the late game runs 10 p.m. to 3 a.m., and the back lot is open any time (Mike, 2026-11-20); sweeps likelier when your heat is high | Juan, league regulars; Raffy hiding out later |
+| Backwater | Street craps in the back lot; inside, licensed bowling-themed slots and video poker, and the lanes themselves: open bowling for a fee, a league regular may challenge you to a game for money between games, and some Tuesdays a short team asks you to sub; otherwise league night is watch only. The counter sells balls and shoes (spec on [Bowling](#bowling); Mike, 2026-11-23), run by Jeff or Kristi, whoever's on shift (Mike, 2026-12-02). Built in the prototype (2026-11-23): "Bowl" inside, "Go to the counter" for Juan and what he sells | $1–$20 | Anyone; the late game runs 10 p.m. to 3 a.m., and the back lot is open any time (Mike, 2026-11-20); sweeps likelier when your heat is high | Juan, league regulars; Jeff or Kristi at the front desk; Raffy hiding out later |
+
+## The front desk
+
+Two clerks, [Jeff](#jeff) and [Kristi](#kristi), never on together (Mike, 2026-12-02). The day is two back-to-back shifts, morning and night, and they swap every day: whoever closed last night opens this morning. Whoever's on runs the counter (lane fees, rental shoes, the balls and shoes for sale); Juan is under a pinsetter or out on the floor. At the last frame the night clerk locks the front and goes home; the back lot is Juan's.
+
+Built in the prototype (Claude, 2026-12-02): "Go inside" plays the greeting of whoever's on shift and opens on the counter (the balls and shoes, "Out to the lanes", "Step back outside"). Out on the lanes Juan comes over, once a visit (Mike, 2026-12-02), unless Raffy's scene or the league's ask already has him in it, or he's out back running the late game. The shifts change at 4 p.m. (proposed), and the hours after midnight are still the night clerk's. On the coupons night Juan takes the box at the counter himself and there's no greeting.
 
 ## Look and mood
 
@@ -60,7 +66,7 @@ Background plate, no people. Inside an old bowling alley: worn wooden lanes runn
 
 ### The shoe counter and the machines
 
-Playing the machines; talking with Juan at the counter; Ed talking straight. Drawn (Mike, 2026-11-24), landscape 16:9 rather than portrait: the counter with the shoe cubbies behind it, the machines at the left and the lanes off to the right; a portrait screen centres on the counter (focus 0.55). In the game as the counter screen ("Go to the counter").
+Playing the machines; Jeff or Kristi at the counter; Ed talking straight. Drawn (Mike, 2026-11-24), landscape 16:9 rather than portrait: the counter with the shoe cubbies behind it, the machines at the left and the lanes off to the right; a portrait screen centres on the counter (focus 0.55). In the game as the counter screen ("Go to the counter").
 
 `lanes_counter_night` (plate, portrait 9:16)
 

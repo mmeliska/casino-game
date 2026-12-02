@@ -15,7 +15,9 @@ namespace Starflare.Game
         /// <summary>
         /// Where a portrait screen centres on a wide plate, as a fraction of its width, by view:
         /// a view's day, night, rain and winter plates share a framing. Only the 16:9 plates need
-        /// one; a 9:16 plate under the same tag fills the screen as it is.
+        /// one; a 9:16 plate under the same tag fills the screen as it is. Kasia's front and the
+        /// Lanes front were redrawn with the door and the sign left of centre (the alt style,
+        /// Mike, 2026-11-29 and 2026-12-02), which is now the base (Mike, 2026-12-02).
         /// </summary>
         static readonly Dictionary<string, float> PlateFocus = new Dictionary<string, float>
         {
@@ -29,10 +31,10 @@ namespace Starflare.Game
             ["flare_office"] = 0.72f,
             ["kasia_backroom"] = 0.58f,
             ["kasia_bar"] = 0.74f,
-            ["kasia_front"] = 0.64f,
+            ["kasia_front"] = 0.45f,
             ["lanes_backlot"] = 0.38f,
             ["lanes_counter"] = 0.55f,
-            ["lanes_front"] = 0.66f,
+            ["lanes_front"] = 0.42f,
             ["motel_lot"] = 0.5f,
             ["motel_office"] = 0.4f,
             ["motel_river"] = 0.4f,
@@ -42,18 +44,10 @@ namespace Starflare.Game
         /// <summary>
         /// An art style's own framing for a plate it has redrawn with the building somewhere else,
         /// by style and then by whole plate tag or by view; the base framing for everything else.
-        /// Alt's Kasia's front, redrawn with the bar left of centre, keeps the door and the sign in
-        /// view (Mike, 2026-11-29). Alt's Millstone Lanes front has the sign and the door left of
-        /// centre too (2026-12-02).
+        /// Empty since the alt style became the base (Mike, 2026-12-02); its framings moved into
+        /// <see cref="PlateFocus"/>.
         /// </summary>
-        static readonly Dictionary<string, Dictionary<string, float>> StyleFocus = new Dictionary<string, Dictionary<string, float>>
-        {
-            ["alt"] = new Dictionary<string, float>
-            {
-                ["kasia_front"] = 0.45f,
-                ["lanes_front"] = 0.42f,
-            },
-        };
+        static readonly Dictionary<string, Dictionary<string, float>> StyleFocus = new Dictionary<string, Dictionary<string, float>>();
 
         /// <summary>
         /// Views drawn on another view's plates, framed differently on a portrait screen: the
