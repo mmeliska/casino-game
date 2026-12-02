@@ -38,6 +38,16 @@ League night, Juan at work, Raffy hiding out (A1.5, R3). Generate this first as 
 Background plate, no people. Inside an old bowling alley: worn wooden lanes running away from the viewer, pins lit at the far end, retro scoring consoles and moulded seats in the foreground, a low ceiling with long light boxes. Night: a deep navy sky and cool blue shadows, old yellow streetlamps and lit windows casting small warm pools, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
+### The lanes on league night
+
+Tuesdays 7 to 10, while the league has the lanes: bowlers on the approaches, teammates on the seats, every scoreboard lit. Drawn for the alt style (Mike, 2026-12-02); in the game the inside screen shows it while the league is on, and the everyday lanes in a style that hasn't drawn it. Make it from the lanes plate (proposed prompt, Claude).
+
+`lanes_league_night` (plate, landscape 16:9)
+
+```
+Background plate. Inside an old bowling alley on league night: worn wooden lanes running away from the viewer, pins lit at the far end, every scoreboard lit, a few bowlers mid-delivery on the approaches and teammates sitting in the moulded seats around the retro scoring consoles in the foreground, bags at their feet. Night: cool blue shadows, warm light boxes overhead, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height. No text, no lettering; scoreboards show only blurred numbers.
+```
+
 ### The lanes, lane six dark
 
 After Umbra wins at the Lanes (R3): one lane's lights out. Make it from the lanes plate.

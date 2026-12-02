@@ -43,13 +43,15 @@ namespace Starflare.Game
         /// An art style's own framing for a plate it has redrawn with the building somewhere else,
         /// by style and then by whole plate tag or by view; the base framing for everything else.
         /// Alt's Kasia's front, redrawn with the bar left of centre, keeps the door and the sign in
-        /// view (Mike, 2026-11-29).
+        /// view (Mike, 2026-11-29). Alt's Millstone Lanes front has the sign and the door left of
+        /// centre too (2026-12-02).
         /// </summary>
         static readonly Dictionary<string, Dictionary<string, float>> StyleFocus = new Dictionary<string, Dictionary<string, float>>
         {
             ["alt"] = new Dictionary<string, float>
             {
                 ["kasia_front"] = 0.45f,
+                ["lanes_front"] = 0.42f,
             },
         };
 
@@ -199,6 +201,16 @@ namespace Starflare.Game
             }
             return hasPlate(tag) ? tag : $"{view}_night";
         }
+
+        /// <summary>
+        /// A view not every style has drawn yet, such as the lanes full on league night: the view
+        /// if there's a plate for it now, else the view it stands in for.
+        /// </summary>
+        public static string ViewOr(string view, string standIn, GameClock clock) => ViewOr(view, standIn, clock, HasPlate);
+
+        /// <summary><see cref="ViewOr(string, string, GameClock)"/> with the plates that exist given, for tests.</summary>
+        public static string ViewOr(string view, string standIn, GameClock clock, System.Func<string, bool> hasPlate) =>
+            hasPlate(PlateAt(view, clock, hasPlate)) ? view : standIn;
 
         /// <summary>
         /// A scene's "# plate:" tag: a whole plate (<c>kasia_bar_night</c>) shows as it is; a bare

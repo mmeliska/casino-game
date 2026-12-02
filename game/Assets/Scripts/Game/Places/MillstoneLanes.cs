@@ -45,6 +45,7 @@ namespace Starflare.Game
 
         const int ChuysAverage = 185;
         const string Lanes = "lanes_lanes";
+        const string League = "lanes_league";
         const string Counter = "lanes_counter";
         const string YourTeam = "Millstone Parts", TheirTeam = "Lane Six";
 
@@ -98,6 +99,16 @@ namespace Starflare.Game
 
         /// <summary>The lane Juan puts you on tonight, 1 to 6: by the night, so it's the same all evening.</summary>
         public static int LaneTonight(int night) => (int)((unchecked((uint)night * 2654435761u) >> 13) % 6) + 1;
+
+        /// <summary>
+        /// The lanes as you see them from the seats: full of bowlers while the league has them,
+        /// in a style that's drawn it, else the everyday lanes.
+        /// </summary>
+        public static string LanesView(GameClock clock) => LeagueOn(clock) ? Art.ViewOr(League, Lanes, clock) : Lanes;
+
+        /// <summary><see cref="LanesView(GameClock)"/> with the plates that exist given, for tests.</summary>
+        public static string LanesView(GameClock clock, Func<string, bool> hasPlate) =>
+            LeagueOn(clock) ? Art.ViewOr(League, Lanes, clock, hasPlate) : Lanes;
 
         /// <summary>How warm Juan is: a sub night counts two, a challenge won one, open bowling nothing (Mike, 2026-11-23).</summary>
         public static int Standing(int subNights, int challengesWon) => 2 * subNights + challengesWon;
@@ -166,10 +177,11 @@ namespace Starflare.Game
             if (SubbingTonight()) actions.Add(("Bowl for Chuy's team", Bowl));
             else if (!LeagueOn(clock)) actions.Add(("Bowl", Bowl));
             actions.Add(("Go to the counter", ShowCounter));
-            actions.Add(("Watch the lanes", () => _host.ShowWait(Lanes, "Watch the lanes", 0, ShowInside)));
+            string view = LanesView(clock);
+            actions.Add(("Watch the lanes", () => _host.ShowWait(view, "Watch the lanes", 0, ShowInside)));
             actions.Add(("Step out back", _backLot.StepOut));
             actions.Add(("Step back outside", ShowOutside));
-            _host.ShowPlace(Lanes, actions.ToArray());
+            _host.ShowPlace(view, actions.ToArray());
         }
 
         bool SubbingTonight() => _host.Story.Int(StoryContract.SubTonightDay) == _host.State.Clock.Day;

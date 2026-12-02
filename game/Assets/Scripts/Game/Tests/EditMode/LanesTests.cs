@@ -31,6 +31,22 @@ namespace Starflare.Tests
         }
 
         [Test]
+        public void LeagueNight_ShowsTheLanesFull_WhereTheArtIsDrawn()
+        {
+            Func<string, bool> drawn = tag => tag == "lanes_lanes_night" || tag == "lanes_league_night";
+            Assert.That(MillstoneLanes.LanesView(At(DayOfWeek.Tuesday, 20), drawn), Is.EqualTo("lanes_league"));
+            Assert.That(MillstoneLanes.LanesView(At(DayOfWeek.Tuesday, 22), drawn), Is.EqualTo("lanes_lanes"));
+            Assert.That(MillstoneLanes.LanesView(At(DayOfWeek.Wednesday, 20), drawn), Is.EqualTo("lanes_lanes"));
+        }
+
+        [Test]
+        public void LeagueNight_WithoutTheArt_ShowsTheEverydayLanes()
+        {
+            Func<string, bool> drawn = tag => tag == "lanes_lanes_night";
+            Assert.That(MillstoneLanes.LanesView(At(DayOfWeek.Tuesday, 20), drawn), Is.EqualTo("lanes_lanes"));
+        }
+
+        [Test]
         public void ATeamsShort_AboutOneTuesdayInThree_AndOnlyBetweenSixThirtyAndSevenThirty()
         {
             int shortOnes = 0, tuesdays = 0;

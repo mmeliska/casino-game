@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # Drop-folder path under Locations/ -> plate tag.
 SOURCES = {
     "MillstoneLanes/inside.png": "lanes_lanes_night",
+    "MillstoneLanes/inside_counter.png": "lanes_counter_night",
+    "MillstoneLanes/inside_lanes.png": "lanes_lanes_night",
+    "MillstoneLanes/inside_lanes_league.png": "lanes_league_night",
     "MillstoneLanes/dice_background_landscape.png": "lanes_circle_night_wide",
     "MillstoneLanes/dice_background_portrait.png": "lanes_circle_night",
     "MillstoneLanes/lanes_counter_night.png": "lanes_counter_night",

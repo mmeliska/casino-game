@@ -1,3 +1,9 @@
+## 2 Dec 2026
+
+### League night looks full
+
+Millstone Lanes has a league-night picture: on Tuesdays from 7 to 10, while the league has the lanes, the inside screen shows the lanes full of bowlers and teammates (Mike). It is drawn in the alt style so far; the base style shows the everyday lanes until its own picture is made. The alt style's Millstone Lanes front, lanes, counter, back lot and dice circle are in too. See [Millstone Lanes](#millstone-lanes).
+
 ## 1 Dec 2026
 
 ### The Stacks still smoke
