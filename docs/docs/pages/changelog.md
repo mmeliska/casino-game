@@ -1,5 +1,9 @@
 ## 3 Dec 2026
 
+### What's in Raffy's envelope
+
+Opening Raffy's envelope now reads "A couple hundreds, fifties and some twenties, under a rubber band", instead of only twenties and fifties (Mike). It's still $2,000 even, with the thumb drive underneath. See [Raffy](#raffy).
+
 ### No subbing on your first night
 
 Chuy's team no longer asks you to sub on the night you bring Juan the coupons, even if it's a Tuesday a team is short (Mike). The earliest you can be asked is the next short Tuesday. See [Millstone Lanes](#millstone-lanes).

@@ -17,7 +17,9 @@ namespace Starflare.Game
         /// a view's day, night, rain and winter plates share a framing. Only the 16:9 plates need
         /// one; a 9:16 plate under the same tag fills the screen as it is. Kasia's front and the
         /// Lanes front were redrawn with the door and the sign left of centre (the alt style,
-        /// Mike, 2026-11-29 and 2026-12-02), which is now the base (Mike, 2026-12-02).
+        /// Mike, 2026-11-29 and 2026-12-02), which is now the base (Mike, 2026-12-02). The motel
+        /// lot opens on Dot's office, at the far left of the redrawn lot (Mike, 2026-12-03); the
+        /// river view on the same plates keeps its own framing.
         /// </summary>
         static readonly Dictionary<string, float> PlateFocus = new Dictionary<string, float>
         {
@@ -35,7 +37,7 @@ namespace Starflare.Game
             ["lanes_backlot"] = 0.38f,
             ["lanes_counter"] = 0.55f,
             ["lanes_front"] = 0.42f,
-            ["motel_lot"] = 0.5f,
+            ["motel_lot"] = 0.15f,
             ["motel_office"] = 0.4f,
             ["motel_river"] = 0.4f,
             ["motel_room"] = 0.45f,

@@ -132,6 +132,16 @@ namespace Starflare.Tests
             Assert.That(Art.Focus("kasia_bar_night", ArtStyles.Base, none), Is.EqualTo(0.74f));
         }
 
+        /// <summary>The motel lot opens on Dot's office, and the arrival's river view on the same plates doesn't.</summary>
+        [Test]
+        public void TheMotelLot_IsFramedOnTheOffice()
+        {
+            System.Func<string, string, bool> none = (style, tag) => false;
+            Assert.That(Art.Focus("motel_lot_day", ArtStyles.Base, none), Is.EqualTo(0.15f));
+            Assert.That(Art.Focus("motel_lot_night_winter", ArtStyles.Base, none), Is.EqualTo(0.15f));
+            Assert.That(Art.Focus("motel_river_night", ArtStyles.Base, none), Is.EqualTo(0.4f));
+        }
+
         [Test]
         public void AStyleShowingTheBaseArt_UsesTheBaseFraming() =>
             Assert.That(Art.Focus("kasia_front_day", "alt", (style, tag) => false), Is.EqualTo(0.45f));

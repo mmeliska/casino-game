@@ -182,7 +182,8 @@ Maybe you should go ask Dot about the bar.
 # plate: motel_room
 The flap gives on the second try. It was never sealed very well.
 # insert: raffy_envelope_open
-Twenties and fifties under a rubber band. You count twice. Two thousand even.
+A couple hundreds, fifties and some twenties, under a rubber band.
+You count twice. Two thousand even.
 Under the cash, a small black thumb drive. No label.
 # black
 {day > 5:
