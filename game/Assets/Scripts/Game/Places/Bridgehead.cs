@@ -81,7 +81,7 @@ namespace Starflare.Game
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.355f, 0.335f, labelLeft: true);
 
         /// <summary>After Juan's word about the Starflare (A1.3) and the wedding (A1.4).</summary>
-        public bool IsOpen => _host.Story.Flag(StoryContract.MetJuan) && _host.Story.Flag(StoryContract.WeddingOver);
+        public bool IsOpen => _host.Story.Met(StoryContract.People.Juan) && _host.Story.Flag(StoryContract.WeddingOver);
 
         /// <summary>
         /// Pulling in: the first time, the stop on the way over (A1.6), after which the phone points
@@ -91,7 +91,7 @@ namespace Starflare.Game
         public void Arrive()
         {
             var story = _host.Story;
-            if (!story.Flag(StoryContract.MetMitch)) PlayScene(StoryContract.Knots.BridgeheadFirst, PointOverTheBridge);
+            if (!story.Met(StoryContract.People.Mitch)) PlayScene(StoryContract.Knots.BridgeheadFirst, PointOverTheBridge);
             else if (TruckerTonight) PlayScene(StoryContract.Knots.Trucker, ShowForecourt);
             else ShowForecourt();
         }

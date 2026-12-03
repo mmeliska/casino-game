@@ -214,6 +214,19 @@ namespace Starflare.Game
                 button.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.Left;
             }
 
+            Heading("People you've met (boots again when you close)");
+            foreach (string who in StoryContract.People.All)
+            {
+                bool met = story.Met(who);
+                var button = Wide((met ? "<color=#5cc9d1>MET</color>    " : "no    ") + who, () =>
+                {
+                    story.SetMet(who, !met);
+                    _reloadOnClose = true;
+                    Redraw();
+                });
+                button.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.Left;
+            }
+
             Heading("Start again");
             Wide("Start over (wipe save)", _host.StartOver);
         }

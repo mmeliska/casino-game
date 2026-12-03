@@ -22,7 +22,7 @@ namespace Starflare.Game
         /// you to his spot at the Starflare's bar, so it waits until the Flare is on your map.
         /// </summary>
         public static bool RayAsksToday(StoryBridge story, int day) =>
-            Holding(story) && !story.Flag(StoryContract.RayAsking) && day >= DueDay && story.Flag(StoryContract.MetMitch);
+            Holding(story) && !story.Flag(StoryContract.RayAsking) && day >= DueDay && story.Met(StoryContract.People.Mitch);
 
         /// <summary>Raffy, hiding at the Lanes, the first time you go in after Ray's been asking.</summary>
         public static bool RaffyHidingToday(StoryBridge story) =>

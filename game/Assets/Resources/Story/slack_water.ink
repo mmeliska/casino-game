@@ -31,6 +31,7 @@ Dot turns the register around. The pen's on a chain.
 
 // After the register card: she reads your name and asks what brings you to Northlight.
 === checking_in ===
+~ met += dot
 # plate: motel_office
 # pose: dot_neutral
 DOT: {player_name}. I'm Dot. I own it, I run it, I fix the ice machine.
@@ -61,9 +62,9 @@ DOT: So. What brings you to Northlight?
 // Back in the office: a regular moment. Her stories, and the warnings that matter, come later.
 === office ===
 # plate: motel_office
-{cant_sleep && not met_kasia: -> the_bar}
+{cant_sleep && met !? kasia: -> the_bar}
 {ray_asking && has_envelope && not dot_warned_envelope: -> dot_envelope_warning}
-{met_pete && not dot_asked_after_gus: -> asks_after_him}
+{met ? pete && not dot_asked_after_gus: -> asks_after_him}
 # pose: dot_neutral
 {
 - sky == "storm":

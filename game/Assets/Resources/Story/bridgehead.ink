@@ -3,7 +3,6 @@
 // Plates name the view (bridgehead_forecourt, bridgehead_store); the game picks the day or
 // night plate, and the snow one in winter. The race book out back (R5) isn't built yet.
 
-VAR met_mitch = false
 // The day you first stopped, so the trucker isn't at the pumps the same night.
 VAR met_mitch_day = 0
 // The trucker short on diesel (S3): he's been at the pumps, whatever you did, and whether
@@ -15,7 +14,7 @@ VAR helped_trucker_day = 0
 
 // Over the bridge (A1.6): the last stop on the Backwater side, on your way to the Starflare.
 === bridgehead_first ===
-~ met_mitch = true
+~ met += mitch
 ~ met_mitch_day = day
 # plate: bridgehead_forecourt
 Last lights before the Long Bridge. The rocket sign is on the far side.
@@ -47,7 +46,7 @@ MITCH: Going over? Everybody's going over.
 
 // Mitch at the counter, any visit after: clipped, horses and prices. The back door is a
 // stockroom until he trusts you (R5).
-=== mitch ===
+=== mitch_again ===
 # plate: bridgehead_store
 # pose: mitch_neutral
 {

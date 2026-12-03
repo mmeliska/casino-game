@@ -129,7 +129,7 @@ namespace Starflare.Tests
             Assert.That(text, Does.Contain("Hold this till Friday?"));
             Assert.That(text, Does.Not.Contain("on the book"));
             Assert.That(bridge.Ink.currentChoices, Is.Empty);
-            Assert.That(bridge.Flag(StoryContract.MetRaffy), Is.True);
+            Assert.That(bridge.Met(StoryContract.People.Raffy), Is.True);
             Assert.That(bridge.Flag(StoryContract.HasEnvelope), Is.True);
             Assert.That(state.BankrollNow, Is.EqualTo(50));
 
@@ -208,7 +208,7 @@ namespace Starflare.Tests
             Assert.That(Play(bridge, StoryContract.Knots.TurnIn), Does.Contain("on your phone's map"));
             Assert.That(Play(bridge, StoryContract.Knots.Office), Does.Contain("on your phone's map"));
 
-            bridge.Set(StoryContract.MetKasia, true);
+            bridge.SetMet(StoryContract.People.Kasia);
             Assert.That(Play(bridge, StoryContract.Knots.Office), Does.Not.Contain("Kasia's Tap"));
             Assert.That(bridge.Ink.currentChoices.Count, Is.EqualTo(2));
         }
@@ -401,9 +401,83 @@ namespace Starflare.Tests
         {
             var state = new PlayerState();
             var first = new StoryBridge(_json, null, state);
-            first.Set(StoryContract.MetKasia, true);
+            first.SetMet(StoryContract.People.Kasia);
             var second = new StoryBridge(_json, first.SaveJson(), state);
-            Assert.That(second.Flag(StoryContract.MetKasia), Is.True);
+            Assert.That(second.Met(StoryContract.People.Kasia), Is.True);
+        }
+
+        [Test]
+        public void TheMetList_IsTheCast()
+        {
+            var story = new Ink.Runtime.Story(_json);
+            Assert.That(story.listDefinitions.TryListGetDefinition(StoryContract.Met, out var cast), Is.True);
+            var items = new List<string>();
+            foreach (var item in cast.items) items.Add(item.Key.itemName);
+            Assert.That(items, Is.EquivalentTo(StoryContract.People.All));
+        }
+
+        [Test]
+        public void NoOneHasAMetFlagOfTheirOwn_AnyMore()
+        {
+            var story = new Ink.Runtime.Story(_json);
+            foreach (string who in StoryContract.People.All)
+                Assert.That(story.variablesState.GlobalVariableExistsWithName("met_" + who), Is.False, $"met_{who}: use the met list.");
+        }
+
+        [Test]
+        public void Met_StartsEmpty_AndMarksAndUnmarksAMeeting()
+        {
+            var bridge = new StoryBridge(_json, null, new PlayerState());
+            Assert.That(bridge.PeopleMet(), Is.Empty);
+
+            bridge.SetMet(StoryContract.People.Jeff);
+            bridge.SetMet(StoryContract.People.Dot);
+            Assert.That(bridge.Met(StoryContract.People.Jeff), Is.True);
+            Assert.That(bridge.Met(StoryContract.People.Kristi), Is.False);
+            Assert.That(bridge.PeopleMet(), Is.EqualTo(new[] { StoryContract.People.Dot, StoryContract.People.Jeff }), "In the cast's order.");
+
+            bridge.SetMet(StoryContract.People.Jeff, false);
+            Assert.That(bridge.Met(StoryContract.People.Jeff), Is.False);
+            Assert.That(bridge.Met(StoryContract.People.Dot), Is.True);
+        }
+
+        [Test]
+        public void Met_RefusesANameThatIsntInTheCast()
+        {
+            var bridge = new StoryBridge(_json, null, new PlayerState());
+            Assert.Throws<System.ArgumentException>(() => bridge.Met("jef"));
+            Assert.Throws<System.ArgumentException>(() => bridge.SetMet("met_jeff"));
+        }
+
+        [Test]
+        public void TheStoryMarksAMeeting_AndTheCodeSeesIt()
+        {
+            var bridge = new StoryBridge(_json, null, new PlayerState());
+            bridge.Ink.ChoosePathString(StoryContract.Knots.CheckingIn);
+            while (bridge.Ink.canContinue || bridge.Ink.currentChoices.Count > 0)
+            {
+                if (bridge.Ink.canContinue) bridge.Ink.Continue();
+                else bridge.Ink.ChooseChoiceIndex(0);
+            }
+            Assert.That(bridge.Flag(StoryContract.CheckedIn), Is.True);
+            Assert.That(bridge.Met(StoryContract.People.Dot), Is.True);
+        }
+
+        [Test]
+        public void ASaveFromBeforeTheMetList_KeepsWhoYouveMet()
+        {
+            // A story save as the game wrote it before 2026-12-03: a met_<id> flag per person.
+            var first = new StoryBridge(_json, null, new PlayerState());
+            first.Set(StoryContract.CantSleep, true);
+            string old = Regex.Replace(first.SaveJson(), "\"variablesState\"\\s*:\\s*\\{",
+                m => m.Value + "\"met_kasia\":true,\"met_jeff\":true,\"met_kristi\":false,\"checked_in\":true,\"ray_asking\":true,");
+
+            var loaded = new StoryBridge(_json, old, new PlayerState());
+            Assert.That(loaded.PeopleMet(), Is.EquivalentTo(new[]
+            {
+                StoryContract.People.Kasia, StoryContract.People.Jeff, StoryContract.People.Dot, StoryContract.People.Ray,
+            }));
+            Assert.That(loaded.Flag(StoryContract.CantSleep), Is.True, "The rest of the save still loads.");
         }
 
         /// <summary>The game's story, compiled from source; other fixtures that need it use this too.</summary>

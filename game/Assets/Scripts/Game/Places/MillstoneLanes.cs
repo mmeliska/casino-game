@@ -55,7 +55,8 @@ namespace Starflare.Game
         /// </summary>
         public const int ShiftChange = 16 * 60;
 
-        public const string Jeff = "jeff", Kristi = "kristi";
+        /// <summary>The clerks, by their cast ids, so a clerk is also who you have or haven't met.</summary>
+        public const string Jeff = StoryContract.People.Jeff, Kristi = StoryContract.People.Kristi;
 
         /// <summary>What you can ask the clerk about (Mike, 2026-12-02).</summary>
         public enum DeskTalk { Bowling, Games, Gossip }
@@ -96,7 +97,7 @@ namespace Starflare.Game
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.22f, 0.44f);
 
         /// <summary>Opens once Kasia's given you the box to carry.</summary>
-        public bool IsOpen => _host.Story.Flag(StoryContract.CarryingCoupons) || _host.Story.Flag(StoryContract.MetJuan);
+        public bool IsOpen => _host.Story.Flag(StoryContract.CarryingCoupons) || _host.Story.Met(StoryContract.People.Juan);
 
         public BowlingLane Lane => _lane;
 
@@ -219,7 +220,7 @@ namespace Starflare.Game
         /// <summary>The lot under the sign. Around back opens once you've met Juan, so the coupons come first.</summary>
         void ShowOutside()
         {
-            if (!_host.Story.Flag(StoryContract.MetJuan))
+            if (!_host.Story.Met(StoryContract.People.Juan))
             {
                 _host.ShowPlace("lanes_front", ("Go inside", WalkInWithTheBox));
                 return;
@@ -259,9 +260,6 @@ namespace Starflare.Game
             _greeted.Add(clerk);
             _host.PlayScene(DeskKnot(clerk), ShowCounter);
         }
-
-        /// <summary>Whether this clerk has ever introduced themselves.</summary>
-        public static string MetFlag(string clerk) => clerk == Jeff ? StoryContract.MetJeff : StoryContract.MetKristi;
 
         /// <summary>
         /// The coupons night (A1.3): the clerk on shift still greets you, sees Kasia's box and
@@ -312,7 +310,7 @@ namespace Starflare.Game
         /// never the night you brought the coupons, when they've only just seen you (Mike, 2026-12-03).
         /// </summary>
         public static bool SubAskDue(StoryBridge story, GameClock clock) =>
-            story.Flag(StoryContract.MetJuan) && ShortTonight(clock)
+            story.Met(StoryContract.People.Juan) && ShortTonight(clock)
             && story.Int(StoryContract.SubAskedDay) != clock.Day
             && story.Int(StoryContract.CouponsDay) != clock.Day;
 
@@ -388,7 +386,7 @@ namespace Starflare.Game
             // The shift changed while you were out on the lanes, and
             // whoever's on now has never met you: they introduce themselves first (Mike, 2026-12-02).
             string clerk = ClerkOn(_host.State.Clock);
-            if (!_greeted.Contains(clerk) && !_host.Story.Flag(MetFlag(clerk)))
+            if (!_greeted.Contains(clerk) && !_host.Story.Met(clerk))
             {
                 _greeted.Add(clerk);
                 _host.PlayScene(DeskKnot(clerk), ShowCounter);

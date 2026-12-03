@@ -43,7 +43,7 @@ namespace Starflare.Tests
             var (state, story) = At(Checkpoints.MetGus);
             Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, newVisit: false), Is.EqualTo(StoryContract.Knots.FlareGreet));
 
-            story.Set(StoryContract.MetPete, true);
+            story.SetMet(StoryContract.People.Pete);
             story.Set(StoryContract.MetPeteDay, state.Clock.Day);
             Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, newVisit: true), Is.EqualTo(StoryContract.Knots.FlareGreet), "Jalen waits for another day");
         }
@@ -52,9 +52,9 @@ namespace Starflare.Tests
         public void GettingUp_MeetsPeteFirst_ThenHisWord()
         {
             var (state, story) = At(Checkpoints.AtTheFlare);
-            story.Set(StoryContract.MetGus, true);
+            story.SetMet(StoryContract.People.Gus);
             Assert.That(TheFlare.GetUpKnot(story, state.Clock.Day), Is.EqualTo(StoryContract.Knots.PeteFirst));
-            story.Set(StoryContract.MetPete, true);
+            story.SetMet(StoryContract.People.Pete);
             Assert.That(TheFlare.GetUpKnot(story, state.Clock.Day), Is.EqualTo(StoryContract.Knots.FlareGetUp));
         }
 
@@ -82,7 +82,7 @@ namespace Starflare.Tests
             Choose(story, 0); // rub the boot
             string text = Choose(story, 0); // the busboys' jar
             Assert.That(text, Does.Contain("saving for school"));
-            Assert.That(story.Flag(StoryContract.MetGus), Is.True);
+            Assert.That(story.Met(StoryContract.People.Gus), Is.True);
             Assert.That(story.Int(StoryContract.MetGusDay), Is.EqualTo(state.Clock.Day));
             Assert.That(story.Flag(StoryContract.RubbedBoot), Is.True);
             Assert.That(story.Flag(StoryContract.TippedJar), Is.True);
@@ -170,7 +170,7 @@ namespace Starflare.Tests
         {
             var (_, story) = At(Checkpoints.MetGus);
             Assert.That(Play(story, StoryContract.Knots.PeteFirst), Does.Contain("Kid. Your rating says"));
-            Assert.That(story.Flag(StoryContract.MetPete), Is.True);
+            Assert.That(story.Met(StoryContract.People.Pete), Is.True);
         }
 
         static (PlayerState state, StoryBridge story) At(Checkpoint checkpoint)

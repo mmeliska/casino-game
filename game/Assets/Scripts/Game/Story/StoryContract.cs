@@ -30,8 +30,6 @@ namespace Starflare.Game
         public const string CheckedIn = "checked_in";
         public const string CantSleep = "cant_sleep";
         public const string AskedDotAboutTheBar = "asked_dot_about_bar";
-        public const string MetKasia = "met_kasia";
-        public const string MetJuan = "met_juan";
         public const string CarryingCoupons = "carrying_coupons";
         public const string DidBarBack = "did_bar_back";
         public const string BackRoomOpen = "back_room_open";
@@ -50,34 +48,29 @@ namespace Starflare.Game
         public const string DancedWith = "danced_with";
         public const string DanceKeen = "dance_keen";
 
-        // Raffy's envelope (A1.2): met him, holding the envelope (until A1.5 settles it), and
+        // Raffy's envelope (A1.2): holding the envelope (until A1.5 settles it), and
         // whether you've looked inside.
-        public const string MetRaffy = "met_raffy";
         public const string HasEnvelope = "has_envelope";
         public const string OpenedEnvelope = "opened_envelope";
 
-        // Bridgehead (A1.6, S3): met Mitch and the day you did; the trucker's been at the pumps,
+        // Bridgehead (A1.6, S3): the day you met Mitch; the trucker's been at the pumps,
         // and whether you spotted him the twenty, with the day (the seed's reveal waits on it).
-        public const string MetMitch = "met_mitch";
         public const string MetMitchDay = "met_mitch_day";
         public const string TruckerPassed = "trucker_passed";
         public const string HelpedTrucker = "helped_trucker";
         public const string HelpedTruckerDay = "helped_trucker_day";
 
-        // The Flare (A1.6, A1.7, R1): met Gus and the day you did, the boot and the jar; visits on
-        // separate days and the last one, blackjack sittings; Pete and Jalen and the days you met
-        // them; Gus's secret (the notice, then kept or told to Pete); Pete saying your name; Gus
+        // The Flare (A1.6, A1.7, R1): the day you met Gus, the boot and the jar; visits on
+        // separate days and the last one, blackjack sittings; the days you met Pete and
+        // Jalen; Gus's secret (the notice, then kept or told to Pete); Pete saying your name; Gus
         // and Dot asking after each other; Gus's trust.
-        public const string MetGus = "met_gus";
         public const string MetGusDay = "met_gus_day";
         public const string RubbedBoot = "rubbed_boot";
         public const string TippedJar = "tipped_jar";
         public const string FlareVisits = "flare_visits";
         public const string FlareLastDay = "flare_last_day";
         public const string FlareSittings = "flare_sittings";
-        public const string MetPete = "met_pete";
         public const string MetPeteDay = "met_pete_day";
-        public const string MetJalen = "met_jalen";
         public const string MetJalenDay = "met_jalen_day";
         public const string SawNotice = "saw_notice";
         public const string SawNoticeDay = "saw_notice_day";
@@ -143,35 +136,55 @@ namespace Starflare.Game
         /// <summary>Juan's told you his name, the first time he comes over (Mike, 2026-12-02).</summary>
         public const string JuanIntroduced = "juan_introduced";
 
-        /// <summary>The Lanes' clerks have introduced themselves (their desk greeting's first time).</summary>
-        public const string MetJeff = "met_jeff";
-        public const string MetKristi = "met_kristi";
-
         /// <summary>Your first game ever: the clerk fetches Juan to walk you through a shot (Mike, 2026-12-02).</summary>
         public const string FirstFrameWithJuan = "first_frame_with_juan";
 
         // Set only by the debug panel's checkpoints, so a beat's "again" lines play as they would.
         public const string OfferedCoupons = "offered_coupons";
         public const string OfferedBarBack = "offered_bar_back";
-        public const string MetRosa = "met_rosa";
         public const string SawLateGame = "saw_late_game";
+
+        /// <summary>
+        /// Everyone you've met, as one ink LIST (northlight.ink) of <see cref="People"/> ids
+        /// (Mike, 2026-12-03). Go through <c>StoryBridge.Met</c> and <c>SetMet</c>, not this name.
+        /// </summary>
+        public const string Met = "met";
 
         public static readonly string[] Variables =
         {
-            PlayerName, Bankroll, Book, Day, NextSaturday, Hour, RegisterBox, Sky, Temperature, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
-            MetKasia, MetJuan, CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
-            WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, MetRaffy, HasEnvelope, OpenedEnvelope, MetMitch, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
-            OfferedCoupons, OfferedBarBack, MetRosa, RolledWithJuan, SawLateGame,
+            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, RegisterBox, Sky, Temperature, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
+            WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
+            OfferedCoupons, OfferedBarBack, RolledWithJuan, SawLateGame,
             BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
-            LaneCost, TookLane, DeskLane, JuanIntroduced, FirstFrameWithJuan, MetJeff, MetKristi,
-            MetGus, MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPete, MetPeteDay,
-            MetJalen, MetJalenDay, SawNotice, SawNoticeDay, KeptGusSecret, ToldPete, PeteSaidName,
+            LaneCost, TookLane, DeskLane, JuanIntroduced, FirstFrameWithJuan,
+            MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPeteDay,
+            MetJalenDay, SawNotice, SawNoticeDay, KeptGusSecret, ToldPete, PeteSaidName,
             GusAskedAfterDot, DotAskedAfterGus, GusTrust,
             RayAsking, RayAskingDay, DotWarnedEnvelope, FoundRaffy, EnvelopeSettled, EnvelopeSettledDay, GaveUpRaffy,
             RaffyOwes, RaffyPaidDay, RaffyStoppedPaying, RaffyPaidOff, RayNamedYou, KasiaMomCalled, HasDrive, DrivePluggedIn,
             DrivePhonedHome,
         };
+
+        /// <summary>
+        /// The cast, by their ids on the docs site (docs/data/story.js). These are also the items of
+        /// the story's <see cref="Met"/> list, and <c>StoryContractTests</c> checks the two agree.
+        /// </summary>
+        public static class People
+        {
+            public const string Dot = "dot", Kasia = "kasia", Rosa = "rosa", Mitch = "mitch", Juan = "juan",
+                Raffy = "raffy", Gus = "gus", Stella = "stella", Pete = "pete", Jalen = "jalen", Chase = "chase",
+                Ray = "ray", Wren = "wren", Bennett = "bennett", Richard = "richard", Mayor = "mayor",
+                Vivian = "vivian", Tae = "tae", Ed = "ed", Kiran = "kiran", Troy = "troy", Jeff = "jeff",
+                Kristi = "kristi", Miles = "miles", Felix = "felix", Graham = "graham";
+
+            public static readonly string[] All =
+            {
+                Dot, Kasia, Rosa, Mitch, Juan, Raffy, Gus, Stella, Pete, Jalen, Chase, Ray, Wren, Bennett,
+                Richard, Mayor, Vivian, Tae, Ed, Kiran, Troy, Jeff, Kristi, Miles, Felix, Graham,
+            };
+        }
 
         /// <summary>EXTERNAL functions the story calls; the bridge binds each to the player state.</summary>
         public static class Externals
@@ -205,7 +218,7 @@ namespace Starflare.Game
             public const string CouponJob = "coupon_job";
             public const string BarBackJob = "bar_back_job";
             public const string BackRoomInvite = "back_room_invite";
-            public const string Raffy = "raffy";
+            public const string Raffy = "raffys_envelope";
 
             // Kasia's back room (A1.3)
             public const string BackRoom = "back_room";
@@ -219,7 +232,7 @@ namespace Starflare.Game
 
             // Millstone Lanes (A1.3)
             public const string Coupons = "coupons";
-            public const string Juan = "juan";
+            public const string Juan = "juan_comes_over";
             public const string DeskJeff = "desk_jeff";
             public const string DeskKristi = "desk_kristi";
             public const string DeskBowlingJeff = "desk_bowling_jeff";
@@ -250,7 +263,7 @@ namespace Starflare.Game
 
             // Bridgehead (A1.6, S3)
             public const string BridgeheadFirst = "bridgehead_first";
-            public const string Mitch = "mitch";
+            public const string Mitch = "mitch_again";
             public const string Trucker = "trucker";
             public const string BridgeheadGetUp = "bridgehead_get_up";
             public const string BridgeheadSlotsGetUp = "bridgehead_slots_get_up";

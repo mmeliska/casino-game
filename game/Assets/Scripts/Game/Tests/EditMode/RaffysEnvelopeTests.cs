@@ -22,10 +22,10 @@ namespace Starflare.Tests
             Assert.That(RaffysEnvelope.RayAsksToday(story, state.Clock.Day), Is.True);
             Assert.That(RaffysEnvelope.RayAsksToday(story, RaffysEnvelope.DueDay - 1), Is.False);
 
-            story.Set(StoryContract.MetMitch, false);
+            story.SetMet(StoryContract.People.Mitch, false);
             Assert.That(RaffysEnvelope.RayAsksToday(story, state.Clock.Day), Is.False);
 
-            story.Set(StoryContract.MetMitch, true);
+            story.SetMet(StoryContract.People.Mitch);
             story.Set(StoryContract.HasEnvelope, false);
             Assert.That(RaffysEnvelope.RayAsksToday(story, state.Clock.Day), Is.False, "no envelope, nothing to ask about");
         }

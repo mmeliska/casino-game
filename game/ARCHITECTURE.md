@@ -171,6 +171,11 @@ The rules:
 - **The Ink/C# boundary is `Game/Story`.** Every variable, external function and knot the C#
   side touches is a constant in `StoryContract`, and `StoryContractTests` checks them against
   the compiled story. No `variablesState["..."]` literals anywhere else.
+- **Who you've met is one ink LIST, `met`** (Mike, 2026-12-03), of the cast's ids from
+  `docs/data/story.js` (`StoryContract.People`). A scene marks a meeting as it opens
+  (`~ met += juan`) and asks `met ? juan`; C# asks `StoryBridge.Met(id)`. No per-person
+  `met_<id>` flags. A new character is one name in the list in `northlight.ink` and one in
+  `People`. No knot or stitch can share a cast id.
 - **Shared contracts get their own file** (`BreakPoint`, `IPlace`, `ICoachable`); nothing
   shared hides inside a module's file.
 

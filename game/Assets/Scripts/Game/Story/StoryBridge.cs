@@ -27,7 +27,11 @@ namespace Starflare.Game
             Ink = new Story(storyJson);
             if (savedState != null)
             {
-                try { Ink.state.LoadJson(savedState); }
+                try
+                {
+                    Ink.state.LoadJson(savedState);
+                    CarryOverMetFlags(savedState);
+                }
                 catch (Exception e) { Debug.LogWarning($"Couldn't read the story save, starting it fresh: {e.Message}"); }
             }
 
@@ -63,6 +67,57 @@ namespace Starflare.Game
         public string Text(string name) => Ink.variablesState[name] as string ?? "";
 
         public void Set(string name, object value) => Ink.variablesState[name] = value;
+
+        /// <summary>Whether you've met this person, by their <see cref="StoryContract.People"/> id.</summary>
+        public bool Met(string who) => MetList.ContainsItemNamed(Known(who));
+
+        /// <summary>
+        /// Marks a meeting, or unmarks it. Scenes do this themselves (<c>~ met += juan</c>); this is
+        /// for the debug panel's checkpoints and switches, and for tests.
+        /// </summary>
+        public void SetMet(string who, bool met = true)
+        {
+            // A fresh list knows its origin; one loaded from a save may not, and can't add to itself.
+            var list = new InkList(StoryContract.Met, Ink);
+            foreach (var item in MetList) list[item.Key] = item.Value;
+            if (met) list.AddItem(Known(who));
+            else list.Remove(new InkListItem(StoryContract.Met, Known(who)));
+            Ink.variablesState[StoryContract.Met] = list;
+        }
+
+        /// <summary>Everyone you've met, in the order the story's list names the cast.</summary>
+        public IEnumerable<string> PeopleMet()
+        {
+            var items = new List<KeyValuePair<InkListItem, int>>(MetList);
+            items.Sort((a, b) => a.Value.CompareTo(b.Value));
+            foreach (var item in items) yield return item.Key.itemName;
+        }
+
+        InkList MetList => (InkList)Ink.variablesState[StoryContract.Met];
+
+        /// <summary>The id back, or a throw for a name that isn't in the cast, so a typo fails loudly.</summary>
+        string Known(string who)
+        {
+            if (Ink.listDefinitions.TryListGetDefinition(StoryContract.Met, out var cast) && cast.ContainsItemWithName(who)) return who;
+            throw new ArgumentException($"'{who}' isn't in the story's {StoryContract.Met} list (northlight.ink).", nameof(who));
+        }
+
+        /// <summary>
+        /// Before the met list (Mike, 2026-12-03) each person had a <c>met_&lt;id&gt;</c> flag, and ink
+        /// drops variables it no longer declares when it loads a save, so carry each one over.
+        /// Checking in always meant meeting Dot, and Ray asking meant meeting Ray; neither had a
+        /// flag. A save that already has the list needs none of this.
+        /// </summary>
+        void CarryOverMetFlags(string savedState)
+        {
+            SimpleJson.TextToDictionary(savedState).TryGetValue("variablesState", out var saved);
+            if (!(saved is Dictionary<string, object> vars) || vars.ContainsKey(StoryContract.Met)) return;
+            bool On(string name) => vars.TryGetValue(name, out var value) && value is bool on && on;
+            foreach (string who in StoryContract.People.All)
+                if (On("met_" + who)) SetMet(who);
+            if (On(StoryContract.CheckedIn)) SetMet(StoryContract.People.Dot);
+            if (On(StoryContract.RayAsking)) SetMet(StoryContract.People.Ray);
+        }
 
         /// <summary>Every true/false variable the story declares, for the debug panel's switches.</summary>
         public IEnumerable<string> FlagNames()

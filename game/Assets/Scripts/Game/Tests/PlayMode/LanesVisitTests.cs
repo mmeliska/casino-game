@@ -45,7 +45,7 @@ namespace Starflare.Tests
 
         (MillstoneLanes lanes, BowlingLane lane) Make(FakeHost host)
         {
-            host.Story.Set(StoryContract.MetJuan, true);
+            host.Story.SetMet(StoryContract.People.Juan);
             var go = new GameObject("Lanes");
             _made.Add(go);
             var lanes = go.AddComponent<MillstoneLanes>();
@@ -81,7 +81,7 @@ namespace Starflare.Tests
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
-            host.Story.Set(StoryContract.MetJuan, true);
+            host.Story.SetMet(StoryContract.People.Juan);
             var go = new GameObject("Lanes");
             _made.Add(go);
             var lanes = go.AddComponent<MillstoneLanes>();
@@ -133,7 +133,7 @@ namespace Starflare.Tests
             host.Press("Watch the lanes");
             string next = MillstoneLanes.ClerkOn(host.State.Clock);
             Assert.That(next, Is.Not.EqualTo(first), "The shift's changed.");
-            host.Story.Set(MillstoneLanes.MetFlag(next), metBefore);
+            host.Story.SetMet(next, metBefore);
             int before = host.Scenes.Count;
 
             host.Press("Go to the counter");
@@ -159,7 +159,7 @@ namespace Starflare.Tests
             host.Story.Set(StoryContract.CarryingCoupons, true);
             host.OnScene = knot =>
             {
-                if (knot == StoryContract.Knots.Coupons) host.Story.Set(StoryContract.MetJuan, true);
+                if (knot == StoryContract.Knots.Coupons) host.Story.SetMet(StoryContract.People.Juan);
             };
             var go = new GameObject("Lanes");
             _made.Add(go);
@@ -191,7 +191,7 @@ namespace Starflare.Tests
             host.OnScene = knot =>
             {
                 if (knot != StoryContract.Knots.Coupons) return;
-                host.Story.Set(StoryContract.MetJuan, true);
+                host.Story.SetMet(StoryContract.People.Juan);
                 host.Story.Set(StoryContract.CouponsDay, host.State.Clock.Day);
             };
             var go = new GameObject("Lanes");
@@ -434,7 +434,7 @@ namespace Starflare.Tests
         /// <summary>A visit's start, at the desk, Juan not yet over.</summary>
         (MillstoneLanes lanes, BowlingLane lane) AtTheDesk(FakeHost host)
         {
-            host.Story.Set(StoryContract.MetJuan, true);
+            host.Story.SetMet(StoryContract.People.Juan);
             host.Story.Set(StoryContract.BowledAtLanes, true);
             var go = new GameObject("Lanes");
             _made.Add(go);

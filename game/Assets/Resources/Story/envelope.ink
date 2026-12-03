@@ -54,6 +54,7 @@ VAR drive_phoned_home = false
 // Ray, first on screen: at Kasia's Tap, asking about "the envelope". Kasia gives nothing, then
 // tells you where a kid in a hood has been sweeping.
 === ray_asks ===
+~ met += ray
 ~ ray_asking = true
 ~ ray_asking_day = day
 # plate: kasia_bar_night

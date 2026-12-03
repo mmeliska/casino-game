@@ -17,6 +17,13 @@ EXTERNAL work(pay, hours)
 EXTERNAL lean(pole)
 EXTERNAL owe_ray(amount)
 
+// Everyone you've met, one list for the whole cast (Mike, 2026-12-03). The items are the
+// characters' ids on the docs site (docs/data/story.js), so the code, the docs and the story
+// all name a person the same way. A scene marks the meeting with `~ met += juan` as it opens and
+// asks with `met ? juan` or `met !? juan`. A new character is one more name on this line;
+// because these names are global in ink, no knot or stitch can share one.
+LIST met = dot, kasia, rosa, mitch, juan, raffy, gus, stella, pete, jalen, chase, ray, wren, bennett, richard, mayor, vivian, tae, ed, kiran, troy, jeff, kristi, miles, felix, graham
+
 // Set by the game before each scene.
 VAR player_name = ""
 VAR bankroll = 200

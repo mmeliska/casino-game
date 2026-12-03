@@ -56,7 +56,7 @@ namespace Starflare.Tests
         {
             var state = new PlayerState();
             var story = new StoryBridge(_json, null, state);
-            story.Set(StoryContract.MetJuan, true);
+            story.SetMet(StoryContract.People.Juan);
             story.Set(StoryContract.JuanIntroduced, true);
             story.Sync(state);
             return story;

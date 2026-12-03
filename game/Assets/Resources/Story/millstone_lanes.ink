@@ -4,11 +4,8 @@
 // Included by northlight.ink. The licensed machines by the counter pay real money, like
 // Kasia's (Mike, 2026-11-20): 8/5 video poker and the Ten Pin slot (Mike, 2026-12-02).
 
-VAR met_juan = false
 VAR saw_late_game = false
 VAR rolled_with_juan = false
-VAR met_jeff = false
-VAR met_kristi = false
 
 // Bowling. Juan warms to subbing most, to challenges won half as much, to open bowling never
 // (Mike, 2026-11-23): his standing is 2 a sub night and 1 a challenge won (proposed numbers).
@@ -51,7 +48,7 @@ VAR first_frame_with_juan = false
 // Kasia's box of coupons: how you meet Juan, and how you hear about the Starflare.
 // The clerk at the desk has sent you out to him (Mike, 2026-12-03), so he's on the lanes.
 === coupons ===
-~ met_juan = true
+~ met += juan
 ~ carrying_coupons = false
 ~ coupons_day = day
 # plate: lanes_lanes_night
@@ -83,8 +80,8 @@ JUAN: Shoes go back on the counter. Not the ball return.
 // Jeff: chatty, warm, a story for everything; "ope" when caught out.
 === desk_jeff ===
 # plate: lanes_counter
-{not met_jeff:
-    ~ met_jeff = true
+{met !? jeff:
+    ~ met += jeff
     # pose: jeff_neutral
     JEFF: Hi there! Welcome to Millstone. I'm Jeff.
     # pose: jeff_story
@@ -124,8 +121,8 @@ JEFF: So! What can I do for you?
 // Kristi: quick and short, warm underneath; knows you by your shoe size.
 === desk_kristi ===
 # plate: lanes_counter
-{not met_kristi:
-    ~ met_kristi = true
+{met !? kristi:
+    ~ met += kristi
     # pose: kristi_sizing
     KRISTI: Hi. I'm Kristi. Let me guess your size.
     # pose: kristi_neutral
@@ -359,7 +356,7 @@ KRISTI: Lane {desk_lane}. Have fun.
 // written (Mike, 2026-12-02): polite and helpful with anyone, but league bowlers get more of
 // him: the oil, the gossip, the late game. Sub for his league, or take his regulars' money,
 // and he warms up (bowling spec). Tuesday is day % 7 == 2.
-=== juan ===
+=== juan_comes_over ===
 # plate: lanes_lanes_night
 Juan comes up from the far lanes, wiping his hands.
 {not juan_introduced:

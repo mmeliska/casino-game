@@ -41,8 +41,8 @@ namespace Starflare.Tests
         {
             var (state, story) = Apply(Checkpoints.SatWithRosa);
             Assert.That(story.Flag(StoryContract.CheckedIn), Is.True);
-            Assert.That(story.Flag(StoryContract.MetKasia), Is.True);
-            Assert.That(story.Flag(StoryContract.MetJuan), Is.True);
+            Assert.That(story.Met(StoryContract.People.Kasia), Is.True);
+            Assert.That(story.Met(StoryContract.People.Juan), Is.True);
             Assert.That(story.Flag(StoryContract.CarryingCoupons), Is.False);
             Assert.That(story.Flag(StoryContract.DidBarBack), Is.True);
             Assert.That(story.Flag(StoryContract.BackRoomOpen), Is.True);
@@ -58,8 +58,8 @@ namespace Starflare.Tests
         public void OverTheBridge_OpensBridgehead_BeforeMeetingMitch()
         {
             var (state, story) = Apply(Checkpoints.OverTheBridge);
-            Assert.That(story.Flag(StoryContract.MetJuan) && story.Flag(StoryContract.WeddingOver), Is.True);
-            Assert.That(story.Flag(StoryContract.MetMitch), Is.False);
+            Assert.That(story.Met(StoryContract.People.Juan) && story.Flag(StoryContract.WeddingOver), Is.True);
+            Assert.That(story.Met(StoryContract.People.Mitch), Is.False);
             Assert.That(state.Place, Is.EqualTo(Bridgehead.PlaceId));
         }
 
@@ -68,7 +68,7 @@ namespace Starflare.Tests
         public void TruckerAtThePumps_IsANightAfterMeetingMitch()
         {
             var (state, story) = Apply(Checkpoints.TruckerAtThePumps);
-            Assert.That(story.Flag(StoryContract.MetMitch), Is.True);
+            Assert.That(story.Met(StoryContract.People.Mitch), Is.True);
             Assert.That(state.Clock.Day, Is.GreaterThan(story.Int(StoryContract.MetMitchDay)));
             Assert.That(state.Clock.Part, Is.EqualTo(PartOfDay.Night));
             Assert.That(story.Flag(StoryContract.TruckerPassed), Is.False);
@@ -107,7 +107,7 @@ namespace Starflare.Tests
         public void NightOneDone_HoldsRaffysEnvelope()
         {
             var (state, story) = Apply(Checkpoints.NightOneDone);
-            Assert.That(story.Flag(StoryContract.MetRaffy), Is.True);
+            Assert.That(story.Met(StoryContract.People.Raffy), Is.True);
             Assert.That(story.Flag(StoryContract.HasEnvelope), Is.True);
             Assert.That(story.Flag(StoryContract.OpenedEnvelope), Is.False);
             Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll + 50));

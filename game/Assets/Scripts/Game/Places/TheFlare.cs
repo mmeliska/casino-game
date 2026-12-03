@@ -80,7 +80,7 @@ namespace Starflare.Game
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.475f, 0.41f);
 
         /// <summary>Over the bridge: once you've made the stop at Bridgehead (A1.6).</summary>
-        public bool IsOpen => _host.Story.Flag(StoryContract.MetMitch);
+        public bool IsOpen => _host.Story.Met(StoryContract.People.Mitch);
 
         public void Arrive()
         {
@@ -110,10 +110,10 @@ namespace Starflare.Game
         public static string ArrivalKnot(StoryBridge story, int today, bool newVisit)
         {
             const string greet = StoryContract.Knots.FlareGreet;
-            if (!story.Flag(StoryContract.MetGus)) return StoryContract.Knots.FlareFirst;
+            if (!story.Met(StoryContract.People.Gus)) return StoryContract.Knots.FlareFirst;
             if (!newVisit) return greet;
-            if (!story.Flag(StoryContract.MetPete)) return StoryContract.Knots.PeteFirst;
-            if (!story.Flag(StoryContract.MetJalen))
+            if (!story.Met(StoryContract.People.Pete)) return StoryContract.Knots.PeteFirst;
+            if (!story.Met(StoryContract.People.Jalen))
                 return today > story.Int(StoryContract.MetPeteDay) ? StoryContract.Knots.JalenFirst : greet;
             if (!story.Flag(StoryContract.SawNotice))
                 return today > story.Int(StoryContract.MetJalenDay) ? StoryContract.Knots.FlareDecline : greet;
@@ -126,7 +126,7 @@ namespace Starflare.Game
         /// </summary>
         public static string GetUpKnot(StoryBridge story, int today)
         {
-            if (!story.Flag(StoryContract.MetPete)) return StoryContract.Knots.PeteFirst;
+            if (!story.Met(StoryContract.People.Pete)) return StoryContract.Knots.PeteFirst;
             bool nameDue = story.Flag(StoryContract.SawNotice) && !story.Flag(StoryContract.PeteSaidName)
                 && today > story.Int(StoryContract.SawNoticeDay)
                 && story.Int(StoryContract.FlareSittings) >= SittingsForYourName;

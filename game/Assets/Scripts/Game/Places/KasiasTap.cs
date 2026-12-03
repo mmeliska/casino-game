@@ -46,7 +46,7 @@ namespace Starflare.Game
         public bool IsOpen => OpenTo(_host.Story);
 
         public static bool OpenTo(StoryBridge story) =>
-            story.Flag(StoryContract.AskedDotAboutTheBar) || story.Flag(StoryContract.MetKasia);
+            story.Flag(StoryContract.AskedDotAboutTheBar) || story.Met(StoryContract.People.Kasia);
 
         public void Arrive() => ShowOutside();
 
@@ -71,7 +71,7 @@ namespace Starflare.Game
         /// <summary>Leaving the bar before Raffy's found you: he catches you on the way out (A1.2).</summary>
         void StepOutside()
         {
-            if (_host.Story.Flag(StoryContract.MetRaffy)) ShowOutside();
+            if (_host.Story.Met(StoryContract.People.Raffy)) ShowOutside();
             else PlayScene(StoryContract.Knots.Raffy, ShowOutside);
         }
 
@@ -116,11 +116,11 @@ namespace Starflare.Game
         void Enter()
         {
             var story = _host.Story;
-            if (!story.Flag(StoryContract.MetKasia)) PlayScene(StoryContract.Knots.NightOne, ShowBar);
-            else if (!story.Flag(StoryContract.MetRaffy)) PlayScene(StoryContract.Knots.Raffy, ShowBar);
-            else if (_host.State.Clock.Day > 1 && !story.Flag(StoryContract.CarryingCoupons) && !story.Flag(StoryContract.MetJuan))
+            if (!story.Met(StoryContract.People.Kasia)) PlayScene(StoryContract.Knots.NightOne, ShowBar);
+            else if (!story.Met(StoryContract.People.Raffy)) PlayScene(StoryContract.Knots.Raffy, ShowBar);
+            else if (_host.State.Clock.Day > 1 && !story.Flag(StoryContract.CarryingCoupons) && !story.Met(StoryContract.People.Juan))
                 PlayScene(StoryContract.Knots.CouponJob, ShowBar);
-            else if (story.Flag(StoryContract.MetJuan) && !story.Flag(StoryContract.DidBarBack))
+            else if (story.Met(StoryContract.People.Juan) && !story.Flag(StoryContract.DidBarBack))
                 PlayScene(StoryContract.Knots.BarBackJob, ShowBar);
             else if (story.Flag(StoryContract.DidBarBack) && !story.Flag(StoryContract.BackRoomOpen))
                 PlayScene(StoryContract.Knots.BackRoomInvite, ShowBar);

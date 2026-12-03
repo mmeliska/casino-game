@@ -63,7 +63,7 @@ namespace Starflare.Game
 
         /// <summary>Dot has sent you to the phone's map, and you haven't found the Tap yet (A1.2).</summary>
         bool SentToTheTap =>
-            _host.Story.Flag(StoryContract.AskedDotAboutTheBar) && !_host.Story.Flag(StoryContract.MetKasia);
+            _host.Story.Flag(StoryContract.AskedDotAboutTheBar) && !_host.Story.Met(StoryContract.People.Kasia);
 
         void ShowLot()
         {
@@ -76,7 +76,7 @@ namespace Starflare.Game
 
         void GoToRoom()
         {
-            if (!_host.Story.Flag(StoryContract.MetKasia)) _host.PlayScene(StoryContract.Knots.TurnIn, ShowLot);
+            if (!_host.Story.Met(StoryContract.People.Kasia)) _host.PlayScene(StoryContract.Knots.TurnIn, ShowLot);
             else ShowRoom();
         }
 

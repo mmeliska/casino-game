@@ -16,14 +16,15 @@ namespace Starflare.Game
             {
                 state.SignRegister("Lou", RegisterBox.Ms);
                 story.Set(StoryContract.CheckedIn, true);
+                story.SetMet(StoryContract.People.Dot);
             });
 
         /// <summary>A1.2: met Kasia on night one, Raffy left you his envelope (unopened) and fifty, and you slept; the next morning, outside the Tap.</summary>
         public static readonly Checkpoint NightOneDone = new Checkpoint("A1.2 Night one done", CheckedIn, KasiasTap.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.MetKasia, true);
-                story.Set(StoryContract.MetRaffy, true);
+                story.SetMet(StoryContract.People.Kasia);
+                story.SetMet(StoryContract.People.Raffy);
                 story.Set(StoryContract.HasEnvelope, true);
                 state.Earn(RaffysFifty);
                 state.Sleep();
@@ -46,7 +47,7 @@ namespace Starflare.Game
             (state, story) =>
             {
                 story.Set(StoryContract.CarryingCoupons, false);
-                story.Set(StoryContract.MetJuan, true);
+                story.SetMet(StoryContract.People.Juan);
             });
 
         /// <summary>
@@ -125,7 +126,7 @@ namespace Starflare.Game
         public static readonly Checkpoint SatWithRosa = new Checkpoint("A1.3 Sat with Rosa", BackRoomOpen, KasiasTap.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.MetRosa, true);
+                story.SetMet(StoryContract.People.Rosa);
                 story.Set(StoryContract.SatWithRosa, true);
             });
 
@@ -157,7 +158,7 @@ namespace Starflare.Game
         public static readonly Checkpoint TruckerAtThePumps = new Checkpoint("S3 Trucker at the pumps", OverTheBridge, Bridgehead.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.MetMitch, true);
+                story.SetMet(StoryContract.People.Mitch);
                 story.Set(StoryContract.MetMitchDay, state.Clock.Day);
                 state.Sleep();
                 var clock = state.Clock;
@@ -168,7 +169,7 @@ namespace Starflare.Game
         public static readonly Checkpoint AtTheFlare = new Checkpoint("A1.6 At the Flare", OverTheBridge, TheFlare.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.MetMitch, true);
+                story.SetMet(StoryContract.People.Mitch);
                 story.Set(StoryContract.MetMitchDay, state.Clock.Day);
             });
 
@@ -179,7 +180,7 @@ namespace Starflare.Game
         public static readonly Checkpoint MetGus = new Checkpoint("A1.6 Met Gus", AtTheFlare, TheFlare.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.MetGus, true);
+                story.SetMet(StoryContract.People.Gus);
                 story.Set(StoryContract.MetGusDay, state.Clock.Day);
                 story.Set(StoryContract.RubbedBoot, true);
                 VisitTheFlare(state, story);
@@ -190,7 +191,7 @@ namespace Starflare.Game
         public static readonly Checkpoint MetPete = new Checkpoint("A1.7 Met Pete", MetGus, TheFlare.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.MetPete, true);
+                story.SetMet(StoryContract.People.Pete);
                 story.Set(StoryContract.MetPeteDay, state.Clock.Day);
                 VisitTheFlare(state, story);
                 NextNight(state);
@@ -200,7 +201,7 @@ namespace Starflare.Game
         public static readonly Checkpoint MetJalen = new Checkpoint("A1.7 Met Jalen", MetPete, TheFlare.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.MetJalen, true);
+                story.SetMet(StoryContract.People.Jalen);
                 story.Set(StoryContract.MetJalenDay, state.Clock.Day);
                 VisitTheFlare(state, story);
                 NextNight(state);
@@ -251,6 +252,7 @@ namespace Starflare.Game
             (state, story) =>
             {
                 story.Set(StoryContract.RayAsking, true);
+                story.SetMet(StoryContract.People.Ray);
                 story.Set(StoryContract.RayAskingDay, state.Clock.Day);
                 NextNight(state);
             });

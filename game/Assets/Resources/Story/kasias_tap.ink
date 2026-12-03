@@ -5,7 +5,6 @@
 
 // Her credit starts around $50 (kasia.md); it grows or shrinks with the reliable scale later.
 VAR book_limit = 50
-VAR met_kasia = false
 VAR tipped_kasia = false
 VAR turned_down_book = false
 VAR offered_coupons = false
@@ -14,7 +13,6 @@ VAR offered_bar_back = false
 VAR did_bar_back = false
 VAR kept_wallet = false
 VAR back_room_open = false
-VAR met_rosa = false
 VAR sat_with_rosa = false
 // The wedding (A1.4). wedding_day is the day number it's booked for, 0 until it is.
 VAR wedding_day = 0
@@ -31,14 +29,13 @@ VAR dance_keen = false
 // Raffy's envelope (A1.2, the first seed): he leaves it with you on night one, and you hold it
 // until Ray comes asking (A1.5). opened_envelope is whether you've looked inside (your room at
 // the Slack Water); Raffy made you promise not to.
-VAR met_raffy = false
 VAR has_envelope = false
 VAR opened_envelope = false
 
 
 // Night one: you can't sleep, so you walk to the Tap. A regular moment, not a beat yet.
 === night_one ===
-~ met_kasia = true
+~ met += kasia
 # plate: kasia_bar_night
 Kasia's Tap. Warm inside, and nearly empty.
 # pose: kasia_neutral
@@ -103,8 +100,8 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 # plate: kasia_bar_night
 // The first time you get up (night one, for nearly everyone), Raffy comes in first. His fifty
 // means you're not broke any more, whatever the machine left you.
-{not met_raffy:
-    -> raffy.raffy_drop ->
+{met !? raffy:
+    -> raffys_envelope.raffy_drop ->
     ~ broke = false
 }
 {
@@ -172,13 +169,13 @@ KASIA: {~Lake wind's coming up. Walk back quick.|Snow by the weekend, the regula
 // Raffy's envelope (A1.2): a courier kid leaves you a sealed envelope to hold till Friday,
 // tips you fifty and never comes back. Plays when you first get up from the machine, or, if
 // you leave the bar without playing, on your way out or the next time you walk in.
-=== raffy ===
+=== raffys_envelope ===
 # plate: kasia_bar_night
 -> raffy_drop ->
 -> END
 
 = raffy_drop
-~ met_raffy = true
+~ met += raffy
 ~ has_envelope = true
 # pose: none
 The door bangs open. A skinny kid in a grey hoodie, one earbud in.
@@ -510,8 +507,8 @@ KASIA: Go sleep. Sunday's for sleeping.
 // Walking in: the first time, you meet her.
 === back_room ===
 # plate: kasia_backroom_night
-{met_rosa: -> again}
-~ met_rosa = true
+{met ? rosa: -> again}
+~ met += rosa
 One lamp over green felt. Folding chairs. Beer cases to the ceiling.
 # insert: kasia_meeting_sign
 The door swings shut behind you.

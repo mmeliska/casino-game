@@ -9,7 +9,6 @@
 // Pete at the pit, Jalen at the bar, the decline and Gus's secret, Pete saying your name.
 // Dot's side of R1 is at her desk (slack_water.ink).
 
-VAR met_gus = false
 VAR met_gus_day = 0
 VAR rubbed_boot = false
 VAR tipped_jar = false
@@ -18,9 +17,7 @@ VAR flare_visits = 0
 VAR flare_last_day = 0
 // Blackjack sittings at the Flare, counted at each get-up, toward Pete's name scene.
 VAR flare_sittings = 0
-VAR met_pete = false
 VAR met_pete_day = 0
-VAR met_jalen = false
 VAR met_jalen_day = 0
 // Gus's secret (A1.7): the past-due power notice on his desk (Mike, 2026-11-25). You saw it;
 // then Pete asks, and you keep it or tell him.
@@ -76,7 +73,7 @@ VAR gus_trust = 0
 // Over the bridge, the Flare half (A1.6): Gus pours you a coffee under the rocket sign and
 // shows you the spaceman's boot. Nothing is wrong yet, but the floor is half empty.
 === flare_first ===
-~ met_gus = true
+~ met += gus
 ~ met_gus_day = day
 # plate: flare_front
 Over the Long Bridge, the rocket sign. Coral and teal, humming over the water.
@@ -140,13 +137,13 @@ GUS: Pete runs the pit. He'll find you. He finds everybody.
 ~ temp who = flare_greeter()
 {
 - who == "pete":
-    -> pete
+    -> by_pete
 - who == "jalen":
-    -> jalen
+    -> by_jalen
 }
--> gus
+-> by_gus
 
-= gus
+= by_gus
 {
 - sky == "storm":
     Gus stands under the canopy, watching the sign buzz.
@@ -187,7 +184,7 @@ GUS: Pete runs the pit. He'll find you. He finds everybody.
 }
 -> END
 
-= pete
+= by_pete
 Pete stands by the doors, hands behind his back, counting the cars.
 # pose: pete_neutral
 {
@@ -204,7 +201,7 @@ Pete stands by the doors, hands behind his back, counting the cars.
 }
 -> END
 
-= jalen
+= by_jalen
 {
 - raining():
     Jalen meets you under the canopy with a big umbrella.
@@ -257,8 +254,8 @@ Pete stands by the doors, hands behind his back, counting the cars.
 
 // One of the staff asked for, at random, out of those you've met; Gus if that leaves nobody.
 === function on_shift(gus_on, pete_on, jalen_on) ===
-~ temp pete_here = pete_on && met_pete
-~ temp jalen_here = jalen_on && met_jalen
+~ temp pete_here = pete_on && met ? pete
+~ temp jalen_here = jalen_on && met ? jalen
 ~ temp count = 0
 {gus_on:
     ~ count++
@@ -302,7 +299,7 @@ Pete stands by the doors, hands behind his back, counting the cars.
 // Meeting Pete (A1.7): at the pit the first time you get up from blackjack, or at the door on
 // a later visit if you haven't sat down. Count everything, say nothing.
 === pete_first ===
-~ met_pete = true
+~ met += pete
 ~ met_pete_day = day
 # plate: {saw_notice:flare_floor_night_decline|flare_floor}
 A stocky man in a three-piece suit. A gold rocket pin on his lapel.
@@ -336,7 +333,7 @@ PETE: Count everything, kid. Say nothing. Worked for forty years.
 
 // Meeting Jalen (A1.7): a later visit, at the bar. The notebook is closed when you walk up.
 === jalen_first ===
-~ met_jalen = true
+~ met += jalen
 ~ met_jalen_day = day
 # plate: flare_bar
 A young busboy clears the bar, quick and quiet. A rocket on his vest.
@@ -462,7 +459,7 @@ PETE: He show you the view?
 # insert: pete_rating_card
 # pose: pete_appraising
 PETE: {player_name}. Your rating says you're a {rating()} player. Play like one.
-{met_jalen:
+{met ? jalen:
     # pose: jalen_caught
     JALEN: Excuse me{sir()}. He doesn't do that.
 }
@@ -494,7 +491,7 @@ PETE: Same seat next time. I'll know where to find you.
 {
 - broke:
     The machine plays a little rocket tune for nobody. You're out.
-- met_jalen:
+- met ? jalen:
     # pose: jalen_neutral
     JALEN: {~Refill{sir()}?|Mind the stool. It spins.|Good luck tonight{sir()}.}
 - sitting_net > 0:
