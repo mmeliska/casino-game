@@ -21,6 +21,12 @@ namespace Starflare.Bowling
 
         public LeagueMatch Match;
         public PracticeFrame Practice;
+
+        /// <summary>
+        /// The advice button's label, naming whoever you ask ("Ask Juan for advice"), or null for
+        /// no button. Asking raises <see cref="BowlingLane.AdviceAsked"/>.
+        /// </summary>
+        public string Advice;
         public int Seed;
     }
 }

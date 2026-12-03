@@ -42,7 +42,7 @@ namespace Starflare.Game
 
             _slots = gameObject.AddComponent<SlotMachine>();
             var reels = SlotRules.TripleBar();
-            _slots.Init(reels, Art.Plate(plate), Art.Focus(plate), WithArt(reels, SlotLook.TripleBar()));
+            _slots.Init(reels, Art.Plate(plate), Art.Focus(plate), Art.WithSymbols(reels, SlotLook.TripleBar()));
             _slots.BreakPointReached += _ => PlayScene(StoryContract.Knots.BridgeheadSlotsGetUp, ShowStore);
 
             _scratchers = gameObject.AddComponent<ScratcherCounter>();
@@ -74,17 +74,6 @@ namespace Starflare.Game
                 look.Backing = Picture(look.BackingName);
             }
             return looks;
-        }
-
-        /// <summary>Each symbol's picture, where one's been drawn (<c>triplebar_seven</c>); the machine draws the rest.</summary>
-        static SlotLook WithArt(SlotRules rules, SlotLook look)
-        {
-            foreach (string symbol in rules.Symbols)
-            {
-                var art = Art.Symbol($"{rules.Id}_{symbol}");
-                if (art != null) look.For(symbol).Art = art;
-            }
-            return look;
         }
 
         public string Id => PlaceId;

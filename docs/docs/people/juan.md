@@ -10,7 +10,7 @@ For ChatGPT (Mike, 2026-11-23). Every pose is full body and standing, facing the
 
 **Settled** (Mike, 2026-12-02): early 50s, white Mexican-American, thin. **Proposed, not settled:** his facial features and hair; the colours of the shirt and cap; the trousers and boots.
 
-**Drawn** (Mike, 2026-12-02): `Images/Characters/juan_1.png` and `juan_2.png`, the two sheets below, sliced into all eight poses in `Resources/Poses`. They were drawn in the alt style, which is now the only style; the old early-40s sheet is in `Images/_old_style/`.
+**Drawn** (Mike, 2026-12-02): `Images/Characters/juan_1.png` and `juan_2.png`, the two sheets below, sliced into all eight poses in `Resources/Poses`. Redrawn by Mike and sliced again on 2026-12-03. They were drawn in the alt style, which is now the only style; the old early-40s sheet is in `Images/_old_style/`.
 
 **Sheet prompt 1** (16:9, work outfit; the four poses already in the game):
 

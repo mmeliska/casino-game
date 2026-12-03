@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using Starflare.Bowling;
 using Starflare.Phone;
+using Starflare.Slots;
 using Starflare.State;
 using Starflare.Ui;
+using Starflare.VideoPoker;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -12,10 +14,12 @@ namespace Starflare.Game
     /// <summary>
     /// Millstone Lanes, Juan's bowling alley. Kasia's coupons put it on the map and are how you
     /// first walk in (A1.3); after that you walk in to the front desk, where Jeff or Kristi,
-    /// whoever's on shift, greets you and sells the balls and shoes (Mike, 2026-12-02). Out on
+    /// whoever's on shift, greets you and asks what they can do for you: a lane, the betting
+    /// games, a chat, equipment, just watching, or nothing (Mike, 2026-12-02). Out on
     /// the lanes Juan comes over, once a visit; the lanes are open for bowling (bowling spec),
-    /// and the steel door opens on the back lot and his late game (<see cref="MillstoneBackLot"/>). The licensed machines inside pay real money, like
-    /// Kasia's (Mike, 2026-11-20), and aren't built yet.
+    /// and the steel door opens on the back lot and his late game (<see cref="MillstoneBackLot"/>). The licensed machines by the
+    /// counter pay real money, like Kasia's (Mike, 2026-11-20): 8/5 video poker and the Ten Pin
+    /// slot, about 90% back (Mike, 2026-12-02).
     ///
     /// The lanes: open bowling any time but league night (Tuesdays 7 to 10, when you watch),
     /// unless a short team has asked you to sub. The venue does everything the lane can't know:
@@ -38,6 +42,9 @@ namespace Starflare.Game
         /// <summary>About one Tuesday in three a team's short (proposed).</summary>
         public const int SubAskOdds = 3;
 
+        /// <summary>The lane's advice button while Juan's around to ask (Mike, 2026-12-02).</summary>
+        public const string AskJuan = "Ask Juan for advice";
+
         /// <summary>Juan's warmer greeting opens at this standing, and he's easy with you at the next.</summary>
         public const int Warmer = 2, Easy = 6;
 
@@ -49,6 +56,9 @@ namespace Starflare.Game
         public const int ShiftChange = 16 * 60;
 
         public const string Jeff = "jeff", Kristi = "kristi";
+
+        /// <summary>What you can ask the clerk about (Mike, 2026-12-02).</summary>
+        public enum DeskTalk { Bowling, Games, Gossip }
 
         /// <summary>The averages of tonight's two other faces on the lanes, besides Chuy's 185.</summary>
         static readonly int[] OtherAverages = { 160, 135 };
@@ -62,13 +72,24 @@ namespace Starflare.Game
         IPlaceHost _host;
         MillstoneBackLot _backLot;
         BowlingLane _lane;
+        VideoPokerMachine _poker;
+        SlotMachine _slots;
         readonly BowlingRules _rules = new BowlingRules();
+
+        /// <summary>How the machine you last got up from went, for the line after.</summary>
+        Func<int> _lastNet;
 
         /// <summary>Juan's come over this visit (or been in a scene already): he doesn't again till you come back.</summary>
         bool _juanCameOver;
 
         /// <summary>You sat down to sub tonight: the get-up plays the league's word, not Juan's.</summary>
         bool _subbing;
+
+        /// <summary>The clerks who've greeted you at the desk this visit.</summary>
+        readonly HashSet<string> _greeted = new HashSet<string>();
+
+        /// <summary>The lane the clerk put you on this visit, 1 to 20; 0 until you've asked for one.</summary>
+        int _laneNumber;
 
         public string Id => PlaceId;
         public string Name => "Millstone Lanes";
@@ -87,12 +108,24 @@ namespace Starflare.Game
             _lane = lane;
             _lane.Init(_rules, Art.Plate(Art.PlateAt(Lanes, host.State.Clock)), LaneTextures());
             _lane.BreakPointReached += OnGetUp;
+            _lane.AdviceAsked += JuanShowsYou;
+
+            string plate = Art.PlateAt(Counter, host.State.Clock);
+            _poker = gameObject.AddComponent<VideoPokerMachine>();
+            _poker.Init(Art.Plate(plate), Art.Focus(plate), VideoPokerRules.EightFive());
+            _poker.BreakPointReached += _ => OffTheMachine();
+            _slots = gameObject.AddComponent<SlotMachine>();
+            var reels = SlotRules.TenPin();
+            _slots.Init(reels, Art.Plate(plate), Art.Focus(plate), Art.WithSymbols(reels, SlotLook.TenPin()));
+            _slots.BreakPointReached += _ => OffTheMachine();
         }
 
         /// <summary>You arrive in the lot, under the sign.</summary>
         public void Arrive()
         {
             _juanCameOver = false;
+            _laneNumber = 0;
+            _greeted.Clear();
             ShowOutside();
         }
 
@@ -114,8 +147,26 @@ namespace Starflare.Game
 
         public static bool ShortTuesday(int day) => unchecked((uint)(day * 2654435761u) >> 7) % SubAskOdds == 0;
 
-        /// <summary>The lane Juan puts you on tonight, 1 to 6: by the night, so it's the same all evening.</summary>
-        public static int LaneTonight(int night) => (int)((unchecked((uint)night * 2654435761u) >> 13) % 6) + 1;
+        /// <summary>Millstone's lanes (Mike, 2026-12-02).</summary>
+        public const int LaneCount = 20;
+
+        /// <summary>Chuy's team bowls on lane four (Juan: "Lane four. Don't make him look bad.").</summary>
+        public const int SubLane = 4;
+
+        /// <summary>
+        /// The lane the clerk puts you on, 1 to 20 at random (Mike, 2026-12-02): by the minute you
+        /// ask, so a reload gives the same one. Lane six plays its own oil.
+        /// </summary>
+        public static int LaneFor(GameClock clock) =>
+            (int)((unchecked((uint)(clock.Day * GameClock.MinutesPerDay + clock.MinuteOfDay) * 2654435761u) >> 13) % LaneCount) + 1;
+
+        /// <summary>The clerk on what a game costs, then your answer: take the lane or not.</summary>
+        public static string LaneCostKnot(string clerk) =>
+            clerk == Jeff ? StoryContract.Knots.LaneCostJeff : StoryContract.Knots.LaneCostKristi;
+
+        /// <summary>The clerk out on the lanes with you, telling you your lane.</summary>
+        public static string YourLaneKnot(string clerk) =>
+            clerk == Jeff ? StoryContract.Knots.YourLaneJeff : StoryContract.Knots.YourLaneKristi;
 
         /// <summary>
         /// The lanes as you see them from the seats: full of bowlers while the league has them,
@@ -138,9 +189,27 @@ namespace Starflare.Game
             return morning == jeffOpens ? Jeff : Kristi;
         }
 
-        /// <summary>The clerk's greeting at the desk.</summary>
+        /// <summary>The clerk's greeting at the desk, ending on "What can I do for you?"</summary>
         public static string DeskKnot(string clerk) =>
             clerk == Jeff ? StoryContract.Knots.DeskJeff : StoryContract.Knots.DeskKristi;
+
+        /// <summary>The clerk standing at the desk while you choose (Mike, 2026-12-02), as the greeting's question left them.</summary>
+        public static string DeskPose(string clerk) => clerk + "_neutral";
+
+        /// <summary>
+        /// The clerk on bowling (the fee, the challenges, the league), the machines, or the
+        /// lanes' gossip. Never the back lot.
+        /// </summary>
+        public static string TalkKnot(string clerk, DeskTalk talk)
+        {
+            bool jeff = clerk == Jeff;
+            return talk switch
+            {
+                DeskTalk.Bowling => jeff ? StoryContract.Knots.DeskBowlingJeff : StoryContract.Knots.DeskBowlingKristi,
+                DeskTalk.Games => jeff ? StoryContract.Knots.DeskGamesJeff : StoryContract.Knots.DeskGamesKristi,
+                _ => jeff ? StoryContract.Knots.DeskGossipJeff : StoryContract.Knots.DeskGossipKristi,
+            };
+        }
 
         /// <summary>How warm Juan is: a sub night counts two, a challenge won one, open bowling nothing (Mike, 2026-11-23).</summary>
         public static int Standing(int subNights, int challengesWon) => 2 * subNights + challengesWon;
@@ -152,7 +221,7 @@ namespace Starflare.Game
         {
             if (!_host.Story.Flag(StoryContract.MetJuan))
             {
-                _host.ShowPlace("lanes_front", ("Go inside", () => _host.PlayScene(StoryContract.Knots.Coupons, AfterCoupons)));
+                _host.ShowPlace("lanes_front", ("Go inside", WalkInWithTheBox));
                 return;
             }
             _host.ShowPlace("lanes_front",
@@ -183,52 +252,118 @@ namespace Starflare.Game
             SurfaceReactive = Art.Texture("ball_reactive_surface"),
         };
 
-        /// <summary>Through the front door: the clerk on shift greets you at the desk.</summary>
-        void WalkIn() => _host.PlayScene(DeskKnot(ClerkOn(_host.State.Clock)), ShowCounter);
+        /// <summary>Through the front door: the clerk on shift greets you at the desk and asks what they can do for you.</summary>
+        void WalkIn()
+        {
+            string clerk = ClerkOn(_host.State.Clock);
+            _greeted.Add(clerk);
+            _host.PlayScene(DeskKnot(clerk), ShowCounter);
+        }
 
-        /// <summary>The coupons night: Juan took the box at the counter himself, so he's been seen.</summary>
+        /// <summary>Whether this clerk has ever introduced themselves.</summary>
+        public static string MetFlag(string clerk) => clerk == Jeff ? StoryContract.MetJeff : StoryContract.MetKristi;
+
+        /// <summary>
+        /// The coupons night (A1.3): the clerk on shift still greets you, sees Kasia's box and
+        /// sends you out to Juan on the lanes, and says to come back to the counter after if
+        /// you need anything (Mike, 2026-12-03). Juan takes the box out there, and you're left
+        /// watching the lanes, with "Go to the counter" to come back.
+        /// </summary>
+        void WalkInWithTheBox()
+        {
+            string clerk = ClerkOn(_host.State.Clock);
+            _greeted.Add(clerk);
+            _host.PlayScene(DeskKnot(clerk), () => _host.PlayScene(StoryContract.Knots.Coupons, AfterCoupons));
+        }
+
+        /// <summary>Juan has the box and has been seen, so he doesn't come over again this visit.</summary>
         void AfterCoupons()
         {
             _juanCameOver = true;
-            ShowCounter();
+            ShowInside();
         }
 
         /// <summary>
-        /// Out on the lanes. Raffy's scenes and, on a short Tuesday between 6:30 and 7:30, the
-        /// league's ask come first; any of them has Juan in it. Otherwise Juan comes over, once a
-        /// visit, unless he's out back running the late game. Then bowling, unless the league has the
+        /// Juan's scene out on the lanes, if one's due: Raffy's scenes and, on a short Tuesday
+        /// between 6:30 and 7:30, the league's ask come first; any of them has Juan in it.
+        /// Otherwise, just watching, Juan comes over right away, once a visit, unless he's out
+        /// back running the late game (Mike, 2026-12-02). False when there's nothing to play.
+        /// </summary>
+        bool JuanFirst(Action then) => StoryFirst(then) || JuanComesOver(then);
+
+        /// <summary>Raffy's scenes, or the league's ask: they come first even on your way to a lane.</summary>
+        bool StoryFirst(Action then)
+        {
+            var clock = _host.State.Clock;
+            string knot =
+                RaffysEnvelope.RaffyHidingToday(_host.Story) ? StoryContract.Knots.RaffyHiding
+                : RaffysEnvelope.RaffyPaysToday(_host.Story, clock.Day) ? StoryContract.Knots.RaffyPays
+                : SubAskDue(_host.Story, clock)
+                    ? StoryContract.Knots.LeagueSubAsk
+                : null;
+            if (knot == null) return false;
+            _juanCameOver = true;
+            _host.PlayScene(knot, then);
+            return true;
+        }
+
+        /// <summary>
+        /// Chuy's team asks you to sub: a short Tuesday between 6:30 and 7:30, once a night, and
+        /// never the night you brought the coupons, when they've only just seen you (Mike, 2026-12-03).
+        /// </summary>
+        public static bool SubAskDue(StoryBridge story, GameClock clock) =>
+            story.Flag(StoryContract.MetJuan) && ShortTonight(clock)
+            && story.Int(StoryContract.SubAskedDay) != clock.Day
+            && story.Int(StoryContract.CouponsDay) != clock.Day;
+
+        bool JuanComesOver(Action then)
+        {
+            if (_juanCameOver || MillstoneBackLot.GameOn(_host.State.Clock)) return false;
+            TalkToJuan(then);
+            return true;
+        }
+
+        /// <summary>Juan comes over (his name, the first time), or you go and find him.</summary>
+        void TalkToJuan(Action then)
+        {
+            _juanCameOver = true;
+            _host.PlayScene(StoryContract.Knots.Juan, then);
+        }
+
+        /// <summary>
+        /// "Ask Juan for advice" (Mike, 2026-12-02): the game waits while you step off the lane to
+        /// Juan, the lanes behind him, and ask him your questions (each step of a throw, or
+        /// scoring); then back to the game as you left it. He never comes over mid-game on his
+        /// own; get up without asking and you're watching the lanes, where he comes over if he
+        /// hasn't yet.
+        /// </summary>
+        void JuanShowsYou()
+        {
+            _juanCameOver = true;
+            _host.PlaySceneAway(StoryContract.Knots.JuanAdvice, _lane.StepAway, _lane.StepBack);
+        }
+
+        /// <summary>
+        /// Your first game ever, with Juan around (not on a sub night, not while he's out back):
+        /// the clerk fetches him, and he walks you through a shot (Mike, 2026-12-02).
+        /// </summary>
+        bool FirstTimeBowling =>
+            !_host.Story.Flag(StoryContract.BowledAtLanes) && !SubbingTonight() && !MillstoneBackLot.GameOn(_host.State.Clock);
+
+        /// <summary>
+        /// Out on the lanes, after Juan's scene if one's due. Bowling, unless the league has the
         /// lanes and you're not subbing.
         /// </summary>
         void ShowInside()
         {
+            if (JuanFirst(ShowInside)) return;
             var clock = _host.State.Clock;
-            if (RaffysEnvelope.RaffyHidingToday(_host.Story))
-            {
-                _juanCameOver = true;
-                _host.PlayScene(StoryContract.Knots.RaffyHiding, ShowInside);
-                return;
-            }
-            if (RaffysEnvelope.RaffyPaysToday(_host.Story, clock.Day))
-            {
-                _juanCameOver = true;
-                _host.PlayScene(StoryContract.Knots.RaffyPays, ShowInside);
-                return;
-            }
-            if (_host.Story.Flag(StoryContract.MetJuan) && ShortTonight(clock) && _host.Story.Int(StoryContract.SubAskedDay) != clock.Day)
-            {
-                _juanCameOver = true;
-                _host.PlayScene(StoryContract.Knots.LeagueSubAsk, ShowInside);
-                return;
-            }
-            if (!_juanCameOver && !MillstoneBackLot.GameOn(clock))
-            {
-                _juanCameOver = true;
-                _host.PlayScene(StoryContract.Knots.Juan, ShowInside);
-                return;
-            }
             var actions = new List<(string, UnityAction)>();
+            // A lane is the desk's to give ("I'd like a lane"; Mike, 2026-12-03), except on a sub
+            // night, when Chuy's team is waiting for you out here.
             if (SubbingTonight()) actions.Add(("Bowl for Chuy's team", Bowl));
-            else if (!LeagueOn(clock)) actions.Add(("Bowl", Bowl));
+            // Juan's always there to talk to while you watch, unless he's out back running the late game.
+            if (!MillstoneBackLot.GameOn(clock)) actions.Add(("Find and talk to Juan", () => TalkToJuan(ShowInside)));
             actions.Add(("Go to the counter", ShowCounter));
             string view = LanesView(clock);
             actions.Add(("Watch the lanes", () => _host.ShowWait(view, "Watch the lanes", 0, ShowInside)));
@@ -239,26 +374,157 @@ namespace Starflare.Game
 
         bool SubbingTonight() => _host.Story.Int(StoryContract.SubTonightDay) == _host.State.Clock.Day;
 
+        bool CanBowl => SubbingTonight() || !LeagueOn(_host.State.Clock);
+
         /// <summary>
-        /// The front desk: the balls and shoes for sale, each gone once bought (Mike, 2026-11-23),
-        /// sold by Jeff or Kristi, not Juan (Mike, 2026-12-02). Only what you can pay for is on offer. Until Pockets is built, what you buy
-        /// is a flag on the save that Pockets adopts when it lands.
+        /// The front desk, after "What can I do for you?" (Mike, 2026-12-02): ask for information,
+        /// get a lane, play the betting games, buy equipment, go out and watch, or leave. Every
+        /// answer is a line you say to the clerk (Mike, 2026-12-02). A choice that opens
+        /// another menu carries the arrow. No lane while the league has them, unless you're
+        /// subbing; no equipment once there's nothing you can pay for.
         /// </summary>
         void ShowCounter()
         {
+            // The shift changed while you were out on the lanes, and
+            // whoever's on now has never met you: they introduce themselves first (Mike, 2026-12-02).
+            string clerk = ClerkOn(_host.State.Clock);
+            if (!_greeted.Contains(clerk) && !_host.Story.Flag(MetFlag(clerk)))
+            {
+                _greeted.Add(clerk);
+                _host.PlayScene(DeskKnot(clerk), ShowCounter);
+                return;
+            }
             var actions = new List<(string, UnityAction)>();
+            actions.Add((UiKit.OpensMenu("I need some information"), ShowInformation));
+            if (CanBowl) actions.Add(("I'd like a lane", GetLane));
+            actions.Add((UiKit.OpensMenu("I'd like to play the betting games"), ShowMachines));
+            if (ForSale().Count > 0) actions.Add((UiKit.OpensMenu("I'd like to buy some equipment"), ShowEquipment));
+            actions.Add(("I'm just here to watch the lanes", ShowInside));
+            actions.Add(("Nothing, I'm heading back outside", ShowOutside));
+            AtTheDesk(actions);
+        }
+
+        /// <summary>The licensed machines by the counter: the 8/5 poker machine and the Ten Pin slot.</summary>
+        void ShowMachines() => AtTheDesk(new List<(string, UnityAction)>
+        {
+            ("I'll play the poker machine", () => _host.LeavePlaceScreen(SitAtPoker)),
+            ("I'll play the slots", () => _host.LeavePlaceScreen(SitAtSlots)),
+            ("Never mind", ShowCounter),
+        });
+
+        /// <summary>Asking whoever's on: bowling, the machines, or the gossip, as long as you like.</summary>
+        void ShowInformation()
+        {
+            void Talk(DeskTalk talk) => _host.PlayScene(TalkKnot(ClerkOn(_host.State.Clock), talk), ShowInformation);
+            AtTheDesk(new List<(string, UnityAction)>
+            {
+                ("Tell me about bowling", () => Talk(DeskTalk.Bowling)),
+                ("Tell me about the betting games", () => Talk(DeskTalk.Games)),
+                ("Heard any good gossip?", () => Talk(DeskTalk.Gossip)),
+                ("That's all, thanks", ShowCounter),
+            });
+        }
+
+        /// <summary>The counter's plate for now, day or night, behind the machine.</summary>
+        void SitAtPoker()
+        {
+            string plate = Art.PlateAt(Counter, _host.State.Clock);
+            _poker.SetBackdrop(Art.Plate(plate), Art.Focus(plate));
+            _poker.SitDown(_host.State, _host.Pace);
+            _lastNet = () => _poker.SittingNet;
+        }
+
+        void SitAtSlots()
+        {
+            string plate = Art.PlateAt(Counter, _host.State.Clock);
+            _slots.SetBackdrop(Art.Plate(plate), Art.Focus(plate));
+            _slots.SitDown(_host.State, _host.Pace);
+            _lastNet = () => _slots.SittingNet;
+        }
+
+        /// <summary>Up from a machine, a break point: a line about how it went, then back to the desk.</summary>
+        void OffTheMachine()
+        {
+            int cheapest = Math.Min(_poker.Rules.CreditValue, _slots.Rules.BetFor(1));
+            _host.Story.Set(StoryContract.Broke, _host.State.BankrollNow < cheapest);
+            _host.Story.Set(StoryContract.SittingNet, _lastNet?.Invoke() ?? 0);
+            _host.PlayScene(StoryContract.Knots.LanesMachineGetUp, ShowCounter);
+        }
+
+        /// <summary>What your first game costs: the fee, and rental shoes unless you own a pair.</summary>
+        int LaneCost => _rules.OpenGameCost(!_host.Story.Flag(StoryContract.OwnsShoes), shoesPaid: false);
+
+        /// <summary>
+        /// "I'd like a lane" (Mike, 2026-12-02): the clerk tells you what it costs, and you can
+        /// take it or back out to the desk; short of the cost, there's nothing to take.
+        /// </summary>
+        void GetLane()
+        {
+            var story = _host.Story;
+            story.Set(StoryContract.LaneCost, LaneCost);
+            story.Set(StoryContract.TookLane, false);
+            _host.PlayScene(LaneCostKnot(ClerkOn(_host.State.Clock)), () =>
+            {
+                if (story.Flag(StoryContract.TookLane)) OutToTheLane();
+                else ShowCounter();
+            });
+        }
+
+        /// <summary>
+        /// Out to the lanes: Raffy's scenes or the league's ask first if one's due, then the clerk
+        /// tells you your lane, and the game starts (Mike, 2026-12-02); Juan doesn't stop you on
+        /// the way, and you can ask him for advice while you bowl (<see cref="JuanShowsYou"/>). A sub night has its lane already, so it goes
+        /// straight to the team; if the league's ask ends with the league on and you not
+        /// subbing, you're left on the lanes to watch.
+        /// </summary>
+        void OutToTheLane()
+        {
+            if (StoryFirst(OutToTheLane)) return;
+            if (SubbingTonight())
+            {
+                Bowl();
+                return;
+            }
+            if (!CanBowl)
+            {
+                ShowInside();
+                return;
+            }
+            _laneNumber = LaneFor(_host.State.Clock);
+            _host.Story.Set(StoryContract.DeskLane, _laneNumber);
+            _host.Story.Set(StoryContract.FirstFrameWithJuan, FirstTimeBowling);
+            _host.PlayScene(YourLaneKnot(ClerkOn(_host.State.Clock)), Bowl);
+        }
+
+        /// <summary>
+        /// The balls and shoes for sale, each gone once bought (Mike, 2026-11-23), sold by Jeff
+        /// or Kristi, not Juan (Mike, 2026-12-02). Only what you can pay for is on offer. Until
+        /// Pockets is built, what you buy is a flag on the save that Pockets adopts when it lands.
+        /// </summary>
+        List<(string, UnityAction)> ForSale()
+        {
+            var items = new List<(string, UnityAction)>();
             int cash = _host.State.BankrollNow;
             foreach (var ball in _rules.BallsForSale(OwnedBall))
             {
                 int price = _rules.PriceOf(ball);
-                if (price <= cash) actions.Add(($"Buy the {ball.Name.ToLowerInvariant()}, {UiKit.Money(price)}", () => BuyBall(ball, price)));
+                if (price <= cash) items.Add(($"I'll take the {ball.Name.ToLowerInvariant()}, {UiKit.Money(price)}", () => BuyBall(ball, price)));
             }
             if (!_host.Story.Flag(StoryContract.OwnsShoes) && _rules.ShoesPrice <= cash)
-                actions.Add(($"Buy a pair of shoes, {UiKit.Money(_rules.ShoesPrice)}", BuyShoes));
-            actions.Add(("Out to the lanes", ShowInside));
-            actions.Add(("Step back outside", ShowOutside));
-            _host.ShowPlace(Counter, actions.ToArray());
+                items.Add(($"I'll take a pair of shoes, {UiKit.Money(_rules.ShoesPrice)}", BuyShoes));
+            return items;
         }
+
+        void ShowEquipment()
+        {
+            var actions = ForSale();
+            actions.Add(("That's all, thanks", ShowCounter));
+            AtTheDesk(actions);
+        }
+
+        /// <summary>The counter, with whoever's on shift standing behind it.</summary>
+        void AtTheDesk(List<(string, UnityAction)> actions) =>
+            _host.ShowPlaceWith(Counter, DeskPose(ClerkOn(_host.State.Clock)), actions.ToArray());
 
         BowlingBall OwnedBall => BowlingBall.ById(_host.Story.Text(StoryContract.OwnsBall));
 
@@ -266,14 +532,14 @@ namespace Starflare.Game
         {
             _host.State.Spend(price);
             _host.Story.Set(StoryContract.OwnsBall, ball.Id);
-            ShowCounter();
+            ShowEquipment();
         }
 
         void BuyShoes()
         {
             _host.State.Spend(_rules.ShoesPrice);
             _host.Story.Set(StoryContract.OwnsShoes, true);
-            ShowCounter();
+            ShowEquipment();
         }
 
         // ---- The lane ----
@@ -281,31 +547,40 @@ namespace Starflare.Game
         void Bowl() => _host.LeavePlaceScreen(SitDownNow);
 
         /// <summary>
-        /// Onto the lane. Your first time, Juan bowls a frame with you, coached over the lane; a
-        /// sub night goes straight to the team's first game.
+        /// Onto the lane, with Juan to ask for advice while he's not out back running the late
+        /// game. Your first game ever, he walks you through a shot first; a sub night goes
+        /// straight to the team's first game.
         /// </summary>
         void SitDownNow()
         {
             _rules.Hand = BowlingHand.Current;
-            var setup = Tonight(_host.State.Clock, SubbingTonight(), _rules);
+            bool subbing = SubbingTonight();
+            if (!subbing && _laneNumber == 0) _laneNumber = LaneFor(_host.State.Clock);
+            var setup = Tonight(_host.State.Clock, subbing, _rules, subbing ? SubLane : _laneNumber);
             _subbing = setup.Match != null;
             setup.Ball = OwnedBall;
             setup.OwnShoes = _host.Story.Flag(StoryContract.OwnsShoes);
-            bool first = !_subbing && !_host.Story.Flag(StoryContract.BowledAtLanes);
-            if (first) setup.Practice = PracticeFrame.Juans();
+            setup.Advice = MillstoneBackLot.GameOn(_host.State.Clock) ? null : AskJuan;
+            bool first = FirstTimeBowling;
+            if (first)
+            {
+                // Juan walks you through a shot, so that's him come over.
+                setup.Practice = PracticeFrame.Juans();
+                _juanCameOver = true;
+            }
             setup.Faces = FacesOf(setup);
             _lane.SitDown(_host.State, _host.Pace, setup);
-            if (first) _host.PlaySceneOver(StoryContract.Knots.BowlFirst, _lane, () => { });
+            if (first) _host.PlaySceneOver(StoryContract.Knots.JuanFirstFrame, _lane, () => { });
         }
 
         /// <summary>
-        /// What the lane gets tonight: your lane's oil, worn by the balls since Juan oiled it at
-        /// five; tonight's regulars (Chuy and two faces, by the night); and on a sub night the
+        /// What the lane gets tonight: your lane's oil (lane six's own, else the house shot), worn
+        /// by the balls since Juan oiled it at five; tonight's regulars (Chuy and two faces, by the night); and on a sub night the
         /// match, Chuy on your team.
         /// </summary>
-        public static LaneSetup Tonight(GameClock clock, bool subbing, BowlingRules rules)
+        public static LaneSetup Tonight(GameClock clock, bool subbing, BowlingRules rules, int lane)
         {
-            var pattern = LaneTonight(clock.Night) == 6 ? LanePattern.LaneSix : LanePattern.House;
+            var pattern = lane == 6 ? LanePattern.LaneSix : LanePattern.House;
             int balls = LaneWear.BallsSinceOiling(clock.Weekday, clock.MinuteOfDay);
             var faces = TonightsFaces(clock.Night, subbing ? 7 : 3);
             var setup = new LaneSetup

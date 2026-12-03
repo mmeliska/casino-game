@@ -36,6 +36,48 @@ namespace Starflare.Tests
             return lane;
         }
 
+        /// <summary>
+        /// Advice is there whenever you step up to throw in a game: the lane only says it was
+        /// asked, and the game goes on as it was (Juan answers; Mike 2026-12-02). Never in a
+        /// coached frame.
+        /// </summary>
+        [Test]
+        public void Advice_AskedAsYouStepUp_TheGameGoesOnAsItWas()
+        {
+            var state = new PlayerState();
+            var lane = MakeLane(state, new LaneSetup { Seed = 3, Advice = "Ask Juan for advice" });
+            int asked = 0;
+            lane.AdviceAsked += () => asked++;
+            Assert.That(lane.CanTakeAdvice, Is.True);
+            Click(lane, "Advice Button");
+            Assert.That(asked, Is.EqualTo(1));
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand));
+            Assert.That(lane.Game.You.CurrentFrame, Is.EqualTo(1));
+
+            lane.StepAway();
+            Assert.That(lane.Showing, Is.False);
+            int balls = lane.Game.You.Balls.Count;
+            lane.StepBack();
+            Assert.That(lane.Showing, Is.True);
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand), "Back as you left it.");
+            Assert.That(lane.Game.You.Balls.Count, Is.EqualTo(balls));
+
+            BowlOne(lane);
+            if (lane.Now == BowlingLane.Step.Stand) Assert.That(lane.CanTakeAdvice, Is.True, "Any ball, not just a frame's first.");
+
+            var coached = MakeLane(new PlayerState(), new LaneSetup { Seed = 3, Advice = "Ask Juan for advice", Practice = PracticeFrame.Juans() });
+            Assert.That(coached.CanTakeAdvice, Is.False, "Not in a coached frame.");
+            Assert.That(Find(coached, "Advice Button").gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void Advice_NoButton_WithNobodyToAsk()
+        {
+            var lane = MakeLane(new PlayerState());
+            Assert.That(Find(lane, "Advice Button").gameObject.activeSelf, Is.False);
+            Assert.That(lane.CanTakeAdvice, Is.False);
+        }
+
         [Test]
         public void TheLane_BuildsBothWaysUp()
         {

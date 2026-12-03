@@ -166,6 +166,12 @@ namespace Starflare.Tests
                 then();
             }
 
+            public void PlaySceneAway(string knot, Action away, Action then)
+            {
+                away();
+                PlayScene(knot, then);
+            }
+
             public void PointAtPhone(bool on) { }
 
             public void PlaySceneOver(string knot, ICoachable game, Action then)
@@ -179,6 +185,9 @@ namespace Starflare.Tests
                 View = view;
                 _actions = actions;
             }
+
+            public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions) =>
+                ShowPlace(view, actions);
 
             public void LeavePlaceScreen(Action then) => then();
 

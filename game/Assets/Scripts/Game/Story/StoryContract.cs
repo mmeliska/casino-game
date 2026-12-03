@@ -118,6 +118,8 @@ namespace Starflare.Game
         public const string OwnsShoes = "owns_shoes";
         public const string SubAskedDay = "sub_asked_day";
         public const string SubTonightDay = "sub_tonight_day";
+        /// <summary>The day you brought Juan the coupons: no sub ask that night (Mike, 2026-12-03).</summary>
+        public const string CouponsDay = "coupons_day";
         public const string ShirtsAsked = "shirts_asked";
         public const string ChippedInShirts = "chipped_in_shirts";
 
@@ -132,6 +134,22 @@ namespace Starflare.Game
         public const string WalkedOutOn = "walked_out_on";
         public const string WalkedOutStake = "walked_out_stake";
 
+        // The desk's "I'd like a lane" (Mike, 2026-12-02): what the first game costs, whether you
+        // took the lane after hearing it, and the lane the clerk puts you on, 1 to 20.
+        public const string LaneCost = "lane_cost";
+        public const string TookLane = "took_lane";
+        public const string DeskLane = "desk_lane";
+
+        /// <summary>Juan's told you his name, the first time he comes over (Mike, 2026-12-02).</summary>
+        public const string JuanIntroduced = "juan_introduced";
+
+        /// <summary>The Lanes' clerks have introduced themselves (their desk greeting's first time).</summary>
+        public const string MetJeff = "met_jeff";
+        public const string MetKristi = "met_kristi";
+
+        /// <summary>Your first game ever: the clerk fetches Juan to walk you through a shot (Mike, 2026-12-02).</summary>
+        public const string FirstFrameWithJuan = "first_frame_with_juan";
+
         // Set only by the debug panel's checkpoints, so a beat's "again" lines play as they would.
         public const string OfferedCoupons = "offered_coupons";
         public const string OfferedBarBack = "offered_bar_back";
@@ -144,8 +162,9 @@ namespace Starflare.Game
             MetKasia, MetJuan, CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, MetRaffy, HasEnvelope, OpenedEnvelope, MetMitch, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             OfferedCoupons, OfferedBarBack, MetRosa, RolledWithJuan, SawLateGame,
-            BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, ShirtsAsked, ChippedInShirts,
+            BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
+            LaneCost, TookLane, DeskLane, JuanIntroduced, FirstFrameWithJuan, MetJeff, MetKristi,
             MetGus, MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPete, MetPeteDay,
             MetJalen, MetJalenDay, SawNotice, SawNoticeDay, KeptGusSecret, ToldPete, PeteSaidName,
             GusAskedAfterDot, DotAskedAfterGus, GusTrust,
@@ -203,6 +222,17 @@ namespace Starflare.Game
             public const string Juan = "juan";
             public const string DeskJeff = "desk_jeff";
             public const string DeskKristi = "desk_kristi";
+            public const string DeskBowlingJeff = "desk_bowling_jeff";
+            public const string DeskBowlingKristi = "desk_bowling_kristi";
+            public const string DeskGamesJeff = "desk_games_jeff";
+            public const string DeskGamesKristi = "desk_games_kristi";
+            public const string DeskGossipJeff = "desk_gossip_jeff";
+            public const string DeskGossipKristi = "desk_gossip_kristi";
+            public const string LanesMachineGetUp = "lanes_machine_get_up";
+            public const string LaneCostJeff = "lane_cost_jeff";
+            public const string LaneCostKristi = "lane_cost_kristi";
+            public const string YourLaneJeff = "your_lane_jeff";
+            public const string YourLaneKristi = "your_lane_kristi";
 
             // Millstone Lanes' back lot: the late game (street craps)
             public const string BackLot = "back_lot";
@@ -211,7 +241,8 @@ namespace Starflare.Game
             public const string BackLotGetUp = "back_lot_get_up";
 
             // Millstone Lanes' bowling
-            public const string BowlFirst = "bowl_first";
+            public const string JuanFirstFrame = "juan_first_frame";
+            public const string JuanAdvice = "juan_advice";
             public const string BowlGetUp = "bowl_get_up";
             public const string LeagueSubAsk = "league_sub_ask";
             public const string LeagueSubDone = "league_sub_done";
@@ -251,8 +282,10 @@ namespace Starflare.Game
             {
                 Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NightOne, WalkIn, GetUp, CouponJob, BarBackJob,
                 BackRoomInvite, Raffy, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi,
+                DeskBowlingJeff, DeskBowlingKristi, DeskGamesJeff, DeskGamesKristi, DeskGossipJeff, DeskGossipKristi, LanesMachineGetUp,
+                LaneCostJeff, LaneCostKristi, YourLaneJeff, YourLaneKristi,
                 BackLot, BackLotEmpty, BackLotPractice, BackLotGetUp,
-                BowlFirst, BowlGetUp, LeagueSubAsk, LeagueSubDone, BowlShirts,
+                JuanFirstFrame, JuanAdvice, BowlGetUp, LeagueSubAsk, LeagueSubDone, BowlShirts,
                 BridgeheadFirst, Mitch, Trucker, BridgeheadGetUp, BridgeheadSlotsGetUp, BridgeheadScratchersGetUp,
                 FlareFirst, Spaceman, PeteFirst, JalenFirst, FlareDecline, PeteName, FlareGetUp, FlareMachineGetUp, FlareLounge, FlareGreet,
                 RayAsks, RaffyHiding, KeepEnvelope, RayReturn, RayNamesYou, RaffysMother, RaffyPays, PlugInDrive,

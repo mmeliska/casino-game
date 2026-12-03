@@ -58,7 +58,8 @@ namespace Starflare.Game
         LookAround _look;
         RectTransform _actions;
         Reveal _actionsReveal;
-        string _view, _shownPlate;
+        SceneStage _stage;
+        string _view, _shownPlate, _figure;
         bool _arriving;
 
         public void Init(PlayerState state, StoryBridge story, ClockPace pace)
@@ -94,8 +95,11 @@ namespace Starflare.Game
         }
 
         /// <summary>A quick dip into the scene; at its end, the last panel stays up for the dip back out.</summary>
-        public void PlayScene(string knot, Action then) => _fader.Cover(() =>
+        public void PlayScene(string knot, Action then) => PlaySceneAway(knot, null, then);
+
+        public void PlaySceneAway(string knot, Action away, Action then) => _fader.Cover(() =>
         {
+            away?.Invoke();
             _placeScreen.SetActive(false);
             _hud.Show(Find(State.Place).Name, buttons: false);
             Story.Sync(State);
@@ -152,19 +156,26 @@ namespace Starflare.Game
         /// Same plate, the actions just change; a new plate (another view, or the same one at a
         /// new time of day) dips to black first.
         /// </summary>
-        public void ShowPlace(string view, params (string label, UnityAction action)[] actions)
+        public void ShowPlace(string view, params (string label, UnityAction action)[] actions) =>
+            ShowPlaceWith(view, null, actions);
+
+        public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions)
         {
             string plate = Art.PlateAt(view, State.Clock);
-            if (_placeScreen.activeSelf && plate == _shownPlate) ShowPlace(view, plate, actions);
-            else _fader.Cover(() => ShowPlace(view, plate, actions));
+            if (_placeScreen.activeSelf && plate == _shownPlate && pose == _figure) ShowPlace(view, plate, pose, actions);
+            else _fader.Cover(() => ShowPlace(view, plate, pose, actions));
         }
 
-        void ShowPlace(string view, string plate, (string label, UnityAction action)[] actions)
+        void ShowPlace(string view, string plate, string pose, (string label, UnityAction action)[] actions)
         {
             Look(false);
             _view = view;
+            bool restage = plate != _shownPlate || pose != _figure;
             _shownPlate = plate;
+            _figure = pose;
             _plateFit.Show(_plate, Art.Plate(plate), Art.Focus(plate));
+            if (restage) Stage();
+            LayOutActions(OrientationLayout.IsLandscape);
             ClearChildren(_actions);
             foreach (var (label, action) in actions) MakeChoiceButton(_actions, label, action);
             _actionsReveal.Play(ActionsFadeSeconds, _arriving ? ArrivalHoldSeconds : 0f);
@@ -216,7 +227,13 @@ namespace Starflare.Game
         /// </summary>
         void Look(bool on)
         {
-            if (_look.On && !on) Art.KeepLook(_view, _plateFit.KeepLook());
+            if (_look.On && !on)
+            {
+                Art.KeepLook(_view, _plateFit.KeepLook());
+                Stage();
+            }
+            // Whoever's standing there steps aside with the actions, so the plate pans clear.
+            if (!_look.On && on) _stage.Clear();
             _look.On = on;
             _actions.gameObject.SetActive(!on);
             _hud.Looking(on);
@@ -239,23 +256,60 @@ namespace Starflare.Game
             safe.transform.SetParent(canvas.transform, false);
             Stretch((RectTransform)safe.transform);
 
+            // Someone standing in the place (the clerk at a desk), as a scene's stage draws them.
+            var stageGo = new GameObject("Stage", typeof(RectTransform));
+            stageGo.transform.SetParent(safe.transform, false);
+            Stretch((RectTransform)stageGo.transform);
+            _stage = stageGo.AddComponent<SceneStage>();
+            _stage.Init((RectTransform)stageGo.transform, _plate);
+
             var actionsGo = new GameObject("Actions", typeof(RectTransform));
             actionsGo.transform.SetParent(safe.transform, false);
             _actions = AddVertical(actionsGo, 20, new RectOffset(60, 60, 0, 0));
             _actionsReveal = actionsGo.AddComponent<Reveal>();
             _actions.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
 
-            // The top bar (Hud) is shared with the scenes. Under it, portrait puts the actions
-            // along the bottom; landscape puts them down the right half, so the plate shows beside.
             OnTurn(canvas, landscape =>
             {
                 Look(false);
-                if (landscape)
-                    Pin(_actions, new Vector2(0.5f, 0), Vector2.one, new Vector2(0, 40), new Vector2(-16, -180));
-                else
-                    Pin(_actions, Vector2.zero, Vector2.right, new Vector2(0, 40), new Vector2(0, 780));
+                LayOutActions(landscape);
             });
             _placeScreen.SetActive(false);
+        }
+
+        /// <summary>
+        /// The figure on the place screen, standing in at once (they were there before the dip),
+        /// or an empty stage and the plate as drawn.
+        /// </summary>
+        void Stage()
+        {
+            _stage.Begin(reducedMotion: true);
+            if (_figure == null) return;
+            _stage.SetPlate(_shownPlate);
+            _stage.Speak(_figure);
+        }
+
+        /// <summary>
+        /// The top bar (Hud) is shared with the scenes. Under it, portrait puts the actions along
+        /// the bottom; landscape puts them down the right half, so the plate shows beside, or with
+        /// someone standing there, in the column a scene's dialogue takes beside them.
+        /// </summary>
+        void LayOutActions(bool landscape)
+        {
+            if (!landscape)
+            {
+                Pin(_actions, Vector2.zero, Vector2.right, new Vector2(0, 40), new Vector2(0, 780));
+                return;
+            }
+            if (_figure == null)
+            {
+                Pin(_actions, new Vector2(0.5f, 0), Vector2.one, new Vector2(0, 40), new Vector2(-16, -180));
+                return;
+            }
+            var framing = _stage.Look.Landscape;
+            float left = framing.OnRight ? 1 - framing.PanelRight : framing.PanelLeft;
+            float right = framing.OnRight ? 1 - framing.PanelLeft : framing.PanelRight;
+            Pin(_actions, new Vector2(left, 0), new Vector2(right, 1), new Vector2(0, 40), new Vector2(-16, -180));
         }
     }
 }

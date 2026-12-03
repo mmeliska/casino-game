@@ -96,21 +96,30 @@ namespace Starflare.Tests
             Assert.That(MillstoneLanes.Standing(0, 0), Is.EqualTo(0));
         }
 
+        /// <summary>The clerk's lane is 1 to 20, any of them, the same on a reload; lane six plays its own oil (Mike, 2026-12-02).</summary>
         [Test]
-        public void TheLane_IsTheSameAllNight_AndSometimesLaneSix()
+        public void TheClerksLane_IsOneToTwenty_AndLaneSixPlaysItsOwnOil()
         {
-            var lanes = Enumerable.Range(1, 120).Select(MillstoneLanes.LaneTonight).ToList();
-            Assert.That(lanes.All(l => l >= 1 && l <= 6), Is.True);
-            Assert.That(lanes.Distinct().Count(), Is.EqualTo(6));
-            Assert.That(MillstoneLanes.LaneTonight(40), Is.EqualTo(MillstoneLanes.LaneTonight(40)));
+            var lanes = Enumerable.Range(0, 2000).Select(m => MillstoneLanes.LaneFor(new GameClock { Day = 10 + m / 300, MinuteOfDay = 17 * 60 + m % 300 })).ToList();
+            Assert.That(lanes.All(l => l >= 1 && l <= MillstoneLanes.LaneCount), Is.True);
+            Assert.That(lanes.Distinct().Count(), Is.EqualTo(20));
+            var clock = At(DayOfWeek.Wednesday, 20);
+            Assert.That(MillstoneLanes.LaneFor(clock), Is.EqualTo(MillstoneLanes.LaneFor(clock)), "the same on a reload");
+
+            var rules = new BowlingRules();
+            var six = MillstoneLanes.Tonight(clock, false, rules, 6);
+            var five = MillstoneLanes.Tonight(clock, false, rules, 5);
+            var seven = MillstoneLanes.Tonight(clock, false, rules, 17);
+            Assert.That(six.Oil.UnitsAt(10, 20), Is.Not.EqualTo(five.Oil.UnitsAt(10, 20)), "lane six's own pattern");
+            Assert.That(seven.Oil.UnitsAt(10, 20), Is.EqualTo(five.Oil.UnitsAt(10, 20)), "every other lane the house shot");
         }
 
         [Test]
         public void AnOpenNight_HasChuyAndTwoFaces_OnALaneWornByTheClock()
         {
             var rules = new BowlingRules();
-            var early = MillstoneLanes.Tonight(At(DayOfWeek.Wednesday, 17), false, rules);
-            var late = MillstoneLanes.Tonight(At(DayOfWeek.Wednesday, 22, 30), false, rules);
+            var early = MillstoneLanes.Tonight(At(DayOfWeek.Wednesday, 17), false, rules, 1);
+            var late = MillstoneLanes.Tonight(At(DayOfWeek.Wednesday, 22, 30), false, rules, 1);
             Assert.That(early.Regulars.Select(b => b.Average), Is.EqualTo(new[] { 185, 160, 135 }));
             Assert.That(early.Regulars[0].Name, Is.EqualTo("Chuy"));
             Assert.That(early.Regulars.Select(b => b.Name), Is.Unique);
@@ -121,7 +130,7 @@ namespace Starflare.Tests
         [Test]
         public void ASubNight_PutsChuyOnYourTeam_AgainstFour()
         {
-            var setup = MillstoneLanes.Tonight(At(DayOfWeek.Tuesday, 18, 45), true, new BowlingRules());
+            var setup = MillstoneLanes.Tonight(At(DayOfWeek.Tuesday, 18, 45), true, new BowlingRules(), MillstoneLanes.SubLane);
             Assert.That(setup.Match, Is.Not.Null);
             Assert.That(setup.Match.Mates[0].Name, Is.EqualTo("Chuy"));
             Assert.That(setup.Match.Mates.Count, Is.EqualTo(3));

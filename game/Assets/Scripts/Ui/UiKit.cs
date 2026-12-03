@@ -192,8 +192,18 @@ namespace Starflare.Ui
         /// A story choice or a place's action: a dark glass bar with a teal stripe down its left
         /// edge that glows teal under your finger.
         /// </summary>
+        /// <summary>
+        /// The mark on a choice that opens another menu rather than doing the thing (Mike,
+        /// 2026-12-02): a label ending in it gets the arrow at the button's right edge.
+        /// </summary>
+        public const string MenuMark = "►";
+
+        /// <summary>A choice's label with the <see cref="MenuMark"/>: it opens another menu.</summary>
+        public static string OpensMenu(string label) => label + " " + MenuMark;
+
         public static Button MakeChoiceButton(Transform parent, string label, UnityAction onClick)
         {
+            bool opensMenu = label.EndsWith(" " + MenuMark, System.StringComparison.Ordinal);
             var image = MakePanel(parent, label + " Button", ChoiceFill);
             var layout = image.gameObject.AddComponent<LayoutElement>();
             layout.preferredHeight = 112;
@@ -220,10 +230,17 @@ namespace Starflare.Ui
             stripe.raycastTarget = false;
             Pin(stripe.rectTransform, new Vector2(0, 0), new Vector2(0, 1), new Vector2(3, 12), new Vector2(9, -12));
 
-            var text = MakeText(image.transform, label, 44, TextAnchor.MiddleLeft, 0);
+            string words = opensMenu ? label.Substring(0, label.Length - MenuMark.Length - 1) : label;
+            var text = MakeText(image.transform, words, 44, TextAnchor.MiddleLeft, 0);
             Stretch(text.rectTransform);
             text.rectTransform.offsetMin = new Vector2(44, 0);
-            text.rectTransform.offsetMax = new Vector2(-32, 0);
+            text.rectTransform.offsetMax = new Vector2(opensMenu ? -96 : -32, 0);
+            if (opensMenu)
+            {
+                var arrow = MakeText(image.transform, MenuMark, 36, TextAnchor.MiddleRight, 0);
+                arrow.name = "Opens Menu";
+                Pin(arrow.rectTransform, new Vector2(1, 0), Vector2.one, new Vector2(-96, 0), new Vector2(-36, 0));
+            }
             return button;
         }
 

@@ -129,12 +129,12 @@ KASIA: Offer's still good. Fifty on the book.
 -> credit_choice
 
 = credit_choice
-* [Put it on the book. (+${book_limit}, owed)]
++ [Put it on the book. (+${book_limit}, owed)]
     ~ borrow(book_limit)
     # insert: kasia_ledger
     KASIA: Your tab's in the book. The book never forgets. Neither do I.
     -> END
-* [Shake your head and push the stool in.]
++ [Shake your head and push the stool in.]
     ~ turned_down_book = true
     KASIA: Suit yourself. Door's open tomorrow.
     -> END
@@ -148,12 +148,12 @@ KASIA: Get some sleep. The machines will be here.
 = settle_up
 # pose: kasia_neutral
 KASIA: You're up tonight. The book's still open, though.
-* [Count out what you owe. (-${book})]
++ [Count out what you owe. (-${book})]
     ~ repay(book)
     # insert: kasia_ledger
     KASIA: Square. I'll draw the line once I know you're staying.
     -> END
-* [Tell her you'll square it tomorrow.]
++ [Tell her you'll square it tomorrow.]
     # pose: kasia_joke
     KASIA: Tomorrow. Everybody's favorite day of the week.
     -> END

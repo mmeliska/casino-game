@@ -14,8 +14,8 @@ using Object = UnityEngine.Object;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Millstone Lanes' bowling with a stand-in city: you walk in to the clerk on shift and out
-    /// to the lanes, where Juan comes over once a visit; your first time on a lane is Juan's frame,
+    /// Millstone Lanes' bowling with a stand-in city: you walk in to the clerk on shift, who asks
+    /// what they can do for you (a lane, the games, equipment, watching, leaving), and out to the lanes, where Juan comes over once a visit; your first time on a lane is Juan's frame,
     /// coached over it; league night is watch-only unless a short team's asked you; the
     /// counter sells the balls and shoes once each, and the lane gets what you bought; and a sub
     /// night bowled through is three settled rounds and a night Juan counts.
@@ -24,7 +24,12 @@ namespace Starflare.Tests
     {
         const string Bowl = "Bowl";
         const string Sub = "Bowl for Chuy's team";
-        const string ToLanes = "Out to the lanes";
+        const string ToLanes = "I'm just here to watch the lanes";
+        const string GetLane = "I'd like a lane";
+        static readonly string Shop = UiKit.OpensMenu("I'd like to buy some equipment");
+        static readonly string Betting = UiKit.OpensMenu("I'd like to play the betting games");
+        const string Leave = "Nothing, I'm heading back outside";
+        static readonly string Info = UiKit.OpensMenu("I need some information");
 
         readonly List<GameObject> _made = new List<GameObject>();
 
@@ -50,6 +55,13 @@ namespace Starflare.Tests
             host.Press("Go inside");
             host.Press(ToLanes);
             return (lanes, lane);
+        }
+
+        /// <summary>From the lanes, back to the desk for a lane: the only way to one (Mike, 2026-12-03).</summary>
+        static void ToALane(FakeHost host)
+        {
+            host.Press("Go to the counter");
+            host.Press(GetLane);
         }
 
         static void At(FakeHost host, DayOfWeek weekday, int minute, Func<int, bool> dayOk = null)
@@ -79,12 +91,18 @@ namespace Starflare.Tests
             string desk = MillstoneLanes.DeskKnot(MillstoneLanes.ClerkOn(host.State.Clock));
             Assert.That(host.Scenes, Is.EqualTo(new[] { desk }));
             Assert.That(host.View, Is.EqualTo("lanes_counter"));
-            Assert.That(host.Labels, Has.Member(ToLanes));
-            Assert.That(host.Labels, Has.No.Member("Talk to Juan"), "Juan's not behind the counter.");
+            Assert.That(host.Labels, Is.EqualTo(new[] { Info, GetLane, Betting, Shop, ToLanes, Leave }));
+            string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
+            Assert.That(host.Figure, Is.EqualTo(MillstoneLanes.DeskPose(clerk)), "The clerk stays at the desk while you choose.");
+            host.Press(Shop);
+            Assert.That(host.Figure, Is.EqualTo(MillstoneLanes.DeskPose(clerk)), "And while you shop.");
+            host.Press("That's all, thanks");
+            Assert.That(host.Labels, Has.No.Member("Find and talk to Juan"), "Juan's not behind the counter.");
 
             host.Press(ToLanes);
             Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan));
-            Assert.That(host.Labels, Has.Member(Bowl));
+            Assert.That(host.Labels, Has.No.Member(Bowl), "A lane comes from the desk (Mike, 2026-12-03).");
+            Assert.That(host.Figure, Is.Null, "Nobody standing on the lanes screen.");
 
             host.Press("Go to the counter");
             Assert.That(host.Scenes.Count, Is.EqualTo(2), "Back to the desk from the lanes: no second greeting.");
@@ -98,39 +116,184 @@ namespace Starflare.Tests
             Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.Juan), Is.EqualTo(2), "A new visit, and he comes over again.");
         }
 
+        /// <summary>
+        /// The shift changes at 4 while you're watching the lanes: back at the desk, the new clerk
+        /// introduces themselves if you've never met, once; one you've met just asks what you need
+        /// (Mike, 2026-12-02).
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AShiftChange_TheNewClerkIntroducesThemselves_IfYouveNeverMet(bool metBefore)
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, MillstoneLanes.ShiftChange - 30);
+            AtTheDesk(host);
+            string first = MillstoneLanes.ClerkOn(host.State.Clock);
+            host.Press(ToLanes);
+            host.Press("Watch the lanes");
+            string next = MillstoneLanes.ClerkOn(host.State.Clock);
+            Assert.That(next, Is.Not.EqualTo(first), "The shift's changed.");
+            host.Story.Set(MillstoneLanes.MetFlag(next), metBefore);
+            int before = host.Scenes.Count;
+
+            host.Press("Go to the counter");
+            if (metBefore) Assert.That(host.Scenes.Count, Is.EqualTo(before), "Met before: straight to the desk.");
+            else Assert.That(host.Scenes.Skip(before), Is.EqualTo(new[] { MillstoneLanes.DeskKnot(next) }));
+            Assert.That(host.Labels, Has.Member(GetLane));
+            Assert.That(host.Figure, Is.EqualTo(MillstoneLanes.DeskPose(next)));
+
+            host.Press(ToLanes);
+            host.Press("Go to the counter");
+            Assert.That(host.Scenes.Count(k => k == MillstoneLanes.DeskKnot(next)), Is.EqualTo(metBefore ? 0 : 1), "Once.");
+        }
+
+        /// <summary>
+        /// The coupons night (Mike, 2026-12-03): the clerk still greets you, and sends you out to
+        /// Juan with the box; after him you're watching the lanes, and the counter is the menu,
+        /// with no second greeting.
+        /// </summary>
+        [Test]
+        public void TheCouponsNight_TheClerkGreetsYou_ThenJuanOnTheLanes()
+        {
+            var host = new FakeHost();
+            host.Story.Set(StoryContract.CarryingCoupons, true);
+            host.OnScene = knot =>
+            {
+                if (knot == StoryContract.Knots.Coupons) host.Story.Set(StoryContract.MetJuan, true);
+            };
+            var go = new GameObject("Lanes");
+            _made.Add(go);
+            var lanes = go.AddComponent<MillstoneLanes>();
+            lanes.Init(host, go.AddComponent<MillstoneBackLot>(), go.AddComponent<BowlingLane>());
+            lanes.Arrive();
+            string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
+
+            host.Press("Go inside");
+            Assert.That(host.Scenes, Is.EqualTo(new[] { MillstoneLanes.DeskKnot(clerk), StoryContract.Knots.Coupons }));
+            Assert.That(host.Labels, Has.Member("Go to the counter"), "Out on the lanes after Juan.");
+            Assert.That(host.Labels, Has.Member("Find and talk to Juan"));
+
+            host.Press("Go to the counter");
+            Assert.That(host.Scenes.Count, Is.EqualTo(2), "Already greeted tonight.");
+            Assert.That(host.Labels, Has.Member(GetLane));
+        }
+
+        /// <summary>
+        /// A short Tuesday that's also your coupons night: Chuy's team doesn't ask you to sub
+        /// (Mike, 2026-12-03). The next short Tuesday, they do.
+        /// </summary>
+        [Test]
+        public void TheCouponsNight_NoSubAsk_EvenOnAShortTuesday()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Tuesday, MillstoneLanes.SubAskFrom + 15, MillstoneLanes.ShortTuesday);
+            host.Story.Set(StoryContract.CarryingCoupons, true);
+            host.OnScene = knot =>
+            {
+                if (knot != StoryContract.Knots.Coupons) return;
+                host.Story.Set(StoryContract.MetJuan, true);
+                host.Story.Set(StoryContract.CouponsDay, host.State.Clock.Day);
+            };
+            var go = new GameObject("Lanes");
+            _made.Add(go);
+            var lanes = go.AddComponent<MillstoneLanes>();
+            lanes.Init(host, go.AddComponent<MillstoneBackLot>(), go.AddComponent<BowlingLane>());
+            lanes.Arrive();
+            Assert.That(MillstoneLanes.ShortTonight(host.State.Clock), Is.True, "A team's short tonight.");
+
+            host.Press("Go inside");
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.LeagueSubAsk));
+            Assert.That(host.Labels, Has.No.Member(Sub));
+            host.Press("Go to the counter");
+            host.Press(ToLanes);
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.LeagueSubAsk), "Not later that night either.");
+
+            At(host, DayOfWeek.Tuesday, MillstoneLanes.SubAskFrom + 15, MillstoneLanes.ShortTuesday);
+            Assert.That(MillstoneLanes.SubAskDue(host.Story, host.State.Clock), Is.True, "The next short Tuesday, they ask.");
+        }
+
         /// <summary>From 10 p.m. Juan's out back running the late game, so he doesn't come over.</summary>
         [Test]
         public void DuringTheLateGame_JuanDoesntComeOver()
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 22 * 60 + 30);
-            Make(host);
+            var (_, lane) = Make(host);
             Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan));
-            Assert.That(host.Labels, Has.Member(Bowl));
+            Assert.That(host.Labels, Has.No.Member("Find and talk to Juan"), "He's out back.");
+            ToALane(host);
+            Assert.That(lane.CanTakeAdvice, Is.False, "Nobody to ask for advice.");
         }
 
+        /// <summary>
+        /// Your first game ever: getting your lane, the clerk fetches Juan and says he'll walk you
+        /// through a shot; then his coached frame, over the lane (Mike, 2026-12-02).
+        /// </summary>
         [Test]
-        public void YourFirstGame_IsJuansFrame_CoachedOverTheLane()
+        public void FirstTimeBowling_TheClerkFetchesJuan_AndHeWalksYouThroughAShot()
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
-            var (_, lane) = Make(host);
-            host.Press(Bowl);
-            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BowlFirst));
+            var (_, lane) = AtTheDesk(host);
+            host.Story.Set(StoryContract.BowledAtLanes, false);
+            string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
+            host.Press(GetLane);
+            Assert.That(host.Story.Flag(StoryContract.FirstFrameWithJuan), Is.True, "The clerk's lines fetch Juan.");
+            Assert.That(host.Scenes.Skip(host.Scenes.Count - 3), Is.EqualTo(new[]
+            {
+                MillstoneLanes.LaneCostKnot(clerk), MillstoneLanes.YourLaneKnot(clerk), StoryContract.Knots.JuanFirstFrame,
+            }));
             Assert.That(host.Coached, Is.SameAs(lane));
             Assert.That(lane.Practicing, Is.True);
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.House));
-
         }
 
-        /// <summary>You can walk out of Juan's frame any time; it counts for nothing, so he coaches you again next time.</summary>
+        /// <summary>After that, no walkthrough: the clerk just gives you your lane.</summary>
         [Test]
-        public void JuansFrame_YouCanGetUpAnyTime_AndHeCoachesYouNextTime()
+        public void AfterYourFirstGame_NoWalkthrough()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            var (_, lane) = AtTheDesk(host);
+            host.Press(GetLane);
+            Assert.That(host.Story.Flag(StoryContract.FirstFrameWithJuan), Is.False);
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.JuanFirstFrame));
+            Assert.That(lane.Practicing, Is.False);
+        }
+
+        /// <summary>
+        /// "Ask Juan for advice" mid-game: you step off the lane to Juan and his questions, the
+        /// game waiting, and come back to it as you left it (Mike, 2026-12-02).
+        /// </summary>
+        [Test]
+        public void AskJuanForAdvice_YouStepAwayToHisQuestions_AndBackToYourGame()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.Story.Set(StoryContract.BowledAtLanes, true);
+            var (_, lane) = Make(host);
+            ToALane(host);
+            Assert.That(lane.CanTakeAdvice, Is.True);
+            bool awayDuringScene = false;
+            host.OnScene = knot => { if (knot == StoryContract.Knots.JuanAdvice) awayDuringScene = !lane.Showing; };
+            Click(lane, "Advice Button");
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.JuanAdvice));
+            Assert.That(awayDuringScene, Is.True, "The lane's put away while you talk.");
+            Assert.That(lane.Showing, Is.True, "And back after.");
+            Assert.That(lane.Practicing, Is.False, "No walkthrough, just answers.");
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand));
+            Assert.That(lane.Game.You.CurrentFrame, Is.EqualTo(1));
+        }
+
+        /// <summary>You can walk out of Juan's first frame any time; it counts for nothing, so he walks you through next time.</summary>
+        [Test]
+        public void JuansFirstFrame_YouCanGetUpAnyTime_AndHeWalksYouThroughNextTime()
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
             var (_, lane) = Make(host);
-            host.Press(Bowl);
+            ToALane(host);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.JuanFirstFrame));
             lane.Lock(""); // Juan's talking
             Click(lane, "Leave game Button");
             Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BowlGetUp));
@@ -138,8 +301,8 @@ namespace Starflare.Tests
             Assert.That(host.State.RoundsPlayed, Is.EqualTo(0));
 
             lane.Lock(null);
-            host.Press(Bowl);
-            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BowlFirst));
+            ToALane(host);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.JuanFirstFrame));
             Assert.That(lane.Practicing, Is.True);
         }
 
@@ -156,8 +319,7 @@ namespace Starflare.Tests
             host.State.PassTime(2 * 60 + 5);
             host.Press("Step back outside");
             host.Press("Go inside");
-            host.Press(ToLanes);
-            Assert.That(host.Labels, Has.Member(Bowl), "After the last frame the lanes open again.");
+            Assert.That(host.Labels, Has.Member(GetLane), "After the last frame the lanes open again.");
         }
 
         [Test]
@@ -170,18 +332,19 @@ namespace Starflare.Tests
             int cash = host.State.BankrollNow;
 
             host.Press("Go to the counter");
-            Assert.That(host.Labels, Has.Member("Buy the urethane ball, $40"));
-            Assert.That(host.Labels, Has.Member("Buy a pair of shoes, $30"));
-            host.Press("Buy the urethane ball, $40");
+            host.Press(Shop);
+            Assert.That(host.Labels, Has.Member("I'll take the urethane ball, $40"));
+            Assert.That(host.Labels, Has.Member("I'll take a pair of shoes, $30"));
+            host.Press("I'll take the urethane ball, $40");
             Assert.That(host.State.BankrollNow, Is.EqualTo(cash - 40));
-            Assert.That(host.Labels, Has.No.Member("Buy the urethane ball, $40"), "Gone once bought.");
-            Assert.That(host.Labels, Has.Member("Buy the reactive ball, $120"));
-            host.Press("Buy a pair of shoes, $30");
+            Assert.That(host.Labels, Has.No.Member("I'll take the urethane ball, $40"), "Gone once bought.");
+            Assert.That(host.Labels, Has.Member("I'll take the reactive ball, $120"));
+            host.Press("I'll take a pair of shoes, $30");
             Assert.That(host.State.BankrollNow, Is.EqualTo(cash - 70));
             Assert.That(host.Labels.Any(l => l.Contains("shoes")), Is.False);
 
-            host.Press(ToLanes);
-            host.Press(Bowl);
+            host.Press("That's all, thanks");
+            host.Press(GetLane);
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.Urethane), "The ball you own.");
             Assert.That(lane.Game.Fee, Is.EqualTo(2), "Your own shoes: no rental.");
         }
@@ -234,6 +397,185 @@ namespace Starflare.Tests
             Assert.That(host.Labels, Has.No.Member(Sub), "That's the night.");
         }
 
+        /// <summary>
+        /// "I'd like a lane": the clerk says the cost, then out on the lanes the clerk tells you
+        /// your lane, 1 to 20, and the game starts; Juan doesn't stop you on the way. On league
+        /// night there's no lane to get unless a team's asked you (Mike, 2026-12-02).
+        /// </summary>
+        [Test]
+        public void GetALane_TheCost_ThenYourLane_AndLeagueNightHasNone()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.Story.Set(StoryContract.BowledAtLanes, true);
+            var (lanes, lane) = Make(host);
+            host.Press("Step back outside");
+            lanes.Arrive();
+            host.Press("Go inside");
+            int before = host.Scenes.Count;
+            string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
+            host.Press(GetLane);
+            Assert.That(host.Scenes.Skip(before), Is.EqualTo(new[]
+            {
+                MillstoneLanes.LaneCostKnot(clerk), MillstoneLanes.YourLaneKnot(clerk),
+            }));
+            Assert.That(host.Story.Int(StoryContract.LaneCost), Is.EqualTo(4), "Two a game and two for rental shoes.");
+            Assert.That(host.Story.Int(StoryContract.DeskLane), Is.InRange(1, MillstoneLanes.LaneCount));
+            Assert.That(lane.Game, Is.Not.Null, "On the lane.");
+
+            var league = new FakeHost();
+            At(league, DayOfWeek.Tuesday, 20 * 60, d => !MillstoneLanes.ShortTuesday(d));
+            Make(league);
+            league.Press("Go to the counter");
+            Assert.That(league.Labels, Has.No.Member(GetLane));
+            Assert.That(league.Labels, Has.Member(ToLanes));
+        }
+
+        /// <summary>A visit's start, at the desk, Juan not yet over.</summary>
+        (MillstoneLanes lanes, BowlingLane lane) AtTheDesk(FakeHost host)
+        {
+            host.Story.Set(StoryContract.MetJuan, true);
+            host.Story.Set(StoryContract.BowledAtLanes, true);
+            var go = new GameObject("Lanes");
+            _made.Add(go);
+            var lanes = go.AddComponent<MillstoneLanes>();
+            var lane = go.AddComponent<BowlingLane>();
+            lanes.Init(host, go.AddComponent<MillstoneBackLot>(), lane);
+            lanes.Arrive();
+            host.Press("Go inside");
+            return (lanes, lane);
+        }
+
+        /// <summary>Out to bowl, Juan never comes over mid-game on his own (Mike, 2026-12-02).</summary>
+        [Test]
+        public void Bowling_JuanNeverInterruptsYourGame()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            var (_, lane) = AtTheDesk(host);
+            host.Press(GetLane);
+            int guard = 0;
+            while (lane.Now != BowlingLane.Step.Between && guard++ < 200)
+            {
+                if (lane.Now == BowlingLane.Step.Stand) BowlOne(lane);
+                Skip(lane);
+            }
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan));
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.JuanAdvice));
+        }
+
+        /// <summary>Done bowling, you're watching the lanes: Juan comes over then, if he hasn't yet (Mike, 2026-12-02).</summary>
+        [Test]
+        public void Bowling_GetUp_AndJuanComesOverWhileYouWatch()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            var (_, lane) = AtTheDesk(host);
+            host.Press(GetLane);
+            BowlOne(lane);
+            Skip(lane);
+            Click(lane, "Leave game Button");
+            Assert.That(host.Scenes.Skip(host.Scenes.Count - 2), Is.EqualTo(new[] { StoryContract.Knots.BowlGetUp, StoryContract.Knots.Juan }));
+        }
+
+        /// <summary>Watching the lanes, you can always go and talk to Juan, unless he's out back running the late game (Mike, 2026-12-02).</summary>
+        [Test]
+        public void WatchingTheLanes_YouCanAlwaysTalkToJuan()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            AtTheDesk(host);
+            host.Press(ToLanes);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan), "He comes over right away.");
+            for (int i = 0; i < 2; i++)
+            {
+                host.Press("Find and talk to Juan");
+                Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan));
+                Assert.That(host.Labels, Has.Member("Find and talk to Juan"), "Again, as often as you like.");
+            }
+        }
+
+        /// <summary>Told the cost, you can back out: back at the desk, no lane, nothing spent (Mike, 2026-12-02).</summary>
+        [Test]
+        public void GetALane_YouCanBackOutAfterTheCost()
+        {
+            var host = new FakeHost { TakeTheLane = false };
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            var (_, lane) = Make(host);
+            host.Press("Go to the counter");
+            int cash = host.State.BankrollNow;
+            host.Press(GetLane);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(MillstoneLanes.LaneCostKnot(MillstoneLanes.ClerkOn(host.State.Clock))));
+            Assert.That(host.View, Is.EqualTo("lanes_counter"));
+            Assert.That(host.Labels, Has.Member(GetLane), "Back at the desk.");
+            Assert.That(lane.Game, Is.Null);
+            Assert.That(host.State.BankrollNow, Is.EqualTo(cash));
+        }
+
+        /// <summary>
+        /// "I need some information" opens the clerk's talk: bowling, the machines or the gossip,
+        /// each by whoever's on and back to the questions, then "That's all, thanks" to the desk (Mike, 2026-12-02).
+        /// </summary>
+        [Test]
+        public void Information_TheClerkOnShiftTalks_UntilThatsAll()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            Make(host);
+            host.Press("Go to the counter");
+            host.Press(Info);
+            string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
+            Assert.That(host.Figure, Is.EqualTo(MillstoneLanes.DeskPose(clerk)));
+            var talks = new[] { ("Tell me about bowling", MillstoneLanes.DeskTalk.Bowling), ("Tell me about the betting games", MillstoneLanes.DeskTalk.Games), ("Heard any good gossip?", MillstoneLanes.DeskTalk.Gossip) };
+            foreach (var (label, talk) in talks)
+            {
+                host.Press(label);
+                Assert.That(host.Scenes.Last(), Is.EqualTo(MillstoneLanes.TalkKnot(clerk, talk)));
+                Assert.That(host.Labels, Has.Member("Heard any good gossip?"), "Back to the questions.");
+            }
+            host.Press("That's all, thanks");
+            Assert.That(host.Labels, Has.Member(Info));
+            host.Press(Leave);
+            Assert.That(host.Labels, Has.Member("Go inside"));
+        }
+
+        /// <summary>
+        /// "I'd like to play the betting games" offers the poker machine and the slots by the counter; getting up
+        /// from one is a break point, and back to the desk (Mike, 2026-12-02).
+        /// </summary>
+        [Test]
+        public void BettingGames_ThePokerMachineAndTheSlots_ThenBackToTheDesk()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            var (lanes, _) = Make(host);
+            host.Press("Go to the counter");
+            host.Press(Betting);
+            Assert.That(host.Labels, Is.EqualTo(new[] { "I'll play the poker machine", "I'll play the slots", "Never mind" }));
+            host.Press("I'll play the slots");
+            var slots = lanes.GetComponent<Starflare.Slots.SlotMachine>();
+            Assert.That(slots.Rules.Id, Is.EqualTo("tenpin"));
+            var leave = slots.transform.Find("Slot Machine Canvas").GetComponentsInChildren<Button>(true).First(x => x.name == "Leave game Button");
+            leave.onClick.Invoke();
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.LanesMachineGetUp));
+            Assert.That(host.Labels, Has.Member(Betting), "Back at the desk.");
+            host.Press(Betting);
+            host.Press("Never mind");
+            Assert.That(host.Labels, Has.Member(Info));
+        }
+
+        /// <summary>Only the choices that open another menu carry the arrow.</summary>
+        [Test]
+        public void OnlyChoicesThatOpenAMenu_CarryTheArrow()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            Make(host);
+            host.Press("Go to the counter");
+            var marked = host.Labels.Where(l => l.EndsWith(UiKit.MenuMark)).ToArray();
+            Assert.That(marked, Is.EqualTo(new[] { Info, Betting, Shop }));
+        }
+
         static void BowlOne(BowlingLane lane)
         {
             Click(lane, "Aim Button");
@@ -280,11 +622,22 @@ namespace Starflare.Tests
 
             public void Press(string label) => _actions.First(a => a.label == label).action();
 
+            /// <summary>How you answer the clerk's lane price: "Sounds good." unless a test backs out.</summary>
+            public bool TakeTheLane = true;
+
             public void PlayScene(string knot, Action then)
             {
                 Scenes.Add(knot);
+                if (knot == StoryContract.Knots.LaneCostJeff || knot == StoryContract.Knots.LaneCostKristi)
+                    Story.Set(StoryContract.TookLane, TakeTheLane);
                 OnScene(knot);
                 then();
+            }
+
+            public void PlaySceneAway(string knot, Action away, Action then)
+            {
+                away();
+                PlayScene(knot, then);
             }
 
             public void PointAtPhone(bool on) { }
@@ -295,11 +648,15 @@ namespace Starflare.Tests
                 Coached = game;
             }
 
-            public string View;
+            public string View, Figure;
 
-            public void ShowPlace(string view, params (string label, UnityAction action)[] actions)
+            public void ShowPlace(string view, params (string label, UnityAction action)[] actions) =>
+                ShowPlaceWith(view, null, actions);
+
+            public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions)
             {
                 View = view;
+                Figure = pose;
                 _actions = actions;
             }
 

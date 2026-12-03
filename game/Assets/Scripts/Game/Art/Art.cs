@@ -77,6 +77,17 @@ namespace Starflare.Game
         /// </summary>
         public static Sprite Symbol(string tag) => Find($"Symbols/{tag}");
 
+        /// <summary>Each slot symbol's picture, where one's been drawn (<c>triplebar_seven</c>); the machine draws the rest.</summary>
+        public static Slots.SlotLook WithSymbols(Slots.SlotRules rules, Slots.SlotLook look)
+        {
+            foreach (string symbol in rules.Symbols)
+            {
+                var art = Symbol($"{rules.Id}_{symbol}");
+                if (art != null) look.For(symbol).Art = art;
+            }
+            return look;
+        }
+
         /// <summary>
         /// A blackjack table's picture, Resources/Tables/{tag} (<c>table_flare</c>, or a painted-in
         /// dealer's expression, <c>table_rosa_nod</c>; tools/import_tables.py), or null. Quiet when it's missing: the table draws a plain

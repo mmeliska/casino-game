@@ -1,4 +1,38 @@
+## 3 Dec 2026
+
+### No subbing on your first night
+
+Chuy's team no longer asks you to sub on the night you bring Juan the coupons, even if it's a Tuesday a team is short (Mike). The earliest you can be asked is the next short Tuesday. See [Millstone Lanes](#millstone-lanes).
+
+### Lanes come from the desk
+
+Out on the Lanes' floor there's no longer a "Bowl" choice (Mike). To bowl, go to the counter and ask for a lane. On a sub night, "Bowl for Chuy's team" is still out on the lanes, where the team is waiting. See [Millstone Lanes](#millstone-lanes).
+
+### Kasia's box goes through the desk
+
+On the coupons night you're now greeted at the Millstone Lanes desk like any other visit (Mike). Jeff or Kristi, whoever's on, sees Kasia's box and sends you out to Juan on the lanes, and says to come back to the counter if you need anything after. Juan takes the box out on the lanes, and then you're watching the lanes, where "Go to the counter" brings up the clerk's menu. Their lines and Juan's new opening are proposed (Claude). See [Millstone Lanes](#millstone-lanes).
+
 ## 2 Dec 2026
+
+### What can I do for you?
+
+At the Millstone Lanes desk, Jeff or Kristi now asks what they can do for you (Mike). Your answers are lines you say to them (Mike): first "I need some information", then asking for a lane, the betting games or some equipment, saying you're just here to watch the lanes, or heading back outside, and the clerk stays standing at the desk while you choose (Mike). Choices that open another menu carry a right-pointing arrow (Mike). Getting a lane puts you straight on one, after Juan comes over if he hasn't yet; on league night there's no lane to get unless a team has asked you to sub. Asking for information, you can ask about bowling or the betting games, or ask for gossip, a small Lanes story each time; the clerk never mentions the back lot. Those lines are proposed (Claude). See [Millstone Lanes](#millstone-lanes).
+
+### A new face at the desk
+
+If the Lanes' shift changes while you're out watching the lanes, and the clerk now on has never met you, they introduce themselves when you come back to the desk (Mike). It happens once; a clerk you've met just asks what you need. See [Millstone Lanes](#millstone-lanes).
+
+### Juan comes over
+
+Juan's arrival at the Lanes now depends on what you're doing (Mike). Go out just to watch and he comes over right away. Go out to bowl and he leaves you to it. Your first game ever, Jeff or Kristi fetches him when they give you your lane, and he walks you through a shot. After that, "Ask Juan for advice" while you bowl puts the game on hold and steps you off the lane to Juan, where you can ask for help with the controls (a second menu: where to stand, aiming, the hook, speed), how scoring works, or how the lanes are playing, then back to your game as you left it. When you're done bowling you're watching the lanes, so he comes over then if he hasn't yet. The first time, he tells you his name. Watching the lanes, you can always find and talk to Juan and ask him the same questions, except during the late game, when he's out back. See [Millstone Lanes](#millstone-lanes).
+
+### Getting a lane
+
+Asking for a lane at the Millstone Lanes desk is now a little conversation (Mike). The clerk tells you what it costs, $2 a game plus $2 for rental shoes until you own a pair, and you can take it or back out. Take it and you're out on the lanes, where the clerk tells you your lane, 1 to 20 at random, and the game starts. The Lanes now have twenty lanes (Mike), and lane six still plays its own oil. On a sub night the clerk sends you to Chuy's team on lane four. See [Millstone Lanes](#millstone-lanes).
+
+### The Lanes' machines
+
+The licensed machines at the Lanes are playable from the desk (Mike): 8/5 video poker, about 97% back, between Kasia's and Bridgehead's, and the Ten Pin, a bowling-themed three-reel slot about 90% back (Mike). Its reels are proposed (Claude): strikes, spares, pins and balls, paying 200 for three strikes, and 4 for "any mark". See [Millstone Lanes](#millstone-lanes).
 
 ### One art style
 

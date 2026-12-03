@@ -124,7 +124,7 @@ Each game is a self-contained module that plays continuously, round after round,
 
 | Game | Round | Where | Build notes |
 | --- | --- | --- | --- |
-| Slots | ~5 s | Every venue but the yachts, themed per venue | Simplest; one engine with per-venue reel sets. A machine is its reels, rows, paylines and paytable, plus a look; any number of reels and rows. First built: Bridgehead's Triple Bar (Mike, 2026-11-22) |
+| Slots | ~5 s | Every venue but the yachts, themed per venue | Simplest; one engine with per-venue reel sets. A machine is its reels, rows, paylines and paytable, plus a look; any number of reels and rows. First built: Bridgehead's Triple Bar (Mike, 2026-11-22); then the Lanes' Ten Pin, about 90% back (Mike, 2026-12-02) |
 | Video poker | ~10 s | Most venues (not the Cinder Room or the yachts) | Jacks or Better is enough to start |
 | Blackjack | ~20 s | Kasia's back room and up | Strongest fit for one-handed portrait play; the planned first prototype. Played from the seat: one picture per table of the room and the table, the dealer's pose cut off at the far rail, and the cards dealt onto fixed spots, so tables swap freely (Mike, 2026-11-30). Spec and felt prompts on [Table felts](#tables) |
 | Craps | ~20 s | Millstone back lot (street rules) and every casino | One set of rules with two screens: the street game in the chalk circle, the felt table from the Flare up. See Street craps below |

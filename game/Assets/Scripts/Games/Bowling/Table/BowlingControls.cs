@@ -25,9 +25,12 @@ namespace Starflare.Bowling
         /// <summary>Between games: another game.</summary>
         public const string Bowl = "bowl";
 
+        /// <summary>As you step up to throw: ask the venue's teacher (Juan) for advice.</summary>
+        public const string Advice = "advice";
+
         /// <summary>Leave: works any time in Juan's frame, even while he's talking.</summary>
         public const string GetUp = Starflare.Ui.Coaching.Leave;
 
-        public static readonly string[] All = { Stand, StandLeft, StandRight, Aim, Hook, Speed, TakeGame, WaveOff, Continue, Bowl, GetUp };
+        public static readonly string[] All = { Stand, StandLeft, StandRight, Aim, Hook, Speed, TakeGame, WaveOff, Continue, Bowl, Advice, GetUp };
     }
 }

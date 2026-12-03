@@ -53,6 +53,19 @@ namespace Starflare.Tests
                     Assert.That(short_.PayoutCredits(rank, 5), Is.EqualTo(full.PayoutCredits(rank, 5)), rank.ToString());
         }
 
+        /// <summary>The Lanes' 8/5: a full house pays 8, a flush 5, the rest as Kasia's (Mike, 2026-12-02).</summary>
+        [Test]
+        public void EightFive_PaysEightForAFullHouseAndFiveForAFlush()
+        {
+            var full = new VideoPokerRules();
+            var lanes = VideoPokerRules.EightFive();
+            Assert.That(lanes.PayoutCredits(PokerHandRank.FullHouse, 1), Is.EqualTo(8));
+            Assert.That(lanes.PayoutCredits(PokerHandRank.Flush, 1), Is.EqualTo(5));
+            foreach (PokerHandRank rank in Enum.GetValues(typeof(PokerHandRank)))
+                if (rank != PokerHandRank.FullHouse && rank != PokerHandRank.Flush)
+                    Assert.That(lanes.PayoutCredits(rank, 5), Is.EqualTo(full.PayoutCredits(rank, 5)), rank.ToString());
+        }
+
         [Test]
         public void Round_HeldCardsStay_OthersComeFromTheSameDeck()
         {

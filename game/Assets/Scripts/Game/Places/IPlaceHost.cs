@@ -18,6 +18,13 @@ namespace Starflare.Game
         void PlayScene(string knot, Action then);
 
         /// <summary>
+        /// Steps away from a game into a scene (Mike, 2026-12-02: asking Juan mid-game shows the
+        /// lanes, his portrait and the choices): <paramref name="away"/> runs in the dark as the
+        /// scene comes up, the knot plays, then <paramref name="then"/> in the dark going back.
+        /// </summary>
+        void PlaySceneAway(string knot, Action away, Action then);
+
+        /// <summary>
         /// Plays one knot over a game the player can still see, so a teacher can coach it
         /// ("# point:" lines), then calls back; the playthrough saves as it ends.
         /// </summary>
@@ -25,6 +32,12 @@ namespace Starflare.Game
 
         /// <summary>The place screen: the view's plate for the time of day, with these actions under the top bar.</summary>
         void ShowPlace(string view, params (string label, UnityAction action)[] actions);
+
+        /// <summary>
+        /// The place screen with someone standing in it, drawn as a scene's last panel left them:
+        /// the clerk at a desk while you choose what to ask for (Mike, 2026-12-02).
+        /// </summary>
+        void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions);
 
         /// <summary>
         /// Dips to black, hides the place screen and top bar, and opens the module that fills the

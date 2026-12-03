@@ -51,6 +51,12 @@ namespace Starflare.Bowling
         public event Action<BreakPoint> BreakPointReached;
         public event Action<string> ActionTaken;
 
+        /// <summary>
+        /// The advice button (<see cref="LaneSetup.Advice"/>) was pressed as you stepped up. The
+        /// venue answers with its teacher's lines over the lane, every control held but Leave.
+        /// </summary>
+        public event Action AdviceAsked;
+
         public BowlingRules Rules => _rules;
 
         /// <summary>This sitting so far; still readable at the break point after you get up.</summary>
@@ -150,7 +156,7 @@ namespace Starflare.Bowling
         ScoreSheetView _yourSheet, _theirSheet;
         GameHeader _gameHeader;
         TalkPanel _talk;
-        TMP_Text _messageText, _teamText, _standText, _bowlText;
+        TMP_Text _messageText, _teamText, _standText, _bowlText, _adviceText;
 
         // ---- Setting up ----
 
@@ -366,6 +372,36 @@ namespace Starflare.Bowling
             _aimMeter.Begin(_rules.AimSweep / (Throw.MaxAim - Throw.MinAim));
             Refresh();
         }
+
+        /// <summary>Advice can be asked whenever you step up to throw in a game, before you've aimed.</summary>
+        public bool CanTakeAdvice =>
+            _setup?.Advice != null && _step == Step.Stand && !Practicing && _game != null && !_game.IsComplete && _game.YourTurn;
+
+        void AskAdvice()
+        {
+            if (CanTakeAdvice) AdviceAsked?.Invoke();
+        }
+
+        /// <summary>
+        /// Steps away from the lane mid-game (to go and ask Juan something): the screen goes, and
+        /// nothing moves, sweeps or bills till you're back.
+        /// </summary>
+        public void StepAway()
+        {
+            if (_state != null) _root.SetActive(false);
+        }
+
+        /// <summary>Back at the lane, everything as you left it.</summary>
+        public void StepBack()
+        {
+            if (_state == null) return;
+            _root.SetActive(true);
+            Refresh();
+        }
+
+        /// <summary>Whether the lane's screen is up: false while you've stepped away or got up.</summary>
+        public bool Showing => _root != null && _root.activeSelf;
+
 
         void Nudge(int boards)
         {
@@ -744,6 +780,10 @@ namespace Starflare.Bowling
             Enable(BowlingControls.Continue, _step == Step.Between && _settled);
             Enable(BowlingControls.Bowl, CanBowlAgain);
             Enable(BowlingControls.GetUp, CanGetUp);
+            // There all through your throws while the venue has someone to ask, so the meters don't jump.
+            _buttons[BowlingControls.Advice].gameObject.SetActive(_setup?.Advice != null && !Practicing);
+            _adviceText.text = _setup?.Advice ?? "";
+            Enable(BowlingControls.Advice, CanTakeAdvice);
         }
 
         /// <summary>
@@ -1023,6 +1063,12 @@ namespace Starflare.Bowling
             Register(BowlingControls.Hook, _hookMeter.Button, HookTap);
             _speedMeter = Meter.Make(_controlsArea, "Speed", MeterStyle.Power, v => $"{Throw.MinSpeed + v * (Throw.MaxSpeed - Throw.MinSpeed):0.0} mph");
             Register(BowlingControls.Speed, _speedMeter.Button, SpeedTap);
+
+            var advice = Control(_controlsArea, BowlingControls.Advice, "", AskAdvice);
+            advice.name = "Advice Button";
+            advice.GetComponent<LayoutElement>().preferredHeight = 80;
+            _adviceText = advice.GetComponentInChildren<TMP_Text>();
+            Outline(advice);
         }
 
         void BuildActions()

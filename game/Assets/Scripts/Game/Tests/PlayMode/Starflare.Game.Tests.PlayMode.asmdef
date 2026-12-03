@@ -10,6 +10,8 @@
         "Starflare.Blackjack",
         "Starflare.VideoPoker.Rules",
         "Starflare.VideoPoker",
+        "Starflare.Slots.Rules",
+        "Starflare.Slots",
         "Starflare.Craps.Rules",
         "Starflare.Craps",
         "Starflare.Bowling.Rules",

@@ -29,6 +29,23 @@ namespace Starflare.Tests
             Assert.That(max.ReturnToPlayer, Is.LessThan(0.95), "under the 6/5 poker machine next to it");
         }
 
+        /// <summary>
+        /// The Lanes' Ten Pin: about 90% back (Mike, 2026-12-02), better than Bridgehead's Triple
+        /// Bar and under the 8/5 poker beside it.
+        /// </summary>
+        [Test]
+        public void TenPin_PaysAboutNinetyPercent_BetterThanTheTripleBar()
+        {
+            var rules = SlotRules.TenPin();
+            var one = SlotOdds.Of(rules, 1);
+            var max = SlotOdds.Of(rules, rules.MaxCredits);
+            Assert.That(one.ReturnToPlayer, Is.EqualTo(0.8847).Within(0.0005));
+            Assert.That(max.ReturnToPlayer, Is.EqualTo(0.9035).Within(0.0005), "betting max earns the strikes' bonus");
+            Assert.That(1 / one.HitRate, Is.EqualTo(5.06).Within(0.01), "a win about one pull in five");
+            Assert.That(max.ReturnToPlayer, Is.GreaterThan(SlotOdds.Of(SlotRules.TripleBar(), 3).ReturnToPlayer));
+            Assert.That(max.ReturnToPlayer, Is.LessThan(0.97), "under the 8/5 poker machine next to it");
+        }
+
         [Test]
         public void TripleBar_ThreeSevens_Pay200ForOne_And1200AtMaxBet()
         {

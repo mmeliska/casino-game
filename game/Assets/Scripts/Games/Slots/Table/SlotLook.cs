@@ -66,5 +66,28 @@ namespace Starflare.Slots
             look.Symbols[SlotRules.Blank] = SymbolLook.Blank();
             return look;
         }
+
+        /// <summary>
+        /// The Lanes' Ten Pin: the alley's brick red, tired green and navy (proposed, Claude,
+        /// 2026-12-02), a red X for the strike and a slash for the spare as on a score sheet; the
+        /// pin and ball show their names until they're drawn.
+        /// </summary>
+        public static SlotLook TenPin()
+        {
+            var look = new SlotLook
+            {
+                Cabinet = new Color(0.09f, 0.12f, 0.2f),
+                Glass = new Color(0.03f, 0.04f, 0.07f),
+                Accent = new Color(0.72f, 0.2f, 0.16f),
+                LitColumn = new Color(0.2f, 0.3f, 0.24f),
+                SpinButton = new Color(0.72f, 0.2f, 0.16f),
+            };
+            look.Symbols["strike"] = SymbolLook.Lettered("X", new Color(0.78f, 0.12f, 0.1f));
+            look.Symbols["spare"] = SymbolLook.Lettered("/", new Color(0.1f, 0.1f, 0.12f));
+            look.Symbols["pin"] = SymbolLook.Lettered("PIN", new Color(0.1f, 0.1f, 0.12f));
+            look.Symbols["ball"] = SymbolLook.Lettered("BALL", new Color(0.12f, 0.22f, 0.4f));
+            look.Symbols[SlotRules.Blank] = SymbolLook.Blank();
+            return look;
+        }
     }
 }

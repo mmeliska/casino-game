@@ -113,6 +113,40 @@ namespace Starflare.Slots
             };
         }
 
+        /// <summary>
+        /// Millstone Lanes' licensed bowling machine (Mike, 2026-12-02: a bowling-themed three-reel,
+        /// about 90% back). Built like the Triple Bar: strikes, spares, pins and balls, a blank
+        /// between every symbol, one payline. "Any mark" is any strike or spare, as on a score
+        /// sheet. 88.5% back at one credit and 90.4% at three; a win about one pull in five;
+        /// three strikes once in 10,648 pulls (strips and pays proposed, Claude, 2026-12-02).
+        /// </summary>
+        public static SlotRules TenPin()
+        {
+            const string strike = "strike", spare = "spare", pin = "pin", ball = "ball";
+            return new SlotRules("tenpin", "TEN PIN", 3,
+                new[]
+                {
+                    WithBlanks(strike, pin, ball, spare, pin, ball, spare, ball, pin, spare, ball),
+                    WithBlanks(strike, pin, spare, ball, pin, spare, pin, spare, ball, spare, pin),
+                    WithBlanks(strike, pin, spare, pin, spare, ball, pin, spare, pin, spare, spare),
+                },
+                new[] { new[] { 1, 1, 1 } },
+                new[]
+                {
+                    new SlotPay("X X X", 3, 200, strike) { PaysAtMaxBet = 400 },
+                    new SlotPay("SPARE SPARE SPARE", 3, 50, spare),
+                    new SlotPay("PIN PIN PIN", 3, 20, pin),
+                    new SlotPay("BALL BALL BALL", 3, 20, ball),
+                    new SlotPay("BALL BALL", 2, 8, ball),
+                    new SlotPay("ANY MARK", 3, 4, strike, spare),
+                    new SlotPay("BALL", 1, 2, ball),
+                })
+            {
+                CreditValue = 1,
+                MaxCredits = 3,
+            };
+        }
+
         /// <summary>A classic strip: each symbol followed by a blank stop.</summary>
         public static string[] WithBlanks(params string[] symbols) =>
             symbols.SelectMany(s => new[] { s, Blank }).ToArray();
