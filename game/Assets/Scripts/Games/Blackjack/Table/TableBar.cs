@@ -49,8 +49,12 @@ namespace Starflare.Blackjack
         /// <summary>How big the popup starts as it pops in, and how long it takes to settle, in seconds.</summary>
         const float PopupStart = 1.18f, PopupSettle = 0.18f;
 
-        /// <summary>Every button is one line tall, its icon before its name, to keep the bar low (Mike, 2026-12-01).</summary>
-        const float ButtonHeight = 64, LimitsHeight = 34;
+        /// <summary>
+        /// Every button is one line tall, its icon before its name, to keep the bar low (Mike,
+        /// 2026-12-01); but tall enough for a thumb on a real phone: 120 of the landscape canvas's
+        /// 1080 is about 44pt on an iPhone, Apple's smallest touch target (Mike, 2026-12-03).
+        /// </summary>
+        const float ButtonHeight = 120, LimitsHeight = 34;
 
         /// <summary>The rule under the limits: as thin as the rules between the three parts.</summary>
         const float RuleThickness = 2;
@@ -78,13 +82,13 @@ namespace Starflare.Blackjack
         readonly List<GameObject> _insuranceControls = new List<GameObject>();
         readonly List<LayoutElement> _playButtons = new List<LayoutElement>(), _betButtons = new List<LayoutElement>(), _icons = new List<LayoutElement>();
         readonly List<TMP_Text> _labels = new List<TMP_Text>();
-        float _height, _popupLeft, _popupAge, _screenWidth;
+        float _height, _top, _popupLeft, _popupAge, _screenWidth;
         bool _popupStays;
 
         public IReadOnlyDictionary<string, Button> Controls => _controls;
 
-        /// <summary>How much of the screen's bottom the bar takes, with its margin, above the safe area's bottom.</summary>
-        public float Taken => _height + Margin;
+        /// <summary>The bar's top edge, in canvas units up from the screen's bottom, after <see cref="Fit"/>.</summary>
+        public float Top => _top;
 
         /// <param name="press">Wraps a control's action with its id, for the table's coach.</param>
         public TableBar(Transform parent, int[] chips, Func<string, Action, UnityAction> press,
@@ -144,10 +148,10 @@ namespace Starflare.Blackjack
             Add(BlackjackControls.Deal, PlayButton(dealRow, "Deal", "Deal", Glyphs.Card, 300, press(BlackjackControls.Deal, deal)));
             var actions = Row(_play, "Actions", 12, TextAnchor.MiddleCenter);
             _actionRow = actions.gameObject;
-            Add(BlackjackControls.Hit, PlayButton(actions, "Hit", "Hit", Glyphs.Card, 165, press(BlackjackControls.Hit, hit)));
-            Add(BlackjackControls.Stand, PlayButton(actions, "Stand", "Stand", Glyphs.Hand, 165, press(BlackjackControls.Stand, stand)));
-            Add(BlackjackControls.Double, PlayButton(actions, "Double", "Double", Glyphs.ChipStack, 165, press(BlackjackControls.Double, doubleDown)));
-            Add(BlackjackControls.Split, PlayButton(actions, "Split", "Split", Glyphs.Cards, 165, press(BlackjackControls.Split, split)));
+            Add(BlackjackControls.Hit, PlayButton(actions, "Hit", "Hit", Glyphs.Card, 185, press(BlackjackControls.Hit, hit)));
+            Add(BlackjackControls.Stand, PlayButton(actions, "Stand", "Stand", Glyphs.Hand, 185, press(BlackjackControls.Stand, stand)));
+            Add(BlackjackControls.Double, PlayButton(actions, "Double", "Double", Glyphs.ChipStack, 185, press(BlackjackControls.Double, doubleDown)));
+            Add(BlackjackControls.Split, PlayButton(actions, "Split", "Split", Glyphs.Cards, 185, press(BlackjackControls.Split, split)));
             Primary(BlackjackControls.Deal);
             Primary(BlackjackControls.Hit);
 
@@ -191,8 +195,9 @@ namespace Starflare.Blackjack
         }
 
         /// <summary>
-        /// Lays the bar out for a screen of this width, inside the safe area: a row when the
-        /// screen is wide enough, otherwise stacked, the limits, the bet, the chips, then the play.
+        /// Lays the bar out for a screen of this width, inside the safe area's sides: a row when the
+        /// screen is wide enough, down by the screen's bottom edge, otherwise stacked above the safe
+        /// area's bottom, the limits, the bet, the chips, then the play.
         /// </summary>
         public void Fit(float width, float left, float right, float bottom)
         {
@@ -211,7 +216,7 @@ namespace Starflare.Blackjack
                 Width(_middle, 360, 0);
                 Width(_play, 1, 1);
                 _height = 8 + LimitsHeight + 4 + RuleThickness + 4 + ButtonHeight + 12;
-                Size(ButtonHeight, 64, LimitsHeight, 30, 34, 48, 28);
+                Size(ButtonHeight, ButtonHeight, LimitsHeight, 36, 42, 56, 28);
             }
             else
             {
@@ -231,7 +236,10 @@ namespace Starflare.Blackjack
             _stackGap.gameObject.SetActive(!row);
             foreach (var button in _playButtons) button.flexibleWidth = row ? 0 : 1;
             foreach (var button in _betButtons) button.flexibleWidth = row ? 0 : 1;
-            float y = Margin + bottom;
+            // Landscape's row sits down by the home indicator, not above it, so the taller buttons
+            // don't push the table up and cut off the top of Rosa's hair (Mike, 2026-12-03).
+            float y = Margin + (row ? 0 : bottom);
+            _top = y + _height;
             Pin(_bar, Vector2.zero, new Vector2(1, 0), new Vector2(Margin + left, y), new Vector2(-Margin - right, y + _height));
             LayoutRebuilder.MarkLayoutForRebuild(_bar);
         }

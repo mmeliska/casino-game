@@ -641,7 +641,7 @@ namespace Starflare.Blackjack
             float bottomInset = _safe.anchorMin.y * screen.y;
             float topInset = (1 - _safe.anchorMax.y) * screen.y;
             _bar.Fit(screen.x, _safe.anchorMin.x * screen.x, (1 - _safe.anchorMax.x) * screen.x, bottomInset);
-            float barTop = _bar.Taken + bottomInset;
+            float barTop = _bar.Top;
             float top = screen.y - topInset - (_landscape ? 0 : GameHeader.Height);
             // Portrait keeps your cards above the hands' windows too.
             float band = _landscape ? barTop : barTop + WindowGap + HandWindow.CompactHeight + WindowGap;
