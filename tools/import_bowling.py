@@ -44,13 +44,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Tag -> (repeats across, repeats down, size written: width, height).
 # The gutter only repeats down the lane: across, it runs from the lane's edge to the kickback.
-# The masking panel only repeats across. It's drawn as a band on black: the band is cut out
-# first (BANDS) and written this wide, as tall as its own shape makes it (height None).
+# The masking panel is the mural from the Lanes' plate (skyline, bridge, stars), drawn as a
+# band on black: the band is cut out first (BANDS) and written this wide, as tall as its own
+# shape makes it (height None). It's a picture, not a pattern, so it isn't blended across:
+# blending shifts it half its width into itself and doubles the skyline (Claude, 2026-12-06).
 TEXTURES = {
     "lane_boards": (True, True, (512, 512)),
     "lane_approach": (True, True, (512, 512)),
     "lane_gutter": (False, True, (256, 256)),
-    "lane_masking": (True, False, (1024, None)),
+    "lane_masking": (False, False, (2048, None)),
     # Each ball's surface, unwrapped like a globe: it wraps round left to right, and the
     # finger holes are stamped on (HOLES) after.
     "ball_house_surface": (True, False, (1024, 512)),
@@ -157,6 +159,10 @@ def measure_deck(path):
     The deck picture's head-pin spot, as shares of its width from the left and its height from
     the top, and an inch across and an inch down the lane as shares of its width: the dark
     round spots on the wood, the head pin the nearest, the back row four 12 in apart.
+
+    A spot counts only if the ring just outside it is mostly wood, so dark round things
+    beside the deck (the rivets on the redrawn deck's brackets over the pit) aren't taken
+    for spots.
     """
     from scipy import ndimage
 
@@ -171,7 +177,7 @@ def measure_deck(path):
         y0, y1 = box[0].start, box[0].stop
         x0, x1 = box[1].start, box[1].stop
         round_ = 0.6 < (y1 - y0) / max(1, x1 - x0) < 1.6
-        if round_ and w * h * 0.0001 < size < w * h * 0.002:
+        if round_ and w * h * 0.0001 < size < w * h * 0.002 and on_wood(labels == i, wood, box, ndimage):
             cy, cx = ndimage.center_of_mass(labels == i)
             spots.append((cx, cy))
     if len(spots) != 10:
@@ -184,6 +190,16 @@ def measure_deck(path):
     down = (head[1] - np.mean([y for _, y in back])) / (3 * 10.39)
     print(f"  {path.name}: HeadX = {head[0] / w:.4f}f, HeadY = {head[1] / h:.4f}f, "
           f"InchAcross = {across / w:.6f}f, InchDown = {down / w:.6f}f  (DeckView)")
+
+
+def on_wood(blob, wood, box, ndimage):
+    """Whether most of a ring round this blob, a third of its width out, is wood."""
+    pad = max(3, (box[1].stop - box[1].start) // 3)
+    y0, y1 = max(0, box[0].start - 2 * pad), min(blob.shape[0], box[0].stop + 2 * pad)
+    x0, x1 = max(0, box[1].start - 2 * pad), min(blob.shape[1], box[1].stop + 2 * pad)
+    piece = blob[y0:y1, x0:x1]
+    ring = ndimage.binary_dilation(piece, iterations=pad) & ~piece
+    return ring.any() and wood[y0:y1, x0:x1][ring].mean() > 0.6
 
 
 def folders(style):

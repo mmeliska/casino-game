@@ -35,6 +35,9 @@ VAR walked_out_stake = 0
 // game costs, whether you took the lane, and the lane you're on, 1 to 20.
 VAR lane_cost = 0
 VAR took_lane = false
+// Asked for a lane while the league has them and you're not subbing: the clerk says so, and
+// there's nothing to take (Mike, 2026-12-06).
+VAR league_has_lanes = false
 VAR desk_lane = 0
 // Juan's told you his name: the first time he comes over, watching or mid-game (Mike, 2026-12-02).
 VAR juan_introduced = false
@@ -237,13 +240,18 @@ KRISTI: Don't ask me how to win.
 
 
 // "I'd like a lane": the clerk says what it costs, and you take it or back out (Mike,
-// 2026-12-02). Short of the cost, there's nothing to take.
+// 2026-12-02). Short of the cost, or while the league has the lanes, there's nothing to take.
 === lane_cost_jeff ===
 # plate: lanes_counter
 # pose: jeff_neutral
 {
 - sub_tonight_day == day:
     JEFF: Chuy's team is waiting on you. Lane four.
+- league_has_lanes:
+    # pose: jeff_wince
+    JEFF: Ope, it's league night. They've got every lane till ten.
+    JEFF: You're welcome to watch. Somebody always throws a two-forty.
+    -> END
 - bankroll < lane_cost:
     # pose: jeff_wince
     JEFF: Ope. It's ${lane_cost} for the first game. You're a little short.
@@ -266,6 +274,10 @@ KRISTI: Don't ask me how to win.
 {
 - sub_tonight_day == day:
     KRISTI: Chuy's team is on four. They're waiting.
+- league_has_lanes:
+    # pose: kristi_flat
+    KRISTI: League has every lane till ten. You can watch.
+    -> END
 - bankroll < lane_cost:
     # pose: kristi_flat
     KRISTI: It's ${lane_cost} to start. You're short.

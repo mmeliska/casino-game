@@ -160,30 +160,38 @@ namespace Starflare.Tests
             Assert.That(lane.SittingNet, Is.EqualTo(-4), "Still readable after you get up.");
         }
 
+        /// <summary>
+        /// The lane is centred on its frame, not on the screen: in landscape the frame is the
+        /// left of the screen, so the middle dot is under the frame's middle, both ways up.
+        /// </summary>
         [Test]
         public void DraggingTheBall_SnapsToABoard_AndStopsAtTheGutters()
         {
             var lane = MakeLane(new PlayerState());
             var view = lane.GetComponentsInChildren<LaneView>(true).Single();
+            var frame = (RectTransform)lane.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Lane Frame");
             var ball = lane.GetComponentsInChildren<ApproachBall>(true).Single();
-            var rect = view.rectTransform.rect;
-            var low = view.rectTransform.TransformPoint(rect.min);
-            var high = view.rectTransform.TransformPoint(rect.max);
-            float y = low.y + (high.y - low.y) * 0.05f;
-            float mid = (low.x + high.x) / 2;
-            int seen = -1;
+            foreach (bool landscape in new[] { false, true })
+            {
+                lane.Layout(landscape);
+                var rect = view.rectTransform.rect;
+                var low = view.rectTransform.TransformPoint(rect.min);
+                var high = view.rectTransform.TransformPoint(rect.max);
+                float y = low.y + (high.y - low.y) * 0.05f;
+                float mid = frame.TransformPoint(frame.rect.center).x;
+                string way = landscape ? "landscape" : "portrait";
 
-            ball.DragTo(new Vector2(mid + 3, y));
-            seen = lane.StandBoard;
-            Assert.That(seen, Is.InRange(18, 22), "About the middle dot.");
+                ball.DragTo(new Vector2(mid + 3, y));
+                Assert.That(lane.StandBoard, Is.InRange(18, 22), $"About the middle dot ({way}).");
 
-            ball.DragTo(new Vector2(low.x - 500, y));
-            Assert.That(lane.StandBoard, Is.EqualTo(39), "Past the left gutter: board 39 for a right-hander.");
-            ball.DragTo(new Vector2(high.x + 500, y));
-            Assert.That(lane.StandBoard, Is.EqualTo(1));
+                ball.DragTo(new Vector2(low.x - 500, y));
+                Assert.That(lane.StandBoard, Is.EqualTo(39), $"Past the left gutter: board 39 for a right-hander ({way}).");
+                ball.DragTo(new Vector2(high.x + 500, y));
+                Assert.That(lane.StandBoard, Is.EqualTo(1), way);
 
-            Click(lane, "Stand Left Button");
-            Assert.That(lane.StandBoard, Is.EqualTo(2), "The left arrow nudges a board toward 39.");
+                Click(lane, "Stand Left Button");
+                Assert.That(lane.StandBoard, Is.EqualTo(2), $"The left arrow nudges a board toward 39 ({way}).");
+            }
         }
 
         [Test]

@@ -1,5 +1,17 @@
 ## 6 Dec 2026
 
+### The bowling look pass, phase 1 in the game
+
+The first phase of the bowling look pass is in (Mike): the redrawn boards, approach, gutters and pin deck, the skyline-and-bridge mural on the masking panel, and the redrawn ball and pin sprites. The lanes either side are lit more brightly now, a room of lanes rather than yours alone in the dark, and the middle of your lane is a little brighter so the darker boards don't go muddy. The old pictures are kept in `Images/_old_style/Bowling/`. See [Bowling](#bowling).
+
+### League night at the Lanes desk
+
+"I'd like a lane" is always at the Millstone Lanes counter now (Mike). On league night, Tuesdays 7 to 10, if no team has asked you to sub, Jeff or Kristi tells you the league has every lane till ten and you're welcome to watch, and you're back at the desk. Before, the choice just wasn't there, so it looked missing. Their lines are proposed (Claude). See [Millstone Lanes](#millstone-lanes).
+
+### A plan for the bowling lane's look
+
+The Bowling page has a new section, The look pass: a plan to give the lane the look of Mike's mock-up, a glossy lane in a dark, warm room with lit pins under the mural, lamps over the lanes and a ball return in the foreground (Mike asked for it). Still no bowler drawn (Mike). Settled with Mike: the camera's distance gets a slider and is picked on a phone; the aim becomes a row of teal chevrons; the score sheet goes dark with light figures; in landscape the lane fills the screen with the throw controls along the foot; bowling's panels become the game's own rounded glass with a teal edge, as at blackjack; and there's no booth-and-arcade piece at the left. Wherever the mock-up and the rest of the game differ, the game's style wins (Mike): the HUD follows blackjack's, every bowling picture (the sprites and the deck too) is redrawn in the alt style, and the light keeps to the Backwater's palette, with no pink neon. The six phases and the ChatGPT prompts for four redrawn textures and two new pictures are proposed (Claude). Nothing is built yet. See [Bowling](#bowling).
+
 ### Kasia's Tap and Millstone Lanes, redrawn
 
 Every Kasia's Tap plate (bar, front, back room, the wedding upstairs) and every Millstone Lanes plate except the dice circle (front, counter, lanes, league night, back lot) is redrawn and in the game (Mike). So are Jeff, Kristi and all eight of Juan's poses. Juan now has glasses and a grey goatee and no cap. See [Juan](#juan), [Kasia's Tap](#kasias-tap) and [Millstone Lanes](#millstone-lanes).

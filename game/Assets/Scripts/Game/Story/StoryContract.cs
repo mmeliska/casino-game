@@ -133,6 +133,12 @@ namespace Starflare.Game
         public const string TookLane = "took_lane";
         public const string DeskLane = "desk_lane";
 
+        /// <summary>
+        /// Asked for a lane while the league has them and you're not subbing: the clerk says so
+        /// and there's nothing to take (Mike, 2026-12-06).
+        /// </summary>
+        public const string LeagueHasLanes = "league_has_lanes";
+
         /// <summary>Juan's told you his name, the first time he comes over (Mike, 2026-12-02).</summary>
         public const string JuanIntroduced = "juan_introduced";
 
@@ -158,7 +164,7 @@ namespace Starflare.Game
             OfferedCoupons, OfferedBarBack, RolledWithJuan, SawLateGame,
             BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
-            LaneCost, TookLane, DeskLane, JuanIntroduced, FirstFrameWithJuan,
+            LaneCost, TookLane, DeskLane, LeagueHasLanes, JuanIntroduced, FirstFrameWithJuan,
             MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPeteDay,
             MetJalenDay, SawNotice, SawNoticeDay, KeptGusSecret, ToldPete, PeteSaidName,
             GusAskedAfterDot, DotAskedAfterGus, GusTrust,

@@ -378,8 +378,9 @@ namespace Starflare.Game
         /// The front desk, after "What can I do for you?" (Mike, 2026-12-02): ask for information,
         /// get a lane, play the betting games, buy equipment, go out and watch, or leave. Every
         /// answer is a line you say to the clerk (Mike, 2026-12-02). A choice that opens
-        /// another menu carries the arrow. No lane while the league has them, unless you're
-        /// subbing; no equipment once there's nothing you can pay for.
+        /// another menu carries the arrow. "I'd like a lane" is always there: while the league
+        /// has the lanes and you're not subbing, the clerk says so (Mike, 2026-12-06). No
+        /// equipment once there's nothing you can pay for.
         /// </summary>
         void ShowCounter()
         {
@@ -394,7 +395,7 @@ namespace Starflare.Game
             }
             var actions = new List<(string, UnityAction)>();
             actions.Add((UiKit.OpensMenu("I need some information"), ShowInformation));
-            if (CanBowl) actions.Add(("I'd like a lane", GetLane));
+            actions.Add(("I'd like a lane", GetLane));
             actions.Add((UiKit.OpensMenu("I'd like to play the betting games"), ShowMachines));
             if (ForSale().Count > 0) actions.Add((UiKit.OpensMenu("I'd like to buy some equipment"), ShowEquipment));
             actions.Add(("I'm just here to watch the lanes", ShowInside));
@@ -454,16 +455,19 @@ namespace Starflare.Game
 
         /// <summary>
         /// "I'd like a lane" (Mike, 2026-12-02): the clerk tells you what it costs, and you can
-        /// take it or back out to the desk; short of the cost, there's nothing to take.
+        /// take it or back out to the desk; short of the cost, or while the league has the lanes
+        /// and you're not subbing (Mike, 2026-12-06), there's nothing to take.
         /// </summary>
         void GetLane()
         {
             var story = _host.Story;
+            bool open = CanBowl;
             story.Set(StoryContract.LaneCost, LaneCost);
             story.Set(StoryContract.TookLane, false);
+            story.Set(StoryContract.LeagueHasLanes, !open);
             _host.PlayScene(LaneCostKnot(ClerkOn(_host.State.Clock)), () =>
             {
-                if (story.Flag(StoryContract.TookLane)) OutToTheLane();
+                if (open && story.Flag(StoryContract.TookLane)) OutToTheLane();
                 else ShowCounter();
             });
         }

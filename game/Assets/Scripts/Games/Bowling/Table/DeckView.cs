@@ -15,10 +15,11 @@ namespace Starflare.Bowling
         /// <summary>
         /// Where the deck picture's spots are, measured off it (tools/import_bowling.py prints
         /// these): the head pin's spot as a share of the picture from its left and its top, and
-        /// how much of the picture's width an inch is across the lane and down it. The spots are
-        /// 12 in apart across but painted 9 in apart down, not 10.4, so down has its own scale.
+        /// how much of the picture's width an inch is across the lane and down it. Down keeps its
+        /// own scale because a drawn deck's rows are rarely exactly to scale: the alt style's
+        /// (2026-12-06) are painted about 10.9 in apart, not 10.4.
         /// </summary>
-        const float HeadX = 0.4994f, HeadY = 0.7697f, InchAcross = 0.018296f, InchDown = 0.015851f;
+        const float HeadX = 0.4996f, HeadY = 0.7603f, InchAcross = 0.014739f, InchDown = 0.015475f;
 
         /// <summary>The moment of the hit to show; null for an empty deck.</summary>
         public PinFrame? Frame;

@@ -400,7 +400,8 @@ namespace Starflare.Tests
         /// <summary>
         /// "I'd like a lane": the clerk says the cost, then out on the lanes the clerk tells you
         /// your lane, 1 to 20, and the game starts; Juan doesn't stop you on the way. On league
-        /// night there's no lane to get unless a team's asked you (Mike, 2026-12-02).
+        /// night you can still ask, but the clerk says the league has the lanes and there's none
+        /// to get unless a team's asked you (Mike, 2026-12-06).
         /// </summary>
         [Test]
         public void GetALane_TheCost_ThenYourLane_AndLeagueNightHasNone()
@@ -425,10 +426,18 @@ namespace Starflare.Tests
 
             var league = new FakeHost();
             At(league, DayOfWeek.Tuesday, 20 * 60, d => !MillstoneLanes.ShortTuesday(d));
-            Make(league);
+            var (_, leagueLane) = Make(league);
             league.Press("Go to the counter");
-            Assert.That(league.Labels, Has.No.Member(GetLane));
+            Assert.That(league.Labels, Has.Member(GetLane), "Still asked for on league night.");
+            int asked = league.Scenes.Count;
+            string leagueClerk = MillstoneLanes.ClerkOn(league.State.Clock);
+            league.Press(GetLane);
+            Assert.That(league.Story.Flag(StoryContract.LeagueHasLanes), Is.True);
+            Assert.That(league.Scenes.Skip(asked), Is.EqualTo(new[] { MillstoneLanes.LaneCostKnot(leagueClerk) }),
+                "The clerk says the league has them; no lane, even if the scene said yes.");
+            Assert.That(league.Labels, Has.Member(GetLane), "Back at the desk.");
             Assert.That(league.Labels, Has.Member(ToLanes));
+            Assert.That(leagueLane.Game, Is.Null, "No game started.");
         }
 
         /// <summary>A visit's start, at the desk, Juan not yet over.</summary>

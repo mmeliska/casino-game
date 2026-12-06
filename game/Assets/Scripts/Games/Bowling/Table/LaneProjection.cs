@@ -12,7 +12,7 @@ namespace Starflare.Bowling
     /// lane, the room either side and everything on them are drawn through it, so the boards,
     /// the arrows and the ball always agree with the sim.
     /// </summary>
-    readonly struct LaneProjection
+    public readonly struct LaneProjection
     {
         /// <summary>
         /// How far behind the foul line the eye is, in feet, for both how the lane narrows and
@@ -101,20 +101,30 @@ namespace Starflare.Bowling
         /// <summary>The lane's x (metres) under a point of the rect at a depth.</summary>
         public double LaneXAt(float localX, double ft) => (localX - _r.center.x) / PxPerMetre(ft);
 
+        /// <summary>The light in the middle of the lane, between the approach lights and the hood over the deck.</summary>
+        public const float MidLaneLight = 0.75f;
+
         /// <summary>
         /// The light down the lane at night: the approach under the house lights, the middle of
-        /// the lane dimmer, the deck bright under its hood.
+        /// the lane dimmer, the deck bright under its hood. The middle is kept fairly high so the
+        /// darker boards of the look pass don't go muddy ("The look pass", phase 1).
         /// </summary>
         public static float Light(double ft)
         {
             if (ft < 0) return 0.82f;
-            if (ft < 30) return Mathf.Lerp(0.86f, 0.62f, (float)(ft / 30));
-            if (ft < 52) return 0.62f;
-            return Mathf.Lerp(0.62f, 1f, Mathf.Clamp01((float)((ft - 52) / (LaneGeometry.HeadPinFt - 52))));
+            if (ft < 30) return Mathf.Lerp(0.86f, MidLaneLight, (float)(ft / 30));
+            if (ft < 52) return MidLaneLight;
+            return Mathf.Lerp(MidLaneLight, 1f, Mathf.Clamp01((float)((ft - 52) / (LaneGeometry.HeadPinFt - 52))));
         }
 
-        /// <summary>The lanes either side are dimmer: nobody's bowling on them, their lights are low.</summary>
-        public static float Dim(int lane) => lane == 0 ? 1f : Math.Abs(lane) == 1 ? 0.5f : Math.Abs(lane) == 2 ? 0.34f : Math.Abs(lane) == 3 ? 0.26f : 0.2f;
+        /// <summary>How lit the lanes either side are, one step out at a time; the last holds for any further out.</summary>
+        static readonly float[] NeighbourLight = { 1f, 0.85f, 0.7f, 0.55f, 0.45f };
+
+        /// <summary>
+        /// The lanes either side are dimmer the further out, but still lit: a room of lanes on a
+        /// weeknight, not yours alone in the dark ("The look pass", phase 1).
+        /// </summary>
+        public static float Dim(int lane) => NeighbourLight[Math.Min(Math.Abs(lane), NeighbourLight.Length - 1)];
 
         /// <summary>Depths to cut a strip into, so a texture keeps its perspective down the lane.</summary>
         public static double[] Rows(double fromFt, double toFt, double stepFt = 1.5)
