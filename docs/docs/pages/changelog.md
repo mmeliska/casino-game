@@ -1,3 +1,9 @@
+## 6 Dec 2026
+
+### Kasia's Tap and Millstone Lanes, redrawn
+
+Every Kasia's Tap plate (bar, front, back room, the wedding upstairs) and every Millstone Lanes plate except the dice circle (front, counter, lanes, league night, back lot) is redrawn and in the game (Mike). So are Jeff, Kristi and all eight of Juan's poses. Juan now has glasses and a grey goatee and no cap. See [Juan](#juan), [Kasia's Tap](#kasias-tap) and [Millstone Lanes](#millstone-lanes).
+
 ## 3 Dec 2026
 
 ### What's in Raffy's envelope

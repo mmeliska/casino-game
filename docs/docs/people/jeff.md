@@ -8,7 +8,7 @@ Male, at the Lanes' front desk (Mike, 2026-12-02). As drawn (Mike, 2026-12-02): 
 
 For ChatGPT (Mike, 2026-11-23). Every pose is full body and standing, facing the viewer or turned toward the viewer's left (the character's own right), with nothing in the hands; anything a character holds is an insert (Mike, 2026-10-30). The how-to, the single-pose template and the avoid list are on [Portrait prompts](#portraits). Each pose tag is also the image's file name and the scene's `# pose:` tag.
 
-**Drawn** (Mike, 2026-12-02): `Images/Characters/jeff.png`, sliced into the three poses below in `Resources/Poses` (drawn in the alt style, now the only style). The drawing gave him a bald head and a grey horseshoe moustache rather than the prompt's horseshoe of hair.
+**Drawn** (Mike, 2026-12-02): `Images/Characters/jeff.png`, sliced into the three poses below in `Resources/Poses` (drawn in the alt style, now the only style). The drawing gave him a bald head and a grey horseshoe moustache rather than the prompt's horseshoe of hair. Redrawn by Mike and sliced again on 2026-12-05; the cardigan came out a dark brown-grey.
 
 **Sheet prompt** (16:9, desk outfit):
 
