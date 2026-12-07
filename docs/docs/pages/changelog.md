@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### Juan talks from the top of the lane
+
+When Juan talks over the bowling lane, in his coached first frame or when you ask him for advice, his lines now appear up top under the header instead of along the bottom over the controls. In his coached frame the empty score sheet is hidden, so his lines take its place. Other coached games, like Rosa's blackjack hand, keep the line along the bottom (Mike). See [Bowling](#bowling).
+
 ### Bowling: no lamps over the lanes
 
 The pendant lamps over the bowling lanes are gone, with their glow and reflections. The mural reads cleanly across the top, and the deck lights under the hoods still light the pins (Mike). See [Bowling](#bowling).

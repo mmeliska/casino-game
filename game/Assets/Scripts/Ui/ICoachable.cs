@@ -21,5 +21,12 @@ namespace Starflare.Ui
 
         /// <summary>Raised with a control's id after you've used it and the game has moved on.</summary>
         event Action<string> ActionTaken;
+
+        /// <summary>
+        /// Where the teacher's lines go over this game, so they don't cover its controls: the
+        /// line box hangs from this rect's top edge, across its width. Null for the default, along
+        /// the bottom (bowling's go up top where the scores were: Mike, 2026-12-07).
+        /// </summary>
+        RectTransform TalkArea => null;
     }
 }

@@ -180,7 +180,13 @@ namespace Starflare.Bowling
         GameObject _root;
         Image _plateImage;
         CoverFit _plateFit;
-        RectTransform _frameNumbers, _messagePill;
+        RectTransform _frameNumbers, _messagePill, _talkArea;
+
+        /// <summary>
+        /// Where Juan's lines go when he talks over the lane: up top under the header, where the
+        /// scores are, so the throw's controls stay clear (Mike, 2026-12-07).
+        /// </summary>
+        public RectTransform TalkArea => _talkArea;
         RectTransform _portraitColumn, _landscape, _landscapeTop, _headerCorner, _bar, _throwRow, _actionRow, _header, _laneArea, _laneFrame, _messageBar, _sheets, _controlsArea, _actions, _answers, _standRow;
         LaneView _laneView;
         DeckView _deckView;
@@ -897,6 +903,8 @@ namespace Starflare.Bowling
 
         void ShowSheets()
         {
+            // In a coached frame there's nothing to score, and Juan's lines go up here instead (Mike, 2026-12-07).
+            _sheets.gameObject.SetActive(_game != null && !Practicing);
             if (_game == null || Practicing)
             {
                 _yourSheet.Hide();
@@ -1067,6 +1075,7 @@ namespace Starflare.Bowling
         /// </summary>
         void PlaceFrameAndTrace()
         {
+            PlaceTalkArea();
             var trace = _trace.rectTransform;
             if (!_isLandscape)
             {
@@ -1147,6 +1156,20 @@ namespace Starflare.Bowling
                 new Vector2(Gap, mid - size / 2 - r.yMin), new Vector2(Gap + size * 0.8f, mid + size / 2 - r.yMin));
         }
 
+        /// <summary>
+        /// The talk area: under the header, across the column in portrait; in landscape the
+        /// top-left, beside the header's corner, where the scores float.
+        /// </summary>
+        void PlaceTalkArea()
+        {
+            var safe = (RectTransform)_talkArea.parent;
+            float SafeY(RectTransform from, float y) => safe.InverseTransformPoint(from.TransformPoint(new Vector2(0, y))).y;
+            float top = _isLandscape ? SafeY(_landscapeTop, _landscapeTop.rect.yMax) : SafeY(_header, _header.rect.yMin) - 14;
+            float left = _isLandscape ? Gap : 24, right = _isLandscape ? LandscapeHeaderWidth + 2 * Gap : 24;
+            float below = top - safe.rect.yMax;
+            Pin(_talkArea, new Vector2(0, 1), Vector2.one, new Vector2(left, below - 10), new Vector2(-right, below));
+        }
+
         /// <summary>A height in another rect's space, in the lane frame's.</summary>
         float LocalY(RectTransform from, float y) => _laneFrame.InverseTransformPoint(from.TransformPoint(new Vector2(0, y))).y;
 
@@ -1192,6 +1215,8 @@ namespace Starflare.Bowling
             safe.transform.SetParent(canvas.transform, false);
             Stretch((RectTransform)safe.transform);
 
+            _talkArea = (RectTransform)new GameObject("Talk Area", typeof(RectTransform)).transform;
+            _talkArea.SetParent(safe.transform, false);
             _portraitColumn = MakeColumn(safe.transform, "Portrait", 24);
             BuildLandscape(safe.transform);
 

@@ -376,7 +376,13 @@ namespace Starflare.Game
             var group = _bottom.GetComponent<VerticalLayoutGroup>();
             var framing = OrientationLayout.IsLandscape ? _stage.Look.Landscape : _stage.Look.Portrait;
             int top = 0;
-            if (_game != null || framing.PanelTop <= 0)
+            if (_game != null && _game.TalkArea != null)
+            {
+                // The game asked for its teacher up top: the column hangs from its talk area.
+                PlaceOverTalkArea(_game.TalkArea);
+                group.childAlignment = TextAnchor.UpperCenter;
+            }
+            else if (_game != null || framing.PanelTop <= 0)
             {
                 group.childAlignment = TextAnchor.LowerCenter;
             }
@@ -619,6 +625,23 @@ namespace Starflare.Game
             _glow.gameObject.SetActive(false);
 
             OnTurn(canvas, Rearrange);
+        }
+
+        /// <summary>How far down from the talk area's top edge the column may reach.</summary>
+        const float TalkDrop = 760;
+
+        /// <summary>
+        /// Over a game that names a talk area: the column across the area's width, hanging from its
+        /// top edge, so the line box sits where the game wants it and its controls stay clear.
+        /// </summary>
+        void PlaceOverTalkArea(RectTransform area)
+        {
+            var parent = (RectTransform)_bottom.parent;
+            var corners = new Vector3[4];
+            area.GetWorldCorners(corners);
+            Vector2 min = parent.InverseTransformPoint(corners[0]), max = parent.InverseTransformPoint(corners[2]);
+            var r = parent.rect;
+            Pin(_bottom, Vector2.zero, Vector2.zero, new Vector2(min.x - r.xMin, max.y - TalkDrop - r.yMin), new Vector2(max.x - r.xMin, max.y - r.yMin));
         }
 
         /// <summary>

@@ -112,6 +112,33 @@ namespace Starflare.Tests
         }
 
         /// <summary>
+        /// Over the lane Juan's lines go up top, where the scores are (hidden in his coached
+        /// frame), not along the bottom over the throw (Mike, 2026-12-07).
+        /// </summary>
+        [Test]
+        public void OverTheLane_JuansLinesGoUpTop_ClearOfTheThrow()
+        {
+            var lane = Make("Lane").AddComponent<BowlingLane>();
+            lane.Init(new BowlingRules(), null);
+            lane.SitDown(new PlayerState(), new ClockPace(), new LaneSetup { Seed = 3, Practice = PracticeFrame.Juans() });
+            var go = Make("Story");
+            var player = go.AddComponent<StoryPlayer>();
+            player.Init(Compile("=== lesson ===\nJUAN: First frame's on me.\n-> END\n"));
+            player.PlayOver("lesson", lane, () => { });
+            Canvas.ForceUpdateCanvases();
+
+            float Top(RectTransform rect) { var c = new Vector3[4]; rect.GetWorldCorners(c); return c[1].y; }
+            float Bottom(RectTransform rect) { var c = new Vector3[4]; rect.GetWorldCorners(c); return c[0].y; }
+            var box = (RectTransform)go.GetComponentsInChildren<Transform>(true).First(t => t.name == "Dialogue Box");
+            var throwArea = (RectTransform)lane.GetComponentsInChildren<Transform>(true).First(t => t.name == "Throw");
+            Assert.That(Shown(go, "Dialogue Box"), Is.True);
+            Assert.That(Top(box), Is.EqualTo(Top(lane.TalkArea)).Within(40f), "Hanging from the talk area, up top.");
+            Assert.That(Bottom(box), Is.GreaterThan(Top(throwArea)), "Clear of the throw's controls.");
+            Assert.That(lane.GetComponentsInChildren<Transform>(true).First(t => t.name == "Sheets").gameObject.activeInHierarchy, Is.False,
+                "No score sheet in a coached frame.");
+        }
+
+        /// <summary>
         /// Over a table the teacher is a face in a square beside the line, not a full figure;
         /// narration has no face. A scene on its own keeps the full pose and no square.
         /// </summary>
