@@ -117,13 +117,14 @@ namespace Starflare.EditorTools
         /// <summary>
         /// Shaders the game finds by name at run time (Shader.Find) are only in a build if
         /// they're always included: the scene picture shader that dims a scene's plate behind a
-        /// conversation and lights its figures (PictureGrade).
+        /// conversation and lights its figures (PictureGrade), and the additive one the bowling
+        /// lane's glow is drawn with (Additive).
         /// </summary>
         static void IncludeShaders()
         {
             var settings = new SerializedObject(AssetDatabase.LoadAssetAtPath<Object>("ProjectSettings/GraphicsSettings.asset"));
             var included = settings.FindProperty("m_AlwaysIncludedShaders");
-            foreach (string name in new[] { Starflare.Ui.PictureGrade.ShaderName })
+            foreach (string name in new[] { Starflare.Ui.PictureGrade.ShaderName, Starflare.Ui.Additive.ShaderName })
             {
                 var shader = Shader.Find(name);
                 if (shader == null)

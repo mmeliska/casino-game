@@ -26,6 +26,15 @@ namespace Starflare.Bowling
         /// <summary>The painted panel that hangs over the far end of the lanes.</summary>
         public Texture2D Masking;
 
+        /// <summary>
+        /// The brick wall above the masking panel, up to the top of the screen; it repeats
+        /// mirrored, so it always meets itself. Stood in for by the plain dark ceiling.
+        /// </summary>
+        public Texture2D Wall;
+
+        /// <summary>The pendant lamp hung over every lane, and the ball return beside yours; neither is drawn while it isn't in.</summary>
+        public Sprite Lamp, BallReturn;
+
         /// <summary>The deck from straight above, for the hit; its spots measured in <see cref="DeckView"/>.</summary>
         public Sprite Deck;
 
@@ -63,6 +72,7 @@ namespace Starflare.Bowling
             var result = new LaneArt
             {
                 Boards = art?.Boards, Approach = art?.Approach, Gutter = art?.Gutter, Masking = art?.Masking,
+                Wall = art?.Wall, Lamp = art?.Lamp, BallReturn = art?.BallReturn,
                 Deck = art?.Deck, BallHouse = art?.BallHouse, BallUrethane = art?.BallUrethane, BallReactive = art?.BallReactive,
                 PinUp = art?.PinUp, PinDown = art?.PinDown, PinTop = art?.PinTop,
                 SurfaceHouse = art?.SurfaceHouse, SurfaceUrethane = art?.SurfaceUrethane, SurfaceReactive = art?.SurfaceReactive,
@@ -72,6 +82,7 @@ namespace Starflare.Bowling
             if (result.Approach == null) list.Add(result.Approach = Grain("Approach", 128, 128, new Color(0.62f, 0.44f, 0.26f), 23));
             if (result.Gutter == null) list.Add(result.Gutter = Channel());
             if (result.Masking == null) list.Add(result.Masking = Panel());
+            if (result.Wall == null) list.Add(result.Wall = Plain("Wall", new Color(0.09f, 0.07f, 0.06f)));
             if (result.SurfaceHouse == null)
                 list.Add(result.SurfaceHouse = Surface("House", new Color(0.72f, 0.12f, 0.12f), new Color(0.42f, 0.05f, 0.06f), 1f));
             if (result.SurfaceUrethane == null)
@@ -112,6 +123,14 @@ namespace Starflare.Bowling
                     pixels[y * width + x] = new Color(g, g, g * 1.08f, 1);
                 }
             return Made("Gutter", width, height, pixels);
+        }
+
+        /// <summary>One flat colour: the dark ceiling, where the wall isn't drawn yet.</summary>
+        static Texture2D Plain(string name, Color colour)
+        {
+            var pixels = new Color[4 * 4];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = colour;
+            return Made(name, 4, 4, pixels);
         }
 
         /// <summary>

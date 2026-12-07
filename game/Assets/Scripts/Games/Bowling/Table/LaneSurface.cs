@@ -4,12 +4,12 @@ using UnityEngine.UI;
 namespace Starflare.Bowling
 {
     /// <summary>What a <see cref="LaneSurface"/> covers.</summary>
-    public enum LaneSurfaceKind { Masking, Approach, Gutters, Boards }
+    public enum LaneSurfaceKind { Wall, Masking, Approach, Gutters, Boards }
 
     /// <summary>
     /// One textured surface of the lanes, built as geometry through the lane's projection: the
     /// approach, the gutters, the boards (your lane and three either side, dimmer the further
-    /// out), or the masking panel over the far end. Cut into rows down the lane so the texture
+    /// out), the masking panel over the far end, or the brick wall above it. Cut into rows down the lane so the texture
     /// keeps its perspective. Lit by vertex colour: the house lights on the approach, dimmer
     /// down the lane, bright on the deck.
     /// </summary>
@@ -39,6 +39,7 @@ namespace Starflare.Bowling
             var view = _lane != null ? _lane.ProjectionOver(r) : new LaneProjection(r, r);
             switch (_kind)
             {
+                case LaneSurfaceKind.Wall: Wall(vh, view); break;
                 case LaneSurfaceKind.Masking: Masking(vh, view); break;
                 case LaneSurfaceKind.Approach: Approach(vh, view); break;
                 case LaneSurfaceKind.Gutters: Gutters(vh, view); break;
@@ -97,6 +98,35 @@ namespace Starflare.Bowling
             vh.AddVert(new Vector2(r.xMin, top), high, new Vector2(u0, 1));
             vh.AddVert(new Vector2(r.xMax, top), high, new Vector2(u1, 1));
             vh.AddVert(new Vector2(r.xMax, bottom), low, new Vector2(u1, 0));
+            vh.AddTriangle(i, i + 1, i + 2);
+            vh.AddTriangle(i, i + 2, i + 3);
+        }
+
+        /// <summary>How tall one tile of the wall is, in metres: the picture's nineteen courses of brick.</summary>
+        public const double WallTileM = 1.3;
+
+        /// <summary>
+        /// The brick wall from the top of the masking panel to the top of the screen, at brick
+        /// size for how far away it is, centred on your lane and mirrored at every tile. Dark,
+        /// and darker toward the ceiling: the room's lights are low and hung over the lanes.
+        /// </summary>
+        void Wall(VertexHelper vh, LaneProjection view)
+        {
+            var r = view.Rect;
+            float bottom = Mathf.Max(r.yMin, view.MaskingTopY), top = r.yMax;
+            if (top <= bottom) return;
+            float aspect = _texture != null && _texture.height > 0 ? _texture.width / (float)_texture.height : 3;
+            float tall = Mathf.Max(1, view.Px(WallTileM, LaneProjection.FarFt)), wide = tall * aspect;
+            float centre = view.Project(0, LaneProjection.FarFt).x;
+            float u0 = (r.xMin - centre) / wide + 0.5f, u1 = (r.xMax - centre) / wide + 0.5f;
+            float v0 = (bottom - view.MaskingTopY) / tall, v1 = (top - view.MaskingTopY) / tall;
+            Color low = color * 0.62f, high = color * Mathf.Lerp(0.62f, 0.28f, Mathf.Clamp01((v1 - v0) / 2));
+            low.a = high.a = color.a;
+            int i = vh.currentVertCount;
+            vh.AddVert(new Vector2(r.xMin, bottom), low, new Vector2(u0, v0));
+            vh.AddVert(new Vector2(r.xMin, top), high, new Vector2(u0, v1));
+            vh.AddVert(new Vector2(r.xMax, top), high, new Vector2(u1, v1));
+            vh.AddVert(new Vector2(r.xMax, bottom), low, new Vector2(u1, v0));
             vh.AddTriangle(i, i + 1, i + 2);
             vh.AddTriangle(i, i + 2, i + 3);
         }

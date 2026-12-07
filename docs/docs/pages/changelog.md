@@ -1,5 +1,9 @@
 ## 6 Dec 2026
 
+### The bowling look pass: the light, the room and the aim
+
+Phases 2 to 4 of the look pass are in the game (Mike). Each lane has a dark hood under the mural with a warm light along its foot; the deck lights reflect down the lanes, gone by the arrows, with a faint sheen and halos under the hoods and over the racks; the pins are lit warm, and the ball warms as it nears them. Above the mural is a brick wall, a lamp hangs over every lane and the ball return stands beside yours; the camera change (phase 5) brings them onto the screen. The aim is now a row of teal chevrons from your ball to where it crosses the arrows, in place of the short gold arrow and dot. The brightness of all of it gets tuned at the end (Mike). The mural also now shows at its true shape: it had been drawn about a tenth too wide. See [Bowling](#bowling).
+
 ### The bowling look pass, phase 1 in the game
 
 The first phase of the bowling look pass is in (Mike): the redrawn boards, approach, gutters and pin deck, the skyline-and-bridge mural on the masking panel, and the redrawn ball and pin sprites. The lanes either side are lit more brightly now, a room of lanes rather than yours alone in the dark, and the middle of your lane is a little brighter so the darker boards don't go muddy. The old pictures are kept in `Images/_old_style/Bowling/`. See [Bowling](#bowling).

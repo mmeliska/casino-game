@@ -96,6 +96,18 @@ namespace Starflare.Tests
             }
         }
 
+        /// <summary>The look pass, phase 2: the light goes on over the lane's ink and under the pins, added on.</summary>
+        [Test]
+        public void TheGlow_IsOverTheInk_UnderThePins_AndAddedOn()
+        {
+            var lane = MakeLane(new PlayerState());
+            var view = lane.GetComponentsInChildren<LaneView>(true).Single();
+            var glow = lane.GetComponentsInChildren<LaneGlow>(true).Single(g => g.name == "Glow");
+            Assert.That(glow.transform.parent, Is.SameAs(view.transform), "Drawn after the ink.");
+            Assert.That(glow.Additive, Is.True, "Light, not paint.");
+            Assert.That(glow.transform.GetSiblingIndex(), Is.LessThan(view.transform.Find("Pins").GetSiblingIndex()), "Under the pins.");
+        }
+
         [Test]
         public void AFullOpenGame_ReportsOneRound_AndChargesTheFeeAndShoes()
         {

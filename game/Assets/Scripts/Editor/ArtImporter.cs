@@ -21,7 +21,7 @@ namespace Starflare.EditorTools
         {
             if (IsLaneTexture(assetPath))
             {
-                LaneTexture((TextureImporter)assetImporter);
+                LaneTexture((TextureImporter)assetImporter, assetPath);
                 return;
             }
             if (IsDeck(assetPath))
@@ -73,14 +73,23 @@ namespace Starflare.EditorTools
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
         }
 
-        static void LaneTexture(TextureImporter importer)
+        /// <summary>
+        /// The lane's textures repeat. The brick wall over the mural (lane_wall) repeats mirrored: brick never meets itself
+        /// edge to edge as drawn, a mirror always does, and blending it into itself would ghost
+        /// the courses ("The look pass", phase 3).
+        /// </summary>
+        static void LaneTexture(TextureImporter importer, string path)
         {
             importer.textureType = TextureImporterType.Default;
-            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.wrapMode = path.EndsWith("/lane_wall.png") ? TextureWrapMode.Mirror : TextureWrapMode.Repeat;
             importer.mipmapEnabled = true;
             importer.filterMode = FilterMode.Trilinear;
             importer.anisoLevel = 4;
-            importer.maxTextureSize = 1024;
+            // Kept at their own shape and size: the mural (2048 wide) and the wall are bands, not
+            // squares, and their width over height places them, so scaling one to a power of two
+            // stretched it (Claude, 2026-12-06).
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = 2048;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
         }
     }

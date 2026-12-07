@@ -32,7 +32,7 @@ namespace Starflare.Bowling
         public const float Headroom = 0.12f;
 
         /// <summary>How much of the dark pit shows over the pins: a pin and a half, so they stand against the pit, not the panel.</summary>
-        const double PitMetres = 15 * LaneGeometry.MetresPerInch * 1.5;
+        public const double PitMetres = 15 * LaneGeometry.MetresPerInch * 1.5;
 
         /// <summary>
         /// The capping between one lane's gutter and the next one's: 4 in, so lanes sit about
@@ -61,10 +61,10 @@ namespace Starflare.Bowling
         public float FarY => _r.yMin + (1 - Headroom) * _r.height;
 
         /// <summary>The foot of the masking panel, above the dark pit behind the pins.</summary>
-        public float MaskingY => FarY + Px(PitMetres, LaneGeometry.PitFt);
+        public float MaskingY => FarY + Px(PitMetres, FarFt);
 
         /// <summary>The top of the masking panel: about three feet of it, as it hangs at the far end; the dark ceiling's above.</summary>
-        public float MaskingTopY => MaskingY + Px(3 * LaneGeometry.MetresPerFoot, LaneGeometry.PitFt);
+        public float MaskingTopY => MaskingY + Px(3 * LaneGeometry.MetresPerFoot, FarFt);
 
         /// <summary>The depth (feet; behind the foul line, so negative) at the foot of the screen, where the approach is cut off.</summary>
         public double BottomFt

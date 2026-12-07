@@ -3,14 +3,14 @@
 Everything is drawn in ChatGPT and saved in Images/Bowling/ (docs: Bowling, "Art"), and
 written to game/Assets/Resources/Bowling/:
 
-- The four lane textures (lane_boards and so on, TEXTURES), made to tile; see below.
+- The lane textures (lane_boards and so on, TEXTURES), made to tile; see below.
 - Each ball's surface (ball_house_surface and so on), unwrapped like a globe, made to wrap
   round and given its finger holes (HOLES), for the rolling ball.
 - The deck from above (DECK), copied in as deck_top. Its spots are measured and printed, as
   shares of the picture: those numbers go in DeckView (HeadX, HeadY, InchAcross, InchDown) so
   the pins stand on the painted spots.
-- The sprite sheet (SHEET): the pictures on flat magenta, cut out in reading order with the
-  magenta keyed clear (the scratchers' cutter, tools/import_tickets.py), as SPRITES.
+- The sprite sheets (SHEETS): the pictures on flat magenta, cut out in reading order with the
+  magenta keyed clear (the scratchers' cutter, tools/import_tickets.py), each as its tags.
 
 The lane is built as geometry and drawn with the four textures, which repeat down it. ChatGPT's "seamless" textures rarely meet exactly at their edges, so this blends
 each one into itself across the edges it repeats over: it shifts the picture half its width
@@ -53,6 +53,10 @@ TEXTURES = {
     "lane_approach": (True, True, (512, 512)),
     "lane_gutter": (False, True, (256, 256)),
     "lane_masking": (False, False, (2048, None)),
+    # The brick wall above the mural: drawn plain brick edge to edge. Brick doesn't meet itself
+    # at the edges and blending would ghost the courses, so it isn't blended; the game repeats
+    # it mirrored instead (ArtImporter), which always meets.
+    "lane_wall": (False, False, (1024, None)),
     # Each ball's surface, unwrapped like a globe: it wraps round left to right, and the
     # finger holes are stamped on (HOLES) after.
     "ball_house_surface": (True, False, (1024, 512)),
@@ -74,9 +78,12 @@ BLACK = 24
 # The deck from straight above, as drawn -> its tag.
 DECK = ("lanes_pin_deck.png", "deck_top")
 
-# The sprite sheet, and its pictures in reading order (left to right, top row first).
-SHEET = "bowling_sprites.png"
-SPRITES = ["ball_house", "ball_urethane", "ball_reactive", "pin_up", "pin_down", "pin_top", "shoes"]
+# The sprite sheets, and each one's pictures in reading order (left to right, top row first).
+SHEETS = {
+    "bowling_sprites.png": ["ball_house", "ball_urethane", "ball_reactive", "pin_up", "pin_down", "pin_top", "shoes"],
+    # The room (phase 3 of the look pass): the lamp over each lane, the ball return by yours.
+    "bowling_room_sprites.png": ["lamp_pendant", "ball_return"],
+}
 
 # Pin spots on a deck: 12 in apart across, rows 10.39 in apart down (PinDeck).
 SPOT_INCHES_ACROSS = 12.0
@@ -245,19 +252,24 @@ def main():
     else:
         print(f"not drawn yet  {deck.relative_to(ROOT)}")
 
-    sheet = source / SHEET
+    for name, tags in SHEETS.items():
+        cut_sheet(source / name, tags, target, args.dry_run)
+
+
+def cut_sheet(sheet, tags, target, dry_run):
+    """Cuts a sheet's pictures out, in reading order, as these tags."""
     if not sheet.exists():
         print(f"not drawn yet  {sheet.relative_to(ROOT)}")
         return
     rgb = np.asarray(Image.open(sheet).convert("RGB")).astype(int)
     boxes = pictures(rgb)
-    if len(boxes) != len(SPRITES):
-        raise SystemExit(f"{SHEET}: found {len(boxes)} pictures, expected {len(SPRITES)}. "
+    if len(boxes) != len(tags):
+        raise SystemExit(f"{sheet.name}: found {len(boxes)} pictures, expected {len(tags)}. "
                          "Check every picture stands clear of the others on plain magenta.")
-    print(f"{SHEET}: {', '.join(SPRITES)}")
-    if not args.dry_run:
+    print(f"{sheet.name}: {', '.join(tags)}")
+    if not dry_run:
         target.mkdir(parents=True, exist_ok=True)
-        for box, tag in zip(boxes, SPRITES):
+        for box, tag in zip(boxes, tags):
             cut_picture(rgb, box).save(target / f"{tag}.png")
 
 

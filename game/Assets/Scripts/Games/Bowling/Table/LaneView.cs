@@ -14,9 +14,10 @@ namespace Starflare.Bowling
     public sealed class LaneView : MaskableGraphic
     {
         static readonly Color Ink = new Color(0.04f, 0.03f, 0.03f, 0.92f);
-        static readonly Color UiGold = new Color(0.95f, 0.76f, 0.25f);
-        static readonly Color PitLit = new Color(0.16f, 0.12f, 0.08f);
-        static readonly Color Ceiling = new Color(0.09f, 0.07f, 0.06f);
+        static readonly Color Hood = new Color(0.12f, 0.09f, 0.07f);
+
+        /// <summary>The deck lights' warmth on the pins and, as it gets there, the ball.</summary>
+        static readonly Color DeckWarmth = new Color(1f, 0.93f, 0.82f);
 
         /// <summary>The ball while it rolls, in the lane's frame; null when it's on the approach or gone.</summary>
         public Vec2? Ball;
@@ -33,7 +34,8 @@ namespace Starflare.Bowling
         /// <summary>A full rack, for the lanes either side.</summary>
         PinDeck _rack;
 
-        SpriteQuads _pins, _ball, _aim;
+        SpriteQuads _pins, _ball, _aim, _lamps, _ballReturn;
+        LaneGlow _glow, _aimGlow;
         SpinningBall _spinning;
 
         /// <summary>The board your ball's on, the bowler's count: where the aim arrow swings from.</summary>
@@ -93,23 +95,16 @@ namespace Starflare.Bowling
                     new Color(0.2f, 0.13f, 0.08f), Math.Max(LaneProjection.Dim(lane), LaneProjection.Dim(lane + 1)));
             }
             Strip(vh, view, LaneGeometry.PitFt, LaneProjection.FarFt, -room, room, BallLook.Pit, 1, false);
-            // The pit behind the pins, dark up to the masking panel's foot; the deck's lights catch
-            // its near edge.
-            int i0 = vh.currentVertCount;
-            vh.AddVert(new Vector2(r.xMin, view.FarY), PitLit, Vector2.zero);
-            vh.AddVert(new Vector2(r.xMin, view.MaskingY), BallLook.Pit, Vector2.zero);
-            vh.AddVert(new Vector2(r.xMax, view.MaskingY), BallLook.Pit, Vector2.zero);
-            vh.AddVert(new Vector2(r.xMax, view.FarY), PitLit, Vector2.zero);
-            vh.AddTriangle(i0, i0 + 1, i0 + 2);
-            vh.AddTriangle(i0, i0 + 2, i0 + 3);
+            // The pit behind the pins, dark up to the masking panel's foot; under the mural, each
+            // lane's hood with its deck light along its underside (the glow adds the light's spill).
+            Shapes.Quad(vh, new Vector2(r.xMin, view.FarY), new Vector2(r.xMin, view.MaskingY),
+                new Vector2(r.xMax, view.MaskingY), new Vector2(r.xMax, view.FarY), BallLook.Pit);
+            foreach (var light in LaneLights.All)
+                if (light.Kind == LaneLightKind.Deck) HoodOver(vh, view, light);
             Shapes.Line(vh, new Vector2(r.xMin, view.MaskingY), new Vector2(r.xMax, view.MaskingY), 4, Ink);
-            // The dark ceiling above the masking panel, behind the cash and the scores.
+            // The masking panel's top edge, against the wall above it (a surface, under this).
             if (view.MaskingTopY < r.yMax)
-            {
-                Shapes.Quad(vh, new Vector2(r.xMin, view.MaskingTopY), new Vector2(r.xMin, r.yMax),
-                    new Vector2(r.xMax, r.yMax), new Vector2(r.xMax, view.MaskingTopY), Ceiling);
                 Shapes.Line(vh, new Vector2(r.xMin, view.MaskingTopY), new Vector2(r.xMax, view.MaskingTopY), 4, Ink);
-            }
 
             // Ink: every lane's edges and its gutters' outer edges; your lane's board joints.
             for (int lane = -n; lane <= n; lane++)
@@ -139,28 +134,104 @@ namespace Starflare.Bowling
         }
 
         /// <summary>
-        /// Adds the pins and the rolling ball as layers over the lane, drawn from their sprites
-        /// (or in shapes while they aren't in). Call once, before anything else goes on the lane.
+        /// A lane's hood: a dark box hanging under the mural, the deck light a warm strip along
+        /// its foot, dimmer on the lanes either side.
         /// </summary>
-        public void AddLayers(Sprite pinUp)
+        static void HoodOver(VertexHelper vh, LaneProjection view, LaneLight light)
         {
+            var under = light.On(view);
+            float half = view.Px(LaneProjection.Pitch / 2 * 0.97, light.Ft);
+            float top = view.MaskingY;
+            Shapes.Quad(vh, new Vector2(under.x - half, under.y), new Vector2(under.x - half, top),
+                new Vector2(under.x + half, top), new Vector2(under.x + half, under.y), Hood);
+            float strip = Mathf.Max(2f, view.Px(0.03, light.Ft));
+            var c = light.Colour * light.Strength;
+            c.a = 1;
+            Shapes.Box(vh, new Rect(under.x - half * 0.9f, under.y - strip, half * 1.8f, strip), c);
+        }
+
+        /// <summary>
+        /// Adds the layers over the lane, back to front: the glow, the pins, the lamps hung over
+        /// the lanes, the rolling ball, the aim, and the ball return in the foreground. The pins
+        /// and ball are drawn from their sprites (or in shapes while they aren't in); the lamps
+        /// and the ball return only once their pictures are in, and the lamps' glow with them.
+        /// Call once, before anything else goes on the lane.
+        /// </summary>
+        public void AddLayers(Sprite pinUp, Sprite lamp = null, Sprite ballReturn = null)
+        {
+            _glow = LaneGlow.Make(transform, ProjectionOver);
+            _glow.Lamps = lamp != null;
             _pins = SpriteQuads.Make(transform, "Pins", DrawPins);
             _pins.Sprite = pinUp;
+            _lamps = SpriteQuads.Make(transform, "Lamps", DrawLamps);
+            _lamps.Sprite = lamp;
             _ball = SpriteQuads.Make(transform, "Rolling Ball", DrawBall);
             _spinning = SpinningBall.Make(transform, "Spinning Ball", 35, r =>
             {
                 var (show, centre, radius) = BallPlace(ProjectionOver(r));
                 return (show, centre, radius, BallTurn);
             });
+            _aimGlow = LaneGlow.Make(transform, "Aim Glow", ProjectionOver, AimGlow);
             _aim = SpriteQuads.Make(transform, "Aim Arrow", (vh, r, layer) =>
             {
                 if (AimBoard.HasValue) AimArrow(vh, ProjectionOver(r), AimBoard.Value);
             });
+            _ballReturn = SpriteQuads.Make(transform, "Ball Return", DrawBallReturn);
+            _ballReturn.Sprite = ballReturn;
         }
+
+        /// <summary>How wide a lamp's shade is, in metres.</summary>
+        const double LampWidth = 0.55;
+
+        /// <summary>The bulb's height up the lamp's picture, as a share of it: the light hangs there.</summary>
+        const float LampBulb = 0.15f;
+
+        /// <summary>
+        /// A lamp over every lane (<see cref="LaneLights"/>), its bulb where the light is, the
+        /// lanes furthest out first and dimmer; only once its picture is in.
+        /// </summary>
+        void DrawLamps(VertexHelper vh, Rect r, SpriteQuads layer)
+        {
+            if (layer.Sprite == null) return;
+            var view = ProjectionOver(r);
+            for (int out_ = LaneProjection.Neighbours; out_ >= 0; out_--)
+                foreach (int lane in out_ == 0 ? new[] { 0 } : new[] { -out_, out_ })
+                {
+                    var lamp = LaneLights.Lamp(lane);
+                    var bulb = lamp.On(view);
+                    float width = view.Px(LampWidth, lamp.Ft), height = width * layer.Aspect;
+                    float s = lamp.Strength;
+                    layer.Box(vh, new Rect(bulb.x - width / 2, bulb.y - height * LampBulb, width, height), new Color(s, s, s, 1));
+                }
+        }
+
+        /// <summary>How long the ball return is, in metres, across its picture.</summary>
+        const double BallReturnWidth = 1.5;
+
+        /// <summary>
+        /// The ball return between your lane and the next to the right, in the foreground: its
+        /// foot below the screen's, scaled for the approach there. Its balls are painted in.
+        /// </summary>
+        void DrawBallReturn(VertexHelper vh, Rect r, SpriteQuads layer)
+        {
+            if (layer.Sprite == null) return;
+            var view = ProjectionOver(r);
+            double ft = view.BottomFt;
+            var at = view.Project(LaneProjection.Pitch / 2, ft);
+            float width = view.Px(BallReturnWidth, ft), height = width * layer.Aspect;
+            layer.Box(vh, new Rect(at.x - width * 0.3f, r.yMin - height * 0.2f, width, height), Color.white);
+        }
+
+        /// <summary>Are the lamps drawn (their picture is in)?</summary>
+        public bool LampsShown => _lamps != null && _lamps.Sprite != null;
+
+        /// <summary>Is the ball return drawn (its picture is in)?</summary>
+        public bool BallReturnShown => _ballReturn != null && _ballReturn.Sprite != null;
 
         /// <summary>Redraws only the aim's arrow: it moves every frame while the aim runs.</summary>
         public void RedrawAim()
         {
+            if (_aimGlow != null) _aimGlow.Redraw();
             if (_aim != null) _aim.Redraw();
         }
 
@@ -182,13 +253,13 @@ namespace Starflare.Bowling
             for (int lane = LaneProjection.Neighbours; lane >= 1; lane--)
                 foreach (int side in new[] { -1, 1 })
                 {
-                    float dim = LaneProjection.Dim(lane) * 0.8f;
+                    var dim = DeckWarmth * (LaneProjection.Dim(lane) * 0.8f);
                     for (int i = PinDeck.Pins - 1; i >= 0; i--)
                         Pin(vh, view, layer, rack.PositionOf(i) + new Vec2(side * lane * pitch, 0), dim);
                 }
             if (Deck != null)
                 for (int i = PinDeck.Pins - 1; i >= 0; i--)
-                    if (Deck.IsStanding(i)) Pin(vh, view, layer, Deck.PositionOf(i), 1);
+                    if (Deck.IsStanding(i)) Pin(vh, view, layer, Deck.PositionOf(i), DeckWarmth);
         }
 
         /// <summary>The rolling ball's ink ring (and its colour, if there's no surface to spin); the sphere goes over it.</summary>
@@ -197,7 +268,9 @@ namespace Starflare.Bowling
             var (show, centre, radius) = BallPlace(ProjectionOver(r));
             if (!show) return;
             Shapes.Circle(vh, centre, radius + Mathf.Max(1.5f, radius * 0.12f), Ink, 1f, 28);
-            Shapes.Circle(vh, centre, radius, BallColour, 1f, 28);
+            var colour = BallColour * BallLight();
+            colour.a = BallColour.a;
+            Shapes.Circle(vh, centre, radius, colour, 1f, 28);
         }
 
         /// <summary>Where the rolling ball is drawn: resting on the lane at its point, as big as it is there.</summary>
@@ -209,8 +282,19 @@ namespace Starflare.Bowling
             return (true, view.Project(at) + new Vector2(0, radius * 0.6f), radius);
         }
 
-        /// <summary>A pin standing on its spot at this brightness: its picture, or a shape outlined in ink.</summary>
-        static void Pin(VertexHelper vh, LaneProjection view, SpriteQuads layer, Vec2 at, float light)
+        /// <summary>
+        /// The light on the rolling ball: plain down the lane, warming as it nears the deck lights
+        /// (a tint, nothing more).
+        /// </summary>
+        public Color BallLight()
+        {
+            if (!Ball.HasValue) return Color.white;
+            float t = Mathf.Clamp01((float)((LaneGeometry.Feet(Ball.Value.Y) - 44) / (LaneGeometry.HeadPinFt - 44)));
+            return Color.Lerp(Color.white, DeckWarmth, t);
+        }
+
+        /// <summary>A pin standing on its spot in this light: its picture, or a shape outlined in ink.</summary>
+        static void Pin(VertexHelper vh, LaneProjection view, SpriteQuads layer, Vec2 at, Color light)
         {
             double ft = LaneGeometry.Feet(at.Y);
             var foot = view.Project(at);
@@ -219,7 +303,7 @@ namespace Starflare.Bowling
             {
                 // The picture's pin, outline and all, a little wider than the pin's belly.
                 float width = w * 2.3f, height = width * layer.Aspect;
-                layer.Box(vh, new Rect(foot.x - width / 2, foot.y - w * 0.3f, width, height), new Color(light, light, light, 1));
+                layer.Box(vh, new Rect(foot.x - width / 2, foot.y - w * 0.3f, width, height), new Color(light.r, light.g, light.b, 1));
                 return;
             }
             float h = w * 3.2f, edge = Mathf.Max(1f, w * 0.18f);
@@ -232,27 +316,82 @@ namespace Starflare.Bowling
             Shapes.Circle(vh, foot + new Vector2(0, h * 0.85f), w * 0.55f, body, 1.1f, 10);
         }
 
+        /// <summary>How many chevrons the aim is drawn with.</summary>
+        public const int Chevrons = 5;
+
+        /// <summary>A chevron's half-width across and its length down the lane, in metres, before it shrinks down the lane.</summary>
+        const double ChevronHalf = 0.075, ChevronLength = 0.45;
+
         /// <summary>
-        /// The aim: a short gold arrow from your ball toward the board you're aiming at, and a gold
-        /// dot where it crosses the lane's arrows; it swings across the lane while the aim runs.
+        /// Where each of the aim's chevrons sits on the lane: evenly from your ball to where the
+        /// aim crosses the lane's arrows, the last on the crossing; which way it points; and how
+        /// big and how strong it is, each a little smaller and fainter down the lane.
         /// </summary>
-        void AimArrow(VertexHelper vh, LaneProjection view, double aim)
+        public (Vec2 at, Vec2 along, Vec2 across, double size, float fade)[] ChevronPlaces(double aim)
         {
             var from = Lane(StandBoard, 0);
             var over = Lane(aim, LaneGeometry.ArrowFt(aim));
-            // A short arrow, a third of the way to the lane's arrows (Mike, 2026-11-24); the gold
-            // dot marks where it crosses them.
-            var tip = from + (over - from) * 0.45;
-            var back = from + (over - from) * 0.38;
-            var a = view.Project(from);
-            var b = view.Project(back);
-            float width = Mathf.Max(4f, view.Px(0.035, LaneGeometry.ArrowFt(aim)));
-            var side = (Vector2)(view.Project(back + new Vec2(LaneGeometry.BoardWidth * 2.2, 0)) - b);
-            Shapes.Line(vh, a, b, width + 4, Ink);
-            Shapes.Triangle(vh, b - side * 1.2f, view.Project(tip) + (view.Project(tip) - b).normalized * 3, b + side * 1.2f, Ink);
-            Shapes.Line(vh, a, b, width, UiGold);
-            Shapes.Triangle(vh, b - side, view.Project(tip), b + side, UiGold);
-            Shapes.Circle(vh, view.Project(over), width * 0.9f, UiGold, 0.5f, 12);
+            var d = over - from;
+            double length = Math.Sqrt(d.X * d.X + d.Y * d.Y);
+            var along = new Vec2(d.X / length, d.Y / length);
+            var across = new Vec2(along.Y, -along.X);
+            var places = new (Vec2, Vec2, Vec2, double, float)[Chevrons];
+            for (int i = 0; i < Chevrons; i++)
+                places[i] = (from + d * ((i + 1) / (double)Chevrons), along, across, 1 - 0.1 * i, 1 - 0.13f * i);
+            return places;
+        }
+
+        /// <summary>
+        /// The aim: a row of teal chevrons from your ball to where it crosses the lane's arrows,
+        /// inked under like the rest of the lane's marks, swinging from the board your ball's on
+        /// while the aim runs. The teal is the speed bar's cool end (Mike, 2026-12-06; it was a
+        /// short gold arrow and a dot).
+        /// </summary>
+        void AimArrow(VertexHelper vh, LaneProjection view, double aim)
+        {
+            var places = ChevronPlaces(aim);
+            foreach (var c in places)
+            {
+                var ink = Ink;
+                ink.a *= c.fade;
+                Chevron(vh, view, c, 4, ink);
+            }
+            foreach (var c in places)
+            {
+                var teal = Starflare.Ui.UiKit.Teal;
+                teal.a = c.fade;
+                Chevron(vh, view, c, 0, teal);
+            }
+        }
+
+        /// <summary>One chevron, pointing down the lane, its arms this many pixels wider than its own (for the ink under it).</summary>
+        static void Chevron(VertexHelper vh, LaneProjection view, (Vec2 at, Vec2 along, Vec2 across, double size, float fade) c, float wider, Color colour)
+        {
+            double half = ChevronHalf * c.size, length = ChevronLength * c.size;
+            var tip = view.Project(c.at + c.along * (length / 2));
+            var left = view.Project(c.at - c.along * (length / 2) + c.across * half);
+            var right = view.Project(c.at - c.along * (length / 2) - c.across * half);
+            float width = Mathf.Max(3f, view.Px(0.022 * c.size, LaneGeometry.Feet(c.at.Y))) + wider;
+            Shapes.Line(vh, left, tip, width, colour);
+            Shapes.Line(vh, right, tip, width, colour);
+            Shapes.Circle(vh, tip, width / 2, colour, 1, 10);
+        }
+
+        /// <summary>The chevrons' teal glow, on the aim's own additive layer under them.</summary>
+        void AimGlow(VertexHelper vh, LaneProjection view)
+        {
+            if (!AimBoard.HasValue) return;
+            foreach (var c in ChevronPlaces(AimBoard.Value))
+            {
+                double length = ChevronLength * c.size;
+                var front = view.Project(c.at + c.along * (length / 2));
+                var back = view.Project(c.at - c.along * (length / 2));
+                float across = view.Px(ChevronHalf * c.size * 2.4, LaneGeometry.Feet(c.at.Y));
+                float up = Mathf.Abs(front.y - back.y) * 1.3f + across * 0.3f;
+                var teal = Starflare.Ui.UiKit.Teal;
+                teal.a = 0.35f * c.fade;
+                LaneGlow.Soft(vh, view.Project(c.at), across, up, teal);
+            }
         }
 
         /// <summary>An arrow on its board in the V, pointing down the lane: this long, this many boards either side of its middle at the base.</summary>
@@ -329,9 +468,17 @@ namespace Starflare.Bowling
             SetVerticesDirty();
             foreach (var surface in _under) surface.SetVerticesDirty();
             if (_pins != null) _pins.Redraw();
+            if (_glow != null) _glow.Redraw();
             if (_ball != null) _ball.Redraw();
-            if (_spinning != null) _spinning.Redraw();
+            if (_spinning != null)
+            {
+                _spinning.color = BallLight();
+                _spinning.Redraw();
+            }
+            if (_aimGlow != null) _aimGlow.Redraw();
             if (_aim != null) _aim.Redraw();
+            if (_lamps != null) _lamps.Redraw();
+            if (_ballReturn != null) _ballReturn.Redraw();
         }
 
         protected override void OnRectTransformDimensionsChange()

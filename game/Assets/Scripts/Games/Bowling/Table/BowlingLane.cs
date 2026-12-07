@@ -963,7 +963,7 @@ namespace Starflare.Bowling
             layout.minHeight = 420;
 
             var surfaces = new List<LaneSurface>();
-            foreach (var kind in new[] { LaneSurfaceKind.Masking, LaneSurfaceKind.Approach, LaneSurfaceKind.Gutters, LaneSurfaceKind.Boards })
+            foreach (var kind in new[] { LaneSurfaceKind.Wall, LaneSurfaceKind.Masking, LaneSurfaceKind.Approach, LaneSurfaceKind.Gutters, LaneSurfaceKind.Boards })
             {
                 var surfaceGo = new GameObject(kind.ToString(), typeof(RectTransform), typeof(CanvasRenderer), typeof(LaneSurface));
                 surfaceGo.transform.SetParent(_laneArea, false);
@@ -1006,7 +1006,7 @@ namespace Starflare.Bowling
             // Last in the frame, so it's over the deck and the trace.
             _callout = Callout.Make(_laneFrame);
 
-            _laneView.AddLayers(_art.PinUp);
+            _laneView.AddLayers(_art.PinUp, _art.Lamp, _art.BallReturn);
             _ball = ApproachBall.Make(_laneView, CanDrag, _ => Refresh(), Placed);
             _controls[BowlingControls.Stand] = (RectTransform)_ball.transform;
         }
@@ -1020,7 +1020,7 @@ namespace Starflare.Bowling
         }
 
         Texture TextureFor(LaneSurfaceKind kind) =>
-            kind == LaneSurfaceKind.Masking ? _art.Masking : kind == LaneSurfaceKind.Approach ? _art.Approach
+            kind == LaneSurfaceKind.Wall ? _art.Wall : kind == LaneSurfaceKind.Masking ? _art.Masking : kind == LaneSurfaceKind.Approach ? _art.Approach
             : kind == LaneSurfaceKind.Gutters ? _art.Gutter : _art.Boards;
 
         void BuildSheets()

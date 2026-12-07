@@ -18,6 +18,25 @@ namespace Starflare.Tests
             return set.Contains;
         }
 
+        /// <summary>
+        /// The bowling room (the look pass, phase 3): the wall, the lamp and the ball return are
+        /// in, and the wall repeats mirrored, since brick never meets itself edge to edge.
+        /// </summary>
+        [Test]
+        public void TheBowlingRoomsArt_IsIn_AndTheWallRepeatsMirrored()
+        {
+            var wall = Art.Texture("lane_wall");
+            Assert.That(wall, Is.Not.Null);
+            Assert.That(wall.wrapMode, Is.EqualTo(UnityEngine.TextureWrapMode.Mirror));
+            Assert.That(Art.Texture("lane_boards").wrapMode, Is.EqualTo(UnityEngine.TextureWrapMode.Repeat), "The rest still repeat as they are.");
+            Assert.That(wall.width / (float)wall.height, Is.EqualTo(1024 / 341f).Within(0.01f), "At its own shape, not squashed to a power of two.");
+            var mural = Art.Texture("lane_masking");
+            Assert.That(mural.width, Is.EqualTo(2048), "The mural at the width it's written.");
+            Assert.That(mural.width / (float)mural.height, Is.EqualTo(2048 / 285f).Within(0.01f));
+            Assert.That(Art.BowlingSprite("lamp_pendant"), Is.Not.Null);
+            Assert.That(Art.BowlingSprite("ball_return"), Is.Not.Null);
+        }
+
         [Test]
         public void DayAndNight_PickTheirOwnPlates()
         {
