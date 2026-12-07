@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### The bowling lane's textures, recoloured to the new interior
+
+Mike redrew the Lanes' interior pictures with a less orange feel, and the lane's textures now match them. The boards, approach, gutters, mural and brick wall each take their colours from the same part of the new picture, keeping their own grain: grey-tan maple, near-black gutters, a muted mural, duller brick. The game's own "cool" tint is off by default now that the wood isn't orange. The orange versions are kept. See [Bowling](#bowling).
+
 ### Bowling in portrait: the lanes higher
 
 In portrait the aim, hook and speed rows are taller, and the lane sits so the mural with the city on it is just under the message, instead of a tall stretch of brick above it. The lanes get the room. The lamps stay in front of the mural rather than dropping onto the pins (Mike). See [Bowling](#bowling).

@@ -12,7 +12,7 @@ namespace Starflare.Bowling
     public sealed class LaneLook
     {
         /// <summary>How far the wood is cooled from the texture's orange: 0 as painted, 1 the coolest.</summary>
-        public float Cool = 0.5f;
+        public float Cool = 0f;
 
         /// <summary>How strong the deck lights' and lamps' streaks down the oiled lane are, times the phase 2 glow's.</summary>
         public float Gloss = 2f;
