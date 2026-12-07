@@ -25,19 +25,6 @@ namespace Starflare.Tests
                 Assert.That(LaneGeometry.ArrowFt(board), Is.InRange(12.0, 16.0), "USBC: 12 to 16 ft");
         }
 
-        /// <summary>The aim names the arrow it's on, counted from your own gutter, once it rounds to that board (phase 7b).</summary>
-        [Test]
-        public void ABoard_IsOnAnArrow_OnceItRoundsToOne()
-        {
-            Assert.That(LaneGeometry.ArrowAt(5), Is.EqualTo(1));
-            Assert.That(LaneGeometry.ArrowAt(10), Is.EqualTo(2), "The 2nd arrow.");
-            Assert.That(LaneGeometry.ArrowAt(9.6), Is.EqualTo(2), "Rounds to board 10.");
-            Assert.That(LaneGeometry.ArrowAt(20), Is.EqualTo(4), "The middle arrow is the 4th.");
-            Assert.That(LaneGeometry.ArrowAt(35), Is.EqualTo(7));
-            Assert.That(LaneGeometry.ArrowAt(12.7), Is.Null, "Between arrows.");
-            Assert.That(LaneGeometry.ArrowAt(10.6), Is.Null, "Rounds to board 11.");
-        }
-
         [TestCase(1.0)]
         [TestCase(10.5)]
         [TestCase(39.0)]

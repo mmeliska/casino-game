@@ -87,10 +87,10 @@ namespace Starflare.Tests
                 lane.Layout(landscape);
                 var view = lane.GetComponentsInChildren<LaneView>(true).Single();
                 Assert.That(view.gameObject.activeInHierarchy, Is.True);
-                Assert.That(Find(lane, "Aim Button").gameObject.activeInHierarchy, Is.True);
+                Assert.That(Find(lane, "Hook Button").gameObject.activeInHierarchy, Is.True);
                 Assert.That(view.rectTransform.rect.height, Is.GreaterThan(200), "The lane gets room.");
                 var frame = (RectTransform)lane.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Lane Frame");
-                var aim = (RectTransform)Find(lane, "Aim Button").transform;
+                var aim = (RectTransform)Find(lane, "Hook Button").transform;
                 var corners = new Vector3[4];
                 frame.GetWorldCorners(corners);
                 float frameFoot = corners[0].y, frameMid = (corners[0].x + corners[2].x) / 2;

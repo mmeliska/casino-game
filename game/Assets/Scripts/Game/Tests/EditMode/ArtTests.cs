@@ -19,8 +19,8 @@ namespace Starflare.Tests
         }
 
         /// <summary>
-        /// The bowling room (the look pass, phase 3): the wall, the lamp and the ball return are
-        /// in, and the wall repeats mirrored, since brick never meets itself edge to edge.
+        /// The bowling room (the look pass, phase 3): the wall and the lamp are in (the ball return
+        /// was dropped, Mike, 2026-12-07), and the wall repeats mirrored, since brick never meets itself edge to edge.
         /// </summary>
         [Test]
         public void TheBowlingRoomsArt_IsIn_AndTheWallRepeatsMirrored()
@@ -34,7 +34,6 @@ namespace Starflare.Tests
             Assert.That(mural.width, Is.EqualTo(2048), "The mural at the width it's written.");
             Assert.That(mural.width / (float)mural.height, Is.EqualTo(2048 / 285f).Within(0.01f));
             Assert.That(Art.BowlingSprite("lamp_pendant"), Is.Not.Null);
-            Assert.That(Art.BowlingSprite("ball_return"), Is.Not.Null);
         }
 
         [Test]

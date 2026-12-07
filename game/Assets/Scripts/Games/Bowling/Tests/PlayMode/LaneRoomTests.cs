@@ -9,7 +9,7 @@ namespace Starflare.Tests
 {
     /// <summary>
     /// The room round the lanes (the look pass, phase 3): the brick wall above the mural, a lamp
-    /// over every lane and the ball return by yours, each drawn only once its picture is in,
+    /// over every lane (no ball return: Mike, 2026-12-07), drawn only once its picture is in,
     /// and the lamps' glow with them.
     /// </summary>
     public class LaneRoomTests
@@ -44,14 +44,14 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void WithTheRoomsArt_TheLampsAndBallReturnAreDrawn_AndTheLampsGlow()
+        public void WithTheRoomsArt_TheLampsAreDrawn_AndGlow_AndThereIsNoBallReturn()
         {
             var wall = new Texture2D(8, 4);
             _made.Add(wall);
-            var lane = MakeLane(new LaneArt { Wall = wall, Lamp = MakeSprite(), BallReturn = MakeSprite() });
+            var lane = MakeLane(new LaneArt { Wall = wall, Lamp = MakeSprite() });
             var view = lane.GetComponentsInChildren<LaneView>(true).Single();
             Assert.That(view.LampsShown, Is.True);
-            Assert.That(view.BallReturnShown, Is.True);
+            Assert.That(view.transform.Find("Ball Return"), Is.Null, "Dropped (Mike, 2026-12-07).");
             Assert.That(lane.GetComponentsInChildren<LaneGlow>(true).Single(g => g.name == "Glow").Lamps, Is.True, "The lamps glow once they hang there.");
             var surface = lane.GetComponentsInChildren<LaneSurface>(true).Single(s => s.name == "Wall");
             Assert.That(surface.mainTexture, Is.SameAs(wall));
@@ -60,7 +60,6 @@ namespace Starflare.Tests
             int Order(string name) => view.transform.Find(name).GetSiblingIndex();
             Assert.That(Order("Pins"), Is.LessThan(Order("Lamps")), "The lamps hang in front of the pins.");
             Assert.That(Order("Lamps"), Is.LessThan(Order("Rolling Ball")));
-            Assert.That(Order("Ball Return"), Is.GreaterThan(Order("Aim Arrow")), "The ball return is in the foreground.");
         }
 
         [Test]
@@ -69,21 +68,19 @@ namespace Starflare.Tests
             var lane = MakeLane(null);
             var view = lane.GetComponentsInChildren<LaneView>(true).Single();
             Assert.That(view.LampsShown, Is.False);
-            Assert.That(view.BallReturnShown, Is.False);
             Assert.That(lane.GetComponentsInChildren<LaneGlow>(true).Single(g => g.name == "Glow").Lamps, Is.False, "No lamp glow without lamps.");
             var surface = lane.GetComponentsInChildren<LaneSurface>(true).Single(s => s.name == "Wall");
             Assert.That(surface.mainTexture, Is.Not.Null, "A plain dark stand-in.");
         }
 
         [Test]
-        public void LaneArtComplete_StandsInForTheWall_ButNotTheLampOrBallReturn()
+        public void LaneArtComplete_StandsInForTheWall_ButNotTheLamp()
         {
             var art = LaneArt.Complete(null, out var made);
             _made.AddRange(made);
             Assert.That(art.Wall, Is.Not.Null);
             Assert.That(made, Does.Contain(art.Wall));
             Assert.That(art.Lamp, Is.Null);
-            Assert.That(art.BallReturn, Is.Null);
         }
 
         [Test]

@@ -32,8 +32,8 @@ namespace Starflare.Bowling
         /// </summary>
         public Texture2D Wall;
 
-        /// <summary>The pendant lamp hung over every lane, and the ball return beside yours; neither is drawn while it isn't in.</summary>
-        public Sprite Lamp, BallReturn;
+        /// <summary>The pendant lamp hung over every lane; not drawn while it isn't in.</summary>
+        public Sprite Lamp;
 
         /// <summary>The deck from straight above, for the hit; its spots measured in <see cref="DeckView"/>.</summary>
         public Sprite Deck;
@@ -72,7 +72,7 @@ namespace Starflare.Bowling
             var result = new LaneArt
             {
                 Boards = art?.Boards, Approach = art?.Approach, Gutter = art?.Gutter, Masking = art?.Masking,
-                Wall = art?.Wall, Lamp = art?.Lamp, BallReturn = art?.BallReturn,
+                Wall = art?.Wall, Lamp = art?.Lamp,
                 Deck = art?.Deck, BallHouse = art?.BallHouse, BallUrethane = art?.BallUrethane, BallReactive = art?.BallReactive,
                 PinUp = art?.PinUp, PinDown = art?.PinDown, PinTop = art?.PinTop,
                 SurfaceHouse = art?.SurfaceHouse, SurfaceUrethane = art?.SurfaceUrethane, SurfaceReactive = art?.SurfaceReactive,

@@ -44,9 +44,9 @@ namespace Starflare.Bowling
         const float TurnBeat = 0.7f, LeagueTurnBeat = 0.3f;
 
         /// <summary>The meters' block and the between-turns block are the same height, so the lane holds still.</summary>
-        const float ThrowAreaHeight = 470;
+        const float ThrowAreaHeight = 380;
 
-        /// <summary>Portrait's aim, hook and speed rows: tall, so the lane sits higher (Mike, 2026-12-07; they were 72, 92 and 92).</summary>
+        /// <summary>Portrait's hook and speed rows (and the aim's unseen one): tall, so the lane sits higher (Mike, 2026-12-07; they were 92).</summary>
         const float PortraitMeterHeight = 112;
 
         /// <summary>Landscape: the header's width in the top-right corner, as at blackjack, and the gap round the floating parts.</summary>
@@ -59,8 +59,11 @@ namespace Starflare.Bowling
         /// </summary>
         const float BarPad = 10, PartHeight = GlassBar.ButtonHeight, BarHeight = BarPad + PartHeight + BarPad;
 
-        /// <summary>The stand's nudge arrows in landscape's bar: small beside the board, but a thumb tall.</summary>
-        const float NudgeWidth = 100;
+        /// <summary>
+        /// The stand's nudge arrows: small beside the board, and lower than the bar's other parts
+        /// (Mike, 2026-12-07; they were a full thumb, 120, tall).
+        /// </summary>
+        const float NudgeWidth = 80, NudgeHeight = 96, PortraitNudgeHeight = 80;
 
         /// <summary>The thin rules between the throw's parts in landscape's bar.</summary>
         readonly List<Transform> _barRules = new List<Transform>();
@@ -266,7 +269,13 @@ namespace Starflare.Bowling
         /// <summary>The ball on the approach: the one you're bowling with.</summary>
         void ShowBall(BowlingBall ball) => _ball.Show(ball, _art.BallSprite(ball));
 
-        public RectTransform Control(string id) => _controls.TryGetValue(id, out var rect) ? rect : null;
+        /// <remarks>
+        /// The aim has no part in the bar any more (Mike, 2026-12-07): the chevrons on the lane are
+        /// the aim, and a tap anywhere stops them, so a scene pointing at it points at your ball,
+        /// where they start.
+        /// </remarks>
+        public RectTransform Control(string id) =>
+            id == BowlingControls.Aim ? Control(BowlingControls.Stand) : _controls.TryGetValue(id, out var rect) ? rect : null;
 
         public void Lock(string id)
         {
@@ -921,19 +930,19 @@ namespace Starflare.Bowling
                 _laneFrame.SetParent(_landscape, false);
                 _laneFrame.SetAsFirstSibling();
                 Arrange(_bar, _controlsArea, _actions);
-                Arrange(_throwRow, _standRow, _barRules[0], _aimMeter, _barRules[1], _hookMeter, _barRules[2], _speedMeter, advice);
+                Arrange(_throwRow, _standRow, _barRules[0], _hookMeter, _barRules[1], _speedMeter, advice);
                 Arrange(_actionRow, _answers, next, bowl);
             }
             else
             {
-                Arrange(_controlsArea, _standRow, _aimMeter, _hookMeter, _speedMeter, advice, _throwRow);
+                Arrange(_controlsArea, _standRow, _hookMeter, _speedMeter, advice, _throwRow);
                 Arrange(_actions, _talk, _answers, next, bowl, _actionRow);
                 Arrange(_portraitColumn, _header, _sheets, _messageBar, _laneFrame, _controlsArea, _actions);
             }
             _throwRow.gameObject.SetActive(landscape);
             _actionRow.gameObject.SetActive(landscape);
             foreach (var row in new[] { _throwRow, _actionRow }) row.GetComponent<LayoutElement>().preferredHeight = PartHeight;
-            foreach (var meter in new[] { _aimMeter, _hookMeter, _speedMeter }) meter.Layout(landscape);
+            foreach (var meter in new[] { _hookMeter, _speedMeter }) meter.Layout(landscape);
             LayOutStand(landscape);
             foreach (var area in new[] { _controlsArea, _actions })
             {
@@ -953,6 +962,9 @@ namespace Starflare.Bowling
         }
 
         bool _isLandscape;
+
+        /// <summary>Where the trace ends in landscape, as a share of the screen's height up from its foot: about 57% down.</summary>
+        const float TraceFoot = 0.43f;
 
         float _messageFor;
 
@@ -989,8 +1001,8 @@ namespace Starflare.Bowling
 
         /// <summary>
         /// The stand, either way up: the board between its two nudge arrows on one line. In
-        /// landscape's bar (phase 7b) a title line over it, the arrows small glass buttons a thumb
-        /// tall beside the number; in portrait a row of its own, the arrows wide.
+        /// landscape's bar (phase 7b) a title line over it, the arrows small glass buttons beside
+        /// the number; in portrait a row of its own, the arrows wide but low.
         /// </summary>
         void LayOutStand(bool landscape)
         {
@@ -1000,7 +1012,7 @@ namespace Starflare.Bowling
             var group = _standRow.GetComponent<HorizontalLayoutGroup>();
             group.padding = landscape ? new RectOffset(12, 12, 0, 0) : new RectOffset();
             group.childForceExpandWidth = !landscape;
-            group.childForceExpandHeight = landscape;
+            group.childForceExpandHeight = false;
             group.childAlignment = TextAnchor.MiddleCenter;
             group.spacing = landscape ? 8 : 16;
             foreach (var arrow in new[] { _standLeft, _standRight })
@@ -1008,10 +1020,12 @@ namespace Starflare.Bowling
                 var size = arrow.GetComponent<LayoutElement>();
                 size.preferredWidth = size.minWidth = landscape ? NudgeWidth : -1;
                 size.flexibleWidth = landscape ? 0 : 1;
-                size.preferredHeight = size.minHeight = landscape ? GlassBar.ButtonHeight : 140;
+                size.preferredHeight = size.minHeight = landscape ? NudgeHeight : PortraitNudgeHeight;
             }
             // In the bar the arrows hug the board ("‹ Board 11 ›"), the three centred in the part.
             _standText.GetComponent<LayoutElement>().flexibleWidth = landscape ? 0 : 2;
+            var board = _standText.GetComponent<LayoutElement>();
+            board.preferredHeight = board.minHeight = landscape ? GlassBar.ButtonHeight : -1;
             _standText.fontSize = landscape ? 34 : 38;
             // In the bar the board sits low, under its title line.
             _standText.alignment = landscape ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Center;
@@ -1023,8 +1037,9 @@ namespace Starflare.Bowling
         /// Landscape (phase 7a): the lane's frame runs on down behind the bar, by just enough that
         /// the foul line sits on the bar's top edge, the ball half over it, and the boards run on
         /// under the glass, as in the mock-up; and the trace stays on the right but shorter, from
-        /// under the header's corner to the top of the ball return, over neither (Mike,
-        /// 2026-12-07). Portrait keeps the frame its column gives it and the trace down its side.
+        /// under the header's corner to about halfway down (Mike, 2026-12-07; it ended over the
+        /// ball return, since dropped). Portrait keeps the frame its column gives it and the
+        /// trace down its side.
         /// </summary>
         void PlaceFrameAndTrace()
         {
@@ -1039,10 +1054,10 @@ namespace Starflare.Bowling
             Pin(_laneFrame, Vector2.zero, Vector2.one, new Vector2(0, _barTop - runOn), Vector2.zero);
             Canvas.ForceUpdateCanvases();
 
-            // The trace's top under the header's corner, its foot over the ball return (or the bar).
+            // The trace's top under the header's corner, its foot about halfway down the screen.
             float top = LocalY(_headerCorner, _headerCorner.rect.yMin) - Gap;
-            var box = _laneView.BallReturnBox;
-            float foot = box.height > 0 ? LocalY(_laneView.rectTransform, box.yMax) + Gap : LocalY(_landscape, _landscape.rect.yMin + _barTop) + Gap;
+            var screen = _laneView.rectTransform.rect;
+            float foot = LocalY(_laneView.rectTransform, screen.yMin + TraceFoot * screen.height);
             var r = _laneFrame.rect;
             Pin(trace, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-104, foot - r.yMin), new Vector2(-8, top - r.yMax));
         }
@@ -1226,7 +1241,7 @@ namespace Starflare.Bowling
             // Last in the frame, so it's over the deck and the trace.
             _callout = Callout.Make(_laneFrame);
 
-            _laneView.AddLayers(_art.PinUp, _art.Lamp, _art.BallReturn);
+            _laneView.AddLayers(_art.PinUp, _art.Lamp);
             _ball = ApproachBall.Make(_laneView, CanDrag, _ => Refresh(), Placed);
             _controls[BowlingControls.Stand] = (RectTransform)_ball.transform;
         }
@@ -1301,7 +1316,11 @@ namespace Starflare.Bowling
             _standTitle.alignment = TextAlignmentOptions.Center;
             Pin(_standTitle.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(20, -Meter.TitleHeight - 4), new Vector2(-20, -4));
 
-            _aimMeter = Meter.Make(_controlsArea, "Aim", MeterStyle.OnTheLane, v => AimReading(AimFrom(v)), PortraitMeterHeight);
+            // The aim's sweep, unseen: it swings the chevrons on the lane, which are the aim (Mike,
+            // 2026-12-07; it had a part in the bar reading "Board 13", which said too little about
+            // where that board was: at the dots, the arrows or the foul line).
+            _aimMeter = Meter.Make(_controlsArea, "Aim", MeterStyle.OnTheLane, v => "", PortraitMeterHeight);
+            Unseen(_aimMeter);
             Register(BowlingControls.Aim, _aimMeter.Button, AimTap);
             _hookMeter = Meter.Make(_controlsArea, "Hook", MeterStyle.Hook, HookReading, PortraitMeterHeight);
             Register(BowlingControls.Hook, _hookMeter.Button, HookTap);
@@ -1315,9 +1334,8 @@ namespace Starflare.Bowling
 
             // Landscape's bar holds them in a row, each part as wide as it needs, a rule between.
             _throwRow = BarRow(_controlsArea, "Throw Row");
-            for (int i = 0; i < 3; i++) _barRules.Add(GlassBar.Rule(_throwRow).transform);
+            for (int i = 0; i < 2; i++) _barRules.Add(GlassBar.Rule(_throwRow).transform);
             Share(_standRow, 0.45f);
-            Share(_aimMeter, 1f);
             Share(_hookMeter, 1.2f);
             Share(_speedMeter, 1.2f);
             Share(advice, 1f);
@@ -1333,17 +1351,17 @@ namespace Starflare.Bowling
             Pin(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-22, -22), new Vector2(22, 22));
         }
 
-        /// <summary>
-        /// The aim's reading in whole boards, your count, or the arrow when it's on one ("2nd
-        /// arrow"), as bowlers say it (phase 7b; it read "Board 12.7").
-        /// </summary>
-        public static string AimReading(double board)
+        /// <summary>Keeps a part running but out of sight and out of the layout, taking no taps.</summary>
+        static void Unseen(Component part)
         {
-            int? arrow = LaneGeometry.ArrowAt(board);
-            return arrow.HasValue ? $"{Ordinal(arrow.Value)} arrow" : $"Board {Math.Round(board):0}";
+            var layout = part.GetComponent<LayoutElement>() ?? part.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+            var group = part.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0;
+            // No taps reach it (the lane's own tap stops the aim); it stays interactable, so the
+            // lane and its tests still treat its control as live.
+            group.blocksRaycasts = false;
         }
-
-        static string Ordinal(int n) => n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th");
 
         /// <summary>A row in landscape's bar: thumb-tall, its parts as wide as their share.</summary>
         static RectTransform BarRow(Transform parent, string name)

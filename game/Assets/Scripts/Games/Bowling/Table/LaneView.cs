@@ -34,7 +34,7 @@ namespace Starflare.Bowling
         /// <summary>A full rack, for the lanes either side.</summary>
         PinDeck _rack;
 
-        SpriteQuads _pins, _ball, _aim, _lamps, _ballReturn;
+        SpriteQuads _pins, _ball, _aim, _lamps;
         LaneGlow _glow, _aimGlow, _ballShine;
         SpinningBall _spinning;
 
@@ -188,12 +188,12 @@ namespace Starflare.Bowling
 
         /// <summary>
         /// Adds the layers over the lane, back to front: the glow, the pins, the lamps hung over
-        /// the lanes, the rolling ball, the aim, and the ball return in the foreground. The pins
-        /// and ball are drawn from their sprites (or in shapes while they aren't in); the lamps
-        /// and the ball return only once their pictures are in, and the lamps' glow with them.
+        /// the lanes, the rolling ball and the aim. The pins and ball are drawn from their sprites
+        /// (or in shapes while they aren't in); the lamps only once their picture is in, and their
+        /// glow with them. There's no ball return (Mike, 2026-12-07).
         /// Call once, before anything else goes on the lane.
         /// </summary>
-        public void AddLayers(Sprite pinUp, Sprite lamp = null, Sprite ballReturn = null)
+        public void AddLayers(Sprite pinUp, Sprite lamp = null)
         {
             _glow = LaneGlow.Make(transform, ProjectionOver);
             _glow.Lamps = lamp != null;
@@ -218,8 +218,6 @@ namespace Starflare.Bowling
             {
                 if (AimBoard.HasValue) AimArrow(vh, ProjectionOver(r), AimBoard.Value);
             });
-            _ballReturn = SpriteQuads.Make(transform, "Ball Return", DrawBallReturn);
-            _ballReturn.Sprite = ballReturn;
         }
 
         /// <summary>How wide a lamp's shade is, in metres.</summary>
@@ -248,44 +246,8 @@ namespace Starflare.Bowling
                 }
         }
 
-        /// <summary>
-        /// The ball return's width, as a share of the screen's long side: about a quarter of a
-        /// landscape screen, as in the mock-up, and the same size turned to portrait, where its
-        /// hood shows over the throw's panel.
-        /// </summary>
-        public const float BallReturnWide = 0.24f;
-
-        /// <summary>The highest its top may come, as a share of the screen's height up from the foot: about 55% down.</summary>
-        public const float BallReturnTop = 0.45f;
-
-        /// <summary>
-        /// The ball return in the bottom-right corner, in the foreground, its foot behind the bar.
-        /// Sized from the screen, not the projection (phase 7a): at the 20 ft eye the projection
-        /// made it a third of the screen, over the lanes, the mural and the trace, and it's a
-        /// prop, not something the ball reaches. Its balls are painted in.
-        /// </summary>
-        void DrawBallReturn(VertexHelper vh, Rect r, SpriteQuads layer)
-        {
-            if (layer.Sprite == null) return;
-            layer.Box(vh, BallReturnRect(r, layer.Aspect), Color.white);
-        }
-
-        /// <summary>Where the ball return goes in a view this size, for a picture this tall for its width.</summary>
-        public static Rect BallReturnRect(Rect r, float aspect)
-        {
-            float width = BallReturnWide * Mathf.Max(r.width, r.height), height = width * aspect;
-            float top = r.yMin + Mathf.Min(BallReturnTop * r.height, height);
-            return new Rect(r.xMax - width * 0.92f, top - height, width, height);
-        }
-
-        /// <summary>The ball return where it's drawn, in this view's space; empty while its picture isn't in.</summary>
-        public Rect BallReturnBox => BallReturnShown ? BallReturnRect(rectTransform.rect, _ballReturn.Aspect) : Rect.zero;
-
         /// <summary>Are the lamps drawn (their picture is in)?</summary>
         public bool LampsShown => _lamps != null && _lamps.Sprite != null;
-
-        /// <summary>Is the ball return drawn (its picture is in)?</summary>
-        public bool BallReturnShown => _ballReturn != null && _ballReturn.Sprite != null;
 
         /// <summary>Redraws only the aim's arrow: it moves every frame while the aim runs.</summary>
         public void RedrawAim()
@@ -571,7 +533,6 @@ namespace Starflare.Bowling
             if (_aim != null) _aim.Redraw();
             if (_ballShine != null) _ballShine.Redraw();
             if (_lamps != null) _lamps.Redraw();
-            if (_ballReturn != null) _ballReturn.Redraw();
         }
 
         protected override void OnRectTransformDimensionsChange()

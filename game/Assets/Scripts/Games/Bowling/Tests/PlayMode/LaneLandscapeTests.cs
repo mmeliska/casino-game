@@ -11,13 +11,13 @@ using UnityEngine.UI;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Closing the gap with the mock-up (the look pass, phase 7a): on a landscape phone the ball
-    /// return is a prop in the bottom-right corner, the lamps hang where they show, the pins sit
-    /// about 42% down, the foul line on the bar's top edge, and the trace between the header and
-    /// the ball return. The lane is drawn into a phone-sized picture with an iPhone's safe area,
+    /// Closing the gap with the mock-up (the look pass, phase 7a): on a landscape phone the lamps
+    /// hang where they show, the pins sit about 42% down, the foul line on the bar's top edge, and
+    /// the trace runs from under the header to about halfway down (the ball return it once
+    /// stopped over was dropped, Mike, 2026-12-07). The lane is drawn into a phone-sized picture with an iPhone's safe area,
     /// so the test doesn't hang on the editor's Game view. And the bar (phase 7b): each part a
-    /// title line over its control, no label wrapping, the stand on one line, the aim in whole
-    /// boards or arrows, and the speed drawn at rest.
+    /// title line over its control, no label wrapping, the stand on one line, no aim part (the
+    /// chevrons are the aim: Mike, 2026-12-07), and the speed drawn at rest.
     /// </summary>
     public class LaneLandscapeTests
     {
@@ -39,13 +39,13 @@ namespace Starflare.Tests
             return sprite;
         }
 
-        /// <summary>A lane with the room's art (the ball return as wide for its height as the real one), on an iPhone 15 Pro turned landscape.</summary>
+        /// <summary>A lane with the room's art, on an iPhone 15 Pro turned landscape.</summary>
         BowlingLane OnALandscapePhone()
         {
             var go = new GameObject("Bowling");
             _made.Add(go);
             var lane = go.AddComponent<BowlingLane>();
-            lane.Init(new BowlingRules(), null, new LaneArt { Lamp = MakeSprite(8, 8), BallReturn = MakeSprite(100, 86) });
+            lane.Init(new BowlingRules(), null, new LaneArt { Lamp = MakeSprite(8, 8) });
             lane.SitDown(new PlayerState(), new ClockPace(), new LaneSetup { Seed = 3 });
 
             var canvas = go.GetComponentsInChildren<Canvas>(true).First(c => c.isRootCanvas);
@@ -91,21 +91,6 @@ namespace Starflare.Tests
         static float Down(Rect screen, float y) => (screen.yMax - y) / screen.height;
 
         [Test]
-        public void TheBallReturn_IsAPropInTheBottomRightCorner_ItsFootBehindTheBar()
-        {
-            var lane = OnALandscapePhone();
-            var view = lane.GetComponentsInChildren<LaneView>(true).Single();
-            var screen = view.rectTransform.rect;
-            var box = view.BallReturnBox;
-            Assert.That(screen.width, Is.GreaterThan(screen.height), "Landscape.");
-            Assert.That(box.width / screen.width, Is.EqualTo(LaneView.BallReturnWide).Within(0.005f), "About a quarter of the screen wide.");
-            Assert.That(box.xMin, Is.GreaterThan(screen.center.x), "In the right half,");
-            Assert.That(box.xMax, Is.GreaterThanOrEqualTo(screen.xMax), "out to the corner,");
-            Assert.That(Down(screen, box.yMax), Is.GreaterThanOrEqualTo(0.55f - 0.005f), "its top no higher than 55% down,");
-            Assert.That(box.yMin, Is.LessThanOrEqualTo(InView(view, Part(lane, "Bar")).yMax), "its foot behind the bar.");
-        }
-
-        [Test]
         public void ThePins_SitAbout42PercentDown_AndTheFoulLineOnTheBarsTopEdge()
         {
             var lane = OnALandscapePhone();
@@ -145,7 +130,7 @@ namespace Starflare.Tests
             var lane = OnALandscapePhone();
             var row = Part(lane, "Throw Row");
             var texts = row.GetComponentsInChildren<TMP_Text>().Where(t => t.isActiveAndEnabled && t.text.Length > 0).ToList();
-            Assert.That(texts.Count, Is.GreaterThanOrEqualTo(4));
+            Assert.That(texts.Count, Is.GreaterThanOrEqualTo(3));
             foreach (var text in texts)
             {
                 text.ForceMeshUpdate();
@@ -153,9 +138,12 @@ namespace Starflare.Tests
                 Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(text.rectTransform.rect.width + 1), $"\"{text.text}\" fits its space.");
             }
             var titles = row.GetComponentsInChildren<TMP_Text>().Where(t => t.isActiveAndEnabled && t.name == "Title").Select(t => t.text).ToList();
-            Assert.That(titles, Is.EquivalentTo(new[] { "Stand", "Aim", "Hook", "Speed" }), "A title line over each part.");
-            foreach (string id in new[] { BowlingControls.Aim, BowlingControls.Hook, BowlingControls.Speed, BowlingControls.StandLeft, BowlingControls.StandRight })
-                Assert.That(lane.Control(id).rect.height, Is.GreaterThanOrEqualTo(GlassBar.ButtonHeight - 1), $"{id}: still a thumb tall.");
+            Assert.That(titles, Is.EquivalentTo(new[] { "Stand", "Hook", "Speed" }), "A title line over each part, and no aim part: the chevrons are the aim.");
+            foreach (string id in new[] { BowlingControls.Hook, BowlingControls.Speed })
+                Assert.That(lane.Control(id).rect.height, Is.GreaterThanOrEqualTo(GlassBar.ButtonHeight - 1), $"{id}: a thumb tall.");
+            foreach (string id in new[] { BowlingControls.StandLeft, BowlingControls.StandRight })
+                Assert.That(lane.Control(id).rect.height, Is.InRange(90f, GlassBar.ButtonHeight - 1), $"{id}: lower than the bar (Mike, 2026-12-07).");
+            Assert.That(lane.Control(BowlingControls.Aim), Is.SameAs(lane.Control(BowlingControls.Stand)), "A scene pointing at the aim points at your ball.");
         }
 
         [Test]
@@ -171,17 +159,6 @@ namespace Starflare.Tests
             Assert.That(board.xMin - left.xMax, Is.InRange(0f, 24f), "The arrows hug the board: \u2039 Board 11 \u203a.");
             Assert.That(right.xMin - board.xMax, Is.InRange(0f, 24f));
             Assert.That(left.width, Is.LessThan(left.height), "Small beside the number, but a thumb tall.");
-        }
-
-        [Test]
-        public void TheAim_ReadsInWholeBoards_OrNamesTheArrow()
-        {
-            Assert.That(BowlingLane.AimReading(12.7), Is.EqualTo("Board 13"));
-            Assert.That(BowlingLane.AimReading(10.2), Is.EqualTo("2nd arrow"));
-            Assert.That(BowlingLane.AimReading(5), Is.EqualTo("1st arrow"));
-            Assert.That(BowlingLane.AimReading(15), Is.EqualTo("3rd arrow"));
-            Assert.That(BowlingLane.AimReading(20), Is.EqualTo("4th arrow"));
-            Assert.That(BowlingLane.AimReading(33.4), Is.EqualTo("Board 33"));
         }
 
         [Test]
@@ -201,17 +178,16 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void TheTrace_StaysOnTheRight_BetweenTheHeaderAndTheBallReturn()
+        public void TheTrace_StaysOnTheRight_FromUnderTheHeader_ToAboutHalfwayDown()
         {
             var lane = OnALandscapePhone();
             var view = lane.GetComponentsInChildren<LaneView>(true).Single();
             var screen = view.rectTransform.rect;
             var trace = InView(view, lane.GetComponentsInChildren<PathTrace>(true).Single().rectTransform);
             var header = InView(view, Part(lane, "Header Corner"));
-            var ballReturn = view.BallReturnBox;
             Assert.That(trace.xMin, Is.GreaterThan(screen.center.x), "On the right.");
             Assert.That(trace.yMax, Is.LessThanOrEqualTo(header.yMin), "Under the header's corner.");
-            Assert.That(trace.yMin, Is.GreaterThanOrEqualTo(ballReturn.yMax), "Over the ball return.");
+            Assert.That(Down(screen, trace.yMin), Is.InRange(0.5f, 0.62f), "Ending about halfway down, short of the bar.");
             Assert.That(trace.height, Is.GreaterThan(screen.height * 0.25f), "Still tall enough to read.");
         }
     }

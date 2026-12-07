@@ -233,7 +233,7 @@ namespace Starflare.Game
         /// <summary>
         /// The art Juan's lanes are drawn with (Bowling, "Art"): the textures for the maple, the
         /// approach, the gutter, the masking panel and the brick wall above it, and the pictures of
-        /// the deck, the balls, the pins, the lamps and the ball return, and each ball's surface for the rolling ball. Any not in yet, the lane stands in for itself.
+        /// the deck, the balls, the pins and the lamps, and each ball's surface for the rolling ball. Any not in yet, the lane stands in for itself.
         /// </summary>
         static LaneArt LaneTextures() => new LaneArt
         {
@@ -243,7 +243,6 @@ namespace Starflare.Game
             Masking = Art.Texture("lane_masking"),
             Wall = Art.Texture("lane_wall"),
             Lamp = Art.BowlingSprite("lamp_pendant"),
-            BallReturn = Art.BowlingSprite("ball_return"),
             Deck = Art.BowlingSprite("deck_top"),
             BallHouse = Art.BowlingSprite("ball_house"),
             BallUrethane = Art.BowlingSprite("ball_urethane"),

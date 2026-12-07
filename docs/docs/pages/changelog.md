@@ -1,5 +1,13 @@
 ## 7 Dec 2026
 
+### Bowling: no aim in the control bar
+
+The aim's part of the bowling control bar is gone. Its number ("Board 13") left open where that board was, at the dots, the arrows or the foul line, and the teal chevrons on the lane already show the aim. The stand, hook and speed share the room, and the stand's nudge arrows are lower. In Juan's first frame, his "Tap anywhere to stop it" now lights up your ball instead (Mike). See [Bowling](#bowling).
+
+### Bowling's lamps redrawn, and no ball return
+
+The lamps over the lanes have dark grey shades now, like the pendants in the new interior. The ball return in the corner is gone altogether, which leaves the lanes clear to the screen's edge; the path trace keeps its length, ending about halfway down (Mike). See [Bowling](#bowling).
+
 ### The bowling lamps, further out
 
 The lamps over the lanes are drawn about a third smaller, their glow with them, so they read as hanging further out over the lanes rather than close overhead (Mike). See [Bowling](#bowling).
