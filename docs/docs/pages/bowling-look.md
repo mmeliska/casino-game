@@ -138,6 +138,7 @@ Everything here follows "In line with the rest of the game" above.
 - **The near end**: the lane's frame runs on down behind the bar, so the foul line and the ball sit at or just under the bar's top edge and the boards run on under the glass, as in the mock-up. The ball stays in sight above the bar's edge, and the stand drag still lands on it.
 - **The mural**: about 15% of a landscape screen tall (a taller masking panel), which leaves the wall less room above it.
 - **The trace** stays on the right in landscape, always shown, but shorter: from under the header's corner down to the top of the smaller ball return, so it covers neither (Mike, 2026-12-07).
+- **Built** (2026-12-07; measured on a 2556 by 1179 render with an iPhone 15 Pro's safe area): the ball return 24% wide, its top 58% down; the pins 42% down (the headroom at 20 ft is now 0.47); the mural 15% tall; the lamps' bulbs about 25% down. The lamps hang at 25 ft but only 1 m up, not 2.4 m: at this low, close eye, 2.4 m put them off the top of the screen. Portrait keeps the same ball return, mostly behind the throw's panel (Mike, 2026-12-07), and its picture is to be redrawn to match the view (`bowling_ball_return`, under Art prompts).
 
 7b. **The bar** (code, `GlassBar` and `Meter`)
 
@@ -252,4 +253,12 @@ A sheet of two game sprites, each a separate illustration, side by side with wid
 Left: an industrial pendant lamp hanging from a short black rod, a wide dark green enamel shade, chipped at the rim, seen from slightly below and in front, its warm bulb lit inside the shade, the underside of the shade glowing warm; no halo or light rays around it.
 
 Right: a bowling alley ball return seen from behind the bowler and a little to the left, as from the approach: a rounded 1970s hood in cream and brown moulded fibreglass at the back, and in front of it a short rack holding five bowling balls in deep green, brick red, navy, amber-brown and black marbled finishes, catching warm light from above.
+```
+
+`bowling_ball_return` (sprite, portrait 2:3; redrawn, Mike, 2026-12-07)
+
+The first ball return is seen from in front and to its left, its rack running across the picture, so in the game's bottom-right corner it looks set across the next lane rather than beside yours. Redrawn as the lane's camera sees it: from behind and above, the rack running away up the picture to the hood. On its own sheet, cut after the room's, so it replaces the first once it's in (`tools/import_bowling.py`).
+
+```
+A single game sprite on a solid flat magenta background (#FF00FF), the same everywhere: no shadows, no gradient, no floor, no glow, no frame. A bowling alley ball return as seen by a bowler standing on the approach just to its left, from about head height, looking down the lanes toward the pins: the near end of the return at the bottom of the picture, the whole thing running straight away from the viewer up the picture in gentle perspective, narrowing toward the top. Nearest the viewer, the end of a short rack of two steel rails holding five bowling balls in a row going away from the viewer, in deep green, brick red, navy, amber-brown and black marbled finishes, the nearest ball biggest; beyond them, at the top of the picture, a rounded 1970s hood in cream and brown moulded fibreglass, its dark open mouth facing the viewer, where the balls come out. A short pedestal under the near end. Seen from above at about thirty degrees, so the tops of the balls and the top of the hood show. Warm light from lamps overhead catches the tops of the balls and the hood. Gritty graphic-novel art to match the attached plate: bold black ink outlines, cel shading, muted desaturated colours, clear at a small size. Nothing magenta or pink in the sprite. No people, no hands, no lane, no text, no letters, no numbers.
 ```

@@ -65,7 +65,7 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void ALamp_HangsThreeMetresUp_AboveItsFoot()
+        public void ALamp_HangsStraightUp_AboveItsFoot()
         {
             var view = new LaneProjection(Screens[0].bounds, Screens[0].frame);
             for (int lane = -1; lane <= 1; lane++)
@@ -73,7 +73,7 @@ namespace Starflare.Tests
                 var lamp = LaneLights.Lamp(lane);
                 Assert.That(lamp.Kind, Is.EqualTo(LaneLightKind.Lamp));
                 Assert.That(lamp.Lane, Is.EqualTo(lane));
-                Assert.That(lamp.On(view).y - lamp.Foot(view).y, Is.EqualTo(view.Px(3, lamp.Ft)).Within(0.01f));
+                Assert.That(lamp.On(view).y - lamp.Foot(view).y, Is.EqualTo(view.Px(LaneLights.LampUp, lamp.Ft)).Within(0.01f));
                 Assert.That(lamp.On(view).x, Is.EqualTo(lamp.Foot(view).x).Within(0.01f), "Straight up.");
             }
         }

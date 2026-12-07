@@ -43,13 +43,14 @@ namespace Starflare.Bowling
         /// <summary>
         /// The top share of the frame, past the deck: the dark pit behind the pins, then the
         /// masking panel. A shorter eye lowers the far end, so the mural, the wall and the lamps
-        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.45 at the
-        /// default 20 ft, which puts the far end about 40% down a landscape screen.
+        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.47 at the
+        /// default 20 ft, which, with landscape's frame run on behind the bar, puts the pins
+        /// about 42% down a landscape phone's screen, as in the mock-up (phase 7a; it was 0.45).
         /// </summary>
         public float Headroom => HeadroomFor(_eye);
 
         public static float HeadroomFor(double eye) =>
-            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.45f);
+            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.47f);
 
         /// <summary>The old long lens (Mike, 2026-11-24), where the headroom is least.</summary>
         const double LongLensEye = 60;
@@ -91,8 +92,28 @@ namespace Starflare.Bowling
         /// <summary>The foot of the masking panel, above the dark pit behind the pins.</summary>
         public float MaskingY => FarY + Px(PitMetres, FarFt);
 
-        /// <summary>The top of the masking panel: about three feet of it, as it hangs at the far end; the dark ceiling's above.</summary>
-        public float MaskingTopY => MaskingY + Px(3 * LaneGeometry.MetresPerFoot, FarFt);
+        /// <summary>
+        /// The top of the masking panel: about three feet of it as it hangs at the far end, but
+        /// never less than this share of the screen's short side, so the skyline and the bridge
+        /// read big, as in the mock-up (phase 7a; it was a band about 8% of a landscape screen).
+        /// The dark ceiling's above.
+        /// </summary>
+        public float MaskingTopY => MaskingY + Mathf.Max(Px(3 * LaneGeometry.MetresPerFoot, FarFt), MuralShare * Mathf.Min(_bounds.width, _bounds.height));
+
+        /// <summary>The mural's least height, as a share of the screen's short side: about 15% of a landscape screen.</summary>
+        public const float MuralShare = 0.15f;
+
+        /// <summary>
+        /// How far up the frame the foul line is, as a share of its height, from this far back:
+        /// landscape's layout runs the frame on behind the bar by just enough that the foul line
+        /// sits on the bar's top edge (phase 7a).
+        /// </summary>
+        public static float FoulShare(double eye)
+        {
+            eye = Math.Max(MinEye, eye);
+            double near = eye / (eye + NearFt), far = eye / (eye + FarFt);
+            return (float)((near - 1) / (near - far)) * (1 - HeadroomFor(eye));
+        }
 
         /// <summary>The depth (feet; behind the foul line, so negative) at the foot of the screen, where the approach is cut off.</summary>
         public double BottomFt

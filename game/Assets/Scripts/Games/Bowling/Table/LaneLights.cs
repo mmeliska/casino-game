@@ -44,7 +44,7 @@ namespace Starflare.Bowling
     /// <summary>
     /// Every light over the lanes, listed once ("The look pass", phase 2): a warm strip under
     /// each lane's hood, at the foot of the mural, lighting the pins; and a pendant lamp over
-    /// each lane at about 40 ft. The hoods, the glow and (from phase 3) the lamps all read this,
+    /// each lane at about 25 ft. The hoods, the glow and (from phase 3) the lamps all read this,
     /// so a light and its reflection always agree. The Backwater's warm light, no neon.
     /// </summary>
     public static class LaneLights
@@ -58,8 +58,13 @@ namespace Starflare.Bowling
         /// <summary>How far the hood hangs below the mural's foot.</summary>
         public const double HoodDrop = 0.1;
 
-        /// <summary>Where each lane's lamp hangs: about 40 ft down and 3 m up.</summary>
-        public const double LampFt = 40, LampUp = 3;
+        /// <summary>
+        /// Where each lane's lamp hangs: 25 ft down and 1 m up, so at the 20 ft eye their bulbs
+        /// hang about 30% down a landscape screen, in front of the mural's top edge and below the
+        /// HUD's panels, the nearest biggest (phase 7a; at 40 ft and 3 m they were above the mural,
+        /// under the header or off the screen). The view's low and close, so "up" is drawn short.
+        /// </summary>
+        public const double LampFt = 25, LampUp = 1;
 
         static readonly LaneLight[] _all = Make();
 

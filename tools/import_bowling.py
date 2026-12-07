@@ -83,6 +83,9 @@ SHEETS = {
     "bowling_sprites.png": ["ball_house", "ball_urethane", "ball_reactive", "pin_up", "pin_down", "pin_top", "shoes"],
     # The room (phase 3 of the look pass): the lamp over each lane, the ball return by yours.
     "bowling_room_sprites.png": ["lamp_pendant", "ball_return"],
+    # The ball return redrawn as the lane's camera sees it (phase 7a, Mike, 2026-12-07); cut
+    # after the room's sheet, so once it's drawn it replaces the first one.
+    "bowling_ball_return.png": ["ball_return"],
 }
 
 # Pin spots on a deck: 12 in apart across, rows 10.39 in apart down (PinDeck).

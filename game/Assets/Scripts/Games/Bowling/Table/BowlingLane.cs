@@ -234,6 +234,7 @@ namespace Starflare.Bowling
             set
             {
                 _laneView.EyeFt = value;
+                PlaceFrameAndTrace();
                 _laneView.Redraw();
                 if (_ball.Showing) _ball.Layout();
             }
@@ -892,7 +893,6 @@ namespace Starflare.Bowling
                 Arrange(_landscapeTop, _sheets, _messageBar, _talk);
                 _laneFrame.SetParent(_landscape, false);
                 _laneFrame.SetAsFirstSibling();
-                Pin(_laneFrame, Vector2.zero, Vector2.one, new Vector2(0, _barTop + Gap / 2), Vector2.zero);
                 Arrange(_bar, _controlsArea, _actions);
                 Arrange(_throwRow, _standRow, _barRules[0], _aimMeter, _barRules[1], _hookMeter, _barRules[2], _speedMeter, advice);
                 Arrange(_actionRow, _answers, next, bowl);
@@ -914,14 +914,58 @@ namespace Starflare.Bowling
                 element.minHeight = element.preferredHeight = landscape ? GlassBar.ButtonHeight : ThrowAreaHeight;
                 area.GetComponent<VerticalLayoutGroup>().padding = landscape ? new RectOffset() : new RectOffset(16, 16, 12, 12);
             }
+            _isLandscape = landscape;
             Canvas.ForceUpdateCanvases();
+            PlaceFrameAndTrace();
             _ball.Layout();
             _laneView.Redraw();
         }
 
+        bool _isLandscape;
+        Vector2 _placedFor;
+
+        /// <summary>
+        /// Landscape (phase 7a): the lane's frame runs on down behind the bar, by just enough that
+        /// the foul line sits on the bar's top edge, the ball half over it, and the boards run on
+        /// under the glass, as in the mock-up; and the trace stays on the right but shorter, from
+        /// under the header's corner to the top of the ball return, over neither (Mike,
+        /// 2026-12-07). Portrait keeps the frame its column gives it and the trace down its side.
+        /// </summary>
+        void PlaceFrameAndTrace()
+        {
+            var trace = _trace.rectTransform;
+            if (!_isLandscape)
+            {
+                Pin(trace, new Vector2(1, 0.06f), new Vector2(1, 0.94f), new Vector2(-104, 0), new Vector2(-8, 0));
+                return;
+            }
+            float above = _landscape.rect.height - _barTop, foul = LaneProjection.FoulShare(_laneView.EyeFt);
+            float runOn = foul * above / (1 - foul);
+            Pin(_laneFrame, Vector2.zero, Vector2.one, new Vector2(0, _barTop - runOn), Vector2.zero);
+            Canvas.ForceUpdateCanvases();
+
+            // The trace's top under the header's corner, its foot over the ball return (or the bar).
+            float top = LocalY(_headerCorner, _headerCorner.rect.yMin) - Gap;
+            var box = _laneView.BallReturnBox;
+            float foot = box.height > 0 ? LocalY(_laneView.rectTransform, box.yMax) + Gap : LocalY(_landscape, _landscape.rect.yMin + _barTop) + Gap;
+            var r = _laneFrame.rect;
+            Pin(trace, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-104, foot - r.yMin), new Vector2(-8, top - r.yMax));
+        }
+
+        /// <summary>A height in another rect's space, in the lane frame's.</summary>
+        float LocalY(RectTransform from, float y) => _laneFrame.InverseTransformPoint(from.TransformPoint(new Vector2(0, y))).y;
+
         void LateUpdate()
         {
             if (_root == null || !_root.activeSelf) return;
+            // The frame's run-on and the trace are worked out from sizes, so they follow the
+            // safe area (and the canvas's scale settling after Init).
+            var size = _landscape.rect.size;
+            if (size != _placedFor)
+            {
+                _placedFor = size;
+                PlaceFrameAndTrace();
+            }
             _laneView.FollowFrame();
             if (_ball.Showing) _ball.Layout();
         }

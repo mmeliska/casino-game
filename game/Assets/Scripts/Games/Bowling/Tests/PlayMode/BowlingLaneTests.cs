@@ -98,9 +98,13 @@ namespace Starflare.Tests
                 float aimTop = corners[1].y;
                 view.rectTransform.GetWorldCorners(corners);
                 float screenMid = (corners[0].x + corners[2].x) / 2;
-                Assert.That(aimTop, Is.LessThanOrEqualTo(frameFoot + 1), "The throw under the lane's frame.");
+                if (!landscape) Assert.That(aimTop, Is.LessThanOrEqualTo(frameFoot + 1), "The throw under the lane's frame.");
                 if (landscape)
                 {
+                    // The frame runs on behind the bar (phase 7a): the throw is under the foul line.
+                    float foul = view.rectTransform.TransformPoint(view.Projection.Project(0, 0)).y;
+                    Assert.That(frameFoot, Is.LessThan(aimTop), "The lane runs on under the glass,");
+                    Assert.That(aimTop, Is.LessThanOrEqualTo(foul + 1), "the throw under the foul line.");
                     // Like the mock-up (Mike, 2026-12-06): the lane the whole width, the throw in a bar along the foot.
                     Assert.That(frameMid, Is.EqualTo(screenMid).Within(2f), "The lane centred.");
                     Assert.That(aim.rect.height, Is.GreaterThanOrEqualTo(Starflare.Ui.GlassBar.ButtonHeight - 1), "Thumb-sized.");

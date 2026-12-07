@@ -52,6 +52,9 @@ namespace Starflare.Bowling
 
         LaneProjection View => ProjectionOver(rectTransform.rect);
 
+        /// <summary>The lanes as drawn now, in this view's space: where the far end, the mural and the lights fall.</summary>
+        public LaneProjection Projection => View;
+
         /// <summary>The projection for a rect the size of this view (the surfaces under it share it).</summary>
         internal LaneProjection ProjectionOver(Rect bounds) => new LaneProjection(bounds, FrameRect(), EyeFt);
 
@@ -208,22 +211,38 @@ namespace Starflare.Bowling
                 }
         }
 
-        /// <summary>How long the ball return is, in metres, across its picture.</summary>
-        const double BallReturnWidth = 1.5;
+        /// <summary>
+        /// The ball return's width, as a share of the screen's long side: about a quarter of a
+        /// landscape screen, as in the mock-up, and the same size turned to portrait, where its
+        /// hood shows over the throw's panel.
+        /// </summary>
+        public const float BallReturnWide = 0.24f;
+
+        /// <summary>The highest its top may come, as a share of the screen's height up from the foot: about 55% down.</summary>
+        public const float BallReturnTop = 0.45f;
 
         /// <summary>
-        /// The ball return between your lane and the next to the right, in the foreground: its
-        /// foot below the screen's, scaled for the approach there. Its balls are painted in.
+        /// The ball return in the bottom-right corner, in the foreground, its foot behind the bar.
+        /// Sized from the screen, not the projection (phase 7a): at the 20 ft eye the projection
+        /// made it a third of the screen, over the lanes, the mural and the trace, and it's a
+        /// prop, not something the ball reaches. Its balls are painted in.
         /// </summary>
         void DrawBallReturn(VertexHelper vh, Rect r, SpriteQuads layer)
         {
             if (layer.Sprite == null) return;
-            var view = ProjectionOver(r);
-            double ft = view.BottomFt;
-            var at = view.Project(LaneProjection.Pitch / 2, ft);
-            float width = view.Px(BallReturnWidth, ft), height = width * layer.Aspect;
-            layer.Box(vh, new Rect(at.x - width * 0.3f, r.yMin - height * 0.2f, width, height), Color.white);
+            layer.Box(vh, BallReturnRect(r, layer.Aspect), Color.white);
         }
+
+        /// <summary>Where the ball return goes in a view this size, for a picture this tall for its width.</summary>
+        public static Rect BallReturnRect(Rect r, float aspect)
+        {
+            float width = BallReturnWide * Mathf.Max(r.width, r.height), height = width * aspect;
+            float top = r.yMin + Mathf.Min(BallReturnTop * r.height, height);
+            return new Rect(r.xMax - width * 0.92f, top - height, width, height);
+        }
+
+        /// <summary>The ball return where it's drawn, in this view's space; empty while its picture isn't in.</summary>
+        public Rect BallReturnBox => BallReturnShown ? BallReturnRect(rectTransform.rect, _ballReturn.Aspect) : Rect.zero;
 
         /// <summary>Are the lamps drawn (their picture is in)?</summary>
         public bool LampsShown => _lamps != null && _lamps.Sprite != null;

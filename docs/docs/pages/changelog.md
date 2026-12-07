@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### The bowling lane: things where the mock-up has them
+
+The first part of the look pass's phase 7, in landscape on a phone. The ball return is now a prop in the bottom-right corner, about a quarter of the screen wide, rather than a third of the screen over the lanes. The lamps hang where they show, in front of the mural's top edge under the scores and the header; before, they were off the top. The pins sit about 42% down, and the mural is about 15% of the screen tall, so the skyline and the bridge read big. The lane runs on behind the control bar, the foul line on its edge and the ball half over it. The trace is shorter, running from under the header to the top of the ball return so it covers neither (Mike). See [Bowling](#bowling).
+
 ### The bowling lane against the mock-up, a second look
 
 Set beside Mike's mock-up, the built lane still differs in a few places: the ball return is far too big and covers the lanes to the right, the lamps don't show, the far end is a little high, the trace covers the ball return, two labels in the control bar wrap a letter a line, the score sheet is cramped and has no frame numbers, and the lane is darker, more orange and less glossy than the mock-up's. The Bowling page's look pass now lists each difference and a phase 7 to close them: placing things, rebuilding the bar, a clearer score sheet, and the light tuning with targets (proposed, Claude). Still not ours: the bowler, the neon, the booth, a Release button. See [Bowling](#bowling).
