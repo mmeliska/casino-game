@@ -159,6 +159,18 @@ namespace Starflare.Game
                     Redraw();
                 }))));
 
+            // The look pass, phase 5: the distance is picked on a phone, then fixed in the code.
+            Heading("Bowling camera, feet behind the foul line (this device keeps it)");
+            double eye = LaneCamera.EyeFt;
+            Buttons(Array.ConvertAll(LaneCamera.Choices, ft =>
+                (Math.Abs(ft - eye) < 0.5 ? $"<color=#5cc9d1>{ft}</color>" : ft.ToString(), (UnityAction)(() =>
+                {
+                    LaneCamera.EyeFt = ft;
+                    foreach (var place in _host.Places)
+                        if (place is MillstoneLanes lanes && lanes.Lane != null) lanes.Lane.EyeFt = ft;
+                    Redraw();
+                }))));
+
             // Missing pictures in a style show the base art, so a style can be compared before it's finished.
             Heading("Art style (boots the game again; this device keeps it)");
             string current = ArtStyles.Current;

@@ -15,21 +15,44 @@ namespace Starflare.Bowling
     public readonly struct LaneProjection
     {
         /// <summary>
-        /// How far behind the foul line the eye is, in feet, for both how the lane narrows and
-        /// how its length is spread up the screen. One distance for both is a true perspective,
-        /// so the lane's lines are straight (two, as this first had, bent every line). Far back
-        /// is a long lens, like TV bowling: the lane narrows gently and the far end, where the
-        /// hook happens, keeps room on the screen.
+        /// How far behind the foul line the eye is by default, in feet, for both how the lane
+        /// narrows and how its length is spread up the screen. One distance for both is a true
+        /// perspective, so the lane's lines are straight (two, as this first had, bent every
+        /// line). Far back is a long lens, like TV bowling: the lane narrows gently and the far
+        /// end, where the hook happens, keeps room on the screen (60 ft; Mike, 2026-11-24). The
+        /// look pass made it a setting and moved in to 20 ft, a low eye close behind the approach
+        /// like the mock-up's (Mike, 2026-12-06); the debug panel still tries others.
         /// </summary>
-        const double Eye = 60;
+        public const double DefaultEye = 20;
+
+        /// <summary>The shortest eye the lanes are drawn with: any closer and the far end vanishes to a point.</summary>
+        public const double MinEye = 15;
 
         public const double NearFt = -2.5, FarFt = LaneGeometry.PitFt + 0.6;
 
         /// <summary>Half the lane's width at the foul line, as a share of the view's width.</summary>
         const float FoulHalf = 0.3f;
 
-        /// <summary>The top share of the frame, past the deck: the dark pit behind the pins, then the masking panel.</summary>
-        public const float Headroom = 0.12f;
+        /// <summary>
+        /// The most half the lane's width at the foul line may be, as a share of the frame's
+        /// height: close in, so in landscape the foul line spans about a third of the screen, as
+        /// in the mock-up (Mike, 2026-12-06; it was 0.22).
+        /// </summary>
+        const float FoulHalfOfHeight = 0.36f;
+
+        /// <summary>
+        /// The top share of the frame, past the deck: the dark pit behind the pins, then the
+        /// masking panel. A shorter eye lowers the far end, so the mural, the wall and the lamps
+        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.45 at the
+        /// default 20 ft, which puts the far end about 40% down a landscape screen.
+        /// </summary>
+        public float Headroom => HeadroomFor(_eye);
+
+        public static float HeadroomFor(double eye) =>
+            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.45f);
+
+        /// <summary>The old long lens (Mike, 2026-11-24), where the headroom is least.</summary>
+        const double LongLensEye = 60;
 
         /// <summary>How much of the dark pit shows over the pins: a pin and a half, so they stand against the pit, not the panel.</summary>
         public const double PitMetres = 15 * LaneGeometry.MetresPerInch * 1.5;
@@ -46,13 +69,18 @@ namespace Starflare.Bowling
         public const int Neighbours = 4;
 
         readonly Rect _bounds, _r;
+        readonly double _eye;
 
-        /// <summary>The lanes over these bounds, placed by this frame (both in the same space).</summary>
-        public LaneProjection(Rect bounds, Rect frame)
+        /// <summary>The lanes over these bounds, placed by this frame (both in the same space), seen from this far behind the foul line.</summary>
+        public LaneProjection(Rect bounds, Rect frame, double eye = DefaultEye)
         {
             _bounds = bounds;
             _r = frame;
+            _eye = Math.Max(MinEye, eye);
         }
+
+        /// <summary>How far behind the foul line the eye is, in feet.</summary>
+        public double Eye => _eye;
 
         /// <summary>What's drawn: the whole screen.</summary>
         public Rect Rect => _bounds;
@@ -73,11 +101,11 @@ namespace Starflare.Bowling
             {
                 double v = (_bounds.yMin - _r.yMin) / ((1 - Headroom) * _r.height);
                 double scale = Scale(NearFt) - v * (Scale(NearFt) - Scale(FarFt));
-                return Math.Min(NearFt, Math.Max(-Eye * 0.8, Eye / scale - Eye));
+                return Math.Min(NearFt, Math.Max(-_eye * 0.8, _eye / scale - _eye));
             }
         }
 
-        static double Scale(double ft) => Eye / (Eye + ft);
+        double Scale(double ft) => _eye / (_eye + ft);
 
         /// <summary>Where a lane point (metres, the lane's frame) falls in the rect.</summary>
         public Vector2 Project(Vec2 at) => Project(at.X, LaneGeometry.Feet(at.Y));
@@ -92,7 +120,7 @@ namespace Starflare.Bowling
         /// <summary>Screen units per metre across, at a depth.</summary>
         public double PxPerMetre(double ft)
         {
-            double foulHalfPx = Math.Min(_r.width * FoulHalf, _r.height * 0.22);
+            double foulHalfPx = Math.Min(_r.width * FoulHalf, _r.height * FoulHalfOfHeight);
             return Scale(ft) / Scale(0) * foulHalfPx / LaneGeometry.HalfWidth;
         }
 

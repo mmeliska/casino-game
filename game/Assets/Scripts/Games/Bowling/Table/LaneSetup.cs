@@ -28,5 +28,11 @@ namespace Starflare.Bowling
         /// </summary>
         public string Advice;
         public int Seed;
+
+        /// <summary>
+        /// How far behind the foul line the camera's eye is, in feet: a device setting while it's
+        /// picked on a phone (the look pass, phase 5).
+        /// </summary>
+        public double EyeFt = LaneProjection.DefaultEye;
     }
 }

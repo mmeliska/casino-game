@@ -46,6 +46,18 @@ namespace Starflare.Bowling
         /// <summary>The meters' block and the between-turns block are the same height, so the lane holds still.</summary>
         const float ThrowAreaHeight = 430;
 
+        /// <summary>Landscape: the header's width in the top-right corner, as at blackjack, and the gap round the floating parts.</summary>
+        const float LandscapeHeaderWidth = 760, Gap = 20;
+
+        /// <summary>Landscape's glass bar: one row of thumb-sized controls and its padding above and below.</summary>
+        const float BarPad = 10, BarHeight = BarPad + GlassBar.ButtonHeight + BarPad;
+
+        /// <summary>The thin rules between the throw's parts in landscape's bar.</summary>
+        readonly List<Transform> _barRules = new List<Transform>();
+
+        /// <summary>The landscape bar's top edge, up from the safe area's foot: the lane's frame starts there.</summary>
+        float _barTop;
+
         static readonly Color Outlined = new Color(0.06f, 0.08f, 0.1f, 0.55f);
 
         public event Action<BreakPoint> BreakPointReached;
@@ -146,7 +158,7 @@ namespace Starflare.Bowling
         GameObject _root;
         Image _plateImage;
         CoverFit _plateFit;
-        RectTransform _portraitColumn, _landscapeRow, _laneSide, _infoSide, _header, _laneArea, _laneFrame, _messageBar, _sheets, _controlsArea, _actions, _answers, _standRow;
+        RectTransform _portraitColumn, _landscape, _landscapeTop, _headerCorner, _bar, _throwRow, _actionRow, _header, _laneArea, _laneFrame, _messageBar, _sheets, _controlsArea, _actions, _answers, _standRow;
         LaneView _laneView;
         DeckView _deckView;
         PathTrace _trace;
@@ -204,12 +216,28 @@ namespace Starflare.Bowling
             _trace.Redraw();
             _callout.Clear();
             _laneView.Hand = _ball.Hand = _rules.Hand;
+            EyeFt = _setup.EyeFt;
             ShowBall(_practice != null ? BowlingBall.House : _setup.Ball);
             _root.SetActive(true);
 
             if (_practice != null) BeginPracticeBall();
             else if (_match != null) NextLeagueGame();
             else StartOpenGame();
+        }
+
+        /// <summary>
+        /// How far behind the foul line the camera's eye is, in feet; the debug panel sets it on
+        /// a lane you're sitting at, and the lanes redraw at once.
+        /// </summary>
+        public double EyeFt
+        {
+            get => _laneView.EyeFt;
+            set
+            {
+                _laneView.EyeFt = value;
+                _laneView.Redraw();
+                if (_ball.Showing) _ball.Layout();
+            }
         }
 
         /// <summary>The ball on the approach: the one you're bowling with.</summary>
@@ -845,22 +873,46 @@ namespace Starflare.Bowling
         }
 
         /// <summary>
-        /// Lays the screen out for a way up, over the lanes: in portrait the scores at the top,
-        /// the lane's frame, the meters at the foot; in landscape the frame at the left and the
-        /// rest at the right.
+        /// Lays the screen out for a way up, over the lanes. Portrait: the scores at the top, the
+        /// lane's frame, the meters at the foot. Landscape, like the mock-up (the look pass,
+        /// phase 6; Mike, 2026-12-06): the lane's frame the whole width over a glass bar along the
+        /// foot that holds the throw, or between turns the answers and Bowl at the same height, so
+        /// the lane holds still; the scores, the message and whoever's talking float at the top
+        /// left, the header in the top-right corner, as at blackjack.
         /// </summary>
         public void Layout(bool landscape)
         {
             _portraitColumn.gameObject.SetActive(!landscape);
-            _landscapeRow.gameObject.SetActive(landscape);
+            _landscape.gameObject.SetActive(landscape);
+            var advice = _buttons[BowlingControls.Advice];
+            var next = _buttons[BowlingControls.Continue];
+            var bowl = _buttons[BowlingControls.Bowl];
             if (landscape)
             {
-                Arrange(_laneSide, _laneFrame);
-                Arrange(_infoSide, _header, _sheets, _messageBar, _controlsArea, _actions);
+                Arrange(_headerCorner, _header);
+                Arrange(_landscapeTop, _sheets, _messageBar, _talk);
+                _laneFrame.SetParent(_landscape, false);
+                _laneFrame.SetAsFirstSibling();
+                Pin(_laneFrame, Vector2.zero, Vector2.one, new Vector2(0, _barTop + Gap / 2), Vector2.zero);
+                Arrange(_bar, _controlsArea, _actions);
+                Arrange(_throwRow, _standRow, _barRules[0], _aimMeter, _barRules[1], _hookMeter, _barRules[2], _speedMeter, advice);
+                Arrange(_actionRow, _answers, next, bowl);
             }
             else
             {
+                Arrange(_controlsArea, _standRow, _aimMeter, _hookMeter, _speedMeter, advice, _throwRow);
+                Arrange(_actions, _talk, _answers, next, bowl, _actionRow);
                 Arrange(_portraitColumn, _header, _sheets, _messageBar, _laneFrame, _controlsArea, _actions);
+            }
+            _throwRow.gameObject.SetActive(landscape);
+            _actionRow.gameObject.SetActive(landscape);
+            foreach (var area in new[] { _controlsArea, _actions })
+            {
+                // In the bar the glass is the bar's; in portrait each block is its own panel.
+                area.GetComponent<Image>().enabled = !landscape;
+                var element = area.GetComponent<LayoutElement>();
+                element.minHeight = element.preferredHeight = landscape ? GlassBar.ButtonHeight : ThrowAreaHeight;
+                area.GetComponent<VerticalLayoutGroup>().padding = landscape ? new RectOffset() : new RectOffset(16, 16, 12, 12);
             }
             Canvas.ForceUpdateCanvases();
             _ball.Layout();
@@ -900,16 +952,7 @@ namespace Starflare.Bowling
             Stretch((RectTransform)safe.transform);
 
             _portraitColumn = MakeColumn(safe.transform, "Portrait", 24);
-            _landscapeRow = MakeRow(safe.transform, "Landscape");
-            Stretch(_landscapeRow);
-            var sides = _landscapeRow.GetComponent<HorizontalLayoutGroup>();
-            sides.spacing = 32;
-            sides.padding = new RectOffset(28, 28, 24, 24);
-            sides.childForceExpandHeight = true;
-            _laneSide = MakeColumn(_landscapeRow, "Lane Side", 0);
-            _laneSide.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            _infoSide = MakeColumn(_landscapeRow, "Controls Side", 0);
-            _infoSide.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1.25f;
+            BuildLandscape(safe.transform);
 
             BuildHeader();
             BuildSheets();
@@ -941,6 +984,36 @@ namespace Starflare.Bowling
                 element.minHeight = element.preferredHeight = ThrowAreaHeight;
             }
             OnTurn(canvas, Layout);
+        }
+
+        /// <summary>
+        /// Landscape's parts that portrait doesn't have: the top-left corner the scores float in,
+        /// the header's corner at the top right, and the glass bar along the foot (<see cref="GlassBar"/>,
+        /// blackjack's too). The sections themselves move in when the screen turns (<see cref="Layout"/>).
+        /// </summary>
+        void BuildLandscape(Transform safe)
+        {
+            _landscape = (RectTransform)new GameObject("Landscape", typeof(RectTransform)).transform;
+            _landscape.SetParent(safe, false);
+            Stretch(_landscape);
+
+            _landscapeTop = (RectTransform)new GameObject("Top Left", typeof(RectTransform)).transform;
+            _landscapeTop.SetParent(_landscape, false);
+            AddVertical(_landscapeTop.gameObject, 10, new RectOffset());
+            _landscapeTop.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            _landscapeTop.anchorMin = new Vector2(0, 1);
+            _landscapeTop.anchorMax = new Vector2(1, 1);
+            _landscapeTop.pivot = new Vector2(0.5f, 1);
+            _landscapeTop.offsetMin = new Vector2(Gap, -Gap);
+            _landscapeTop.offsetMax = new Vector2(-LandscapeHeaderWidth - 2 * Gap, -Gap);
+
+            _headerCorner = (RectTransform)new GameObject("Header Corner", typeof(RectTransform)).transform;
+            _headerCorner.SetParent(_landscape, false);
+            AddVertical(_headerCorner.gameObject, 0, new RectOffset());
+            Pin(_headerCorner, Vector2.one, Vector2.one, new Vector2(-LandscapeHeaderWidth - Gap, -GameHeader.Height - Gap), new Vector2(-Gap, -Gap));
+
+            _bar = GlassBar.Make(_landscape, "Bar", new RectOffset(24, 24, (int)BarPad, (int)BarPad));
+            _barTop = GlassBar.PinAlongBottom(_bar, 0, 0, GlassBar.Margin, BarHeight);
         }
 
         void BuildHeader()
@@ -1069,6 +1142,34 @@ namespace Starflare.Bowling
             advice.GetComponent<LayoutElement>().preferredHeight = 80;
             _adviceText = advice.GetComponentInChildren<TMP_Text>();
             Outline(advice);
+
+            // Landscape's bar holds them in a row, each part as wide as it needs, a rule between.
+            _throwRow = BarRow(_controlsArea, "Throw Row");
+            for (int i = 0; i < 3; i++) _barRules.Add(GlassBar.Rule(_throwRow).transform);
+            Share(_standRow, 1.1f);
+            Share(_aimMeter, 1.3f);
+            Share(_hookMeter, 1f);
+            Share(_speedMeter, 1.3f);
+            Share(advice, 1f);
+        }
+
+        /// <summary>A row in landscape's bar: thumb-tall, its parts as wide as their share.</summary>
+        static RectTransform BarRow(Transform parent, string name)
+        {
+            var row = MakeRow(parent, name);
+            var group = row.GetComponent<HorizontalLayoutGroup>();
+            group.childForceExpandWidth = false;
+            group.childForceExpandHeight = true;
+            group.childAlignment = TextAnchor.MiddleCenter;
+            row.GetComponent<LayoutElement>().preferredHeight = GlassBar.ButtonHeight;
+            row.gameObject.SetActive(false);
+            return row;
+        }
+
+        static void Share(Component part, float share)
+        {
+            var layout = part.GetComponent<LayoutElement>() ?? part.gameObject.AddComponent<LayoutElement>();
+            layout.flexibleWidth = share;
         }
 
         void BuildActions()
@@ -1093,6 +1194,9 @@ namespace Starflare.Bowling
             bowl.name = "Bowl Button";
             _bowlText = bowl.GetComponentInChildren<TMP_Text>();
             bowl.GetComponent<LayoutElement>().preferredHeight = 120;
+
+            _actionRow = BarRow(_actions, "Action Row");
+            _actionRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
         }
 
         Button Control(Transform parent, string id, string label, Action onClick)

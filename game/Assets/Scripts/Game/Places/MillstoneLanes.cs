@@ -574,6 +574,7 @@ namespace Starflare.Game
                 _juanCameOver = true;
             }
             setup.Faces = FacesOf(setup);
+            setup.EyeFt = LaneCamera.EyeFt;
             _lane.SitDown(_host.State, _host.Pace, setup);
             if (first) _host.PlaySceneOver(StoryContract.Knots.JuanFirstFrame, _lane, () => { });
         }

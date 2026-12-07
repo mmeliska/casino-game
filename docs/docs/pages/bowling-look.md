@@ -44,7 +44,7 @@ There's no post-processing to lean on: the bowling canvas is Screen Space Overla
 
 Gone through with Mike the day the plan was written. Several change what was settled on 2026-11-24; the Bowling spec above still describes the game as built, and changes as each phase lands.
 
-1. **The camera: a slider, picked on a phone.** The eye distance becomes a setting with a debug slider, starting at 30 ft, and the number is chosen on a phone. A shorter eye squeezes the last 20 ft of the lane, so the trace and the deck close-up carry the hook; the old 60 ft (Mike, 2026-11-24) stays the default until then.
+1. **The camera: a slider, picked on a phone.** The eye distance becomes a setting with a debug slider, starting at 30 ft, and the number is chosen on a phone. A shorter eye squeezes the last 20 ft of the lane, so the trace and the deck close-up carry the hook; the old 60 ft (Mike, 2026-11-24) stays the default until then. **Picked: 20 ft** (Mike, 2026-12-06), with the lane drawn closer, its foul line about a third of a landscape screen's width, like the mock-up.
 2. **The aim: teal chevrons.** Four or five glowing teal chevrons from your ball to where the aim crosses the arrows, replacing the short gold arrow and dot (Mike, 2026-11-24).
 3. **The score sheet: dark, like the mock-up.** Dark boxes with light figures and a big total box, replacing the cream paper sheet (Mike, 2026-11-24). The frame being bowled still stands out. No face on it: the player has no portrait.
 4. **Landscape: the lane full width, the throw along the foot.** The lane across the whole screen, centred; the cash and the way out in the top bar as now; the scores and the message floating at the top; stand, aim, hook and speed in one strip along the foot. Portrait keeps its column.

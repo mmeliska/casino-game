@@ -89,10 +89,23 @@ namespace Starflare.Tests
                 Assert.That(view.gameObject.activeInHierarchy, Is.True);
                 Assert.That(Find(lane, "Aim Button").gameObject.activeInHierarchy, Is.True);
                 Assert.That(view.rectTransform.rect.height, Is.GreaterThan(200), "The lane gets room.");
-                var lanePos = view.transform.position;
-                var aimPos = Find(lane, "Aim Button").transform.position;
-                if (landscape) Assert.That(lanePos.x, Is.LessThan(aimPos.x), "The lane on the left, the meters on the right.");
-                else Assert.That(lanePos.y, Is.GreaterThan(aimPos.y), "The lane above the meters.");
+                var frame = (RectTransform)lane.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Lane Frame");
+                var aim = (RectTransform)Find(lane, "Aim Button").transform;
+                var corners = new Vector3[4];
+                frame.GetWorldCorners(corners);
+                float frameFoot = corners[0].y, frameMid = (corners[0].x + corners[2].x) / 2;
+                aim.GetWorldCorners(corners);
+                float aimTop = corners[1].y;
+                view.rectTransform.GetWorldCorners(corners);
+                float screenMid = (corners[0].x + corners[2].x) / 2;
+                Assert.That(aimTop, Is.LessThanOrEqualTo(frameFoot + 1), "The throw under the lane's frame.");
+                if (landscape)
+                {
+                    // Like the mock-up (Mike, 2026-12-06): the lane the whole width, the throw in a bar along the foot.
+                    Assert.That(frameMid, Is.EqualTo(screenMid).Within(2f), "The lane centred.");
+                    Assert.That(aim.rect.height, Is.GreaterThanOrEqualTo(Starflare.Ui.GlassBar.ButtonHeight - 1), "Thumb-sized.");
+                    Assert.That(aim.parent.name, Is.EqualTo("Throw Row"), "In the bar's row.");
+                }
             }
         }
 

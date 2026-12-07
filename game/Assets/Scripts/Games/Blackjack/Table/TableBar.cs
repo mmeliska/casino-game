@@ -31,8 +31,8 @@ namespace Starflare.Blackjack
         /// <summary>An insurance button's width: a little bigger than a chip's, centred where the chips were (Mike, 2026-12-01).</summary>
         const float InsuranceWidth = 330;
 
-        /// <summary>The gap between the bar and the screen's edges.</summary>
-        const float Margin = 16;
+        /// <summary>The gap between the bar and the screen's edges (<see cref="GlassBar"/>, shared with bowling's bar).</summary>
+        const float Margin = GlassBar.Margin;
 
         /// <summary>How long a popup stays, then how long it takes to fade, in seconds.</summary>
         const float PopupSeconds = 3.2f, PopupFade = 0.4f;
@@ -49,15 +49,11 @@ namespace Starflare.Blackjack
         /// <summary>How big the popup starts as it pops in, and how long it takes to settle, in seconds.</summary>
         const float PopupStart = 1.18f, PopupSettle = 0.18f;
 
-        /// <summary>
-        /// Every button is one line tall, its icon before its name, to keep the bar low (Mike,
-        /// 2026-12-01); but tall enough for a thumb on a real phone: 120 of the landscape canvas's
-        /// 1080 is about 44pt on an iPhone, Apple's smallest touch target (Mike, 2026-12-03).
-        /// </summary>
-        const float ButtonHeight = 120, LimitsHeight = 34;
+        /// <summary>A button's height, a thumb's (<see cref="GlassBar.ButtonHeight"/>), and the limits' line over them.</summary>
+        const float ButtonHeight = GlassBar.ButtonHeight, LimitsHeight = 34;
 
         /// <summary>The rule under the limits: as thin as the rules between the three parts.</summary>
-        const float RuleThickness = 2;
+        const float RuleThickness = GlassBar.RuleThickness;
 
         /// <summary>
         /// Portrait's bigger buttons, bet and type, for a thumb: the table gives up the height
@@ -67,10 +63,8 @@ namespace Starflare.Blackjack
 
         /// <summary>Stacked, the space between the bet's buttons and the play's, so a thumb doesn't hit the wrong row (Mike, 2026-12-01).</summary>
         const float StackGap = 20;
-        static readonly Color Coral = new Color(0.95f, 0.38f, 0.38f);
-        static readonly Color CoralFill = new Color(0.2f, 0.06f, 0.07f, 0.95f);
-        static readonly Color Label = new Color(Paper.r, Paper.g, Paper.b, 0.75f);
-        static readonly Color Divider = new Color(Edge.r, Edge.g, Edge.b, 0.35f);
+        static readonly Color Coral = GlassBar.Coral;
+        static readonly Color Label = GlassBar.Label;
 
         readonly Dictionary<string, Button> _controls = new Dictionary<string, Button>();
         readonly RectTransform _bar, _row, _left, _middle, _play, _popup, _underLimits, _stackGap;
@@ -95,12 +89,8 @@ namespace Starflare.Blackjack
             Action<int> chip, Action clear, Action deal, Action hit, Action stand,
             Action doubleDown, Action split, Action insure, Action noInsurance)
         {
-            var bar = MakePanel(parent, "Bar", new Color(UiKit.Panel.r, UiKit.Panel.g, UiKit.Panel.b, 0.95f));
-            bar.raycastTarget = false;
-            _bar = bar.rectTransform;
-            _bar.Find("Edge").gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            AddVertical(bar.gameObject, 4, new RectOffset(24, 24, 8, 12));
-            _stack = bar.GetComponent<VerticalLayoutGroup>();
+            _bar = GlassBar.Make(parent, "Bar", new RectOffset(24, 24, 8, 12));
+            _stack = _bar.GetComponent<VerticalLayoutGroup>();
 
             // The row (on a wide screen): the chips, a rule, the bet, a rule, the play.
             _row = Row(_bar, "Row", 24, TextAnchor.MiddleCenter);
@@ -124,7 +114,7 @@ namespace Starflare.Blackjack
             _insuranceControls.Add(Add(BlackjackControls.NoInsurance, BetButton(_left, "No insurance", "No insurance", press(BlackjackControls.NoInsurance, noInsurance), InsuranceWidth)));
             // The insurance buttons keep their size: wider than a chip's, never squeezed by the row.
             foreach (var control in _insuranceControls) control.GetComponent<LayoutElement>().minWidth = InsuranceWidth;
-            Rule(_row);
+            GlassBar.Rule(_row);
 
             // Middle: your bet.
             _middle = Row(_row, "Bet", 12, TextAnchor.MiddleCenter);
@@ -139,7 +129,7 @@ namespace Starflare.Blackjack
             _bet = MakeText(_middle, "", 48, TextAnchor.MiddleCenter, 0);
             _bet.color = Paper;
             NoWrap(_bet);
-            Rule(_row);
+            GlassBar.Rule(_row);
 
             // Right: Deal or the actions, centred.
             _play = Column(_row, "Play", 0);
@@ -162,12 +152,7 @@ namespace Starflare.Blackjack
             Height(_limits.rectTransform, LimitsHeight);
 
             // A rule across the bar between the limits and the controls under them (Mike, 2026-12-01).
-            var under = MakeImage(_bar, "Under Limits", Divider);
-            under.raycastTarget = false;
-            _underLimits = under.rectTransform;
-            var underLayout = under.gameObject.AddComponent<LayoutElement>();
-            underLayout.preferredHeight = underLayout.minHeight = RuleThickness;
-            underLayout.flexibleWidth = 1;
+            _underLimits = GlassBar.Across(_bar, "Under Limits");
 
             _stackGap = (RectTransform)new GameObject("Stack Gap", typeof(RectTransform)).transform;
             _stackGap.SetParent(_bar, false);
@@ -239,9 +224,7 @@ namespace Starflare.Blackjack
             // Landscape's row sits down by the home indicator, not above it, so the taller buttons
             // don't push the table up and cut off the top of Rosa's hair (Mike, 2026-12-03).
             float y = Margin + (row ? 0 : bottom);
-            _top = y + _height;
-            Pin(_bar, Vector2.zero, new Vector2(1, 0), new Vector2(Margin + left, y), new Vector2(-Margin - right, y + _height));
-            LayoutRebuilder.MarkLayoutForRebuild(_bar);
+            _top = GlassBar.PinAlongBottom(_bar, left, right, y, _height);
         }
 
         /// <summary>Centres the popup on this point of the screen: the table's, on the felt between the two hands.</summary>
@@ -355,52 +338,15 @@ namespace Starflare.Blackjack
         }
 
         /// <summary>Edges a control in coral: the one you'll press most (Deal, Hit).</summary>
-        void Primary(string id)
-        {
-            var button = _controls[id];
-            button.GetComponent<Image>().color = CoralFill;
-            button.transform.Find("Edge").GetComponent<Image>().color = Coral;
-            foreach (var graphic in button.transform.Find("Content").GetComponentsInChildren<Graphic>())
-                graphic.color = new Color(1f, 0.72f, 0.7f);
-        }
+        void Primary(string id) => GlassBar.MakePrimary(_controls[id]);
 
         /// <summary>A glass button with a teal edge, its icon (if any) before its name.</summary>
         Button PlayButton(Transform parent, string name, string label, Sprite icon, float width, UnityAction onClick)
         {
-            var image = MakePanel(parent, name + " Button", ChoiceFill);
-            var layout = image.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = layout.minHeight = ButtonHeight;
-            layout.preferredWidth = width;
-            _playButtons.Add(layout);
-            layout.flexibleWidth = 1;
-            layout.minWidth = 0;
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.onClick.AddListener(onClick);
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-
-            var content = new GameObject("Content", typeof(RectTransform));
-            content.transform.SetParent(image.transform, false);
-            Stretch((RectTransform)content.transform);
-            var stack = content.AddComponent<HorizontalLayoutGroup>();
-            stack.spacing = 10;
-            stack.padding = new RectOffset(12, 12, 0, 0);
-            stack.childAlignment = TextAnchor.MiddleCenter;
-            stack.childControlWidth = stack.childControlHeight = true;
-            stack.childForceExpandWidth = stack.childForceExpandHeight = false;
-            if (icon != null)
-            {
-                var glyph = MakeImage(content.transform, "Icon", Paper);
-                glyph.sprite = icon;
-                glyph.raycastTarget = false;
-                glyph.preserveAspect = true;
-                Fixed(glyph.rectTransform, 34, 34);
-                _icons.Add(glyph.GetComponent<LayoutElement>());
-            }
-            var text = MakeText(content.transform, label, 30, TextAnchor.MiddleCenter, 0);
+            var button = GlassBar.Button(parent, name, label, icon, width, onClick, out var text, out var iconSize);
+            _playButtons.Add(button.GetComponent<LayoutElement>());
+            if (iconSize != null) _icons.Add(iconSize);
             _labels.Add(text);
-            text.color = Paper;
-            NoWrap(text);
             return button;
         }
 
@@ -433,17 +379,6 @@ namespace Starflare.Blackjack
             AddVertical(column.gameObject, spacing, new RectOffset());
             column.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
             return column;
-        }
-
-        /// <summary>A thin upright teal rule between the row's parts.</summary>
-        static GameObject Rule(Transform parent)
-        {
-            var rule = MakeImage(parent, "Divider", Divider);
-            rule.raycastTarget = false;
-            var layout = rule.gameObject.AddComponent<LayoutElement>();
-            layout.preferredWidth = layout.minWidth = 2;
-            layout.preferredHeight = 100;
-            return rule.gameObject;
         }
 
         static void Place(Transform child, Transform parent, int index)

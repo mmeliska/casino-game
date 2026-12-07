@@ -1,5 +1,9 @@
 ## 6 Dec 2026
 
+### The bowling lane in landscape, like the mock-up
+
+The camera's distance is picked: 20 ft behind the foul line (Mike), with the lane drawn closer, so its foul line spans about a third of a landscape screen. In landscape the lane now runs the whole width, centred, over one glass bar along the bottom that holds the throw (stand, aim, hook, speed), or between turns the answers and Bowl at the same height; the scores, the message and whoever's talking float at the top left, and the header sits in the top-right corner, as at blackjack (Mike). Bowling's bar shares its glass, rules and buttons with blackjack's. See [Bowling](#bowling).
+
 ### The bowling look pass: the light, the room and the aim
 
 Phases 2 to 4 of the look pass are in the game (Mike). Each lane has a dark hood under the mural with a warm light along its foot; the deck lights reflect down the lanes, gone by the arrows, with a faint sheen and halos under the hoods and over the racks; the pins are lit warm, and the ball warms as it nears them. Above the mural is a brick wall, a lamp hangs over every lane and the ball return stands beside yours; the camera change (phase 5) brings them onto the screen. The aim is now a row of teal chevrons from your ball to where it crosses the arrows, in place of the short gold arrow and dot. The brightness of all of it gets tuned at the end (Mike). The mural also now shows at its true shape: it had been drawn about a tenth too wide. See [Bowling](#bowling).

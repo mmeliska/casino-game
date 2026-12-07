@@ -53,7 +53,10 @@ namespace Starflare.Bowling
         LaneProjection View => ProjectionOver(rectTransform.rect);
 
         /// <summary>The projection for a rect the size of this view (the surfaces under it share it).</summary>
-        internal LaneProjection ProjectionOver(Rect bounds) => new LaneProjection(bounds, FrameRect());
+        internal LaneProjection ProjectionOver(Rect bounds) => new LaneProjection(bounds, FrameRect(), EyeFt);
+
+        /// <summary>How far behind the foul line the eye is (<see cref="LaneProjection.DefaultEye"/>); set it, then redraw.</summary>
+        public double EyeFt = LaneProjection.DefaultEye;
 
         /// <summary>The frame in this view's space; the whole view if there's no frame.</summary>
         Rect FrameRect()
