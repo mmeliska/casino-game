@@ -26,6 +26,14 @@ namespace Starflare.Bowling
         /// <summary>The pins standing at rest.</summary>
         public PinDeck Deck;
 
+        /// <summary>
+        /// The moment of the hit to show on your lane, from the pin sim, as the close-up shows it
+        /// (Mike, 2026-12-07: the pins moved only in the close-up): the standing pins where they've
+        /// been knocked to, the fallen ones lying down; null at rest. <see cref="Deck"/> is the
+        /// rack the ball was rolled at.
+        /// </summary>
+        public PinFrame? Hit;
+
         /// <summary>The board the aim sweep is on, the bowler's count; null when not aiming.</summary>
         public double? AimBoard;
 
@@ -282,12 +290,49 @@ namespace Starflare.Bowling
                     for (int i = PinDeck.Pins - 1; i >= 0; i--)
                         pins.Add((rack.PositionOf(i) + new Vec2(side * lane * pitch, 0), dim));
                 }
-            if (Deck != null)
+            var fallen = new System.Collections.Generic.List<(Vec2 at, Vec2 from)>();
+            if (Deck != null && Hit.HasValue)
+            {
+                // The hit on your lane: each pin where the sim has it, the far ones first.
+                var frame = Hit.Value;
+                var order = new System.Collections.Generic.List<int>();
+                for (int i = 0; i < PinDeck.Pins; i++)
+                    if (Deck.IsStanding(i) && LaneGeometry.Feet(frame.Pins[i].Y) < LaneGeometry.PitFt) order.Add(i);
+                order.Sort((a, b) => frame.Pins[b].Y.CompareTo(frame.Pins[a].Y));
+                foreach (int i in order)
+                    if (frame.Down[i]) fallen.Add((frame.Pins[i], Deck.PositionOf(i)));
+                    else pins.Add((frame.Pins[i], DeckWarmth));
+            }
+            else if (Deck != null)
                 for (int i = PinDeck.Pins - 1; i >= 0; i--)
                     if (Deck.IsStanding(i)) pins.Add((Deck.PositionOf(i), DeckWarmth));
             if (layer.Sprite != null && _look.Mirror > 0)
                 foreach (var (at, light) in pins) Mirror(vh, view, layer, at, light, _look.Mirror);
+            foreach (var (at, from) in fallen) Fallen(vh, view, layer, at, from);
             foreach (var (at, light) in pins) Pin(vh, view, layer, at, light);
+        }
+
+        /// <summary>
+        /// A knocked-down pin on your lane during the hit: the upright picture turned to lie on its
+        /// side the way it was knocked, a little darker in the shadow under the rack.
+        /// </summary>
+        static void Fallen(VertexHelper vh, LaneProjection view, SpriteQuads layer, Vec2 at, Vec2 from)
+        {
+            var box = PinBox(view, layer, at);
+            float w = box.width;
+            var centre = new Vector2(box.center.x, box.yMin + w * 0.35f);
+            var tint = DeckWarmth * 0.82f;
+            tint.a = 1;
+            if (layer.Sprite == null)
+            {
+                Shapes.Box(vh, new Rect(centre.x - box.height / 2, centre.y - w * 0.3f, box.height, w * 0.6f), BallLook.Pin * tint);
+                return;
+            }
+            // Head toward where it was knocked; across the lane it lies flat, down the lane foreshortened.
+            double dx = at.X - from.X, dy = at.Y - from.Y;
+            float degrees = Mathf.Abs((float)dx) < 1e-4f && Mathf.Abs((float)dy) < 1e-4f ? 90 : (dx < 0 ? -90 : 90);
+            float along = Mathf.Lerp(1f, 0.45f, Mathf.Clamp01((float)(Mathf.Abs((float)dy) / (Mathf.Abs((float)dx) + Mathf.Abs((float)dy) + 1e-6f))));
+            layer.Turned(vh, centre, w * 0.95f, box.height * along, degrees, tint);
         }
 
         /// <summary>How much of a pin's height its reflection takes, down the lane toward you.</summary>

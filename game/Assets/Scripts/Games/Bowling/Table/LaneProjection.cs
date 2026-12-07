@@ -43,9 +43,9 @@ namespace Starflare.Bowling
         /// <summary>
         /// The top share of the frame, past the deck: the dark pit behind the pins, then the
         /// masking panel. A shorter eye lowers the far end, so the mural, the wall and the lamps
-        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.47 at the
-        /// default 20 ft, which, with landscape's frame run on behind the bar, puts the pins
-        /// about 42% down a landscape phone's screen, as in the mock-up (phase 7a; it was 0.45, and 0.49 while 7b's bar was taller).
+        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.54 at the
+        /// default 20 ft, which, with landscape's frame starting just under the ball, over the bar, puts the pins
+        /// about 42% down a landscape phone's screen, as in the mock-up (phase 7a; it was 0.45, then 0.47 to 0.49 as the bar changed, and 0.54 once the ball sat clear of the bar, Mike, 2026-12-07).
         /// </summary>
         public float Headroom => _bounds.height > _bounds.width ? Math.Min(HeadroomFor(_eye), PortraitHeadroom) : HeadroomFor(_eye);
 
@@ -70,8 +70,12 @@ namespace Starflare.Bowling
         /// <summary>The mural's height on the screen: about three feet of it at the far end, never less than its share of the short side.</summary>
         float MuralHeight => Mathf.Max(Px(3 * LaneGeometry.MetresPerFoot, FarFt), MuralShare * Mathf.Min(_bounds.width, _bounds.height));
 
-        public static float HeadroomFor(double eye) =>
-            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.47f);
+        public static float HeadroomFor(double eye) => eye >= 30
+            ? Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.4f)
+            : Mathf.Min(MostHeadroom, 0.4f + (float)(30 - eye) * 0.014f);
+
+        /// <summary>The most headroom, at the 20 ft eye and closer.</summary>
+        const float MostHeadroom = 0.54f;
 
         /// <summary>The old long lens (Mike, 2026-11-24), where the headroom is least.</summary>
         const double LongLensEye = 60;

@@ -101,10 +101,9 @@ namespace Starflare.Tests
                 if (!landscape) Assert.That(aimTop, Is.LessThanOrEqualTo(frameFoot + 1), "The throw under the lane's frame.");
                 if (landscape)
                 {
-                    // The frame runs on behind the bar (phase 7a): the throw is under the foul line.
+                    // The ball waits over the bar (Mike, 2026-12-07): the throw is under the foul line.
                     float foul = view.rectTransform.TransformPoint(view.Projection.Project(0, 0)).y;
-                    Assert.That(frameFoot, Is.LessThan(aimTop), "The lane runs on under the glass,");
-                    Assert.That(aimTop, Is.LessThanOrEqualTo(foul + 1), "the throw under the foul line.");
+                    Assert.That(aimTop, Is.LessThanOrEqualTo(foul + 1), "The throw under the foul line.");
                     // Like the mock-up (Mike, 2026-12-06): the lane the whole width, the throw in a bar along the foot.
                     Assert.That(frameMid, Is.EqualTo(screenMid).Within(2f), "The lane centred.");
                     Assert.That(aim.rect.height, Is.GreaterThanOrEqualTo(Starflare.Ui.GlassBar.ButtonHeight - 1), "Thumb-sized.");
@@ -221,6 +220,40 @@ namespace Starflare.Tests
                 Click(lane, "Stand Left Button");
                 Assert.That(lane.StandBoard, Is.EqualTo(2), $"The left arrow nudges a board toward 39 ({way}).");
             }
+        }
+
+        /// <summary>The hook's sweep starts at straight, in the middle, swinging first toward your usual hook (Mike, 2026-12-07).</summary>
+        [Test]
+        public void TheHook_StartsStraight_InTheMiddle()
+        {
+            var lane = MakeLane(new PlayerState());
+            Click(lane, "Aim Button");
+            Click(lane, "Aim Button");
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Hook));
+            var hook = Find(lane, "Hook Button").GetComponent<Meter>();
+            Assert.That(hook.Running, Is.True);
+            Assert.That(hook.Value, Is.EqualTo(0.5).Within(1e-9), "Straight, in the middle.");
+        }
+
+        /// <summary>The hit plays on the lane itself, not only in the close-up (Mike, 2026-12-07).</summary>
+        [Test]
+        public void TheHit_PlaysOnTheLane_AsWellAsInTheCloseUp()
+        {
+            var lane = MakeLane(new PlayerState(), new LaneSetup { Seed = 3, Practice = PracticeFrame.Juans() });
+            var view = lane.GetComponentsInChildren<LaneView>(true).Single();
+            Click(lane, "Aim Button");
+            Click(lane, "Aim Button");
+            Click(lane, "Hook Button");
+            Click(lane, "Speed Button");
+            Click(lane, "Lane");
+            Click(lane, "Lane");
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Pins), "Juan's ball reaches the pins.");
+            Assert.That(view.Hit.HasValue, Is.True, "The lane shows the hit's moment.");
+            Assert.That(view.Ball.HasValue, Is.True, "The ball rolls on into the rack on the lane.");
+            Assert.That(lane.GetComponentsInChildren<DeckView>(true).Single().gameObject.activeSelf, Is.True, "The close-up too.");
+            Click(lane, "Lane");
+            Click(lane, "Lane");
+            Assert.That(view.Hit.HasValue, Is.False, "At rest again after the hit.");
         }
 
         [Test]

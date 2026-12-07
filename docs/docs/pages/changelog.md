@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### Bowling's landscape bar, lined up with the lane
+
+In landscape the bowling bar sits lower and the lane a little higher, so the ball waits in plain sight above the bar. The hook's bar is now exactly as wide as the lane at the foul line and sits right under it, with the straight band under the middle. The stand's arrows are twice as wide and half as tall. The pin close-up that opens when the ball hits the deck moves to the left side, between the score sheet and the bar, instead of opening behind the scores. And the hit now plays on the lane itself as well as in the close-up: the ball rolls on into your rack, and the pins scatter and lie down. The hook's marker starts at straight, in the middle, rather than at the far left (Mike). See [Bowling](#bowling).
+
 ### Bowling: no aim in the control bar
 
 The aim's part of the bowling control bar is gone. Its number ("Board 13") left open where that board was, at the dots, the arrows or the foul line, and the teal chevrons on the lane already show the aim. The stand, hook and speed share the room, and the stand's nudge arrows are lower. In Juan's first frame, his "Tap anywhere to stop it" now lights up your ball instead (Mike). See [Bowling](#bowling).

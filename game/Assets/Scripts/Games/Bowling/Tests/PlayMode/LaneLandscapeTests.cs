@@ -12,7 +12,7 @@ namespace Starflare.Tests
 {
     /// <summary>
     /// Closing the gap with the mock-up (the look pass, phase 7a): on a landscape phone the lamps
-    /// hang where they show, the pins sit about 42% down, the foul line on the bar's top edge, and
+    /// hang where they show, the pins sit about 42% down, the ball waits in sight over the bar, and
     /// the trace runs from under the header to about halfway down (the ball return it once
     /// stopped over was dropped, Mike, 2026-12-07). The lane is drawn into a phone-sized picture with an iPhone's safe area,
     /// so the test doesn't hang on the editor's Game view. And the bar (phase 7b): each part a
@@ -99,9 +99,9 @@ namespace Starflare.Tests
             var projection = view.Projection;
             Assert.That(Down(screen, projection.Project(0, LaneGeometry.HeadPinFt).y), Is.InRange(0.40f, 0.45f), "The far end.");
             float barTop = InView(view, Part(lane, "Bar")).yMax;
-            Assert.That(projection.Project(0, 0).y, Is.EqualTo(barTop).Within(1f), "The foul line on the bar's edge, the boards running on under the glass.");
+            Assert.That(projection.Project(0, 0).y, Is.GreaterThan(barTop + 40), "The foul line a little over the bar (Mike, 2026-12-07; it was on its edge).");
             var ball = InView(view, (RectTransform)lane.Control(BowlingControls.Stand));
-            Assert.That(ball.yMax, Is.GreaterThan(barTop + ball.height / 3), "The ball still in sight over the bar, to drag.");
+            Assert.That(ball.yMin, Is.GreaterThanOrEqualTo(barTop), "The whole ball in sight over the bar, to drag.");
             float mural = projection.MaskingTopY - projection.MaskingY;
             Assert.That(mural / screen.height, Is.InRange(0.14f, 0.17f), "The mural about 15% of the screen tall.");
         }
@@ -142,7 +142,7 @@ namespace Starflare.Tests
             foreach (string id in new[] { BowlingControls.Hook, BowlingControls.Speed })
                 Assert.That(lane.Control(id).rect.height, Is.GreaterThanOrEqualTo(GlassBar.ButtonHeight - 1), $"{id}: a thumb tall.");
             foreach (string id in new[] { BowlingControls.StandLeft, BowlingControls.StandRight })
-                Assert.That(lane.Control(id).rect.height, Is.InRange(90f, GlassBar.ButtonHeight - 1), $"{id}: lower than the bar (Mike, 2026-12-07).");
+                Assert.That(lane.Control(id).rect.height, Is.InRange(40f, 60f), $"{id}: half a thumb tall (Mike, 2026-12-07).");
             Assert.That(lane.Control(BowlingControls.Aim), Is.SameAs(lane.Control(BowlingControls.Stand)), "A scene pointing at the aim points at your ball.");
         }
 
@@ -158,7 +158,35 @@ namespace Starflare.Tests
             Assert.That(right.center.y, Is.EqualTo(board.center.y).Within(2f), "and the right.");
             Assert.That(board.xMin - left.xMax, Is.InRange(0f, 24f), "The arrows hug the board: \u2039 Board 11 \u203a.");
             Assert.That(right.xMin - board.xMax, Is.InRange(0f, 24f));
-            Assert.That(left.width, Is.LessThan(left.height), "Small beside the number, but a thumb tall.");
+            Assert.That(left.width, Is.GreaterThanOrEqualTo(2.5f * left.height), "Wide and low (Mike, 2026-12-07).");
+        }
+
+        /// <summary>The hook's bar as wide as the lane at the foul line and right under it, its straight band under the middle (Mike, 2026-12-07).</summary>
+        [Test]
+        public void TheHook_LinesUpUnderTheLane()
+        {
+            var lane = OnALandscapePhone();
+            var view = lane.GetComponentsInChildren<LaneView>(true).Single();
+            var track = InView(view, lane.GetComponentsInChildren<HookGauge>(true).Single().rectTransform);
+            var projection = view.Projection;
+            float left = projection.Project(LaneGeometry.HalfWidth, 0).x, right = projection.Project(-LaneGeometry.HalfWidth, 0).x;
+            Assert.That(track.center.x, Is.EqualTo((left + right) / 2).Within(2f), "Under the lane's middle.");
+            Assert.That(track.width, Is.EqualTo(Mathf.Abs(right - left)).Within(4f), "As wide as the lane at the foul line.");
+        }
+
+        /// <summary>The hit's close-up at the left, between the scores and the bar, behind neither (Mike, 2026-12-07).</summary>
+        [Test]
+        public void TheDeckCloseUp_SitsAtTheLeft_BetweenTheScoresAndTheBar()
+        {
+            var lane = OnALandscapePhone();
+            var view = lane.GetComponentsInChildren<LaneView>(true).Single();
+            var screen = view.rectTransform.rect;
+            var deck = InView(view, lane.GetComponentsInChildren<DeckView>(true).Single().rectTransform);
+            var sheets = InView(view, Part(lane, "Sheets"));
+            var bar = InView(view, Part(lane, "Bar"));
+            Assert.That(deck.xMax, Is.LessThan(screen.center.x), "At the left.");
+            Assert.That(deck.yMax, Is.LessThanOrEqualTo(sheets.yMin), "Under the score sheet, not behind it.");
+            Assert.That(deck.yMin, Is.GreaterThanOrEqualTo(bar.yMax), "Over the bar.");
         }
 
         [Test]

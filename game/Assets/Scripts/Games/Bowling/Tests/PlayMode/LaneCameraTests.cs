@@ -34,7 +34,7 @@ namespace Starflare.Tests
                 var view = new LaneProjection(Bounds, Frame, eye);
                 Assert.That(view.Project(0, LaneProjection.NearFt).y, Is.EqualTo(Frame.yMin).Within(0.01f), $"{eye} ft: the near end at the frame's foot");
                 Assert.That(view.Project(0, LaneProjection.FarFt).y, Is.EqualTo(view.FarY).Within(0.01f));
-                Assert.That(view.FarY, Is.LessThan(Frame.yMax).And.GreaterThan(Frame.center.y), $"{eye} ft: the far end in the frame's top half");
+                Assert.That(view.FarY, Is.LessThan(Frame.yMax).And.GreaterThan(Frame.yMin + 0.45f * Frame.height), $"{eye} ft: the far end in the frame's upper part");
                 float foul = view.Project(0, 0).y, head = view.Project(0, LaneGeometry.HeadPinFt).y;
                 Assert.That(head, Is.GreaterThan(foul).And.LessThan(view.FarY), $"{eye} ft: the head pin above the foul line, below the pit");
                 foreach (double ft in new[] { 0.0, 16, 40, LaneGeometry.HeadPinFt })
@@ -48,7 +48,7 @@ namespace Starflare.Tests
             Assert.That(new LaneProjection(Bounds, Frame).Eye, Is.EqualTo(20), "Picked on a phone (Mike, 2026-12-06).");
             Assert.That(LaneProjection.HeadroomFor(60), Is.EqualTo(0.12f).Within(1e-6), "The old long lens.");
             Assert.That(LaneProjection.HeadroomFor(30), Is.EqualTo(0.4f).Within(1e-6), "About 40% down a landscape screen at 30 ft.");
-            Assert.That(LaneProjection.HeadroomFor(20), Is.EqualTo(0.47f).Within(1e-6),
+            Assert.That(LaneProjection.HeadroomFor(20), Is.EqualTo(0.54f).Within(1e-6),
                 "As much as it gets: the pins about 42% down a landscape phone (phase 7; it was 0.45).");
 
             var old = new LaneProjection(Bounds, Frame, 60);

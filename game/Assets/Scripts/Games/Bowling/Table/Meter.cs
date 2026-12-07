@@ -36,6 +36,9 @@ namespace Starflare.Bowling
         /// </summary>
         public const float TitleHeight = 40;
 
+        /// <summary>How far a landscape meter's bar sits in from its part's sides.</summary>
+        public const float TrackInset = 24;
+
         PowerBar _bar;
         HookGauge _dial;
         TMP_Text _label, _value;
@@ -115,7 +118,7 @@ namespace Starflare.Bowling
                 Pin(label, new Vector2(0, 1), Vector2.one, new Vector2(20, -TitleHeight - 4), new Vector2(-20, -4));
                 if (Track != null)
                 {
-                    Pin(Track, Vector2.zero, new Vector2(1, 0), new Vector2(24, 26), new Vector2(-24, 54));
+                    Pin(Track, Vector2.zero, new Vector2(1, 0), new Vector2(TrackInset, 26), new Vector2(-TrackInset, 54));
                     Pin(_value.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(20, -TitleHeight - 4), new Vector2(-20, -4));
                     _value.alignment = TextAlignmentOptions.MidlineRight;
                 }
@@ -133,12 +136,16 @@ namespace Starflare.Bowling
         /// <summary>The hook's or the speed's bar; null for the aim, which sweeps on the lane.</summary>
         RectTransform Track => _dial != null ? _dial.rectTransform : _bar != null ? _bar.rectTransform : null;
 
-        /// <summary>Starts the sweep from empty at this many sweeps (empty to full) a second.</summary>
-        public void Begin(double rate)
+        /// <summary>
+        /// Starts the sweep at this many sweeps (empty to full) a second, from <paramref name="from"/>
+        /// (0 empty, 1 full), heading up or down.
+        /// </summary>
+        public void Begin(double rate, double from = 0, bool rising = true)
         {
             _rate = rate;
-            _phase = 0;
-            Value = 0;
+            from = Math.Max(0, Math.Min(1, from));
+            _phase = rising ? from : 2 - from;
+            Value = from;
             Running = true;
             Show();
         }

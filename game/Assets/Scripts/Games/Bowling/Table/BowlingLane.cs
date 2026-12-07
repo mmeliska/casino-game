@@ -63,7 +63,17 @@ namespace Starflare.Bowling
         /// The stand's nudge arrows: small beside the board, and lower than the bar's other parts
         /// (Mike, 2026-12-07; they were a full thumb, 120, tall).
         /// </summary>
-        const float NudgeWidth = 80, NudgeHeight = 96, PortraitNudgeHeight = 80;
+        const float NudgeWidth = 160, NudgeHeight = 48, PortraitNudgeHeight = 80;
+
+        /// <summary>
+        /// Landscape: the bar sits this far off the safe area's foot, and the foul line this far
+        /// above the bar, so the ball waits in plain sight over it (Mike, 2026-12-07; the bar was
+        /// 16 up and the foul line on its edge, the ball half behind it).
+        /// </summary>
+        const float BarFloor = 4, FoulAboveBar = 80;
+
+        /// <summary>Landscape's advice button, when there is one, beside the speed.</summary>
+        const float AdviceWidth = 260;
 
         /// <summary>The thin rules between the throw's parts in landscape's bar.</summary>
         readonly List<Transform> _barRules = new List<Transform>();
@@ -478,7 +488,9 @@ namespace Starflare.Bowling
             _aim = Practicing ? _practice.Balls[_practiceBall].Aim : AimFrom(v);
             if (Practicing) _aimMeter.Set(MeterFromAim(_aim));
             _step = Step.Hook;
-            _hookMeter.Begin(_rules.HookSweep / (Throw.MaxHook - Throw.MinHook));
+            // From straight in the middle, swinging first toward your usual hook (Mike, 2026-12-07;
+            // it started at the far left).
+            _hookMeter.Begin(_rules.HookSweep / (Throw.MaxHook - Throw.MinHook), 0.5, rising: _rules.Hand == Hand.Left);
             Refresh();
             ActionTaken?.Invoke(BowlingControls.Aim);
         }
@@ -603,6 +615,11 @@ namespace Starflare.Bowling
             _deckView.Frame = frames[i];
             _deckView.BallTurn = _spin.At(_delivery.Path.End.Time + frames[i].Time);
             _deckView.Redraw();
+            // The same moment on the lane itself, so the hit plays in the main view too (Mike, 2026-12-07).
+            _laneView.Hit = frames[i];
+            _laneView.Ball = frames[i].BallGone ? (Vec2?)null : frames[i].Ball;
+            _laneView.BallTurn = _deckView.BallTurn;
+            _laneView.Redraw();
             if (_animTime >= frames[frames.Count - 1].Time + PinsLinger) AfterBall();
         }
 
@@ -635,6 +652,7 @@ namespace Starflare.Bowling
             if (_step != Step.Rolling && _step != Step.Pins) return;
             _deckView.gameObject.SetActive(false);
             _laneView.Ball = null;
+            _laneView.Hit = null;
             _laneView.Deck = _lane.Deck;
             _laneView.Redraw();
             _trace.Path = _delivery.Path;
@@ -1013,7 +1031,9 @@ namespace Starflare.Bowling
             group.padding = landscape ? new RectOffset(12, 12, 0, 0) : new RectOffset();
             group.childForceExpandWidth = !landscape;
             group.childForceExpandHeight = false;
-            group.childAlignment = TextAnchor.MiddleCenter;
+            // In the bar, the arrows and the board along the part's foot, its title line over them.
+            group.childAlignment = landscape ? TextAnchor.LowerCenter : TextAnchor.MiddleCenter;
+            group.padding = landscape ? new RectOffset(12, 12, 0, 14) : new RectOffset();
             group.spacing = landscape ? 8 : 16;
             foreach (var arrow in new[] { _standLeft, _standRight })
             {
@@ -1025,11 +1045,11 @@ namespace Starflare.Bowling
             // In the bar the arrows hug the board ("‹ Board 11 ›"), the three centred in the part.
             _standText.GetComponent<LayoutElement>().flexibleWidth = landscape ? 0 : 2;
             var board = _standText.GetComponent<LayoutElement>();
-            board.preferredHeight = board.minHeight = landscape ? GlassBar.ButtonHeight : -1;
+            board.preferredHeight = board.minHeight = landscape ? NudgeHeight : -1;
             _standText.fontSize = landscape ? 34 : 38;
             // In the bar the board sits low, under its title line.
-            _standText.alignment = landscape ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Center;
-            _standText.margin = landscape ? new Vector4(0, 0, 0, 18) : Vector4.zero;
+            _standText.alignment = TextAlignmentOptions.Center;
+            _standText.margin = Vector4.zero;
         }
         Vector2 _placedFor;
 
@@ -1047,19 +1067,74 @@ namespace Starflare.Bowling
             if (!_isLandscape)
             {
                 Pin(trace, new Vector2(1, 0.06f), new Vector2(1, 0.94f), new Vector2(-104, 0), new Vector2(-8, 0));
+                Pin(_deckView.rectTransform, new Vector2(0.06f, 0.45f), new Vector2(0.86f, 1), Vector2.zero, Vector2.zero);
+                // The bar's fixed widths don't carry over to portrait's column.
+                foreach (Component part in new Component[] { _standRow, _hookMeter, _speedMeter, _buttons[BowlingControls.Advice] })
+                {
+                    var size = part.GetComponent<LayoutElement>();
+                    size.preferredWidth = size.minWidth = -1;
+                }
                 return;
             }
-            float above = _landscape.rect.height - _barTop, foul = LaneProjection.FoulShare(_laneView.EyeFt);
-            float runOn = foul * above / (1 - foul);
-            Pin(_laneFrame, Vector2.zero, Vector2.one, new Vector2(0, _barTop - runOn), Vector2.zero);
+            // The frame's foot placed so the foul line lands FoulAboveBar over the bar's top.
+            float height = _landscape.rect.height, foul = LaneProjection.FoulShare(_laneView.EyeFt);
+            float foot = (_barTop + FoulAboveBar - foul * height) / (1 - foul);
+            Pin(_laneFrame, Vector2.zero, Vector2.one, new Vector2(0, foot), Vector2.zero);
             Canvas.ForceUpdateCanvases();
+            LineUpTheHook();
+            PlaceDeck();
 
             // The trace's top under the header's corner, its foot about halfway down the screen.
             float top = LocalY(_headerCorner, _headerCorner.rect.yMin) - Gap;
             var screen = _laneView.rectTransform.rect;
-            float foot = LocalY(_laneView.rectTransform, screen.yMin + TraceFoot * screen.height);
+            float traceFoot = LocalY(_laneView.rectTransform, screen.yMin + TraceFoot * screen.height);
             var r = _laneFrame.rect;
-            Pin(trace, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-104, foot - r.yMin), new Vector2(-8, top - r.yMax));
+            Pin(trace, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-104, traceFoot - r.yMin), new Vector2(-8, top - r.yMax));
+        }
+
+        /// <summary>
+        /// Landscape's bar (Mike, 2026-12-07): the hook's bar as wide as the lane at the foul line
+        /// and right under it, the stand and the speed sharing what's left either side, so the
+        /// hook's straight band sits under the lane's middle.
+        /// </summary>
+        void LineUpTheHook()
+        {
+            var advice = _buttons[BowlingControls.Advice];
+            bool asking = advice.gameObject.activeSelf;
+            float lane = _laneView.Projection.Px(2 * LaneGeometry.HalfWidth, 0);
+            float hook = lane + 2 * Meter.TrackInset;
+            var group = _throwRow.GetComponent<HorizontalLayoutGroup>();
+            int parts = 5 + (asking ? 1 : 0);
+            // The room inside the bar (the row's own width can still be last layout's).
+            float room = _bar.rect.width - _bar.GetComponent<VerticalLayoutGroup>().padding.horizontal;
+            float free = room - group.padding.horizontal - group.spacing * (parts - 1) - 2 * GlassBar.RuleThickness - hook;
+            float side = Mathf.Max(0, free / 2);
+            void Width(Component part, float width)
+            {
+                var size = part.GetComponent<LayoutElement>();
+                size.preferredWidth = size.minWidth = width;
+                size.flexibleWidth = 0;
+            }
+            Width(_standRow, side);
+            Width(_hookMeter, hook);
+            Width(_speedMeter, asking ? Mathf.Max(0, side - AdviceWidth - group.spacing) : side);
+            Width(advice, AdviceWidth);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_throwRow);
+        }
+
+        /// <summary>
+        /// Landscape: the deck close-up for the hit at the left, centred between the scores and
+        /// the bar, so it isn't behind the score sheet (Mike, 2026-12-07).
+        /// </summary>
+        void PlaceDeck()
+        {
+            float top = LocalY(_sheets, _sheets.rect.yMin) - Gap;
+            float bottom = LocalY(_landscape, _landscape.rect.yMin + _barTop) + Gap;
+            float size = Mathf.Max(100, top - bottom);
+            var r = _laneFrame.rect;
+            float mid = (top + bottom) / 2;
+            Pin(_deckView.rectTransform, Vector2.zero, Vector2.zero,
+                new Vector2(Gap, mid - size / 2 - r.yMin), new Vector2(Gap + size * 0.8f, mid + size / 2 - r.yMin));
         }
 
         /// <summary>A height in another rect's space, in the lane frame's.</summary>
@@ -1175,7 +1250,7 @@ namespace Starflare.Bowling
             Pin(_headerCorner, Vector2.one, Vector2.one, new Vector2(-LandscapeHeaderWidth - Gap, -GameHeader.Height - Gap), new Vector2(-Gap, -Gap));
 
             _bar = GlassBar.Make(_landscape, "Bar", new RectOffset(24, 24, (int)BarPad, (int)BarPad));
-            _barTop = GlassBar.PinAlongBottom(_bar, 0, 0, GlassBar.Margin, BarHeight);
+            _barTop = GlassBar.PinAlongBottom(_bar, 0, 0, BarFloor, BarHeight);
         }
 
         void BuildHeader()
