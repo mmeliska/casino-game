@@ -163,6 +163,7 @@ namespace Starflare.Bowling
         GameObject _root;
         Image _plateImage;
         CoverFit _plateFit;
+        RectTransform _frameNumbers, _messagePill;
         RectTransform _portraitColumn, _landscape, _landscapeTop, _headerCorner, _bar, _throwRow, _actionRow, _header, _laneArea, _laneFrame, _messageBar, _sheets, _controlsArea, _actions, _answers, _standRow;
         LaneView _laneView;
         DeckView _deckView;
@@ -781,7 +782,7 @@ namespace Starflare.Bowling
             // Again here, on screen: a hidden canvas ignores the change Lock made while you were up.
             Coaching.KeepAboveTeacher(Control(BowlingControls.GetUp), _lock != null);
             _gameHeader.Show(_state.BankrollNow, _state.Debts, _state.Clock);
-            _messageText.text = _message;
+            ShowMessage();
 
             bool throwing = _step == Step.Stand || _step == Step.Hook || _step == Step.Speed;
             _ball.Showing = throwing;
@@ -857,11 +858,15 @@ namespace Starflare.Bowling
             {
                 _yourSheet.Hide();
                 _theirSheet.Hide();
+                _frameNumbers.gameObject.SetActive(false);
                 _teamText.gameObject.SetActive(false);
                 return;
             }
             var you = _game.Seats.First(s => s.IsYou);
+            _frameNumbers.gameObject.SetActive(true);
             _yourSheet.Show("You", you.Sheet, _game.Up == you && !_game.IsComplete);
+            // The pins standing now: the rack the ball was rolled at while it's out, else the lane's.
+            _yourSheet.ShowPins((_step == Step.Rolling || _step == Step.Pins) && _delivery != null ? _delivery.Before : _lane?.Deck);
             Seat other = null;
             if (_game.Kind == GameKind.Challenge) other = _game.Seats[1];
             else if (_game.Kind == GameKind.League) other = !_game.Up.IsYou && !_game.IsComplete ? _game.Up : null;
@@ -925,6 +930,7 @@ namespace Starflare.Bowling
                 area.GetComponent<VerticalLayoutGroup>().padding = landscape ? new RectOffset() : new RectOffset(16, 16, 12, 12);
             }
             _isLandscape = landscape;
+            ShowMessage();
             Canvas.ForceUpdateCanvases();
             PlaceFrameAndTrace();
             _ball.Layout();
@@ -932,6 +938,36 @@ namespace Starflare.Bowling
         }
 
         bool _isLandscape;
+
+        /// <summary>The message's line: slim.</summary>
+        const float MessageHeight = 50, MessageSize = 30, MessageLeast = 20;
+
+        /// <summary>
+        /// The message in its pill, sized to its words (a long one set smaller to fit the line),
+        /// centred in portrait, under the scores at the left in landscape; with nothing to say,
+        /// no pill, and in landscape no line either.
+        /// </summary>
+        void ShowMessage()
+        {
+            bool saying = !string.IsNullOrEmpty(_message);
+            _messageText.text = _message;
+            _messagePill.gameObject.SetActive(saying);
+            if (_isLandscape) _messageBar.gameObject.SetActive(saying);
+            else _messageBar.gameObject.SetActive(true);
+            float room = _messageBar.rect.width - 60;
+            _messageText.fontSize = MessageSize;
+            if (saying && room > 0)
+            {
+                float wide = _messageText.GetPreferredValues(_message).x;
+                if (wide > room) _messageText.fontSize = Mathf.Max(MessageLeast, MessageSize * room / wide);
+            }
+            var side = _isLandscape ? 0 : 0.5f;
+            _messagePill.anchorMin = new Vector2(side, 0);
+            _messagePill.anchorMax = new Vector2(side, 1);
+            _messagePill.pivot = new Vector2(side, 0.5f);
+            _messagePill.anchoredPosition = Vector2.zero;
+            _messagePill.sizeDelta = new Vector2(_messagePill.sizeDelta.x, 0);
+        }
 
         /// <summary>
         /// The stand, either way up: the board between its two nudge arrows on one line. In
@@ -1038,18 +1074,24 @@ namespace Starflare.Bowling
 
             BuildHeader();
             BuildSheets();
-            // The message on its own dark bar, so it reads over the masking panel.
-            _messageBar = (RectTransform)new GameObject("Message Bar", typeof(RectTransform), typeof(LayoutElement)).transform;
+            // The message: a slim line of glass sized to its words, under the scores, there only
+            // when there's something to say (phase 7c; it was a full-width bar, mostly empty). Its
+            // slot holds its place in portrait, so the lane doesn't jump when it comes and goes.
+            _messageBar = (RectTransform)new GameObject("Message Slot", typeof(RectTransform), typeof(LayoutElement)).transform;
             _messageBar.SetParent(_portraitColumn, false);
-            _messageBar.GetComponent<LayoutElement>().preferredHeight = 60;
-            Panel(_messageBar);
-            _messageText = MakeText(_messageBar, "", 34, TextAnchor.MiddleCenter, 0);
-            Stretch(_messageText.rectTransform);
+            _messageBar.GetComponent<LayoutElement>().preferredHeight = MessageHeight;
+            _messagePill = (RectTransform)new GameObject("Message Bar", typeof(RectTransform)).transform;
+            _messagePill.SetParent(_messageBar, false);
+            Panel(_messagePill);
+            var pillLayout = _messagePill.gameObject.AddComponent<HorizontalLayoutGroup>();
+            pillLayout.padding = new RectOffset(28, 28, 2, 2);
+            pillLayout.childControlWidth = pillLayout.childControlHeight = true;
+            pillLayout.childForceExpandWidth = pillLayout.childForceExpandHeight = true;
+            _messagePill.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            _messageText = MakeText(_messagePill, "", 30, TextAnchor.MiddleCenter, 0);
             _messageText.name = "Message";
             _messageText.color = Gold;
-            _messageText.enableAutoSizing = true;
-            _messageText.fontSizeMin = 24;
-            _messageText.fontSizeMax = 34;
+            NoWrap(_messageText);
             Shadowed(_messageText);
             BuildLane();
             BuildMeters();
@@ -1196,7 +1238,9 @@ namespace Starflare.Bowling
             _sheets.SetParent(_portraitColumn, false);
             AddVertical(_sheets.gameObject, 4, new RectOffset(12, 12, 8, 8));
             Panel(_sheets);
-            _yourSheet = ScoreSheetView.Make(_sheets, "You Sheet");
+            _frameNumbers = ScoreSheetView.Numbers(_sheets);
+            _frameNumbers.gameObject.SetActive(false);
+            _yourSheet = ScoreSheetView.Make(_sheets, "You Sheet", pins: true);
             _theirSheet = ScoreSheetView.Make(_sheets, "Their Sheet");
             _teamText = MakeText(_sheets, "", 28, TextAnchor.MiddleCenter, 36);
             _teamText.name = "Teams";

@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### Bowling's score sheet, clearer, and the pins left
+
+The bowling score sheet has a row of frame numbers over its boxes, and each frame shows its marks big along the top with the running score under them. A new box beside your total shows the ten pins with the standing ones lit, so you can see "4-7 left" at a glance, in portrait and landscape (Mike). The message is now a slim line sized to its words, there only when there's something to say, rather than a wide bar that was mostly empty. See [Bowling](#bowling).
+
 ### Bowling's control bar, rebuilt part by part
 
 In landscape each part of the bowling bar now has a title line, its name over its control, and no label wraps any more ("Hook" and "Speed" had broken a letter a line). The stand reads "‹ Board 11 ›" on one line, with small arrows that are still a thumb tall. The aim reads in whole boards, or names the arrow it's on ("2nd arrow"). The hook's dial is bigger, its reading beside it. The speed bar is wide and low, teal to coral, drawn at rest and lit up to a white marker, rather than empty boxes until it runs. Portrait gets the new arrows, the aim's wording and the speed bar too. See [Bowling](#bowling).

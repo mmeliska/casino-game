@@ -156,6 +156,7 @@ Everything here follows "In line with the rest of the game" above.
 - A row of frame numbers over the boxes; in each frame the balls' marks big along the top, the running score under them; the total in its own box at the end, as now.
 - **The pins left** (Mike, 2026-12-07): a small box beside the total showing the ten pins, the ones still standing lit, like the mock-up's box beside its total, in portrait and landscape. It says what "4-7 left" says, at a glance.
 - **The message**: a slim line sized to its words, under the score sheet, there only when there's something to say. Strikes and spares are already called big on the lane by the callout.
+- **Built** (2026-12-07): the numbers are their own row with the sheet's columns (`ScoreSheetView.Numbers`); the pins-left box (`PinsLeft`) sits on your line only, the other keeping its space so the columns hold, and shows the rack the ball was rolled at while it's out, else the lane's. In portrait the message's line keeps its place when it's empty, so the lane doesn't jump; in landscape it goes.
 
 7d. **The light and the surfaces** (the tuning Mike left for the end, now with targets from the mock-up; tried on a phone with Mike)
 
