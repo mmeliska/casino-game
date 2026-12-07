@@ -35,7 +35,7 @@ Juan: a white Mexican-American man in his early 50s, thin and wiry, fair skin wi
 | `juan_pointing` | one arm out, pointing off toward the viewer's left with two fingers | "Move left two boards." Coaching the lane or the dice; "Door's that way." (sheet 2, proposed) |
 | `juan_annoyed` | hands on his hips, a tired scowl, looking off toward the viewer's left | Casuals: wet shoes, rentals on the ball return (sheet 2, proposed) |
 | `juan_still` | very still, arms at his sides, jaw tight, staring at the viewer | Ray, Umbra at the circle (R3); the night he says nothing (sheet 2, proposed) |
-| `juan_working` | wiping his palms on his trousers, glancing up mid-job | Out from under a pinsetter; talking while he works (sheet 2, proposed) |
+| ~~`juan_working`~~ | wiping his palms on his trousers, glancing up mid-job | Dropped: it looked odd; he points instead when he comes over to show you a shot (Mike, 2026-12-07) |
 
 **Sheet prompt 2** (16:9, work outfit; four more poses, proposed, Claude, 2026-12-02):
 

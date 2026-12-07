@@ -72,8 +72,8 @@ namespace Starflare.Bowling
         /// </summary>
         const float BarFloor = 4, FoulAboveBar = 80;
 
-        /// <summary>Landscape's advice button, when there is one, beside the speed.</summary>
-        const float AdviceWidth = 260;
+        /// <summary>Landscape's advice button, when there is one, under the trace at the right.</summary>
+        const float AdviceWidth = 300;
 
         /// <summary>The thin rules between the throw's parts in landscape's bar.</summary>
         readonly List<Transform> _barRules = new List<Transform>();
@@ -859,7 +859,8 @@ namespace Starflare.Bowling
             Enable(BowlingControls.Bowl, CanBowlAgain);
             Enable(BowlingControls.GetUp, CanGetUp);
             // There all through your throws while the venue has someone to ask, so the meters don't jump.
-            _buttons[BowlingControls.Advice].gameObject.SetActive(_setup?.Advice != null && !Practicing);
+            // With the throw: in landscape it's out of the bar, so it hides with the bar's controls itself.
+            _buttons[BowlingControls.Advice].gameObject.SetActive(_setup?.Advice != null && !Practicing && _controlsArea.gameObject.activeSelf);
             _adviceText.text = _setup?.Advice ?? "";
             Enable(BowlingControls.Advice, CanTakeAdvice);
         }
@@ -948,7 +949,9 @@ namespace Starflare.Bowling
                 _laneFrame.SetParent(_landscape, false);
                 _laneFrame.SetAsFirstSibling();
                 Arrange(_bar, _controlsArea, _actions);
-                Arrange(_throwRow, _standRow, _barRules[0], _hookMeter, _barRules[1], _speedMeter, advice);
+                Arrange(_throwRow, _standRow, _barRules[0], _hookMeter, _barRules[1], _speedMeter);
+                // Advice stands under the trace at the right, not in the bar (Mike, 2026-12-07).
+                advice.transform.SetParent(_landscape, false);
                 Arrange(_actionRow, _answers, next, bowl);
             }
             else
@@ -1034,7 +1037,8 @@ namespace Starflare.Bowling
             // In the bar, the arrows and the board along the part's foot, its title line over them.
             group.childAlignment = landscape ? TextAnchor.LowerCenter : TextAnchor.MiddleCenter;
             group.padding = landscape ? new RectOffset(12, 12, 0, 14) : new RectOffset();
-            group.spacing = landscape ? 8 : 16;
+            // A little air between the arrows and the board (Mike, 2026-12-07; it was 8).
+            group.spacing = landscape ? 20 : 16;
             foreach (var arrow in new[] { _standLeft, _standRight })
             {
                 var size = arrow.GetComponent<LayoutElement>();
@@ -1074,6 +1078,7 @@ namespace Starflare.Bowling
                     var size = part.GetComponent<LayoutElement>();
                     size.preferredWidth = size.minWidth = -1;
                 }
+                _buttons[BowlingControls.Advice].GetComponentInChildren<TMP_Text>().fontSize = 44;
                 return;
             }
             // The frame's foot placed so the foul line lands FoulAboveBar over the bar's top.
@@ -1090,6 +1095,14 @@ namespace Starflare.Bowling
             float traceFoot = LocalY(_laneView.rectTransform, screen.yMin + TraceFoot * screen.height);
             var r = _laneFrame.rect;
             Pin(trace, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-104, traceFoot - r.yMin), new Vector2(-8, top - r.yMax));
+
+            // Advice under the trace, its right edge with the trace's, clear of the bar.
+            var advice = (RectTransform)_buttons[BowlingControls.Advice].transform;
+            float adviceTop = _landscape.InverseTransformPoint(_laneFrame.TransformPoint(new Vector2(0, traceFoot))).y - Gap;
+            float adviceBottom = Mathf.Max(_landscape.rect.yMin + _barTop + Gap, adviceTop - GlassBar.ButtonHeight);
+            Pin(advice, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-8 - AdviceWidth, adviceBottom - _landscape.rect.yMin), new Vector2(-8, adviceTop - _landscape.rect.yMin));
+            var adviceText = advice.GetComponentInChildren<TMP_Text>();
+            adviceText.fontSize = 30;
         }
 
         /// <summary>
@@ -1099,12 +1112,10 @@ namespace Starflare.Bowling
         /// </summary>
         void LineUpTheHook()
         {
-            var advice = _buttons[BowlingControls.Advice];
-            bool asking = advice.gameObject.activeSelf;
             float lane = _laneView.Projection.Px(2 * LaneGeometry.HalfWidth, 0);
             float hook = lane + 2 * Meter.TrackInset;
             var group = _throwRow.GetComponent<HorizontalLayoutGroup>();
-            int parts = 5 + (asking ? 1 : 0);
+            const int parts = 5;
             // The room inside the bar (the row's own width can still be last layout's).
             float room = _bar.rect.width - _bar.GetComponent<VerticalLayoutGroup>().padding.horizontal;
             float free = room - group.padding.horizontal - group.spacing * (parts - 1) - 2 * GlassBar.RuleThickness - hook;
@@ -1117,8 +1128,7 @@ namespace Starflare.Bowling
             }
             Width(_standRow, side);
             Width(_hookMeter, hook);
-            Width(_speedMeter, asking ? Mathf.Max(0, side - AdviceWidth - group.spacing) : side);
-            Width(advice, AdviceWidth);
+            Width(_speedMeter, side);
             LayoutRebuilder.ForceRebuildLayoutImmediate(_throwRow);
         }
 
@@ -1316,7 +1326,7 @@ namespace Starflare.Bowling
             // Last in the frame, so it's over the deck and the trace.
             _callout = Callout.Make(_laneFrame);
 
-            _laneView.AddLayers(_art.PinUp, _art.Lamp);
+            _laneView.AddLayers(_art.PinUp);
             _ball = ApproachBall.Make(_laneView, CanDrag, _ => Refresh(), Placed);
             _controls[BowlingControls.Stand] = (RectTransform)_ball.transform;
         }

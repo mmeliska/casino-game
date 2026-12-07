@@ -1,5 +1,21 @@
 ## 7 Dec 2026
 
+### Bowling: no lamps over the lanes
+
+The pendant lamps over the bowling lanes are gone, with their glow and reflections. The mural reads cleanly across the top, and the deck lights under the hoods still light the pins (Mike). See [Bowling](#bowling).
+
+### Juan stops wiping his hands
+
+Juan's hand-wiping pose looked odd, so it's dropped. When he comes over to walk a first-timer through a shot, he's pointing now (Mike). See [Juan](#juan).
+
+### Bowling in portrait, at landscape's angle
+
+In portrait the bowling lane is now seen at the same angle as in landscape. Before, it was stretched down the tall screen and looked steeper. Now it's drawn wider, with its foul line spanning most of the screen and the lanes either side cropped. The whole view sits a little lower, with the foul line about a third of the way up the screen and the ball just above the controls (Mike). See [Bowling](#bowling).
+
+### Bowling: asking Juan for advice, under the trace
+
+In landscape the "Ask Juan for advice" button had been pushed off the end of the control bar. It now stands under the path trace on the right, clear of the bar, while you're lining up a throw. Portrait keeps it in the throw panel. The stand's arrows also have a little space between them and the board number (Mike). See [Bowling](#bowling).
+
 ### Bowling's landscape bar, lined up with the lane
 
 In landscape the bowling bar sits lower and the lane a little higher, so the ball waits in plain sight above the bar. The hook's bar is now exactly as wide as the lane at the foul line and sits right under it, with the straight band under the middle. The stand's arrows are twice as wide and half as tall. The pin close-up that opens when the ball hits the deck moves to the left side, between the score sheet and the bar, instead of opening behind the scores. And the hit now plays on the lane itself as well as in the close-up: the ball rolls on into your rack, and the pins scatter and lie down. The hook's marker starts at straight, in the middle, rather than at the far left (Mike). See [Bowling](#bowling).

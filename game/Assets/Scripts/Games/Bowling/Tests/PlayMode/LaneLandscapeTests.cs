@@ -11,8 +11,8 @@ using UnityEngine.UI;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Closing the gap with the mock-up (the look pass, phase 7a): on a landscape phone the lamps
-    /// hang where they show, the pins sit about 42% down, the ball waits in sight over the bar, and
+    /// Closing the gap with the mock-up (the look pass, phase 7a): on a landscape phone the pins
+    /// sit about 42% down, the ball waits in sight over the bar, and
     /// the trace runs from under the header to about halfway down (the ball return it once
     /// stopped over was dropped, Mike, 2026-12-07). The lane is drawn into a phone-sized picture with an iPhone's safe area,
     /// so the test doesn't hang on the editor's Game view. And the bar (phase 7b): each part a
@@ -30,23 +30,14 @@ namespace Starflare.Tests
             _made.Clear();
         }
 
-        Sprite MakeSprite(int width, int height)
-        {
-            var texture = new Texture2D(width, height);
-            _made.Add(texture);
-            var sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f));
-            _made.Add(sprite);
-            return sprite;
-        }
-
         /// <summary>A lane with the room's art, on an iPhone 15 Pro turned landscape.</summary>
-        BowlingLane OnALandscapePhone()
+        BowlingLane OnALandscapePhone(string advice = null)
         {
             var go = new GameObject("Bowling");
             _made.Add(go);
             var lane = go.AddComponent<BowlingLane>();
-            lane.Init(new BowlingRules(), null, new LaneArt { Lamp = MakeSprite(8, 8) });
-            lane.SitDown(new PlayerState(), new ClockPace(), new LaneSetup { Seed = 3 });
+            lane.Init(new BowlingRules(), null, null);
+            lane.SitDown(new PlayerState(), new ClockPace(), new LaneSetup { Seed = 3, Advice = advice });
 
             var canvas = go.GetComponentsInChildren<Canvas>(true).First(c => c.isRootCanvas);
             Object.DestroyImmediate(canvas.GetComponent<OrientationLayout>());
@@ -107,24 +98,6 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void TheLamps_HangOnScreen_InFrontOfTheMural_BelowTheHud()
-        {
-            var lane = OnALandscapePhone();
-            var view = lane.GetComponentsInChildren<LaneView>(true).Single();
-            var screen = view.rectTransform.rect;
-            var projection = view.Projection;
-            var hud = new[] { "Header Corner", "Sheets", "Message Bar" }.Select(n => InView(view, Part(lane, n))).ToArray();
-            for (int at = -1; at <= 1; at++)
-            {
-                var bulb = LaneLights.Lamp(at).On(projection);
-                Assert.That(screen.Contains(bulb), Is.True, $"Lane {at}'s lamp on the screen.");
-                Assert.That(bulb.y, Is.LessThan(projection.MaskingTopY).And.GreaterThan(projection.MaskingY), $"Lane {at}'s lamp in front of the mural.");
-                foreach (var panel in hud.Where(p => p.width > 0 && p.height > 0))
-                    Assert.That(panel.Contains(bulb), Is.False, $"Lane {at}'s lamp not under a HUD panel.");
-            }
-        }
-
-        [Test]
         public void TheBar_NoLabelWraps_AndEachPartHasATitleOverIt()
         {
             var lane = OnALandscapePhone();
@@ -156,8 +129,8 @@ namespace Starflare.Tests
             var board = InView(view, Part(lane, "Stand Board"));
             Assert.That(left.center.y, Is.EqualTo(board.center.y).Within(2f), "The left arrow level with the board,");
             Assert.That(right.center.y, Is.EqualTo(board.center.y).Within(2f), "and the right.");
-            Assert.That(board.xMin - left.xMax, Is.InRange(0f, 24f), "The arrows hug the board: \u2039 Board 11 \u203a.");
-            Assert.That(right.xMin - board.xMax, Is.InRange(0f, 24f));
+            Assert.That(board.xMin - left.xMax, Is.InRange(14f, 30f), "The arrows close by the board, a little air between: \u2039 Board 11 \u203a.");
+            Assert.That(right.xMin - board.xMax, Is.InRange(14f, 30f));
             Assert.That(left.width, Is.GreaterThanOrEqualTo(2.5f * left.height), "Wide and low (Mike, 2026-12-07).");
         }
 
@@ -172,6 +145,23 @@ namespace Starflare.Tests
             float left = projection.Project(LaneGeometry.HalfWidth, 0).x, right = projection.Project(-LaneGeometry.HalfWidth, 0).x;
             Assert.That(track.center.x, Is.EqualTo((left + right) / 2).Within(2f), "Under the lane's middle.");
             Assert.That(track.width, Is.EqualTo(Mathf.Abs(right - left)).Within(4f), "As wide as the lane at the foul line.");
+        }
+
+        /// <summary>Asking Juan sits under the trace at the right, out of the bar, over neither (Mike, 2026-12-07).</summary>
+        [Test]
+        public void AskingForAdvice_SitsUnderTheTrace_OutOfTheBar()
+        {
+            var lane = OnALandscapePhone("Ask Juan for advice");
+            var view = lane.GetComponentsInChildren<LaneView>(true).Single();
+            var screen = view.rectTransform.rect;
+            var advice = InView(view, lane.Control(BowlingControls.Advice));
+            var trace = InView(view, lane.GetComponentsInChildren<PathTrace>(true).Single().rectTransform);
+            var bar = InView(view, Part(lane, "Bar"));
+            Assert.That(lane.Control(BowlingControls.Advice).gameObject.activeInHierarchy, Is.True);
+            Assert.That(advice.yMax, Is.LessThanOrEqualTo(trace.yMin), "Under the trace,");
+            Assert.That(advice.xMax, Is.EqualTo(trace.xMax).Within(1f), "its right edge with the trace's,");
+            Assert.That(advice.yMin, Is.GreaterThanOrEqualTo(bar.yMax), "over the bar, not in it,");
+            Assert.That(screen.Contains(advice.min) && screen.Contains(advice.max), Is.True, "and on the screen.");
         }
 
         /// <summary>The hit's close-up at the left, between the scores and the bar, behind neither (Mike, 2026-12-07).</summary>

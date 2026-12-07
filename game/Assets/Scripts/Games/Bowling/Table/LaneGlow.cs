@@ -6,12 +6,11 @@ namespace Starflare.Bowling
     /// <summary>
     /// The light on the lanes, added on over the lane's ink and under the pins ("The look pass",
     /// phase 2): each deck light's reflection running down its lane from the pit, gone by the
-    /// arrows; a faint sheen down every lane; a halo under each hood and over each rack; and,
-    /// once the lamps are drawn (phase 3), a halo round each lamp and its reflection. All
+    /// arrows; a faint sheen down every lane; a halo under each hood and over each rack. All
     /// placed from <see cref="LaneLights"/> through the lane's projection, drawn with one soft
     /// texture made here and the additive shader, so there's no art to wait for. Kept to
-    /// <see cref="QuadBudget"/> quads: additive overdraw is what costs on a phone. The lamps'
-    /// glows only show with the lamps themselves, so nothing glows in mid-air.
+    /// <see cref="QuadBudget"/> quads: additive overdraw is what costs on a phone. (The pendant
+    /// lamps' halos went with the lamps: Mike, 2026-12-07.)
     /// </summary>
     public sealed class LaneGlow : MaskableGraphic
     {
@@ -21,10 +20,6 @@ namespace Starflare.Bowling
         /// <summary>How far down the lane a deck light's reflection reaches, and how bright it is there: gone by the arrows.</summary>
         static readonly double[] ReflectionFt = { LaneGeometry.PitFt, 50, 34, LaneGeometry.MiddleArrowFt };
         static readonly float[] ReflectionStrength = { 0.42f, 0.2f, 0.06f, 0 };
-
-        /// <summary>A lamp's reflection: from under it toward you, faint, and how far it runs.</summary>
-        const float LampReflectionStrength = 0.14f;
-        const double LampReflectionFt = 16;
 
         /// <summary>Half the reflection's width, in metres: a soft band down the middle of the lane.</summary>
         const double ReflectionHalf = 0.3;
@@ -69,20 +64,6 @@ namespace Starflare.Bowling
         /// <summary>Is it drawn additively (false if the shader's missing from the build)?</summary>
         public bool Additive => _material != null;
 
-        /// <summary>Are the lamps drawn? Their halos and reflections only show with them.</summary>
-        public bool Lamps
-        {
-            get => _lamps;
-            set
-            {
-                if (_lamps == value) return;
-                _lamps = value;
-                SetVerticesDirty();
-            }
-        }
-
-        bool _lamps;
-
         /// <summary>The lane's look: how glossy the streaks are and how pale the sheen (phase 7d).</summary>
         public LaneLook Look
         {
@@ -104,37 +85,20 @@ namespace Starflare.Bowling
             var r = rectTransform.rect;
             if (r.width <= 0 || r.height <= 0 || _source == null) return;
             if (_draw != null) _draw(vh, _source(r));
-            else Build(vh, _source(r), _lamps, _look);
+            else Build(vh, _source(r), _look);
         }
 
         /// <summary>The glow's quads for this view; public so the budget can be checked.</summary>
-        public static void Build(VertexHelper vh, LaneProjection view, bool lamps, LaneLook look = null)
+        public static void Build(VertexHelper vh, LaneProjection view, LaneLook look = null)
         {
             look ??= new LaneLook();
             foreach (var light in LaneLights.All)
             {
-                if (light.Kind == LaneLightKind.Lamp)
-                {
-                    if (!lamps) continue;
-                    LampHalo(vh, view, light);
-                    Band(vh, view, light.X, ReflectionHalf, light.Ft, light.Ft - LampReflectionFt,
-                        Lit(light, LampReflectionStrength * look.Gloss), Lit(light, 0));
-                    continue;
-                }
                 Reflection(vh, view, light, look.Gloss);
                 Sheen(vh, view, light, look.Pale);
                 HoodHalo(vh, view, light);
                 RackHalo(vh, view, light);
             }
-        }
-
-        /// <summary>The glow round a lamp's bulb.</summary>
-        static void LampHalo(VertexHelper vh, LaneProjection view, LaneLight light)
-        {
-            var at = light.On(view);
-            // As much bigger than the shade as it was at the old size.
-            float radius = view.Px(0.45 * LaneView.LampWidth / 0.55, light.Ft);
-            Soft(vh, new Rect(at.x - radius, at.y - radius, 2 * radius, 2 * radius), Lit(light, 0.45f));
         }
 
         /// <summary>The deck light on the oiled lane: a soft band toward you, brightest by the pins.</summary>

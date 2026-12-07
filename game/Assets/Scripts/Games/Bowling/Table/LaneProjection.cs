@@ -47,25 +47,53 @@ namespace Starflare.Bowling
         /// default 20 ft, which, with landscape's frame starting just under the ball, over the bar, puts the pins
         /// about 42% down a landscape phone's screen, as in the mock-up (phase 7a; it was 0.45, then 0.47 to 0.49 as the bar changed, and 0.54 once the ball sat clear of the bar, Mike, 2026-12-07).
         /// </summary>
-        public float Headroom => _bounds.height > _bounds.width ? Math.Min(HeadroomFor(_eye), PortraitHeadroom) : HeadroomFor(_eye);
+        public float Headroom => HeadroomFor(_eye);
 
         /// <summary>The gap left between the mural's top and the top of the frame (the scores' foot) in portrait.</summary>
         public const float PortraitMuralGap = 14;
 
         /// <summary>
-        /// Portrait (Mike, 2026-12-07): the far end placed so the mural's top sits just under the
-        /// top of the frame, the message's line, rather than a wall of brick between them; the
-        /// lanes take the room. Never more headroom than the eye's own.
+        /// Portrait sees the lane at landscape's angle (Mike, 2026-12-07): its length on the screen
+        /// is the same share of its width at the foul line as landscape's, not stretched to the
+        /// tall frame. It's drawn wider (zoomed in, the lanes either side cropped) so it still fills
+        /// the screen well, and its far end is placed so the mural sits just under the message;
+        /// the approach floor fills in under the ball.
         /// </summary>
-        float PortraitHeadroom
+        bool Portrait => _bounds.height > _bounds.width;
+
+        /// <summary>Half the lane's width at the foul line in portrait, as a share of the frame's width.</summary>
+        public const float PortraitFoulHalf = 0.44f;
+
+        /// <summary>Half the lane's width at the foul line, in screen units.</summary>
+        float FoulHalfPx => Portrait ? _r.width * PortraitFoulHalf : Math.Min(_r.width * FoulHalf, _r.height * FoulHalfOfHeight);
+
+        /// <summary>
+        /// How far up the screen the lane runs, from the near end to the far end: landscape's share
+        /// of its frame, and in portrait the same length for the lane's width, so the angle matches.
+        /// </summary>
+        float Span => Portrait ? (1 - HeadroomFor(_eye)) / FoulHalfOfHeight * FoulHalfPx : (1 - HeadroomFor(_eye)) * _r.height;
+
+        /// <summary>
+        /// Where the near end is drawn: the frame's foot, or in portrait placed so the foul line
+        /// sits about a third of the way up the screen (Mike, 2026-12-07), but never so high that
+        /// the mural goes above the frame's top, nor so low the near end is under the frame.
+        /// </summary>
+        float Foot
         {
             get
             {
-                if (_r.height <= 0) return HeadroomFor(_eye);
-                float above = Px(PitMetres, FarFt) + MuralHeight + PortraitMuralGap;
-                return Mathf.Clamp(above / _r.height, 0.12f, HeadroomFor(_eye));
+                if (!Portrait) return _r.yMin;
+                float highest = _r.yMax - PortraitMuralGap - MuralHeight - Px(PitMetres, FarFt) - Span;
+                float third = _bounds.yMin + PortraitFoulUp * _bounds.height - FoulV * Span;
+                return Mathf.Max(_r.yMin, Mathf.Min(highest, third));
             }
         }
+
+        /// <summary>How far up the screen portrait's foul line sits, as a share of its height.</summary>
+        public const float PortraitFoulUp = 1 / 3f;
+
+        /// <summary>How far along the near-to-far span the foul line is.</summary>
+        float FoulV => (float)((Scale(NearFt) - Scale(0)) / (Scale(NearFt) - Scale(FarFt)));
 
         /// <summary>The mural's height on the screen: about three feet of it at the far end, never less than its share of the short side.</summary>
         float MuralHeight => Mathf.Max(Px(3 * LaneGeometry.MetresPerFoot, FarFt), MuralShare * Mathf.Min(_bounds.width, _bounds.height));
@@ -112,7 +140,7 @@ namespace Starflare.Bowling
         public Rect Rect => _bounds;
 
         /// <summary>The far end of the lanes, the top of the pit.</summary>
-        public float FarY => _r.yMin + (1 - Headroom) * _r.height;
+        public float FarY => Foot + Span;
 
         /// <summary>The foot of the masking panel, above the dark pit behind the pins.</summary>
         public float MaskingY => FarY + Px(PitMetres, FarFt);
@@ -145,7 +173,7 @@ namespace Starflare.Bowling
         {
             get
             {
-                double v = (_bounds.yMin - _r.yMin) / ((1 - Headroom) * _r.height);
+                double v = (_bounds.yMin - Foot) / Span;
                 double scale = Scale(NearFt) - v * (Scale(NearFt) - Scale(FarFt));
                 return Math.Min(NearFt, Math.Max(-_eye * 0.8, _eye / scale - _eye));
             }
@@ -160,14 +188,13 @@ namespace Starflare.Bowling
         public Vector2 Project(double x, double ft)
         {
             double v = (Scale(NearFt) - Scale(ft)) / (Scale(NearFt) - Scale(FarFt));
-            return new Vector2(_r.center.x + (float)(x * PxPerMetre(ft)), _r.yMin + (float)v * (1 - Headroom) * _r.height);
+            return new Vector2(_r.center.x + (float)(x * PxPerMetre(ft)), Foot + (float)v * Span);
         }
 
         /// <summary>Screen units per metre across, at a depth.</summary>
         public double PxPerMetre(double ft)
         {
-            double foulHalfPx = Math.Min(_r.width * FoulHalf, _r.height * FoulHalfOfHeight);
-            return Scale(ft) / Scale(0) * foulHalfPx / LaneGeometry.HalfWidth;
+            return Scale(ft) / Scale(0) * FoulHalfPx / LaneGeometry.HalfWidth;
         }
 
         public float Px(double metres, double ft) => (float)(metres * PxPerMetre(ft));

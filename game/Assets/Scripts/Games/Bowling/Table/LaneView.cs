@@ -42,7 +42,7 @@ namespace Starflare.Bowling
         /// <summary>A full rack, for the lanes either side.</summary>
         PinDeck _rack;
 
-        SpriteQuads _pins, _ball, _aim, _lamps;
+        SpriteQuads _pins, _ball, _aim;
         LaneGlow _glow, _aimGlow, _ballShine;
         SpinningBall _spinning;
 
@@ -128,7 +128,7 @@ namespace Starflare.Bowling
             Shapes.Quad(vh, new Vector2(r.xMin, view.FarY), new Vector2(r.xMin, view.MaskingY),
                 new Vector2(r.xMax, view.MaskingY), new Vector2(r.xMax, view.FarY), BallLook.Pit);
             foreach (var light in LaneLights.All)
-                if (light.Kind == LaneLightKind.Deck) HoodOver(vh, view, light);
+                HoodOver(vh, view, light);
             // The mural faded back, so it sits behind the pins as the mock-up's does (phase 7d).
             if (_look.MuralFade > 0)
             {
@@ -195,20 +195,16 @@ namespace Starflare.Bowling
         }
 
         /// <summary>
-        /// Adds the layers over the lane, back to front: the glow, the pins, the lamps hung over
-        /// the lanes, the rolling ball and the aim. The pins and ball are drawn from their sprites
-        /// (or in shapes while they aren't in); the lamps only once their picture is in, and their
-        /// glow with them. There's no ball return (Mike, 2026-12-07).
+        /// Adds the layers over the lane, back to front: the glow, the pins, the rolling ball and
+        /// the aim. The pins and ball are drawn from their sprites (or in shapes while they aren't
+        /// in). There's no ball return and no pendant lamps (Mike, 2026-12-07).
         /// Call once, before anything else goes on the lane.
         /// </summary>
-        public void AddLayers(Sprite pinUp, Sprite lamp = null)
+        public void AddLayers(Sprite pinUp)
         {
             _glow = LaneGlow.Make(transform, ProjectionOver);
-            _glow.Lamps = lamp != null;
             _pins = SpriteQuads.Make(transform, "Pins", DrawPins);
             _pins.Sprite = pinUp;
-            _lamps = SpriteQuads.Make(transform, "Lamps", DrawLamps);
-            _lamps.Sprite = lamp;
             _ball = SpriteQuads.Make(transform, "Rolling Ball", DrawBall);
             _spinning = SpinningBall.Make(transform, "Spinning Ball", 35, r =>
             {
@@ -227,35 +223,6 @@ namespace Starflare.Bowling
                 if (AimBoard.HasValue) AimArrow(vh, ProjectionOver(r), AimBoard.Value);
             });
         }
-
-        /// <summary>How wide a lamp's shade is, in metres.</summary>
-        /// <remarks>Drawn smaller than a real shade (it was 0.55 m), so the lamps read as hung further out over the lanes (Mike, 2026-12-07).</remarks>
-        public const double LampWidth = 0.38;
-
-        /// <summary>The bulb's height up the lamp's picture, as a share of it: the light hangs there.</summary>
-        const float LampBulb = 0.15f;
-
-        /// <summary>
-        /// A lamp over every lane (<see cref="LaneLights"/>), its bulb where the light is, the
-        /// lanes furthest out first and dimmer; only once its picture is in.
-        /// </summary>
-        void DrawLamps(VertexHelper vh, Rect r, SpriteQuads layer)
-        {
-            if (layer.Sprite == null) return;
-            var view = ProjectionOver(r);
-            for (int out_ = LaneProjection.Neighbours; out_ >= 0; out_--)
-                foreach (int lane in out_ == 0 ? new[] { 0 } : new[] { -out_, out_ })
-                {
-                    var lamp = LaneLights.Lamp(lane);
-                    var bulb = lamp.On(view);
-                    float width = view.Px(LampWidth, lamp.Ft), height = width * layer.Aspect;
-                    float s = lamp.Strength;
-                    layer.Box(vh, new Rect(bulb.x - width / 2, bulb.y - height * LampBulb, width, height), new Color(s, s, s, 1));
-                }
-        }
-
-        /// <summary>Are the lamps drawn (their picture is in)?</summary>
-        public bool LampsShown => _lamps != null && _lamps.Sprite != null;
 
         /// <summary>Redraws only the aim's arrow: it moves every frame while the aim runs.</summary>
         public void RedrawAim()
@@ -409,7 +376,7 @@ namespace Starflare.Bowling
         }
 
         /// <summary>
-        /// A ball's shine: a soft white highlight on its upper left, where the lamps catch it
+        /// A ball's shine: a soft white highlight on its upper left, where the light catches it
         /// (phase 7d). The rolling ball's and the one waiting on the approach.
         /// </summary>
         public static void BallShine(VertexHelper vh, Vector2 centre, float radius) =>
@@ -577,7 +544,6 @@ namespace Starflare.Bowling
             if (_aimGlow != null) _aimGlow.Redraw();
             if (_aim != null) _aim.Redraw();
             if (_ballShine != null) _ballShine.Redraw();
-            if (_lamps != null) _lamps.Redraw();
         }
 
         protected override void OnRectTransformDimensionsChange()

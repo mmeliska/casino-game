@@ -341,7 +341,7 @@ KRISTI: Lane {desk_lane}. Have fun.
 
 // Juan, fetched by the clerk to walk a first-timer through a shot.
 === juan_meets_you ===
-# pose: juan_working
+# pose: juan_pointing
 {juan_introduced:
     JUAN: Yeah, I know this one. Come on, I'll show you.
 - else:

@@ -65,21 +65,6 @@ namespace Starflare.Tests
             }
         }
 
-        [Test]
-        public void ALamp_HangsStraightUp_AboveItsFoot()
-        {
-            var view = new LaneProjection(Screens[0].bounds, Screens[0].frame);
-            for (int lane = -1; lane <= 1; lane++)
-            {
-                var lamp = LaneLights.Lamp(lane);
-                Assert.That(lamp.Kind, Is.EqualTo(LaneLightKind.Lamp));
-                Assert.That(lamp.Lane, Is.EqualTo(lane));
-                Assert.That(lamp.On(view).y - lamp.Foot(view).y, Is.GreaterThanOrEqualTo(view.Px(LaneLights.LampUp, lamp.Ft) - 0.01f), "At least its height up,");
-                Assert.That(lamp.On(view).y, Is.GreaterThanOrEqualTo(view.MaskingY + LaneLight.LampFloor * (view.MaskingTopY - view.MaskingY) - 0.01f), "and never under the mural's lower third.");
-                Assert.That(lamp.On(view).x, Is.EqualTo(lamp.Foot(view).x).Within(0.01f), "Straight up.");
-            }
-        }
-
         /// <summary>The light tuning's knobs (phase 7d): the wood cooled from orange, the racks mirrored by the pins' own pass, the glow's budget kept whatever the look.</summary>
         [Test]
         public void TheLook_CoolsTheWood_AndNeverCostsTheGlowAQuad()
@@ -93,8 +78,8 @@ namespace Starflare.Tests
                 var view = new LaneProjection(bounds, frame);
                 using var plain = new UnityEngine.UI.VertexHelper();
                 using var tuned = new UnityEngine.UI.VertexHelper();
-                LaneGlow.Build(plain, view, lamps: true, new LaneLook { Gloss = 1, Pale = 0 });
-                LaneGlow.Build(tuned, view, lamps: true, new LaneLook { Gloss = 3, Pale = 1 });
+                LaneGlow.Build(plain, view, new LaneLook { Gloss = 1, Pale = 0 });
+                LaneGlow.Build(tuned, view, new LaneLook { Gloss = 3, Pale = 1 });
                 Assert.That(tuned.currentVertCount, Is.EqualTo(plain.currentVertCount), $"{way}: gloss and pale are brighter, not more quads.");
                 Assert.That(tuned.currentVertCount / 4, Is.LessThanOrEqualTo(LaneGlow.QuadBudget));
             }
@@ -142,7 +127,7 @@ namespace Starflare.Tests
             foreach (var (way, bounds, frame) in Screens)
             {
                 using var vh = new UnityEngine.UI.VertexHelper();
-                LaneGlow.Build(vh, new LaneProjection(bounds, frame), lamps: true);
+                LaneGlow.Build(vh, new LaneProjection(bounds, frame));
                 int quads = vh.currentVertCount / 4;
                 Assert.That(quads, Is.GreaterThan(0), way);
                 Assert.That(quads, Is.LessThanOrEqualTo(LaneGlow.QuadBudget), $"{way}: additive overdraw is what costs on a phone");

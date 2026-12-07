@@ -81,10 +81,8 @@ DECK = ("lanes_pin_deck.png", "deck_top")
 # The sprite sheets, and each one's pictures in reading order (left to right, top row first).
 SHEETS = {
     "bowling_sprites.png": ["ball_house", "ball_urethane", "ball_reactive", "pin_up", "pin_down", "pin_top", "shoes"],
-    # The room (phase 3 of the look pass): the lamp over each lane, redrawn with a dark grey
-    # shade on a sheet of its own (Mike, 2026-12-07; the first sheet held a ball return too,
-    # since dropped).
-    "bowling_room_sprites.png": ["lamp_pendant"],
+    # The room's sheet (phase 3 of the look pass) held a lamp and a ball return, both dropped
+    # (Mike, 2026-12-07).
 }
 
 # Pin spots on a deck: 12 in apart across, rows 10.39 in apart down (PinDeck).

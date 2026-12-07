@@ -14,7 +14,7 @@ namespace Starflare.Bowling
         /// <summary>How far the wood is cooled from the texture's orange: 0 as painted, 1 the coolest.</summary>
         public float Cool = 0f;
 
-        /// <summary>How strong the deck lights' and lamps' streaks down the oiled lane are, times the phase 2 glow's.</summary>
+        /// <summary>How strong the deck lights' streaks down the oiled lane are, times the phase 2 glow's.</summary>
         public float Gloss = 2f;
 
         /// <summary>A pale sheen over the maple, so it reads light amber, not dark orange: 0 none, 1 the most.</summary>
