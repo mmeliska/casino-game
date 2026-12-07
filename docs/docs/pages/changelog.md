@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### Bowling: the lane fee shows as paid from the start
+
+The money at the top of the bowling screen now drops by the lane fee ($2, or $4 with rented shoes) as soon as a game starts. Before, it was only taken off when the game ended or you got up, so it looked as if nothing was charged. It's still settled with the game, as before (Mike). See [Bowling](#bowling).
+
 ### Juan talks from the top of the lane
 
 When Juan talks over the bowling lane, in his coached first frame or when you ask him for advice, his lines now appear up top under the header instead of along the bottom over the controls. In his coached frame the empty score sheet is hidden, so his lines take its place. Other coached games, like Rosa's blackjack hand, keep the line along the bottom (Mike). See [Bowling](#bowling).

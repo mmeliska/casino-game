@@ -132,6 +132,9 @@ namespace Starflare.Tests
             int start = state.BankrollNow;
             Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand));
 
+            Assert.That(lane.GetComponentsInChildren<TMPro.TMP_Text>(true).First(t => t.name == "Cash").text, Does.Contain((start - 4).ToString()),
+                "The fee's off the money shown from the start (Mike, 2026-12-07),");
+            Assert.That(state.BankrollNow, Is.EqualTo(start), "though it's settled with the game.");
             int balls = 0;
             while (state.RoundsPlayed == 0 && balls < 30)
             {

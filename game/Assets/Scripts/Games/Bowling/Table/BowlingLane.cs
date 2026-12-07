@@ -241,6 +241,7 @@ namespace Starflare.Bowling
             _speaker = null;
             _said = null;
             _game = null;
+            _feeHeld = 0;
             _delivery = null;
             _trace.Path = null;
             _trace.Redraw();
@@ -341,6 +342,7 @@ namespace Starflare.Bowling
             _callout.Clear();
             Hush();
             _game = BowlingGame.Open(cost);
+            _feeHeld = cost;
             _message = cost > _rules.LaneFee ? $"{Money(_rules.LaneFee)} a game, {Money(_rules.ShoeRental)} for the shoes." : $"{Money(cost)} a game.";
             _lane.Rack();
             Continue();
@@ -387,6 +389,7 @@ namespace Starflare.Bowling
         void EndGame()
         {
             int net = _game.Settle();
+            _feeHeld = 0;
             if (_game.Kind == GameKind.Open && !_setup.OwnShoes) _shoesPaid = true;
             _state.ApplyRoundResult(net, _sitting.TakeMinutes());
             GamesBowled++;
@@ -777,6 +780,7 @@ namespace Starflare.Bowling
         void WalkOut()
         {
             int net = _game.WalkOut();
+            _feeHeld = 0;
             if (net != 0) _state.ApplyRoundResult(net, _sitting.TakeMinutes());
             if (_game.Kind == GameKind.Challenge)
             {
@@ -829,7 +833,7 @@ namespace Starflare.Bowling
             if (_state == null) return;
             // Again here, on screen: a hidden canvas ignores the change Lock made while you were up.
             Coaching.KeepAboveTeacher(Control(BowlingControls.GetUp), _lock != null);
-            _gameHeader.Show(_state.BankrollNow, _state.Debts, _state.Clock);
+            _gameHeader.Show(_state.BankrollNow - _feeHeld, _state.Debts, _state.Clock);
             ShowMessage();
 
             bool throwing = _step == Step.Stand || _step == Step.Hook || _step == Step.Speed;
@@ -991,6 +995,13 @@ namespace Starflare.Bowling
         }
 
         bool _isLandscape;
+
+        /// <summary>
+        /// The open game's lane fee (and shoes), shown off your money from the moment you start
+        /// (Mike, 2026-12-07): it's still settled with the game, one round and one save, at its
+        /// end or when you get up; until then the header shows what you'll have.
+        /// </summary>
+        int _feeHeld;
 
         /// <summary>Where the trace ends in landscape, as a share of the screen's height up from its foot: about 57% down.</summary>
         const float TraceFoot = 0.43f;
