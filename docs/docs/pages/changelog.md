@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### The bowling lane against the mock-up, a second look
+
+Set beside Mike's mock-up, the built lane still differs in a few places: the ball return is far too big and covers the lanes to the right, the lamps don't show, the far end is a little high, the trace covers the ball return, two labels in the control bar wrap a letter a line, the score sheet is cramped and has no frame numbers, and the lane is darker, more orange and less glossy than the mock-up's. The Bowling page's look pass now lists each difference and a phase 7 to close them: placing things, rebuilding the bar, a clearer score sheet, and the light tuning with targets (proposed, Claude). Still not ours: the bowler, the neon, the booth, a Release button. See [Bowling](#bowling).
+
 ### Bowling's panels and score sheet, like blackjack's
 
 Every bowling panel (the scores, the message, the throw and the answers between turns) is now the game's rounded dark glass with a teal edge, as at blackjack, and so are its buttons, Bowl edged in coral like Deal (Mike). The score sheet is dark like the mock-up: light figures on dark boxes, the frame being bowled edged in gold, and the total big in its own box at the end of the row. The frame's callout over the deck is on the same glass. The Bowling page's view, controls and art now say what the look pass built. See [Bowling](#bowling).

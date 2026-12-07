@@ -1,6 +1,6 @@
 ## The look pass
 
-A plan to give the lane the look of Mike's mock-up (2026-12-06): a glossy lane in a dark, warm room, lit pins under the mural, lamps hanging over the lanes, a ball return in the foreground, and the HUD over a full-screen lane. Asked for by Mike, 2026-12-06. Its six decisions are settled (Mike, 2026-12-06); the rest is proposed (Claude, 2026-12-06).
+A plan to give the lane the look of Mike's mock-up (2026-12-06): a glossy lane in a dark, warm room, lit pins under the mural, lamps hanging over the lanes, a ball return in the foreground, and the HUD over a full-screen lane. Asked for by Mike, 2026-12-06. Its six decisions are settled (Mike, 2026-12-06); the rest is proposed (Claude, 2026-12-06). Phases 1 to 6 are built; a second look against the mock-up (2026-12-07) found what's still different, and phase 7 closes it.
 
 **Not in it:** the bowler. Still no avatar (Mike, 2026-12-06, as on 2026-11-23); the ball sits on the approach as now. The mock-up's title, place name, player name and mouse prompts are placeholders, not ours. The rules, the sim, the four taps and the scoring don't change.
 
@@ -50,6 +50,29 @@ Gone through with Mike the day the plan was written. Several change what was set
 4. **Landscape: the lane full width, the throw along the foot.** The lane across the whole screen, centred; the cash and the way out in the top bar as now; the scores and the message floating at the top; stand, aim, hook and speed in one strip along the foot. Portrait keeps its column.
 5. **The panels: the game's own.** Bowling's flat, square 94% panels give way to the game's standard panel (`UiKit.MakePanel`: rounded dark glass with a thin teal edge), the one the header, blackjack's bar and hand windows, craps and the story screens already use. At first Mike kept the solid panels; changed once it was clear bowling's are the odd ones out, not the glass (Mike, 2026-12-06).
 6. **No room at the left.** No booth, arcade or neon sign piece; in landscape the lanes run out to both edges.
+
+### Second look: the game against the mock-up (2026-12-07)
+
+Phases 1 to 6 are built. Mike set a landscape phone screenshot of the game beside the mock-up (2026-12-07) and asked what's still different. Measured on both, as shares of the screen (the game's inside the phone's safe area):
+
+| | The game now | The mock-up | What to do |
+| --- | --- | --- | --- |
+| **Ball return** | About 35% of the screen wide, its top about 17% down: it covers the lanes to the right, the mural's end and the trace | About 24% wide in the bottom-right corner, its top about 57% down, its foot behind the bar | Smaller and lower (7a) |
+| **Lamps** | None on screen: at 40 ft and 3 m up they land above the mural, under the header and scores or off the top | Five or so hanging in front of the mural's top edge, the nearest big, just over the scores | Hang them where they show (7a) |
+| **Far end** | The pins about 35% down | About 42% down | A little more headroom (7a) |
+| **Near end** | The foul line about 72% down, a strip of plain approach under the ball, then the bar | The lane runs on down behind the bar; no foul line or approach in sight | Run the lane on under the bar (7a) |
+| **Mural** | A band about 10% of the screen tall, the skyline small, the stripes bright | About 15% tall, the skyline and bridge big, the colours faded | Taller, and calmer in the tuning (7a, 7d) |
+| **Trace** | A strip down the right edge from the header to the bar, over the ball return and the header's corner | None | Shorter, between the header and the ball return (7a) |
+| **The bar** | "Hook" and "Speed" wrap a letter a line ("H / o / ok"); the stand's arrows are big boxes with the board number high above the middle; the aim reads "Board 12.7"; the speed bar is empty boxes until it runs | Each part a title line (icon and name) over a wide, low meter; small nudge arrows; no decimals | Rebuilt part by part (7b) |
+| **Score sheet** | Small boxes, the balls' marks crowded into the top corner, no frame numbers, empty frames blank | A row of frame numbers, the marks big, the running score under each frame, the total in its own box; a box beside it shows which pins stand | Bigger and clearer (7c) |
+| **Message** | A full-width panel under the scores, mostly empty ("Strike!") | None: what happened shows big on the lane | A slim line sized to its words (7c) |
+| **Lane surface** | Dark orange, nearly matte; the deck's reflection faint; board joints hard to see | Pale amber maple, glossy: the pins and the lamps mirrored down the lane, light streaks to about the arrows, the board lines clear | The light tuning, now with targets (7d) |
+| **Gutters and capping** | Wide flat black bands | Glossy black with one hard highlight down each | 7d |
+| **Decks** | A bright gold line across each rack, the pins on the lanes either side dim | A dark hood over each deck, the pins white under it, the light seen by what it lights | 7d |
+| **Ball** | Flat red, no shine | A glossy shine on its upper side | 7d |
+| **Colour** | Orange across the whole room | Warm pools and dark between, with cool highlights | 7d, in the Backwater's palette |
+
+**Kept as ours, not the mock-up's** (by the decisions above, or the game's own rules): no bowler, and the ball sits on the approach; no booth, arcade or neon at the left; no pink or magenta; the game's header in the top-right corner rather than the mock-up's strip across the top; no place-name tag or portrait; no Release button, since the throw is four taps and the last stops the speed bar; the hook stays a dial (Mike, 2026-11-24), not the mock-up's spin bar; the chevrons stop where the aim crosses the arrows, because past there the ball hooks and a straight row would point the wrong way (Mike, 2026-12-07).
 
 ### Build order
 
@@ -105,12 +128,50 @@ Everything here follows "In line with the rest of the game" above.
 - **Portrait**: the same column as now, in the kit's panels.
 - The meters keep their shapes (the dial, the cool-to-hot bar), the cool end `UiKit.Teal`; each control gets its icon before its name.
 
+**Phase 7. Closing the gap** (from the second look above; proposed, Claude, 2026-12-07)
+
+7a. **Where things sit, in landscape** (code; portrait checked after each step)
+
+- **The ball return**: about a quarter of the screen wide, in the bottom-right corner, its top no higher than about 55% down, its foot behind the bar. Sized from the screen, not the projection: at 20 ft the projection makes it huge, and it's a foreground prop, not something the ball reaches.
+- **The lamps**: hang where they show, in front of the mural's top edge and below the HUD's panels, the nearest one over your lane biggest. Bring them nearer (about 25 ft) and lower (about 2.4 m) and check the lamp halos and reflections in `LaneLights` move with them, since everything reads the one list.
+- **The far end**: the pins about 42% down (`HeadroomFor` at 20 ft).
+- **The near end**: the lane's frame runs on down behind the bar, so the foul line and the ball sit at or just under the bar's top edge and the boards run on under the glass, as in the mock-up. The ball stays in sight above the bar's edge, and the stand drag still lands on it.
+- **The mural**: about 15% of a landscape screen tall (a taller masking panel), which leaves the wall less room above it.
+- **The trace** stays on the right in landscape, always shown, but shorter: from under the header's corner down to the top of the smaller ball return, so it covers neither (Mike, 2026-12-07).
+
+7b. **The bar** (code, `GlassBar` and `Meter`)
+
+- Each part of the bar is a title line (its icon and its name, in `GlassBar.Label`) over its meter, as blackjack's bar titles its bet; no label ever wraps (one line, a test for it).
+- **Stand**: "‹ Board 11 ›" on one line, the arrows small glass buttons beside the number, still thumb size.
+- **Aim**: the reading in whole boards ("Board 13"), or the arrow when it's on one ("2nd arrow").
+- **Hook**: the dial bigger in its part, its reading beside it.
+- **Speed**: a wide, low bar, its fill teal at the cool end to coral at the hot end, with a white marker where it stands; drawn at rest, not empty boxes.
+- Between turns, the answers and Bowl in the same bar at the same height, Bowl in coral, as now.
+- Icons before each name: four new glyphs (stand, aim, hook, speed) in the kit's icon style; until they're drawn the names stand alone.
+
+7c. **The score sheet and the message** (code, `ScoreSheetView`)
+
+- A row of frame numbers over the boxes; in each frame the balls' marks big along the top, the running score under them; the total in its own box at the end, as now.
+- **The pins left** (Mike, 2026-12-07): a small box beside the total showing the ten pins, the ones still standing lit, like the mock-up's box beside its total, in portrait and landscape. It says what "4-7 left" says, at a glance.
+- **The message**: a slim line sized to its words, under the score sheet, there only when there's something to say. Strikes and spares are already called big on the lane by the callout.
+
+7d. **The light and the surfaces** (the tuning Mike left for the end, now with targets from the mock-up; tried on a phone with Mike)
+
+- **The lane**: paler and glossier; the deck lights' and lamps' streaks stronger, out to about the arrows; the board lines clear.
+- **The pins mirrored**: each rack drawn again upside down under itself, faded and squashed down the lane, as the mock-up's lanes mirror their pins. A second pass of the pin sprites with a falling alpha, not the glow layer, so the 80-quad budget holds.
+- **The gutters and capping**: glossy black with one hard highlight down each.
+- **The decks**: the hood's light seen by what it lights, not as a gold line; the pins on the lanes either side nearly as bright as yours.
+- **The ball**: a soft shine on its upper side (a highlight on the additive layer that follows the ball).
+- **The mural**: faded to sit back, like the mock-up's.
+- **The room**: warm pools and dark between them, less orange everywhere; reflections in amber, red and green bar neon only.
+
 ### Tests
 
 Each phase lands with its tests, and both suites run after every change (standing rule).
 
 - **EditMode** (`Bowling/Tests/EditMode`): the lights project inside the screen and on their own lanes; a lamp drawn 3 m up projects above its foot; at any eye distance the foul line stays at the frame's foot and the head pin at its top, and board 20 stays the middle; the glow layer's quad count stays under its budget; `LaneArt.Complete` with no new art still builds. The additive shader is found (like `TheScenePictureShader_IsThere`).
 - **Blackjack's** EditMode and PlayMode tests pass unchanged after its bar moves onto the shared parts in `Ui`.
+- **Phase 7** (PlayMode): in landscape the ball return sits in the bottom-right quarter, its top below the middle; the lamps are on screen and not under a HUD panel; the far end is 40 to 45% down; the trace overlaps neither the header nor the ball return; no label in the bar wraps; the score sheet shows its frame numbers. The glow's budget still holds.
 - **PlayMode** (`BowlingLaneTests`): the lane builds with and without the new art; every panel is the kit's; the glow, lamp and ball-return layers are there; in landscape the throw controls sit along the foot and inside the safe area, the lane is centred, and every control is still at least thumb size; the score sheet's figures are light on dark.
 
 ### Done when
