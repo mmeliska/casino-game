@@ -43,14 +43,14 @@ namespace Starflare.Bowling
         /// <summary>
         /// The top share of the frame, past the deck: the dark pit behind the pins, then the
         /// masking panel. A shorter eye lowers the far end, so the mural, the wall and the lamps
-        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.47 at the
-        /// default 20 ft, which, with landscape's frame run on behind the bar, puts the pins
+        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.49 at the
+        /// default 20 ft, which, with landscape's frame run on behind the bar and the bar's title lines, puts the pins
         /// about 42% down a landscape phone's screen, as in the mock-up (phase 7a; it was 0.45).
         /// </summary>
         public float Headroom => HeadroomFor(_eye);
 
         public static float HeadroomFor(double eye) =>
-            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.47f);
+            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.49f);
 
         /// <summary>The old long lens (Mike, 2026-11-24), where the headroom is least.</summary>
         const double LongLensEye = 60;

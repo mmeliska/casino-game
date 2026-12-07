@@ -48,8 +48,8 @@ namespace Starflare.Tests
             Assert.That(new LaneProjection(Bounds, Frame).Eye, Is.EqualTo(20), "Picked on a phone (Mike, 2026-12-06).");
             Assert.That(LaneProjection.HeadroomFor(60), Is.EqualTo(0.12f).Within(1e-6), "The old long lens.");
             Assert.That(LaneProjection.HeadroomFor(30), Is.EqualTo(0.4f).Within(1e-6), "About 40% down a landscape screen at 30 ft.");
-            Assert.That(LaneProjection.HeadroomFor(20), Is.EqualTo(0.47f).Within(1e-6),
-                "As much as it gets: the pins about 42% down a landscape phone (phase 7a; it was 0.45).");
+            Assert.That(LaneProjection.HeadroomFor(20), Is.EqualTo(0.49f).Within(1e-6),
+                "As much as it gets: the pins about 42% down a landscape phone (phase 7; it was 0.45).");
 
             var old = new LaneProjection(Bounds, Frame, 60);
             var closer = new LaneProjection(Bounds, Frame, 30);

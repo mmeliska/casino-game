@@ -49,8 +49,14 @@ namespace Starflare.Bowling
         /// <summary>Landscape: the header's width in the top-right corner, as at blackjack, and the gap round the floating parts.</summary>
         const float LandscapeHeaderWidth = 760, Gap = 20;
 
-        /// <summary>Landscape's glass bar: one row of thumb-sized controls and its padding above and below.</summary>
-        const float BarPad = 10, BarHeight = BarPad + GlassBar.ButtonHeight + BarPad;
+        /// <summary>
+        /// Landscape's glass bar: one row of parts, each a title line over a thumb-tall control
+        /// (phase 7b), and its padding above and below.
+        /// </summary>
+        const float BarPad = 10, PartHeight = Meter.TitleHeight + GlassBar.ButtonHeight, BarHeight = BarPad + PartHeight + BarPad;
+
+        /// <summary>The stand's nudge arrows in landscape's bar: small beside the board, but a thumb tall.</summary>
+        const float NudgeWidth = 100;
 
         /// <summary>The thin rules between the throw's parts in landscape's bar.</summary>
         readonly List<Transform> _barRules = new List<Transform>();
@@ -167,7 +173,8 @@ namespace Starflare.Bowling
         ScoreSheetView _yourSheet, _theirSheet;
         GameHeader _gameHeader;
         TalkPanel _talk;
-        TMP_Text _messageText, _teamText, _standText, _bowlText, _adviceText;
+        TMP_Text _messageText, _teamText, _standText, _standTitle, _bowlText, _adviceText;
+        Button _standLeft, _standRight;
 
         // ---- Setting up ----
 
@@ -905,13 +912,16 @@ namespace Starflare.Bowling
             }
             _throwRow.gameObject.SetActive(landscape);
             _actionRow.gameObject.SetActive(landscape);
+            foreach (var row in new[] { _throwRow, _actionRow }) row.GetComponent<LayoutElement>().preferredHeight = PartHeight;
+            foreach (var meter in new[] { _aimMeter, _hookMeter, _speedMeter }) meter.Layout(landscape);
+            LayOutStand(landscape);
             foreach (var area in new[] { _controlsArea, _actions })
             {
                 // In the bar the glass is the bar's; in portrait each block is its own panel.
                 area.GetComponent<Image>().enabled = !landscape;
                 area.Find("Edge").gameObject.SetActive(!landscape);
                 var element = area.GetComponent<LayoutElement>();
-                element.minHeight = element.preferredHeight = landscape ? GlassBar.ButtonHeight : ThrowAreaHeight;
+                element.minHeight = element.preferredHeight = landscape ? PartHeight : ThrowAreaHeight;
                 area.GetComponent<VerticalLayoutGroup>().padding = landscape ? new RectOffset() : new RectOffset(16, 16, 12, 12);
             }
             _isLandscape = landscape;
@@ -922,6 +932,34 @@ namespace Starflare.Bowling
         }
 
         bool _isLandscape;
+
+        /// <summary>
+        /// The stand, either way up: the board between its two nudge arrows on one line. In
+        /// landscape's bar (phase 7b) a title line over it, the arrows small glass buttons a thumb
+        /// tall beside the number; in portrait a row of its own, the arrows wide.
+        /// </summary>
+        void LayOutStand(bool landscape)
+        {
+            _standTitle.gameObject.SetActive(landscape);
+            // Sized by its share of the bar like the meters, not by what it holds.
+            _standRow.GetComponent<LayoutElement>().preferredWidth = landscape ? 0 : -1;
+            var group = _standRow.GetComponent<HorizontalLayoutGroup>();
+            group.padding = landscape ? new RectOffset(12, 12, (int)Meter.TitleHeight, 0) : new RectOffset();
+            group.childForceExpandWidth = !landscape;
+            group.childForceExpandHeight = landscape;
+            group.childAlignment = TextAnchor.MiddleCenter;
+            group.spacing = landscape ? 8 : 16;
+            foreach (var arrow in new[] { _standLeft, _standRight })
+            {
+                var size = arrow.GetComponent<LayoutElement>();
+                size.preferredWidth = size.minWidth = landscape ? NudgeWidth : -1;
+                size.flexibleWidth = landscape ? 0 : 1;
+                size.preferredHeight = size.minHeight = landscape ? GlassBar.ButtonHeight : 140;
+            }
+            // In the bar the arrows hug the board ("‹ Board 11 ›"), the three centred in the part.
+            _standText.GetComponent<LayoutElement>().flexibleWidth = landscape ? 0 : 2;
+            _standText.fontSize = landscape ? 34 : 38;
+        }
         Vector2 _placedFor;
 
         /// <summary>
@@ -1176,15 +1214,25 @@ namespace Starflare.Bowling
 
             _standRow = MakeRow(_controlsArea, "Stand");
             _standRow.GetComponent<LayoutElement>().preferredHeight = 92;
-            var left = Control(_standRow, BowlingControls.StandLeft, "<", () => Nudge(_rules.Hand == Hand.Right ? 1 : -1));
-            left.name = "Stand Left Button";
+            _standLeft = Control(_standRow, BowlingControls.StandLeft, "", () => Nudge(_rules.Hand == Hand.Right ? 1 : -1));
+            _standLeft.name = "Stand Left Button";
+            Chevron(_standLeft, Glyphs.ChevronLeft);
             _standText = MakeText(_standRow, "", 38, TextAnchor.MiddleCenter, 0);
             _standText.name = "Stand Board";
+            NoWrap(_standText);
             _standText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 2;
-            var right = Control(_standRow, BowlingControls.StandRight, ">", () => Nudge(_rules.Hand == Hand.Right ? -1 : 1));
-            right.name = "Stand Right Button";
+            _standRight = Control(_standRow, BowlingControls.StandRight, "", () => Nudge(_rules.Hand == Hand.Right ? -1 : 1));
+            _standRight.name = "Stand Right Button";
+            Chevron(_standRight, Glyphs.ChevronRight);
+            // Landscape's title line over the stand, as over each meter.
+            _standTitle = MakeText(_standRow, "Stand", 28, TextAnchor.MiddleLeft, 0);
+            _standTitle.name = "Title";
+            _standTitle.color = GlassBar.Label;
+            NoWrap(_standTitle);
+            _standTitle.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            Pin(_standTitle.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(20, -Meter.TitleHeight - 4), new Vector2(-20, -4));
 
-            _aimMeter = Meter.Make(_controlsArea, "Aim", MeterStyle.OnTheLane, v => $"Board {AimFrom(v):0.#}", 72);
+            _aimMeter = Meter.Make(_controlsArea, "Aim", MeterStyle.OnTheLane, v => AimReading(AimFrom(v)), 72);
             Register(BowlingControls.Aim, _aimMeter.Button, AimTap);
             _hookMeter = Meter.Make(_controlsArea, "Hook", MeterStyle.Dial, HookReading, 112);
             Register(BowlingControls.Hook, _hookMeter.Button, HookTap);
@@ -1199,12 +1247,34 @@ namespace Starflare.Bowling
             // Landscape's bar holds them in a row, each part as wide as it needs, a rule between.
             _throwRow = BarRow(_controlsArea, "Throw Row");
             for (int i = 0; i < 3; i++) _barRules.Add(GlassBar.Rule(_throwRow).transform);
-            Share(_standRow, 1.1f);
-            Share(_aimMeter, 1.3f);
-            Share(_hookMeter, 1f);
-            Share(_speedMeter, 1.3f);
+            Share(_standRow, 0.45f);
+            Share(_aimMeter, 1f);
+            Share(_hookMeter, 1.2f);
+            Share(_speedMeter, 1.2f);
             Share(advice, 1f);
         }
+
+        /// <summary>A nudge arrow's chevron, small in the middle of its glass button.</summary>
+        static void Chevron(Button button, Sprite glyph)
+        {
+            var icon = MakeImage(button.transform, "Chevron", Paper);
+            icon.sprite = glyph;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            Pin(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-22, -22), new Vector2(22, 22));
+        }
+
+        /// <summary>
+        /// The aim's reading in whole boards, your count, or the arrow when it's on one ("2nd
+        /// arrow"), as bowlers say it (phase 7b; it read "Board 12.7").
+        /// </summary>
+        public static string AimReading(double board)
+        {
+            int? arrow = LaneGeometry.ArrowAt(board);
+            return arrow.HasValue ? $"{Ordinal(arrow.Value)} arrow" : $"Board {Math.Round(board):0}";
+        }
+
+        static string Ordinal(int n) => n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th");
 
         /// <summary>A row in landscape's bar: thumb-tall, its parts as wide as their share.</summary>
         static RectTransform BarRow(Transform parent, string name)

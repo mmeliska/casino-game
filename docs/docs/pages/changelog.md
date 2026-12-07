@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### Bowling's control bar, rebuilt part by part
+
+In landscape each part of the bowling bar now has a title line, its name over its control, and no label wraps any more ("Hook" and "Speed" had broken a letter a line). The stand reads "‹ Board 11 ›" on one line, with small arrows that are still a thumb tall. The aim reads in whole boards, or names the arrow it's on ("2nd arrow"). The hook's dial is bigger, its reading beside it. The speed bar is wide and low, teal to coral, drawn at rest and lit up to a white marker, rather than empty boxes until it runs. Portrait gets the new arrows, the aim's wording and the speed bar too. See [Bowling](#bowling).
+
 ### The bowling lane: things where the mock-up has them
 
 The first part of the look pass's phase 7, in landscape on a phone. The ball return is now a prop in the bottom-right corner, about a quarter of the screen wide, rather than a third of the screen over the lanes. The lamps hang where they show, in front of the mural's top edge under the scores and the header; before, they were off the top. The pins sit about 42% down, and the mural is about 15% of the screen tall, so the skyline and the bridge read big. The lane runs on behind the control bar, the foul line on its edge and the ball half over it. The trace is shorter, running from under the header to the top of the ball return so it covers neither (Mike). See [Bowling](#bowling).

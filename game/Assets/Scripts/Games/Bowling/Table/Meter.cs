@@ -16,7 +16,7 @@ namespace Starflare.Bowling
         /// <summary>A half-circle dial whose needle swings from straight to a big curve: the hook.</summary>
         Dial,
 
-        /// <summary>A power bar that fills and drains, cool to hot: the speed.</summary>
+        /// <summary>A wide, low bar, cool to hot, lit up to where it stands: the speed (<see cref="PowerBar"/>).</summary>
         Power,
     }
 
@@ -28,12 +28,16 @@ namespace Starflare.Bowling
     /// </summary>
     public sealed class Meter : MonoBehaviour
     {
-        static readonly Color Cool = new Color(0.36f, 0.79f, 0.82f);
-        static readonly Color Hot = new Color(0.86f, 0.3f, 0.2f);
+        /// <summary>
+        /// The title line over a part of landscape's bar: its name (and, once the glyphs are
+        /// drawn, its icon), as blackjack's bar titles its bet (the look pass, phase 7b).
+        /// </summary>
+        public const float TitleHeight = 40;
 
-        Image _fill, _marker;
+        PowerBar _bar;
         HookGauge _dial;
-        TMP_Text _value;
+        TMP_Text _label, _value;
+        bool _landscape;
         Func<double, string> _describe;
         MeterStyle _style;
         double _phase, _rate;
@@ -48,11 +52,11 @@ namespace Starflare.Bowling
             var button = MakeButton(parent, label, () => { });
             button.GetComponent<LayoutElement>().preferredHeight = height;
             var text = button.GetComponentInChildren<TMP_Text>();
-            text.alignment = TextAlignmentOptions.MidlineLeft;
-            text.fontSize = 34;
-            text.rectTransform.anchorMax = new Vector2(0.24f, 1);
+            text.name = "Title";
+            NoWrap(text);
 
             var meter = button.gameObject.AddComponent<Meter>();
+            meter._label = text;
             meter.Button = button;
             meter._describe = describe;
             meter._style = style;
@@ -63,33 +67,73 @@ namespace Starflare.Bowling
                 dialGo.transform.SetParent(button.transform, false);
                 meter._dial = dialGo.GetComponent<HookGauge>();
                 meter._dial.raycastTarget = false;
-                Pin(meter._dial.rectTransform, new Vector2(0.3f, 0.06f), new Vector2(0.72f, 0.94f), Vector2.zero, Vector2.zero);
             }
             else if (style == MeterStyle.Power)
             {
-                var track = MakeImage(button.transform, "Track", new Color(0, 0, 0, 0.55f));
-                track.raycastTarget = false;
-                Pin(track.rectTransform, new Vector2(0.25f, 0.2f), new Vector2(0.78f, 0.8f), Vector2.zero, Vector2.zero);
-                for (int i = 1; i < 4; i++)
-                {
-                    var t = MakeImage(track.transform, "Tick", new Color(1, 1, 1, 0.3f));
-                    t.raycastTarget = false;
-                    Pin(t.rectTransform, new Vector2(i / 4f, 0), new Vector2(i / 4f, 1), new Vector2(-1.5f, 0), new Vector2(1.5f, 0));
-                }
-                meter._fill = MakeImage(track.transform, "Fill", Cool);
-                meter._fill.raycastTarget = false;
-                meter._marker = MakeImage(track.transform, "Marker", Gold);
-                meter._marker.raycastTarget = false;
+                var barGo = new GameObject("Speed Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(PowerBar));
+                barGo.transform.SetParent(button.transform, false);
+                meter._bar = barGo.GetComponent<PowerBar>();
+                meter._bar.raycastTarget = false;
             }
 
             var value = MakeText(button.transform, "", 34, TextAnchor.MiddleRight, 0);
             value.name = "Reading";
             NoWrap(value);
-            Pin(value.rectTransform, new Vector2(style == MeterStyle.OnTheLane ? 0.3f : 0.74f, 0), new Vector2(1, 1), Vector2.zero, new Vector2(-20, 0));
             meter._value = value;
-            meter.Show();
+            meter.Layout(false);
             return meter;
         }
+
+        /// <summary>
+        /// Lays the meter out for a way up. Portrait: a row, its name at the left, its track in
+        /// the middle, its reading at the right. Landscape's bar (phase 7b): its name on a title
+        /// line over the meter, never wrapping; the hook's dial bigger with its reading beside it,
+        /// the speed a wide, low bar with its reading on the title line.
+        /// </summary>
+        public void Layout(bool landscape)
+        {
+            _landscape = landscape;
+            var label = _label.rectTransform;
+            if (!landscape)
+            {
+                _label.alignment = TextAlignmentOptions.MidlineLeft;
+                _label.fontSize = 34;
+                _label.color = Paper;
+                Pin(label, Vector2.zero, new Vector2(0.24f, 1), new Vector2(24, 0), Vector2.zero);
+                if (_dial != null) Pin(_dial.rectTransform, new Vector2(0.3f, 0.06f), new Vector2(0.72f, 0.94f), Vector2.zero, Vector2.zero);
+                if (_bar != null) Pin(_bar.rectTransform, new Vector2(0.27f, 0.32f), new Vector2(0.76f, 0.68f), Vector2.zero, Vector2.zero);
+                Pin(_value.rectTransform, new Vector2(_style == MeterStyle.OnTheLane ? 0.3f : 0.74f, 0), Vector2.one, Vector2.zero, new Vector2(-20, 0));
+                _value.alignment = TextAlignmentOptions.MidlineRight;
+            }
+            else
+            {
+                // The title line along the top; the meter in the thumb-tall body under it.
+                _label.alignment = TextAlignmentOptions.MidlineLeft;
+                _label.fontSize = 28;
+                _label.color = GlassBar.Label;
+                Pin(label, new Vector2(0, 1), Vector2.one, new Vector2(20, -TitleHeight - 4), new Vector2(-20, -4));
+                if (_dial != null)
+                {
+                    Pin(_dial.rectTransform, new Vector2(0.04f, 0), new Vector2(0.5f, 1), new Vector2(0, 10), new Vector2(0, -TitleHeight - 4));
+                    Pin(_value.rectTransform, new Vector2(0.5f, 0), Vector2.one, Vector2.zero, new Vector2(-20, -TitleHeight));
+                    _value.alignment = TextAlignmentOptions.Center;
+                }
+                else if (_bar != null)
+                {
+                    Pin(_bar.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(24, -26), new Vector2(-24, 6));
+                    Pin(_value.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(20, -TitleHeight - 4), new Vector2(-20, -4));
+                    _value.alignment = TextAlignmentOptions.MidlineRight;
+                }
+                else
+                {
+                    Pin(_value.rectTransform, Vector2.zero, Vector2.one, new Vector2(20, 0), new Vector2(-20, -TitleHeight));
+                    _value.alignment = TextAlignmentOptions.MidlineLeft;
+                }
+            }
+            Show(blank: _blank);
+        }
+
+        bool _blank;
 
         /// <summary>Starts the sweep from empty at this many sweeps (empty to full) a second.</summary>
         public void Begin(double rate)
@@ -135,21 +179,20 @@ namespace Starflare.Bowling
 
         void Show(bool blank = false)
         {
-            float v = (float)Value;
-            if (_style == MeterStyle.Power)
+            _blank = blank;
+            if (_bar != null)
             {
-                _fill.enabled = !blank;
-                _fill.color = Color.Lerp(Cool, Hot, v);
-                Pin(_fill.rectTransform, Vector2.zero, new Vector2(v, 1), Vector2.zero, Vector2.zero);
-                _marker.enabled = !blank;
-                Pin(_marker.rectTransform, new Vector2(v, -0.2f), new Vector2(v, 1.2f), new Vector2(-4, 0), new Vector2(4, 0));
+                _bar.Value = blank ? (double?)null : Value;
+                _bar.Redraw();
             }
             if (_dial != null)
             {
                 _dial.Value = blank ? (double?)null : Value;
                 _dial.Redraw();
             }
-            _value.text = blank ? (_style == MeterStyle.OnTheLane ? "Tap: the arrow swings, tap again to stop" : "") : _describe(Value);
+            _value.text = !blank ? _describe(Value)
+                : _style != MeterStyle.OnTheLane ? ""
+                : _landscape ? "Tap to swing" : "Tap: the arrow swings, tap again to stop";
             _value.alpha = blank ? 0.6f : 1f;
             _value.fontSize = blank ? 26 : 34;
         }

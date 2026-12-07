@@ -138,7 +138,7 @@ Everything here follows "In line with the rest of the game" above.
 - **The near end**: the lane's frame runs on down behind the bar, so the foul line and the ball sit at or just under the bar's top edge and the boards run on under the glass, as in the mock-up. The ball stays in sight above the bar's edge, and the stand drag still lands on it.
 - **The mural**: about 15% of a landscape screen tall (a taller masking panel), which leaves the wall less room above it.
 - **The trace** stays on the right in landscape, always shown, but shorter: from under the header's corner down to the top of the smaller ball return, so it covers neither (Mike, 2026-12-07).
-- **Built** (2026-12-07; measured on a 2556 by 1179 render with an iPhone 15 Pro's safe area): the ball return 24% wide, its top 58% down; the pins 42% down (the headroom at 20 ft is now 0.47); the mural 15% tall; the lamps' bulbs about 25% down. The lamps hang at 25 ft but only 1 m up, not 2.4 m: at this low, close eye, 2.4 m put them off the top of the screen. Portrait keeps the same ball return, mostly behind the throw's panel (Mike, 2026-12-07), and its picture is to be redrawn to match the view (`bowling_ball_return`, under Art prompts).
+- **Built** (2026-12-07; measured on a 2556 by 1179 render with an iPhone 15 Pro's safe area): the ball return 24% wide, its top 58% down; the pins 42% down (the headroom at 20 ft 0.47, then 0.49 with 7b's taller bar); the mural 15% tall; the lamps' bulbs about 25% down. The lamps hang at 25 ft but only 1 m up, not 2.4 m: at this low, close eye, 2.4 m put them off the top of the screen. Portrait keeps the same ball return, mostly behind the throw's panel (Mike, 2026-12-07), and its picture is to be redrawn to match the view (`bowling_ball_return`, under Art prompts).
 
 7b. **The bar** (code, `GlassBar` and `Meter`)
 
@@ -149,6 +149,7 @@ Everything here follows "In line with the rest of the game" above.
 - **Speed**: a wide, low bar, its fill teal at the cool end to coral at the hot end, with a white marker where it stands; drawn at rest, not empty boxes.
 - Between turns, the answers and Bowl in the same bar at the same height, Bowl in coral, as now.
 - Icons before each name: four new glyphs (stand, aim, hook, speed) in the kit's icon style; until they're drawn the names stand alone.
+- **Built** (2026-12-07): the bar's parts are a title line (40) over a thumb-tall control (120), so the bar is 40 taller and the 20 ft headroom went to 0.49 to keep the pins about 42% down. The stand's arrows are kit chevrons (`Glyphs.ChevronLeft`, `ChevronRight`), 100 wide and a thumb tall. The icons aren't drawn yet.
 
 7c. **The score sheet and the message** (code, `ScoreSheetView`)
 

@@ -4,13 +4,13 @@ using static Starflare.Ui.UiKit;
 namespace Starflare.Ui
 {
     /// <summary>
-    /// The card tables' glyphs, drawn in white like the phone and cash glyphs and tinted where
+    /// The tables' glyphs, drawn in white like the phone and cash glyphs and tinted where
     /// they're used: the action buttons' icons, the bet's chip stack and the popup's slash on
-    /// the blackjack bar (Mike, 2026-11-30, from the reference).
+    /// the blackjack bar (Mike, 2026-11-30, from the reference), and the chevrons on bowling's.
     /// </summary>
     public static class Glyphs
     {
-        static Sprite _card, _hand, _cards, _chipStack, _slash;
+        static Sprite _card, _hand, _cards, _chipStack, _slash, _back, _on;
 
         /// <summary>A playing card's outline, tipped a little: Hit.</summary>
         public static Sprite Card => _card ??= Draw(128, (x, y) =>
@@ -59,6 +59,14 @@ namespace Starflare.Ui
 
         /// <summary>A slanted bar, the message line's mark.</summary>
         public static Sprite Slash => _slash ??= Draw(64, (x, y) => Fill(Segment(x, y, 22, 6, 42, 58) - 4.5f));
+
+        /// <summary>A small chevron pointing left: a nudge back (bowling's stand).</summary>
+        public static Sprite ChevronLeft => _back ??= Draw(64, (x, y) => Fill(Chevron(x, y) - 5f));
+
+        /// <summary>A small chevron pointing right: a nudge on.</summary>
+        public static Sprite ChevronRight => _on ??= Draw(64, (x, y) => Fill(Chevron(64 - x, y) - 5f));
+
+        static float Chevron(float x, float y) => Mathf.Min(Segment(x, y, 40, 12, 22, 32), Segment(x, y, 22, 32, 40, 52));
 
         /// <summary>A point turned about a centre by some degrees, to draw a shape tipped.</summary>
         static (float, float) Turn(float x, float y, float cx, float cy, float degrees)

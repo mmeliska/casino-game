@@ -63,6 +63,17 @@ namespace Starflare.Bowling
         /// <summary>The seven arrows, second from the right on board 10 (at 14 ft).</summary>
         public static readonly int[] Arrows = { 5, 10, 15, 20, 25, 30, 35 };
 
+        /// <summary>
+        /// Which arrow a board is on, counted from your own gutter (1 to 7, the middle arrow the
+        /// 4th), once it rounds to that board; null between them. The aim reads by it ("2nd
+        /// arrow"), as bowlers say it (the look pass, phase 7b).
+        /// </summary>
+        public static int? ArrowAt(double board)
+        {
+            int index = Array.IndexOf(Arrows, (int)Math.Round(board));
+            return index < 0 ? (int?)null : index + 1;
+        }
+
         /// <summary>The middle of a board, in metres across.</summary>
         public static double X(double board) => (MiddleBoard - board) * BoardWidth;
 
