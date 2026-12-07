@@ -58,6 +58,24 @@ namespace Starflare.Bowling
             vh.AddTriangle(i, i + 2, i + 3);
         }
 
+        /// <summary>
+        /// The sprite upside down under a box's foot, squashed to this share of its height and
+        /// fading from <paramref name="near"/> at the foot to <paramref name="far"/>: its
+        /// reflection in a glossy floor (the racks in the lane, phase 7d).
+        /// </summary>
+        public void Mirrored(VertexHelper vh, Rect upright, float squash, Color near, Color far)
+        {
+            var uv = UvRect();
+            float foot = upright.yMin, tip = foot - upright.height * squash;
+            int i = vh.currentVertCount;
+            vh.AddVert(new Vector2(upright.xMin, foot), near, new Vector2(uv.xMin, uv.yMin));
+            vh.AddVert(new Vector2(upright.xMin, tip), far, new Vector2(uv.xMin, uv.yMax));
+            vh.AddVert(new Vector2(upright.xMax, tip), far, new Vector2(uv.xMax, uv.yMax));
+            vh.AddVert(new Vector2(upright.xMax, foot), near, new Vector2(uv.xMax, uv.yMin));
+            vh.AddTriangle(i, i + 1, i + 2);
+            vh.AddTriangle(i, i + 2, i + 3);
+        }
+
         /// <summary>The sprite upright in a box, tinted.</summary>
         public void Box(VertexHelper vh, Rect box, Color tint) =>
             Quad(vh, new Vector2(box.xMin, box.yMin), new Vector2(box.xMin, box.yMax), new Vector2(box.xMax, box.yMax), new Vector2(box.xMax, box.yMin), tint);

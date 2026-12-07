@@ -171,6 +171,23 @@ namespace Starflare.Game
                     Redraw();
                 }))));
 
+            // The look pass, phase 7d: the lane's light tuned on a phone, then fixed in the code.
+            var look = LaneCamera.Look();
+            foreach (var (name, steps, get, set) in LaneCamera.Knobs)
+            {
+                Heading($"Lane look: {name} (this device keeps it)");
+                float now = get(look);
+                Buttons(Array.ConvertAll(steps, v =>
+                    (Math.Abs(v - now) < 0.001f ? $"<color=#5cc9d1>{v:0.##}</color>" : v.ToString("0.##"), (UnityAction)(() =>
+                    {
+                        LaneCamera.SetLook(name, v);
+                        var picked = LaneCamera.Look();
+                        foreach (var place in _host.Places)
+                            if (place is MillstoneLanes lanes && lanes.Lane != null) lanes.Lane.Look = picked;
+                        Redraw();
+                    }))));
+            }
+
             // Missing pictures in a style show the base art, so a style can be compared before it's finished.
             Heading("Art style (boots the game again; this device keeps it)");
             string current = ArtStyles.Current;

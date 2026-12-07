@@ -167,6 +167,7 @@ Everything here follows "In line with the rest of the game" above.
 - **The ball**: a soft shine on its upper side (a highlight on the additive layer that follows the ball).
 - **The mural**: faded to sit back, like the mock-up's.
 - **The room**: warm pools and dark between them, less orange everywhere; reflections in amber, red and green bar neon only.
+- **Built for tuning** (2026-12-07): everything above is in, at a first guess. The knobs are `LaneLook` (cool 0.5, gloss 2, pale 0.5, mirror 0.45, mural fade 0.35), each a row of steps in the debug panel's "Lane look", kept on the device like the camera's distance. To pick on a phone with Mike; then the numbers go into `LaneLook`'s defaults and are stamped here.
 
 ### Tests
 

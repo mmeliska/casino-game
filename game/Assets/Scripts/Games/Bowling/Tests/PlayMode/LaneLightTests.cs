@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Starflare.Bowling;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Starflare.Tests
 {
@@ -75,6 +76,62 @@ namespace Starflare.Tests
                 Assert.That(lamp.Lane, Is.EqualTo(lane));
                 Assert.That(lamp.On(view).y - lamp.Foot(view).y, Is.EqualTo(view.Px(LaneLights.LampUp, lamp.Ft)).Within(0.01f));
                 Assert.That(lamp.On(view).x, Is.EqualTo(lamp.Foot(view).x).Within(0.01f), "Straight up.");
+            }
+        }
+
+        /// <summary>The light tuning's knobs (phase 7d): the wood cooled from orange, the racks mirrored by the pins' own pass, the glow's budget kept whatever the look.</summary>
+        [Test]
+        public void TheLook_CoolsTheWood_AndNeverCostsTheGlowAQuad()
+        {
+            Assert.That(new LaneLook { Cool = 0 }.WoodTint, Is.EqualTo(Color.white), "As painted.");
+            var cool = new LaneLook { Cool = 1 }.WoodTint;
+            Assert.That(cool.r, Is.LessThan(cool.b), "Less red than blue: less orange.");
+
+            foreach (var (way, bounds, frame) in Screens)
+            {
+                var view = new LaneProjection(bounds, frame);
+                using var plain = new UnityEngine.UI.VertexHelper();
+                using var tuned = new UnityEngine.UI.VertexHelper();
+                LaneGlow.Build(plain, view, lamps: true, new LaneLook { Gloss = 1, Pale = 0 });
+                LaneGlow.Build(tuned, view, lamps: true, new LaneLook { Gloss = 3, Pale = 1 });
+                Assert.That(tuned.currentVertCount, Is.EqualTo(plain.currentVertCount), $"{way}: gloss and pale are brighter, not more quads.");
+                Assert.That(tuned.currentVertCount / 4, Is.LessThanOrEqualTo(LaneGlow.QuadBudget));
+            }
+        }
+
+        [Test]
+        public void TheRacks_AreMirroredInTheLane_ByThePinsOwnPass_NotTheGlow()
+        {
+            var go = new GameObject("Bowling");
+            try
+            {
+                var lane = go.AddComponent<BowlingLane>();
+                var texture = new Texture2D(8, 24);
+                var pin = Sprite.Create(texture, new Rect(0, 0, 8, 24), new Vector2(0.5f, 0));
+                lane.Init(new BowlingRules(), null, new LaneArt { PinUp = pin });
+                lane.SitDown(new Starflare.State.PlayerState(), new Starflare.State.ClockPace(), new LaneSetup { Seed = 3, Look = new LaneLook { Mirror = 0 } });
+                Canvas.ForceUpdateCanvases();
+                var view = go.GetComponentsInChildren<LaneView>(true)[0];
+                var pins = view.transform.Find("Pins").GetComponent<SpriteQuads>();
+                int Quads(Graphic g)
+                {
+                    using var vh = new UnityEngine.UI.VertexHelper();
+                    typeof(Graphic).GetMethod("OnPopulateMesh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+                        null, new[] { typeof(UnityEngine.UI.VertexHelper) }, null).Invoke(g, new object[] { vh });
+                    return vh.currentVertCount / 4;
+                }
+                var glow = view.transform.Find("Glow").GetComponent<LaneGlow>();
+                int upright = Quads(pins), glowBefore = Quads(glow);
+                lane.Look = new LaneLook { Mirror = 0.45f };
+                Assert.That(Quads(pins), Is.EqualTo(2 * upright), "Each pin drawn again, upside down under itself.");
+                Assert.That(Quads(glow), Is.EqualTo(glowBefore), "The glow's budget untouched.");
+                Assert.That(glow.Look.Mirror, Is.EqualTo(0.45f), "The lane hands its look to the glow.");
+                Object.Destroy(pin);
+                Object.Destroy(texture);
+            }
+            finally
+            {
+                Object.Destroy(go);
             }
         }
 

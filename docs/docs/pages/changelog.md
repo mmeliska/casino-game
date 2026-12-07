@@ -1,5 +1,9 @@
 ## 7 Dec 2026
 
+### The bowling lane's light, ready to tune
+
+The last part of the look pass's phase 7 is in at a first guess. The racks are mirrored in the lane, each gutter has one hard highlight, and the ball has a shine. The mural is faded back, the gold line across the racks is gone, the racks either side are nearly as bright as yours, and the wood is less orange. Five knobs (cool, gloss, pale, mirror and mural fade) are in the debug panel's "Lane look" rows, to be tuned on a phone with Mike and then fixed as the defaults. See [Bowling](#bowling).
+
 ### Bowling's score sheet, clearer, and the pins left
 
 The bowling score sheet has a row of frame numbers over its boxes, and each frame shows its marks big along the top with the running score under them. A new box beside your total shows the ten pins with the standing ones lit, so you can see "4-7 left" at a glance, in portrait and landscape (Mike). The message is now a slim line sized to its words, there only when there's something to say, rather than a wide bar that was mostly empty. See [Bowling](#bowling).

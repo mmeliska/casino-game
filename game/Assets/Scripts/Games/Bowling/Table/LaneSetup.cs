@@ -34,5 +34,8 @@ namespace Starflare.Bowling
         /// picked on a phone (the look pass, phase 5).
         /// </summary>
         public double EyeFt = LaneProjection.DefaultEye;
+
+        /// <summary>How the lanes are lit and coloured: a device setting while it's tuned on a phone (phase 7d).</summary>
+        public LaneLook Look = new LaneLook();
     }
 }

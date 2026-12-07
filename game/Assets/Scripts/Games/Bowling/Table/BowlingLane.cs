@@ -224,6 +224,7 @@ namespace Starflare.Bowling
             _callout.Clear();
             _laneView.Hand = _ball.Hand = _rules.Hand;
             EyeFt = _setup.EyeFt;
+            Look = _setup.Look;
             ShowBall(_practice != null ? BowlingBall.House : _setup.Ball);
             _root.SetActive(true);
 
@@ -246,6 +247,16 @@ namespace Starflare.Bowling
                 _laneView.Redraw();
                 if (_ball.Showing) _ball.Layout();
             }
+        }
+
+        /// <summary>
+        /// How the lanes are lit and coloured (phase 7d); the debug panel's "Lane look" rows set it
+        /// on a lane you're sitting at, and the lanes redraw at once.
+        /// </summary>
+        public LaneLook Look
+        {
+            get => _laneView.Look;
+            set => _laneView.Look = value;
         }
 
         /// <summary>The ball on the approach: the one you're bowling with.</summary>

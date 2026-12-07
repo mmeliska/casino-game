@@ -120,7 +120,7 @@ namespace Starflare.Bowling
             float centre = view.Project(0, LaneProjection.FarFt).x;
             float u0 = (r.xMin - centre) / wide + 0.5f, u1 = (r.xMax - centre) / wide + 0.5f;
             float v0 = (bottom - view.MaskingTopY) / tall, v1 = (top - view.MaskingTopY) / tall;
-            Color low = color * 0.62f, high = color * Mathf.Lerp(0.62f, 0.28f, Mathf.Clamp01((v1 - v0) / 2));
+            Color low = color * Tint * 0.62f, high = color * Tint * Mathf.Lerp(0.62f, 0.28f, Mathf.Clamp01((v1 - v0) / 2));
             low.a = high.a = color.a;
             int i = vh.currentVertCount;
             vh.AddVert(new Vector2(r.xMin, bottom), low, new Vector2(u0, v0));
@@ -151,11 +151,15 @@ namespace Starflare.Bowling
             }
         }
 
+        /// <summary>The wood's light at a depth, tinted by the lane's look (less orange: phase 7d).</summary>
         Color Lit(double ft, float dim)
         {
             float light = LaneProjection.Light(ft) * dim;
-            return new Color(color.r * light, color.g * light, color.b * light, color.a);
+            var tint = Tint;
+            return new Color(color.r * tint.r * light, color.g * tint.g * light, color.b * tint.b * light, color.a);
         }
+
+        Color Tint => _lane != null ? _lane.Look.WoodTint : Color.white;
 
         protected override void OnRectTransformDimensionsChange()
         {

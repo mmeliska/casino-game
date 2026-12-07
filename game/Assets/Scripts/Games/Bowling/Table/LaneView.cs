@@ -35,7 +35,7 @@ namespace Starflare.Bowling
         PinDeck _rack;
 
         SpriteQuads _pins, _ball, _aim, _lamps, _ballReturn;
-        LaneGlow _glow, _aimGlow;
+        LaneGlow _glow, _aimGlow, _ballShine;
         SpinningBall _spinning;
 
         /// <summary>The board your ball's on, the bowler's count: where the aim arrow swings from.</summary>
@@ -57,6 +57,20 @@ namespace Starflare.Bowling
 
         /// <summary>The projection for a rect the size of this view (the surfaces under it share it).</summary>
         internal LaneProjection ProjectionOver(Rect bounds) => new LaneProjection(bounds, FrameRect(), EyeFt);
+
+        /// <summary>How the lanes are lit and coloured (phase 7d's knobs); setting it redraws everything.</summary>
+        public LaneLook Look
+        {
+            get => _look;
+            set
+            {
+                _look = value ?? new LaneLook();
+                if (_glow != null) _glow.Look = _look;
+                Redraw();
+            }
+        }
+
+        LaneLook _look = new LaneLook();
 
         /// <summary>How far behind the foul line the eye is (<see cref="LaneProjection.DefaultEye"/>); set it, then redraw.</summary>
         public double EyeFt = LaneProjection.DefaultEye;
@@ -107,6 +121,13 @@ namespace Starflare.Bowling
                 new Vector2(r.xMax, view.MaskingY), new Vector2(r.xMax, view.FarY), BallLook.Pit);
             foreach (var light in LaneLights.All)
                 if (light.Kind == LaneLightKind.Deck) HoodOver(vh, view, light);
+            // The mural faded back, so it sits behind the pins as the mock-up's does (phase 7d).
+            if (_look.MuralFade > 0)
+            {
+                float muralTop = Mathf.Min(r.yMax, view.MaskingTopY);
+                Shapes.Quad(vh, new Vector2(r.xMin, view.MaskingY), new Vector2(r.xMin, muralTop),
+                    new Vector2(r.xMax, muralTop), new Vector2(r.xMax, view.MaskingY), new Color(0.07f, 0.06f, 0.07f, Mathf.Clamp01(_look.MuralFade)));
+            }
             Shapes.Line(vh, new Vector2(r.xMin, view.MaskingY), new Vector2(r.xMax, view.MaskingY), 4, Ink);
             // The masking panel's top edge, against the wall above it (a surface, under this).
             if (view.MaskingTopY < r.yMax)
@@ -119,7 +140,16 @@ namespace Starflare.Bowling
                 foreach (double x in new[] { LaneGeometry.HalfWidth, -LaneGeometry.HalfWidth, LaneGeometry.KickbackX, -LaneGeometry.KickbackX })
                     InkLine(vh, view, centre + x, 0, LaneGeometry.PitFt, 0.012, Ink, false);
             }
-            var joint = new Color(0.25f, 0.15f, 0.06f, 0.3f);
+            // The gutters glossy: one hard highlight down each, dimmer on the lanes further out (phase 7d).
+            for (int lane = -n; lane <= n; lane++)
+            {
+                double centre = lane * pitch, along = LaneGeometry.HalfWidth + (LaneGeometry.KickbackX - LaneGeometry.HalfWidth) * 0.35;
+                var shine = new Color(GutterShine.r, GutterShine.g, GutterShine.b, GutterShine.a * LaneProjection.Dim(lane));
+                InkLine(vh, view, centre + along, 0, LaneGeometry.PitFt, 0.008, shine, false);
+                InkLine(vh, view, centre - along, 0, LaneGeometry.PitFt, 0.008, shine, false);
+            }
+            // The board joints, clear (phase 7d; they were faint at 0.3).
+            var joint = new Color(0.25f, 0.15f, 0.06f, 0.42f);
             for (int b = 1; b < LaneGeometry.Boards; b++)
                 InkLine(vh, view, LaneGeometry.HalfWidth - b * LaneGeometry.BoardWidth, 0, 46, 0.003, joint, true);
 
@@ -139,9 +169,13 @@ namespace Starflare.Bowling
 
         }
 
+        /// <summary>The highlight down each gutter.</summary>
+        static readonly Color GutterShine = new Color(0.86f, 0.8f, 0.7f, 0.45f);
+
         /// <summary>
-        /// A lane's hood: a dark box hanging under the mural, the deck light a warm strip along
-        /// its foot, dimmer on the lanes either side.
+        /// A lane's hood: a dark box hanging under the mural. Its light is seen by what it lights,
+        /// the glow's spill and the pins, not as a line: the gold strip along its foot is gone
+        /// (phase 7d, from the mock-up).
         /// </summary>
         static void HoodOver(VertexHelper vh, LaneProjection view, LaneLight light)
         {
@@ -150,10 +184,6 @@ namespace Starflare.Bowling
             float top = view.MaskingY;
             Shapes.Quad(vh, new Vector2(under.x - half, under.y), new Vector2(under.x - half, top),
                 new Vector2(under.x + half, top), new Vector2(under.x + half, under.y), Hood);
-            float strip = Mathf.Max(2f, view.Px(0.03, light.Ft));
-            var c = light.Colour * light.Strength;
-            c.a = 1;
-            Shapes.Box(vh, new Rect(under.x - half * 0.9f, under.y - strip, half * 1.8f, strip), c);
         }
 
         /// <summary>
@@ -176,6 +206,12 @@ namespace Starflare.Bowling
             {
                 var (show, centre, radius) = BallPlace(ProjectionOver(r));
                 return (show, centre, radius, BallTurn);
+            });
+            // A soft shine on the rolling ball's upper side, added on (phase 7d).
+            _ballShine = LaneGlow.Make(transform, "Ball Shine", ProjectionOver, (vh, view) =>
+            {
+                var (show, centre, radius) = BallPlace(view);
+                if (show) BallShine(vh, centre, radius);
             });
             _aimGlow = LaneGlow.Make(transform, "Aim Glow", ProjectionOver, AimGlow);
             _aim = SpriteQuads.Make(transform, "Aim Arrow", (vh, r, layer) =>
@@ -272,16 +308,43 @@ namespace Starflare.Bowling
             var view = ProjectionOver(r);
             var rack = _rack ??= PinDeck.Exact(0);
             double pitch = LaneProjection.Pitch;
+            // Every rack, the lanes furthest out first, then yours: first their reflections in the
+            // lane (phase 7d), then the pins over them.
+            var pins = new System.Collections.Generic.List<(Vec2 at, Color light)>();
             for (int lane = LaneProjection.Neighbours; lane >= 1; lane--)
                 foreach (int side in new[] { -1, 1 })
                 {
-                    var dim = DeckWarmth * (LaneProjection.Dim(lane) * 0.8f);
+                    // The racks either side nearly as bright as yours, as the mock-up's are (phase 7d; they were 0.8 of the lane's light).
+                    var dim = DeckWarmth * Mathf.Lerp(1, LaneProjection.Dim(lane), 0.6f);
                     for (int i = PinDeck.Pins - 1; i >= 0; i--)
-                        Pin(vh, view, layer, rack.PositionOf(i) + new Vec2(side * lane * pitch, 0), dim);
+                        pins.Add((rack.PositionOf(i) + new Vec2(side * lane * pitch, 0), dim));
                 }
             if (Deck != null)
                 for (int i = PinDeck.Pins - 1; i >= 0; i--)
-                    if (Deck.IsStanding(i)) Pin(vh, view, layer, Deck.PositionOf(i), DeckWarmth);
+                    if (Deck.IsStanding(i)) pins.Add((Deck.PositionOf(i), DeckWarmth));
+            if (layer.Sprite != null && _look.Mirror > 0)
+                foreach (var (at, light) in pins) Mirror(vh, view, layer, at, light, _look.Mirror);
+            foreach (var (at, light) in pins) Pin(vh, view, layer, at, light);
+        }
+
+        /// <summary>How much of a pin's height its reflection takes, down the lane toward you.</summary>
+        const float MirrorSquash = 0.45f;
+
+        /// <summary>A pin's reflection in the oiled deck: its picture upside down under its foot, squashed and fading.</summary>
+        static void Mirror(VertexHelper vh, LaneProjection view, SpriteQuads layer, Vec2 at, Color light, float strength)
+        {
+            var box = PinBox(view, layer, at);
+            layer.Mirrored(vh, box, MirrorSquash, new Color(light.r, light.g, light.b, strength), new Color(light.r, light.g, light.b, 0));
+        }
+
+        /// <summary>Where a pin's picture goes: a little wider than its belly, its foot just under the spot.</summary>
+        static Rect PinBox(LaneProjection view, SpriteQuads layer, Vec2 at)
+        {
+            double ft = LaneGeometry.Feet(at.Y);
+            var foot = view.Project(at);
+            float w = view.Px(PinDeck.PinRadius, ft);
+            float width = w * 2.3f, height = width * layer.Aspect;
+            return new Rect(foot.x - width / 2, foot.y - w * 0.3f, width, height);
         }
 
         /// <summary>The rolling ball's ink ring (and its colour, if there's no surface to spin); the sphere goes over it.</summary>
@@ -324,8 +387,7 @@ namespace Starflare.Bowling
             if (layer.Sprite != null)
             {
                 // The picture's pin, outline and all, a little wider than the pin's belly.
-                float width = w * 2.3f, height = width * layer.Aspect;
-                layer.Box(vh, new Rect(foot.x - width / 2, foot.y - w * 0.3f, width, height), new Color(light.r, light.g, light.b, 1));
+                layer.Box(vh, PinBox(view, layer, at), new Color(light.r, light.g, light.b, 1));
                 return;
             }
             float h = w * 3.2f, edge = Mathf.Max(1f, w * 0.18f);
@@ -337,6 +399,13 @@ namespace Starflare.Bowling
             Shapes.Box(vh, new Rect(foot.x - w * 0.45f, foot.y + h * 0.55f, w * 0.9f, h * 0.18f), neck);
             Shapes.Circle(vh, foot + new Vector2(0, h * 0.85f), w * 0.55f, body, 1.1f, 10);
         }
+
+        /// <summary>
+        /// A ball's shine: a soft white highlight on its upper left, where the lamps catch it
+        /// (phase 7d). The rolling ball's and the one waiting on the approach.
+        /// </summary>
+        public static void BallShine(VertexHelper vh, Vector2 centre, float radius) =>
+            LaneGlow.Soft(vh, centre + new Vector2(-0.32f * radius, 0.38f * radius), radius * 0.42f, radius * 0.32f, new Color(1, 0.97f, 0.92f, 0.55f));
 
         /// <summary>How many chevrons the aim is drawn with.</summary>
         public const int Chevrons = 5;
@@ -499,6 +568,7 @@ namespace Starflare.Bowling
             }
             if (_aimGlow != null) _aimGlow.Redraw();
             if (_aim != null) _aim.Redraw();
+            if (_ballShine != null) _ballShine.Redraw();
             if (_lamps != null) _lamps.Redraw();
             if (_ballReturn != null) _ballReturn.Redraw();
         }

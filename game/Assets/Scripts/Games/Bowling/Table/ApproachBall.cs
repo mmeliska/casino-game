@@ -34,6 +34,10 @@ namespace Starflare.Bowling
         {
             var image = MakeImage(view.transform, "Approach Ball", Color.red);
             image.sprite = Circle;
+            // Its shine, added on over it, as on the rolling ball (phase 7d).
+            var shine = LaneGlow.Make(image.transform, "Shine", r => new LaneProjection(r, r), (vh, v) =>
+                LaneView.BallShine(vh, v.Rect.center, v.Rect.width / 2));
+            shine.transform.SetAsFirstSibling();
             var label = MakeText(image.transform, "", 40, TextAnchor.MiddleCenter, 0);
             label.name = "Board";
             NoWrap(label);

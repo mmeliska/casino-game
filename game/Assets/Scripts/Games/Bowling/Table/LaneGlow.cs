@@ -83,6 +83,19 @@ namespace Starflare.Bowling
 
         bool _lamps;
 
+        /// <summary>The lane's look: how glossy the streaks are and how pale the sheen (phase 7d).</summary>
+        public LaneLook Look
+        {
+            get => _look;
+            set
+            {
+                _look = value ?? new LaneLook();
+                SetVerticesDirty();
+            }
+        }
+
+        LaneLook _look = new LaneLook();
+
         public void Redraw() => SetVerticesDirty();
 
         protected override void OnPopulateMesh(VertexHelper vh)
@@ -91,12 +104,13 @@ namespace Starflare.Bowling
             var r = rectTransform.rect;
             if (r.width <= 0 || r.height <= 0 || _source == null) return;
             if (_draw != null) _draw(vh, _source(r));
-            else Build(vh, _source(r), _lamps);
+            else Build(vh, _source(r), _lamps, _look);
         }
 
         /// <summary>The glow's quads for this view; public so the budget can be checked.</summary>
-        public static void Build(VertexHelper vh, LaneProjection view, bool lamps)
+        public static void Build(VertexHelper vh, LaneProjection view, bool lamps, LaneLook look = null)
         {
+            look ??= new LaneLook();
             foreach (var light in LaneLights.All)
             {
                 if (light.Kind == LaneLightKind.Lamp)
@@ -104,11 +118,11 @@ namespace Starflare.Bowling
                     if (!lamps) continue;
                     LampHalo(vh, view, light);
                     Band(vh, view, light.X, ReflectionHalf, light.Ft, light.Ft - LampReflectionFt,
-                        Lit(light, LampReflectionStrength), Lit(light, 0));
+                        Lit(light, LampReflectionStrength * look.Gloss), Lit(light, 0));
                     continue;
                 }
-                Reflection(vh, view, light);
-                Sheen(vh, view, light);
+                Reflection(vh, view, light, look.Gloss);
+                Sheen(vh, view, light, look.Pale);
                 HoodHalo(vh, view, light);
                 RackHalo(vh, view, light);
             }
@@ -123,18 +137,24 @@ namespace Starflare.Bowling
         }
 
         /// <summary>The deck light on the oiled lane: a soft band toward you, brightest by the pins.</summary>
-        static void Reflection(VertexHelper vh, LaneProjection view, LaneLight light)
+        static void Reflection(VertexHelper vh, LaneProjection view, LaneLight light, float gloss)
         {
             for (int k = 0; k + 1 < ReflectionFt.Length; k++)
                 Band(vh, view, light.X, ReflectionHalf, ReflectionFt[k], ReflectionFt[k + 1],
-                    Lit(light, ReflectionStrength[k]), Lit(light, ReflectionStrength[k + 1]));
+                    Lit(light, ReflectionStrength[k] * gloss), Lit(light, ReflectionStrength[k + 1] * gloss));
         }
 
-        static void Sheen(VertexHelper vh, LaneProjection view, LaneLight light)
+        /// <summary>
+        /// The broad sheen down every lane; with the look's pale (phase 7d) it's stronger and
+        /// whiter, lifting the maple from dark orange toward pale amber.
+        /// </summary>
+        static void Sheen(VertexHelper vh, LaneProjection view, LaneLight light, float pale)
         {
+            float lift = 1 + 4 * pale;
+            var colour = Color.Lerp(light.Colour, Color.white, 0.6f * pale);
             for (int k = 0; k + 1 < SheenFt.Length; k++)
                 Band(vh, view, light.X, LaneGeometry.HalfWidth, SheenFt[k], SheenFt[k + 1],
-                    Lit(light, SheenStrength[k]), Lit(light, SheenStrength[k + 1]));
+                    Lit(light, colour, SheenStrength[k] * lift), Lit(light, colour, SheenStrength[k + 1] * lift));
         }
 
         /// <summary>The light spilling out under the hood, across its lane.</summary>
@@ -156,11 +176,9 @@ namespace Starflare.Bowling
             Soft(vh, new Rect(centre.x - half, centre.y - tall, 2 * half, 2 * tall), Lit(light, 0.22f));
         }
 
-        static Color Lit(LaneLight light, float strength)
-        {
-            var c = light.Colour;
-            return new Color(c.r, c.g, c.b, Mathf.Clamp01(strength * light.Strength));
-        }
+        static Color Lit(LaneLight light, float strength) => Lit(light, light.Colour, strength);
+
+        static Color Lit(LaneLight light, Color c, float strength) => new Color(c.r, c.g, c.b, Mathf.Clamp01(strength * light.Strength));
 
         /// <summary>
         /// A band down the lane, soft across: the falloff's middle row, so it fades at its sides
