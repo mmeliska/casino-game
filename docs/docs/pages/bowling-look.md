@@ -248,12 +248,12 @@ A seamless texture that repeats from left to right, seen flat and straight on wi
 
 `bowling_room_sprites` (sprite sheet, landscape 3:2)
 
-The import cuts it with the scratchers' magenta cutter, in reading order: `lamp_pendant`, `ball_return`. Glows are drawn by the game, so the lamp is painted lit but with no halo (a halo on magenta would be cut away anyway).
+The import cuts it with the scratchers' magenta cutter, in reading order: `lamp_pendant`, `ball_return`. Glows are drawn by the game, so the lamp is painted lit but with no halo (a halo on magenta would be cut away anyway). The lamp's shade is dark grey, like the redrawn interior's pendants (Mike, 2026-12-07; it was dark green).
 
 ```
 A sheet of two game sprites, each a separate illustration, side by side with wide empty space between them, not touching. Solid flat magenta background (#FF00FF), the same everywhere: no shadows, no gradient, no floor, no glow, no frames. Gritty graphic-novel art to match the attached plate: bold black ink outlines, cel shading, muted desaturated colours, clear at a small size. Nothing magenta or pink in the sprites. No text, no letters, no numbers.
 
-Left: an industrial pendant lamp hanging from a short black rod, a wide dark green enamel shade, chipped at the rim, seen from slightly below and in front, its warm bulb lit inside the shade, the underside of the shade glowing warm; no halo or light rays around it.
+Left: an industrial pendant lamp hanging from a short black rod, a wide dark grey enamel shade, chipped at the rim, like the pendants in the attached plate, seen from slightly below and in front, its warm bulb lit inside the shade, the underside of the shade glowing warm; no halo or light rays around it.
 
 Right: a bowling alley ball return seen from behind the bowler and a little to the left, as from the approach: a rounded 1970s hood in cream and brown moulded fibreglass at the back, and in front of it a short rack holding five bowling balls in deep green, brick red, navy, amber-brown and black marbled finishes, catching warm light from above.
 ```
