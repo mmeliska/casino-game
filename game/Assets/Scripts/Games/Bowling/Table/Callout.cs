@@ -10,7 +10,7 @@ namespace Starflare.Bowling
     /// The big call over the lane (Mike, 2026-11-24): a frame's marks the moment it's bowled,
     /// drawn as the frame on a paper sheet (the first mark plain, the second boxed at its left
     /// and foot, a strike just the X; the tenth's second and third boxed), and your score in big
-    /// numbers when the game's over. White on the dark card, a soft white edge (Mike, 2026-11-24). It pops in over the
+    /// numbers when the game's over. Paper on the kit's dark glass with its teal edge, like blackjack's popup (the look pass, phase 6; it was white on a dark card with a white edge, Mike, 2026-11-24). It pops in over the
     /// deck and fades on its own; it never holds up the next throw or takes a tap from the
     /// lane, and a tap on the lane clears it. The score waits its turn behind the tenth's marks.
     /// </summary>
@@ -27,7 +27,7 @@ namespace Starflare.Bowling
         /// <summary>A mark's slot, and the weight of a box's rules.</summary>
         const float SlotWidth = 150, SlotHeight = 170, Rule = 6;
 
-        static readonly Color RuleColour = new Color(0.93f, 0.9f, 0.8f, 0.9f);
+        static readonly Color RuleColour = new Color(Paper.r, Paper.g, Paper.b, 0.9f);
 
         sealed class Call
         {
@@ -65,27 +65,27 @@ namespace Starflare.Bowling
             view._card = (RectTransform)go.transform;
             Pin(view._card, new Vector2(0.5f, 0.7f), new Vector2(0.5f, 0.7f), Vector2.zero, Vector2.zero);
 
-            var card = MakeImage(go.transform, "Card", new Color(0.04f, 0.035f, 0.05f, 0.92f));
+            var card = MakeImage(go.transform, "Card", new Color(Panel.r, Panel.g, Panel.b, 0.97f));
             card.sprite = Rounded;
             card.type = Image.Type.Sliced;
             card.raycastTarget = false;
             Stretch(card.rectTransform);
-            var edge = MakeImage(go.transform, "Edge", new Color(1, 1, 1, 0.6f));
+            var edge = MakeImage(go.transform, "Edge", Edge);
             edge.sprite = RoundedFrame;
             edge.type = Image.Type.Sliced;
             edge.raycastTarget = false;
             Stretch(edge.rectTransform);
 
-            view._over = Line(go.transform, "Callout Over", 34, Color.white);
+            view._over = Line(go.transform, "Callout Over", 34, Paper);
             Pin(view._over.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(16, -64), new Vector2(-16, -14));
-            view._big = Line(go.transform, "Callout Big", 160, Color.white);
+            view._big = Line(go.transform, "Callout Big", 160, Paper);
             view._big.fontStyle = FontStyles.Bold;
             Stretch(view._big.rectTransform);
             view._boxes = (RectTransform)new GameObject("Boxes", typeof(RectTransform)).transform;
             view._boxes.SetParent(go.transform, false);
             Stretch(view._boxes);
             for (int i = 0; i < 3; i++) view.MakeSlot(i);
-            view._under = Line(go.transform, "Callout Under", 34, Color.white);
+            view._under = Line(go.transform, "Callout Under", 34, Paper);
             Pin(view._under.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(16, 14), new Vector2(-16, 64));
             go.SetActive(false);
             return view;
@@ -107,7 +107,7 @@ namespace Starflare.Bowling
             var foot = MakeImage(rules.transform, "Foot", RuleColour);
             foot.raycastTarget = false;
             Pin(foot.rectTransform, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, Rule));
-            var mark = Line(slot, "Mark", 130, Color.white);
+            var mark = Line(slot, "Mark", 130, Paper);
             mark.fontStyle = FontStyles.Bold;
             Pin(mark.rectTransform, Vector2.zero, Vector2.one, new Vector2(Rule, Rule), Vector2.zero);
             _slots.Add(slot);

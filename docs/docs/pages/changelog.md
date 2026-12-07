@@ -1,3 +1,9 @@
+## 7 Dec 2026
+
+### Bowling's panels and score sheet, like blackjack's
+
+Every bowling panel (the scores, the message, the throw and the answers between turns) is now the game's rounded dark glass with a teal edge, as at blackjack, and so are its buttons, Bowl edged in coral like Deal (Mike). The score sheet is dark like the mock-up: light figures on dark boxes, the frame being bowled edged in gold, and the total big in its own box at the end of the row. The frame's callout over the deck is on the same glass. The Bowling page's view, controls and art now say what the look pass built. See [Bowling](#bowling).
+
 ## 6 Dec 2026
 
 ### The bowling lane in landscape, like the mock-up

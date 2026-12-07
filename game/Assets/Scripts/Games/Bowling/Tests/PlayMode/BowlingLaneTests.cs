@@ -361,6 +361,42 @@ namespace Starflare.Tests
             Assert.That(Find(lane, "Bowl Button").IsInteractable() && Find(lane, "Bowl Button").gameObject.activeInHierarchy, Is.True);
         }
 
+        /// <summary>
+        /// The look pass, phase 6: every block on the kit's glass with its teal edge, and a dark
+        /// score sheet that still reads, light figures on dark boxes at 4.5 to 1 or better, the
+        /// frame being bowled edged in gold.
+        /// </summary>
+        [Test]
+        public void ThePanelsAreTheKits_AndTheScoreSheetReadsLightOnDark()
+        {
+            var lane = MakeLane(new PlayerState());
+            foreach (var name in new[] { "Sheets", "Message Bar", "Throw", "Actions" })
+            {
+                var block = lane.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+                Assert.That(block.GetComponent<Image>().sprite, Is.SameAs(Starflare.Ui.UiKit.Rounded), $"{name} is the kit's glass");
+                Assert.That(block.Find("Edge"), Is.Not.Null, $"{name} has the teal edge");
+            }
+            Assert.That(Contrast(ScoreSheetView.Figures, ScoreSheetView.Box), Is.GreaterThanOrEqualTo(4.5));
+
+            BowlOne(lane);
+            var sheet = lane.GetComponentsInChildren<ScoreSheetView>(true).First(v => v.name == "You Sheet");
+            Assert.That(sheet.gameObject.activeInHierarchy, Is.True);
+            int now = lane.Game.You.CurrentFrame;
+            Assert.That(sheet.transform.Find($"Frame {now}/Edge").GetComponent<Image>().color, Is.EqualTo(Starflare.Ui.UiKit.Gold), "The frame being bowled.");
+            Assert.That(sheet.transform.Find($"Frame {now + 1}/Edge").GetComponent<Image>().color, Is.EqualTo(Starflare.Ui.UiKit.Edge));
+            Assert.That(sheet.transform.Find("Score Box/Score").GetComponent<TMP_Text>().text, Is.EqualTo(lane.Game.You.Score.ToString()), "The score in its own box.");
+            Assert.That(Find(lane, "Bowl Button").transform.Find("Edge").GetComponent<Image>().color, Is.EqualTo(Starflare.Ui.GlassBar.Coral), "Bowl is edged in coral, like Deal.");
+        }
+
+        /// <summary>WCAG's contrast ratio between two colours.</summary>
+        static double Contrast(Color a, Color b)
+        {
+            double Channel(double v) => v <= 0.03928 ? v / 12.92 : System.Math.Pow((v + 0.055) / 1.055, 2.4);
+            double Luminance(Color c) => 0.2126 * Channel(c.r) + 0.7152 * Channel(c.g) + 0.0722 * Channel(c.b);
+            double la = Luminance(a), lb = Luminance(b);
+            return (System.Math.Max(la, lb) + 0.05) / (System.Math.Min(la, lb) + 0.05);
+        }
+
         /// <summary>One ball: start and stop the aim, stop the hook and speed, then skip to what's left.</summary>
         static void BowlOne(BowlingLane lane)
         {

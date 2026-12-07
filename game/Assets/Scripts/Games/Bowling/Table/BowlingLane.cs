@@ -58,7 +58,6 @@ namespace Starflare.Bowling
         /// <summary>The landscape bar's top edge, up from the safe area's foot: the lane's frame starts there.</summary>
         float _barTop;
 
-        static readonly Color Outlined = new Color(0.06f, 0.08f, 0.1f, 0.55f);
 
         public event Action<BreakPoint> BreakPointReached;
         public event Action<string> ActionTaken;
@@ -910,6 +909,7 @@ namespace Starflare.Bowling
             {
                 // In the bar the glass is the bar's; in portrait each block is its own panel.
                 area.GetComponent<Image>().enabled = !landscape;
+                area.Find("Edge").gameObject.SetActive(!landscape);
                 var element = area.GetComponent<LayoutElement>();
                 element.minHeight = element.preferredHeight = landscape ? GlassBar.ButtonHeight : ThrowAreaHeight;
                 area.GetComponent<VerticalLayoutGroup>().padding = landscape ? new RectOffset() : new RectOffset(16, 16, 12, 12);
@@ -1085,11 +1085,23 @@ namespace Starflare.Bowling
         }
 
         /// <summary>A near-solid dark panel behind a block of the screen, so it reads over the lane (Mike, 2026-11-24).</summary>
+        /// <summary>
+        /// A block of the screen on the kit's glass: rounded, dark, a thin teal edge, as the
+        /// header and blackjack's bar are (the look pass, phase 6; it was a flat 94% dark block).
+        /// </summary>
         static void Panel(RectTransform block)
         {
             var glass = block.gameObject.AddComponent<Image>();
-            glass.color = new Color(0.04f, 0.035f, 0.05f, 0.94f);
+            glass.sprite = Rounded;
+            glass.type = Image.Type.Sliced;
+            glass.color = new Color(UiKit.Panel.r, UiKit.Panel.g, UiKit.Panel.b, 0.92f);
             glass.raycastTarget = false;
+            var edge = MakeImage(block, "Edge", Edge);
+            edge.sprite = RoundedFrame;
+            edge.type = Image.Type.Sliced;
+            edge.raycastTarget = false;
+            Stretch(edge.rectTransform);
+            edge.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         }
 
         Texture TextureFor(LaneSurfaceKind kind) =>
@@ -1122,13 +1134,11 @@ namespace Starflare.Bowling
             _standRow.GetComponent<LayoutElement>().preferredHeight = 92;
             var left = Control(_standRow, BowlingControls.StandLeft, "<", () => Nudge(_rules.Hand == Hand.Right ? 1 : -1));
             left.name = "Stand Left Button";
-            Outline(left);
             _standText = MakeText(_standRow, "", 38, TextAnchor.MiddleCenter, 0);
             _standText.name = "Stand Board";
             _standText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 2;
             var right = Control(_standRow, BowlingControls.StandRight, ">", () => Nudge(_rules.Hand == Hand.Right ? -1 : 1));
             right.name = "Stand Right Button";
-            Outline(right);
 
             _aimMeter = Meter.Make(_controlsArea, "Aim", MeterStyle.OnTheLane, v => $"Board {AimFrom(v):0.#}", 72);
             Register(BowlingControls.Aim, _aimMeter.Button, AimTap);
@@ -1141,7 +1151,6 @@ namespace Starflare.Bowling
             advice.name = "Advice Button";
             advice.GetComponent<LayoutElement>().preferredHeight = 80;
             _adviceText = advice.GetComponentInChildren<TMP_Text>();
-            Outline(advice);
 
             // Landscape's bar holds them in a row, each part as wide as it needs, a rule between.
             _throwRow = BarRow(_controlsArea, "Throw Row");
@@ -1185,7 +1194,7 @@ namespace Starflare.Bowling
             _answers = MakeRow(_actions, "Answers");
             _answers.GetComponent<LayoutElement>().preferredHeight = 120;
             Control(_answers, BowlingControls.TakeGame, "Take the game", TakeGame);
-            Outline(Control(_answers, BowlingControls.WaveOff, "Wave him off", WaveOff));
+            Control(_answers, BowlingControls.WaveOff, "Wave him off", WaveOff);
 
             var next = Control(_actions, BowlingControls.Continue, "Continue", BackToYourLane);
             next.GetComponent<LayoutElement>().preferredHeight = 120;
@@ -1194,6 +1203,7 @@ namespace Starflare.Bowling
             bowl.name = "Bowl Button";
             _bowlText = bowl.GetComponentInChildren<TMP_Text>();
             bowl.GetComponent<LayoutElement>().preferredHeight = 120;
+            Coral(bowl);
 
             _actionRow = BarRow(_actions, "Action Row");
             _actionRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
@@ -1209,6 +1219,8 @@ namespace Starflare.Bowling
         void Register(string id, Button button, Action onClick)
         {
             if (onClick != null) button.onClick.AddListener(() => Press(id, onClick));
+            // The header's Leave is the header's own.
+            if (id != BowlingControls.GetUp) Glass(button);
             var colors = button.colors;
             colors.disabledColor = new Color(1, 1, 1, 0.45f);
             button.colors = colors;
@@ -1216,16 +1228,27 @@ namespace Starflare.Bowling
             _buttons[id] = button;
         }
 
-        /// <summary>A dark see-through button with a light edge.</summary>
-        static void Outline(Button button)
+        /// <summary>
+        /// A bowling button on the kit's glass: the dark choice fill and a thin teal edge, as
+        /// blackjack's bar buttons are (the look pass, phase 6).
+        /// </summary>
+        static void Glass(Button button)
         {
-            button.GetComponent<Image>().color = Outlined;
-            var edge = MakeImage(button.transform, "Edge", new Color(1, 1, 1, 0.6f));
+            button.GetComponent<Image>().color = ChoiceFill;
+            var edge = MakeImage(button.transform, "Edge", Edge);
             edge.sprite = RoundedFrame;
             edge.type = Image.Type.Sliced;
             edge.raycastTarget = false;
             Stretch(edge.rectTransform);
             edge.transform.SetAsFirstSibling();
+        }
+
+        /// <summary>Edges a button in coral: the one you'll press most, as Deal is at blackjack.</summary>
+        static void Coral(Button button)
+        {
+            button.GetComponent<Image>().color = GlassBar.CoralFill;
+            button.transform.Find("Edge").GetComponent<Image>().color = GlassBar.Coral;
+            foreach (var text in button.GetComponentsInChildren<TMP_Text>(true)) text.color = new Color(1f, 0.72f, 0.7f);
         }
 
         static RectTransform MakeColumn(Transform parent, string name, int padding)
