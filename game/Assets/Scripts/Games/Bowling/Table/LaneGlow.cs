@@ -132,7 +132,8 @@ namespace Starflare.Bowling
         static void LampHalo(VertexHelper vh, LaneProjection view, LaneLight light)
         {
             var at = light.On(view);
-            float radius = view.Px(0.45, light.Ft);
+            // As much bigger than the shade as it was at the old size.
+            float radius = view.Px(0.45 * LaneView.LampWidth / 0.55, light.Ft);
             Soft(vh, new Rect(at.x - radius, at.y - radius, 2 * radius, 2 * radius), Lit(light, 0.45f));
         }
 

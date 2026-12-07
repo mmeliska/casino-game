@@ -223,7 +223,8 @@ namespace Starflare.Bowling
         }
 
         /// <summary>How wide a lamp's shade is, in metres.</summary>
-        const double LampWidth = 0.55;
+        /// <remarks>Drawn smaller than a real shade (it was 0.55 m), so the lamps read as hung further out over the lanes (Mike, 2026-12-07).</remarks>
+        public const double LampWidth = 0.38;
 
         /// <summary>The bulb's height up the lamp's picture, as a share of it: the light hangs there.</summary>
         const float LampBulb = 0.15f;
