@@ -1,5 +1,13 @@
 ## 7 Dec 2026
 
+### Bowling in portrait: the lanes higher
+
+In portrait the aim, hook and speed rows are taller, and the lane sits so the mural with the city on it is just under the message, instead of a tall stretch of brick above it. The lanes get the room. The lamps stay in front of the mural rather than dropping onto the pins (Mike). See [Bowling](#bowling).
+
+### The hook is a flat bar, and the control bar is lower
+
+The bowling hook is no longer a half-circle dial. It's a flat bar in the same colours: gold for a big hook at either end, teal toward the middle, and grey for straight in the centre, with a white marker that runs along it. Its reading sits on its title line, like the speed's. With both meters flat, the control bar is one thumb tall again, and the stand's title sits between its arrows (Mike). See [Bowling](#bowling).
+
 ### The bowling lane's light, ready to tune
 
 The last part of the look pass's phase 7 is in at a first guess. The racks are mirrored in the lane, each gutter has one hard highlight, and the ball has a shine. The mural is faded back, the gold line across the racks is gone, the racks either side are nearly as bright as yours, and the wood is less orange. Five knobs (cool, gloss, pale, mirror and mural fade) are in the debug panel's "Lane look" rows, to be tuned on a phone with Mike and then fixed as the defaults. See [Bowling](#bowling).

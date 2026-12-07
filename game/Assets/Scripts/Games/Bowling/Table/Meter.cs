@@ -13,8 +13,8 @@ namespace Starflare.Bowling
         /// <summary>No track of its own: the aim's sweep is the gold arrow swinging on the lane.</summary>
         OnTheLane,
 
-        /// <summary>A half-circle dial whose needle swings from straight to a big curve: the hook.</summary>
-        Dial,
+        /// <summary>A flat bar from a big hook left, through straight, to a big hook right, coloured by how big: the hook (<see cref="HookGauge"/>; Mike, 2026-12-07, it was a dial).</summary>
+        Hook,
 
         /// <summary>A wide, low bar, cool to hot, lit up to where it stands: the speed (<see cref="PowerBar"/>).</summary>
         Power,
@@ -29,8 +29,10 @@ namespace Starflare.Bowling
     public sealed class Meter : MonoBehaviour
     {
         /// <summary>
-        /// The title line over a part of landscape's bar: its name (and, once the glyphs are
-        /// drawn, its icon), as blackjack's bar titles its bet (the look pass, phase 7b).
+        /// The title line along the top of a part of landscape's bar: its name (and, once the
+        /// glyphs are drawn, its icon), as blackjack's bar titles its bet (the look pass, phase
+        /// 7b). Inside the part's thumb height, over its meter, since the hook went flat (Mike,
+        /// 2026-12-07).
         /// </summary>
         public const float TitleHeight = 40;
 
@@ -61,9 +63,9 @@ namespace Starflare.Bowling
             meter._describe = describe;
             meter._style = style;
 
-            if (style == MeterStyle.Dial)
+            if (style == MeterStyle.Hook)
             {
-                var dialGo = new GameObject("Dial", typeof(RectTransform), typeof(CanvasRenderer), typeof(HookGauge));
+                var dialGo = new GameObject("Hook Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(HookGauge));
                 dialGo.transform.SetParent(button.transform, false);
                 meter._dial = dialGo.GetComponent<HookGauge>();
                 meter._dial.raycastTarget = false;
@@ -87,8 +89,8 @@ namespace Starflare.Bowling
         /// <summary>
         /// Lays the meter out for a way up. Portrait: a row, its name at the left, its track in
         /// the middle, its reading at the right. Landscape's bar (phase 7b): its name on a title
-        /// line over the meter, never wrapping; the hook's dial bigger with its reading beside it,
-        /// the speed a wide, low bar with its reading on the title line.
+        /// line over the meter, never wrapping; the hook and the speed wide, low bars, their
+        /// readings at the right of the title line.
         /// </summary>
         public void Layout(bool landscape)
         {
@@ -100,27 +102,20 @@ namespace Starflare.Bowling
                 _label.fontSize = 34;
                 _label.color = Paper;
                 Pin(label, Vector2.zero, new Vector2(0.24f, 1), new Vector2(24, 0), Vector2.zero);
-                if (_dial != null) Pin(_dial.rectTransform, new Vector2(0.3f, 0.06f), new Vector2(0.72f, 0.94f), Vector2.zero, Vector2.zero);
-                if (_bar != null) Pin(_bar.rectTransform, new Vector2(0.27f, 0.32f), new Vector2(0.76f, 0.68f), Vector2.zero, Vector2.zero);
+                if (Track != null) Pin(Track, new Vector2(0.27f, 0.32f), new Vector2(0.76f, 0.68f), Vector2.zero, Vector2.zero);
                 Pin(_value.rectTransform, new Vector2(_style == MeterStyle.OnTheLane ? 0.3f : 0.74f, 0), Vector2.one, Vector2.zero, new Vector2(-20, 0));
                 _value.alignment = TextAlignmentOptions.MidlineRight;
             }
             else
             {
-                // The title line along the top; the meter in the thumb-tall body under it.
+                // The title line along the top; the meter in the rest of the part under it.
                 _label.alignment = TextAlignmentOptions.MidlineLeft;
                 _label.fontSize = 28;
                 _label.color = GlassBar.Label;
                 Pin(label, new Vector2(0, 1), Vector2.one, new Vector2(20, -TitleHeight - 4), new Vector2(-20, -4));
-                if (_dial != null)
+                if (Track != null)
                 {
-                    Pin(_dial.rectTransform, new Vector2(0.04f, 0), new Vector2(0.5f, 1), new Vector2(0, 10), new Vector2(0, -TitleHeight - 4));
-                    Pin(_value.rectTransform, new Vector2(0.5f, 0), Vector2.one, Vector2.zero, new Vector2(-20, -TitleHeight));
-                    _value.alignment = TextAlignmentOptions.Center;
-                }
-                else if (_bar != null)
-                {
-                    Pin(_bar.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(24, -26), new Vector2(-24, 6));
+                    Pin(Track, Vector2.zero, new Vector2(1, 0), new Vector2(24, 26), new Vector2(-24, 54));
                     Pin(_value.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(20, -TitleHeight - 4), new Vector2(-20, -4));
                     _value.alignment = TextAlignmentOptions.MidlineRight;
                 }
@@ -134,6 +129,9 @@ namespace Starflare.Bowling
         }
 
         bool _blank;
+
+        /// <summary>The hook's or the speed's bar; null for the aim, which sweeps on the lane.</summary>
+        RectTransform Track => _dial != null ? _dial.rectTransform : _bar != null ? _bar.rectTransform : null;
 
         /// <summary>Starts the sweep from empty at this many sweeps (empty to full) a second.</summary>
         public void Begin(double rate)

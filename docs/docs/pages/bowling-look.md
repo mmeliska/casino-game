@@ -72,7 +72,7 @@ Phases 1 to 6 are built. Mike set a landscape phone screenshot of the game besid
 | **Ball** | Flat red, no shine | A glossy shine on its upper side | 7d |
 | **Colour** | Orange across the whole room | Warm pools and dark between, with cool highlights | 7d, in the Backwater's palette |
 
-**Kept as ours, not the mock-up's** (by the decisions above, or the game's own rules): no bowler, and the ball sits on the approach; no booth, arcade or neon at the left; no pink or magenta; the game's header in the top-right corner rather than the mock-up's strip across the top; no place-name tag or portrait; no Release button, since the throw is four taps and the last stops the speed bar; the hook stays a dial (Mike, 2026-11-24), not the mock-up's spin bar; the chevrons stop where the aim crosses the arrows, because past there the ball hooks and a straight row would point the wrong way (Mike, 2026-12-07).
+**Kept as ours, not the mock-up's** (by the decisions above, or the game's own rules): no bowler, and the ball sits on the approach; no booth, arcade or neon at the left; no pink or magenta; the game's header in the top-right corner rather than the mock-up's strip across the top; no place-name tag or portrait; no Release button, since the throw is four taps and the last stops the speed bar; the hook was kept a dial (Mike, 2026-11-24), not the mock-up's spin bar, until Mike made it a flat bar in its own colours (2026-12-07); the chevrons stop where the aim crosses the arrows, because past there the ball hooks and a straight row would point the wrong way (Mike, 2026-12-07).
 
 ### Build order
 
@@ -145,7 +145,7 @@ Everything here follows "In line with the rest of the game" above.
 - Each part of the bar is a title line (its icon and its name, in `GlassBar.Label`) over its meter, as blackjack's bar titles its bet; no label ever wraps (one line, a test for it).
 - **Stand**: "‹ Board 11 ›" on one line, the arrows small glass buttons beside the number, still thumb size.
 - **Aim**: the reading in whole boards ("Board 13"), or the arrow when it's on one ("2nd arrow").
-- **Hook**: the dial bigger in its part, its reading beside it.
+- **Hook**: the dial bigger in its part, its reading beside it. Then flattened (Mike, 2026-12-07): a low bar in the dial's colours, gold at the ends, teal toward the middle, grey for straight, a white marker; its reading on the title line like the speed's, and the bar back to one thumb tall (each part's title inside it), so the 20 ft headroom went back to 0.47.
 - **Speed**: a wide, low bar, its fill teal at the cool end to coral at the hot end, with a white marker where it stands; drawn at rest, not empty boxes.
 - Between turns, the answers and Bowl in the same bar at the same height, Bowl in coral, as now.
 - Icons before each name: four new glyphs (stand, aim, hook, speed) in the kit's icon style; until they're drawn the names stand alone.

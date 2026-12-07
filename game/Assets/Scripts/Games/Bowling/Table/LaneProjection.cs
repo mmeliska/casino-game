@@ -43,14 +43,35 @@ namespace Starflare.Bowling
         /// <summary>
         /// The top share of the frame, past the deck: the dark pit behind the pins, then the
         /// masking panel. A shorter eye lowers the far end, so the mural, the wall and the lamps
-        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.49 at the
-        /// default 20 ft, which, with landscape's frame run on behind the bar and the bar's title lines, puts the pins
-        /// about 42% down a landscape phone's screen, as in the mock-up (phase 7a; it was 0.45).
+        /// have the space above: 0.12 at 60 ft, 0.4 at 30 ft, and as much as 0.47 at the
+        /// default 20 ft, which, with landscape's frame run on behind the bar, puts the pins
+        /// about 42% down a landscape phone's screen, as in the mock-up (phase 7a; it was 0.45, and 0.49 while 7b's bar was taller).
         /// </summary>
-        public float Headroom => HeadroomFor(_eye);
+        public float Headroom => _bounds.height > _bounds.width ? Math.Min(HeadroomFor(_eye), PortraitHeadroom) : HeadroomFor(_eye);
+
+        /// <summary>The gap left between the mural's top and the top of the frame (the scores' foot) in portrait.</summary>
+        public const float PortraitMuralGap = 14;
+
+        /// <summary>
+        /// Portrait (Mike, 2026-12-07): the far end placed so the mural's top sits just under the
+        /// top of the frame, the message's line, rather than a wall of brick between them; the
+        /// lanes take the room. Never more headroom than the eye's own.
+        /// </summary>
+        float PortraitHeadroom
+        {
+            get
+            {
+                if (_r.height <= 0) return HeadroomFor(_eye);
+                float above = Px(PitMetres, FarFt) + MuralHeight + PortraitMuralGap;
+                return Mathf.Clamp(above / _r.height, 0.12f, HeadroomFor(_eye));
+            }
+        }
+
+        /// <summary>The mural's height on the screen: about three feet of it at the far end, never less than its share of the short side.</summary>
+        float MuralHeight => Mathf.Max(Px(3 * LaneGeometry.MetresPerFoot, FarFt), MuralShare * Mathf.Min(_bounds.width, _bounds.height));
 
         public static float HeadroomFor(double eye) =>
-            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.49f);
+            Mathf.Clamp(0.12f + (float)((LongLensEye - eye) / 30) * 0.28f, 0.12f, 0.47f);
 
         /// <summary>The old long lens (Mike, 2026-11-24), where the headroom is least.</summary>
         const double LongLensEye = 60;
@@ -98,7 +119,7 @@ namespace Starflare.Bowling
         /// read big, as in the mock-up (phase 7a; it was a band about 8% of a landscape screen).
         /// The dark ceiling's above.
         /// </summary>
-        public float MaskingTopY => MaskingY + Mathf.Max(Px(3 * LaneGeometry.MetresPerFoot, FarFt), MuralShare * Mathf.Min(_bounds.width, _bounds.height));
+        public float MaskingTopY => MaskingY + MuralHeight;
 
         /// <summary>The mural's least height, as a share of the screen's short side: about 15% of a landscape screen.</summary>
         public const float MuralShare = 0.15f;

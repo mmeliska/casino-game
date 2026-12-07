@@ -74,7 +74,8 @@ namespace Starflare.Tests
                 var lamp = LaneLights.Lamp(lane);
                 Assert.That(lamp.Kind, Is.EqualTo(LaneLightKind.Lamp));
                 Assert.That(lamp.Lane, Is.EqualTo(lane));
-                Assert.That(lamp.On(view).y - lamp.Foot(view).y, Is.EqualTo(view.Px(LaneLights.LampUp, lamp.Ft)).Within(0.01f));
+                Assert.That(lamp.On(view).y - lamp.Foot(view).y, Is.GreaterThanOrEqualTo(view.Px(LaneLights.LampUp, lamp.Ft) - 0.01f), "At least its height up,");
+                Assert.That(lamp.On(view).y, Is.GreaterThanOrEqualTo(view.MaskingY + LaneLight.LampFloor * (view.MaskingTopY - view.MaskingY) - 0.01f), "and never under the mural's lower third.");
                 Assert.That(lamp.On(view).x, Is.EqualTo(lamp.Foot(view).x).Within(0.01f), "Straight up.");
             }
         }

@@ -34,8 +34,20 @@ namespace Starflare.Bowling
             Strength = strength;
         }
 
-        /// <summary>Where it hangs on the screen.</summary>
-        public Vector2 On(LaneProjection view) => view.Project(X, Ft) + new Vector2(0, view.Px(Up, Ft));
+        /// <summary>
+        /// Where it hangs on the screen. A lamp never hangs lower than a third of the way up the
+        /// mural, so it shows in front of it rather than over the pins whatever the screen's
+        /// shape (portrait's far end sits higher: Mike, 2026-12-07).
+        /// </summary>
+        public Vector2 On(LaneProjection view)
+        {
+            var at = view.Project(X, Ft) + new Vector2(0, view.Px(Up, Ft));
+            if (Kind == LaneLightKind.Lamp) at.y = Mathf.Max(at.y, view.MaskingY + LampFloor * (view.MaskingTopY - view.MaskingY));
+            return at;
+        }
+
+        /// <summary>The lowest a lamp's bulb hangs, as a share of the way up the mural.</summary>
+        public const float LampFloor = 0.35f;
 
         /// <summary>Its foot: the point on the lane straight under it, where its reflection starts.</summary>
         public Vector2 Foot(LaneProjection view) => view.Project(X, Ft);

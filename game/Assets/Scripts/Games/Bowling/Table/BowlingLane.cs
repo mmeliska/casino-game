@@ -44,16 +44,20 @@ namespace Starflare.Bowling
         const float TurnBeat = 0.7f, LeagueTurnBeat = 0.3f;
 
         /// <summary>The meters' block and the between-turns block are the same height, so the lane holds still.</summary>
-        const float ThrowAreaHeight = 430;
+        const float ThrowAreaHeight = 470;
+
+        /// <summary>Portrait's aim, hook and speed rows: tall, so the lane sits higher (Mike, 2026-12-07; they were 72, 92 and 92).</summary>
+        const float PortraitMeterHeight = 112;
 
         /// <summary>Landscape: the header's width in the top-right corner, as at blackjack, and the gap round the floating parts.</summary>
         const float LandscapeHeaderWidth = 760, Gap = 20;
 
         /// <summary>
-        /// Landscape's glass bar: one row of parts, each a title line over a thumb-tall control
-        /// (phase 7b), and its padding above and below.
+        /// Landscape's glass bar: one row of parts, each a thumb tall, its title line along the
+        /// top over its meter (phase 7b; the hook flat, the bar as low as a thumb allows, Mike,
+        /// 2026-12-07), and its padding above and below.
         /// </summary>
-        const float BarPad = 10, PartHeight = Meter.TitleHeight + GlassBar.ButtonHeight, BarHeight = BarPad + PartHeight + BarPad;
+        const float BarPad = 10, PartHeight = GlassBar.ButtonHeight, BarHeight = BarPad + PartHeight + BarPad;
 
         /// <summary>The stand's nudge arrows in landscape's bar: small beside the board, but a thumb tall.</summary>
         const float NudgeWidth = 100;
@@ -950,6 +954,8 @@ namespace Starflare.Bowling
 
         bool _isLandscape;
 
+        float _messageFor;
+
         /// <summary>The message's line: slim.</summary>
         const float MessageHeight = 50, MessageSize = 30, MessageLeast = 20;
 
@@ -965,7 +971,8 @@ namespace Starflare.Bowling
             _messagePill.gameObject.SetActive(saying);
             if (_isLandscape) _messageBar.gameObject.SetActive(saying);
             else _messageBar.gameObject.SetActive(true);
-            float room = _messageBar.rect.width - 60;
+            _messageFor = _messageBar.rect.width;
+            float room = _messageFor - 60;
             _messageText.fontSize = MessageSize;
             if (saying && room > 0)
             {
@@ -991,7 +998,7 @@ namespace Starflare.Bowling
             // Sized by its share of the bar like the meters, not by what it holds.
             _standRow.GetComponent<LayoutElement>().preferredWidth = landscape ? 0 : -1;
             var group = _standRow.GetComponent<HorizontalLayoutGroup>();
-            group.padding = landscape ? new RectOffset(12, 12, (int)Meter.TitleHeight, 0) : new RectOffset();
+            group.padding = landscape ? new RectOffset(12, 12, 0, 0) : new RectOffset();
             group.childForceExpandWidth = !landscape;
             group.childForceExpandHeight = landscape;
             group.childAlignment = TextAnchor.MiddleCenter;
@@ -1006,6 +1013,9 @@ namespace Starflare.Bowling
             // In the bar the arrows hug the board ("‹ Board 11 ›"), the three centred in the part.
             _standText.GetComponent<LayoutElement>().flexibleWidth = landscape ? 0 : 2;
             _standText.fontSize = landscape ? 34 : 38;
+            // In the bar the board sits low, under its title line.
+            _standText.alignment = landscape ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Center;
+            _standText.margin = landscape ? new Vector4(0, 0, 0, 18) : Vector4.zero;
         }
         Vector2 _placedFor;
 
@@ -1051,6 +1061,8 @@ namespace Starflare.Bowling
                 _placedFor = size;
                 PlaceFrameAndTrace();
             }
+            // The message is fitted to its line's width, which only settles after layout.
+            if (!Mathf.Approximately(_messageBar.rect.width, _messageFor)) ShowMessage();
             _laneView.FollowFrame();
             if (_ball.Showing) _ball.Layout();
         }
@@ -1285,13 +1297,15 @@ namespace Starflare.Bowling
             _standTitle.color = GlassBar.Label;
             NoWrap(_standTitle);
             _standTitle.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            // Between the arrows, over the board: the arrows keep the part's whole thumb height.
+            _standTitle.alignment = TextAlignmentOptions.Center;
             Pin(_standTitle.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(20, -Meter.TitleHeight - 4), new Vector2(-20, -4));
 
-            _aimMeter = Meter.Make(_controlsArea, "Aim", MeterStyle.OnTheLane, v => AimReading(AimFrom(v)), 72);
+            _aimMeter = Meter.Make(_controlsArea, "Aim", MeterStyle.OnTheLane, v => AimReading(AimFrom(v)), PortraitMeterHeight);
             Register(BowlingControls.Aim, _aimMeter.Button, AimTap);
-            _hookMeter = Meter.Make(_controlsArea, "Hook", MeterStyle.Dial, HookReading, 112);
+            _hookMeter = Meter.Make(_controlsArea, "Hook", MeterStyle.Hook, HookReading, PortraitMeterHeight);
             Register(BowlingControls.Hook, _hookMeter.Button, HookTap);
-            _speedMeter = Meter.Make(_controlsArea, "Speed", MeterStyle.Power, v => $"{Throw.MinSpeed + v * (Throw.MaxSpeed - Throw.MinSpeed):0.0} mph");
+            _speedMeter = Meter.Make(_controlsArea, "Speed", MeterStyle.Power, v => $"{Throw.MinSpeed + v * (Throw.MaxSpeed - Throw.MinSpeed):0.0} mph", PortraitMeterHeight);
             Register(BowlingControls.Speed, _speedMeter.Button, SpeedTap);
 
             var advice = Control(_controlsArea, BowlingControls.Advice, "", AskAdvice);
