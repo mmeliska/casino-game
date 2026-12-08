@@ -87,7 +87,6 @@ namespace Starflare.Craps
         bool _payoutPending;
         GameObject _payout;
         TMP_Text _payoutTitle, _payoutLines;
-        Image _payoutEdge;
 
         GameObject _root;
         Image _plateImage;
@@ -431,9 +430,7 @@ namespace Starflare.Craps
             _payoutTitle.text = net > 0 ? $"You won {Money(net)}"
                 : net < 0 ? $"You lost {Money(-net)}"
                 : allPushed ? "Push. Money back." : "You broke even";
-            var mood = net > 0 ? Gold : net < 0 ? Loss : Color.white;
-            _payoutTitle.color = mood;
-            _payoutEdge.color = mood;
+            _payoutTitle.color = net > 0 ? WinText : net < 0 ? LossText : Paper;
             var sb = new StringBuilder();
             foreach (var bet in result.Settled)
             {
@@ -489,11 +486,13 @@ namespace Starflare.Craps
 
         // ---- Display ----
 
-        static readonly Color Faded = new Color(1, 1, 1, 0.35f);
-        static readonly Color Line = new Color(1, 1, 1, 0.22f);
-        static readonly Color SeatEdge = new Color(1, 1, 1, 0.3f);
-        static readonly Color Outlined = new Color(0.05f, 0.06f, 0.07f, 0.75f);
-        static readonly Color Loss = new Color(1f, 0.45f, 0.4f);
+        // The kit's glass, as Rosa's table and the lanes wear it (Mike, 2026-12-08): dark panels
+        // with a teal edge, paper text, the throw in coral, a result green or red.
+        static readonly Color Faded = new Color(Paper.r, Paper.g, Paper.b, 0.35f);
+        static readonly Color Hint = new Color(Paper.r, Paper.g, Paper.b, 0.7f);
+        static readonly Color Glass = new Color(UiKit.Panel.r, UiKit.Panel.g, UiKit.Panel.b, 0.92f);
+        static readonly Color PrimaryText = new Color(1f, 0.72f, 0.7f);
+        static readonly Color WinText = new Color(0.45f, 0.88f, 0.5f), LossText = new Color(0.96f, 0.36f, 0.36f);
 
         void Refresh()
         {
@@ -523,7 +522,7 @@ namespace Starflare.Craps
             for (int seat = 0; seat < _rules.Seats; seat++)
             {
                 bool shooting = seat == game.Shooter;
-                _seatFrames[seat].color = shooting ? Gold : SeatEdge;
+                _seatFrames[seat].color = shooting ? Gold : Edge;
                 _shooterTags[seat].SetActive(shooting);
             }
 
@@ -534,8 +533,8 @@ namespace Starflare.Craps
             }
             bool on = game.Phase == CrapsPhase.Point;
             _pointText.text = on ? $"POINT  <size=64><b>{game.Point}</b></size>" : "POINT  <size=40><b>OFF</b></size>";
-            _pointText.color = on ? Color.white : Faded;
-            _pointEdge.color = on ? Gold : SeatEdge;
+            _pointText.color = on ? Paper : Faded;
+            _pointEdge.color = on ? Gold : Edge;
 
             // Every control starts each redraw usable, then the rules and any coach's lock narrow it.
             foreach (var control in _controls.Values) control.interactable = true;
@@ -547,9 +546,9 @@ namespace Starflare.Craps
                 bool open = game.CanBet(kind);
                 bool live = open || amount > 0;
                 _betLabels[i].text = BetName(kind, game.Point);
-                _betLabels[i].color = live ? Color.white : Faded;
+                _betLabels[i].color = live ? Paper : Faded;
                 _betHints[i].text = BetHint(kind, game.Point, open || riding);
-                _betHints[i].color = live ? new Color(1, 1, 1, 0.7f) : Faded;
+                _betHints[i].color = live ? Hint : Faded;
                 // The money on the spot, and once it's thrown on, that it can't come back.
                 _betAmounts[i].text = riding ? $"{Money(amount)}\n<size=24>RIDING</size>" : Money(amount);
                 _betAmounts[i].color = amount > 0 ? Gold : Faded;
@@ -713,9 +712,9 @@ namespace Starflare.Craps
         /// </summary>
         void BuildPayout()
         {
-            var card = MakePanel(_circle, "Payout", Panel);
+            var card = MakePanel(_circle, "Payout", Glass);
             _payout = card.gameObject;
-            _payoutEdge = EdgeOf(card);
+            EdgeOf(card);
             var rect = card.rectTransform;
             // Its top just under the point badge, so it sits high over the circle.
             rect.pivot = new Vector2(0.5f, 1);
@@ -735,16 +734,16 @@ namespace Starflare.Craps
             _payoutLines = MakeText(card.transform, "", 38, TextAnchor.MiddleCenter, 0);
             _payoutLines.name = "Payout";
             _payoutLines.lineSpacing = 10;
+            _payoutLines.color = Paper;
 
             var gap = new GameObject("Gap", typeof(RectTransform), typeof(LayoutElement));
             gap.transform.SetParent(card.transform, false);
             gap.GetComponent<LayoutElement>().preferredHeight = 8;
             var go = MakeButton(card.transform, "Continue", HidePayout);
-            go.GetComponent<Image>().color = Gold;
+            Glassy(go);
+            Primary(go);
             go.GetComponent<LayoutElement>().preferredHeight = 96;
-            var label = go.GetComponentInChildren<TMP_Text>();
-            label.color = CardBlack;
-            label.fontStyle = FontStyles.Bold;
+            go.GetComponentInChildren<TMP_Text>().fontStyle = FontStyles.Bold;
 
             _payout.SetActive(false);
         }
@@ -876,7 +875,7 @@ namespace Starflare.Craps
             slot.preferredHeight = 250;
             var rect = (RectTransform)spot.transform;
 
-            var frame = MakeImage(rect, "Frame", SeatEdge);
+            var frame = MakeImage(rect, "Frame", Edge);
             frame.sprite = Rounded;
             frame.type = Image.Type.Sliced;
             frame.raycastTarget = false;
@@ -968,7 +967,7 @@ namespace Starflare.Craps
             diceRect.anchorMin = diceRect.anchorMax = new Vector2(0.5f, 0.37f);
             for (int die = 0; die < 2; die++) _pips[die] = MakeDie(diceRect, DiceRest[die], out _dice[die]);
 
-            _pointBadge = MakeImage(_circle, "Point", Panel);
+            _pointBadge = MakeImage(_circle, "Point", Glass);
             _pointBadge.sprite = Rounded;
             _pointBadge.type = Image.Type.Sliced;
             _pointBadge.raycastTarget = false;
@@ -989,8 +988,8 @@ namespace Starflare.Craps
         /// <summary>The last throw on one bar: who rolled what on the left, the total big on the right.</summary>
         void BuildResultBar()
         {
-            var bar = MakePanel(_portraitColumn, "Result", Panel);
-            EdgeOf(bar).color = Line;
+            var bar = MakePanel(_portraitColumn, "Result", Glass);
+            EdgeOf(bar);
             bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 100;
             _resultBar = bar.rectTransform;
 
@@ -998,14 +997,16 @@ namespace Starflare.Craps
             _rollText.fontStyle = FontStyles.Bold;
             NoWrap(_rollText);
             _rollText.overflowMode = TextOverflowModes.Ellipsis;
+            _rollText.color = Paper;
             Pin(_rollText.rectTransform, Vector2.zero, new Vector2(0.72f, 1), new Vector2(40, 0), new Vector2(-16, 0));
 
-            var divider = MakeImage(_resultBar, "Divider", Line);
+            var divider = MakeImage(_resultBar, "Divider", GlassBar.Divider);
             divider.raycastTarget = false;
             Pin(divider.rectTransform, new Vector2(0.72f, 0.2f), new Vector2(0.72f, 0.8f), new Vector2(-1, 0), new Vector2(2, 0));
 
             _totalText = MakeText(_resultBar, "", 72, TextAnchor.MiddleCenter, 0);
             _totalText.fontStyle = FontStyles.Bold;
+            _totalText.color = Paper;
             Pin(_totalText.rectTransform, new Vector2(0.72f, 0), Vector2.one, Vector2.zero, Vector2.zero);
         }
 
@@ -1060,15 +1061,15 @@ namespace Starflare.Craps
         /// </summary>
         void BuildBets()
         {
-            var panel = MakePanel(_portraitColumn, "Bets", Panel);
-            EdgeOf(panel).color = Line;
+            var panel = MakePanel(_portraitColumn, "Bets", Glass);
+            EdgeOf(panel);
             _bets = AddVertical(panel.gameObject, 0, new RectOffset(28, 16, 6, 6));
             for (int i = 0; i < Kinds.Length; i++)
             {
                 var kind = Kinds[i];
                 if (i > 0)
                 {
-                    var rule = MakeImage(_bets, "Rule", new Color(1, 1, 1, 0.12f));
+                    var rule = MakeImage(_bets, "Rule", GlassBar.Divider);
                     rule.raycastTarget = false;
                     rule.gameObject.AddComponent<LayoutElement>().preferredHeight = 2;
                 }
@@ -1103,12 +1104,12 @@ namespace Starflare.Craps
             }
         }
 
-        /// <summary>A square, outlined step button.</summary>
+        /// <summary>A square glass step button.</summary>
         Button StepButton(Transform row, string id, string label, Action onClick)
         {
             var button = Control(row, id, label, onClick);
             button.name = id + " Button";
-            Outline(button);
+            Glassy(button);
             var layout = button.GetComponent<LayoutElement>();
             layout.flexibleWidth = 0;
             layout.preferredWidth = layout.minWidth = 88;
@@ -1125,14 +1126,14 @@ namespace Starflare.Craps
             _actions = MakeRow(_portraitColumn, "Actions");
             _actions.GetComponent<LayoutElement>().preferredHeight = 136;
             _passButton = Control(_actions, CrapsControls.PassDice, "Pass the dice", PassDice);
-            Outline(_passButton);
+            Glassy(_passButton);
             _throwButton = Control(_actions, CrapsControls.Throw, "Throw", Throw);
             _callButton = Control(_actions, CrapsControls.CallIt, "Call it", Throw);
             foreach (var main in new[] { _throwButton, _callButton })
             {
-                main.GetComponent<Image>().color = Gold;
+                Glassy(main);
+                Primary(main);
                 var text = main.GetComponentInChildren<TMP_Text>();
-                text.color = CardBlack;
                 text.fontSize = 52;
                 text.fontStyle = FontStyles.Bold;
                 main.GetComponent<LayoutElement>().flexibleWidth = 1.6f;
@@ -1154,16 +1155,28 @@ namespace Starflare.Craps
             return button;
         }
 
-        /// <summary>A dark see-through button with a light edge, for everything but the throw.</summary>
-        static void Outline(Button button)
+        /// <summary>
+        /// A button on the kit's glass: the dark choice fill, a thin teal edge and paper text, as
+        /// blackjack's bar buttons and bowling's are.
+        /// </summary>
+        static void Glassy(Button button)
         {
-            button.GetComponent<Image>().color = Outlined;
-            var edge = MakeImage(button.transform, "Edge", new Color(1, 1, 1, 0.6f));
+            button.GetComponent<Image>().color = ChoiceFill;
+            var edge = MakeImage(button.transform, "Edge", Edge);
             edge.sprite = RoundedFrame;
             edge.type = Image.Type.Sliced;
             edge.raycastTarget = false;
             Stretch(edge.rectTransform);
             edge.transform.SetAsFirstSibling();
+            foreach (var text in button.GetComponentsInChildren<TMP_Text>(true)) text.color = Paper;
+        }
+
+        /// <summary>Edges a glass button in coral: the one you'll press most, as Deal is at blackjack and Bowl at the lanes.</summary>
+        static void Primary(Button button)
+        {
+            button.GetComponent<Image>().color = GlassBar.CoralFill;
+            button.transform.Find("Edge").GetComponent<Image>().color = GlassBar.Coral;
+            foreach (var text in button.GetComponentsInChildren<TMP_Text>(true)) text.color = PrimaryText;
         }
 
         static RectTransform MakeColumn(Transform parent, string name, int padding)
