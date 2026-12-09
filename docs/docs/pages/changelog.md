@@ -1,5 +1,9 @@
 ## 9 Dec 2026
 
+### The Lanes' counter shows its own machines
+
+The counter picture at [Millstone Lanes](#millstone-lanes) is redrawn with the machines you actually play there, the navy video poker machine and three Lucky Lanes, in place of the classic slots it first had (Mike). The wide pictures of Bridgehead's and the Lanes' video poker machines and of Lucky Lanes are redrawn too, with the machine in the middle, so its screen sits in the centre with a phone on its side.
+
 ### Video poker gets the slots' treatment
 
 The video poker machines now look like the slots (Mike). You stand at the machine with the venue behind it. The machine's cabinet is a picture with its screen left as a hole, and the game draws the screen in it: the blue glass with the paytable over the five cards, as on a real machine, so the odds are always in view. Along the bottom is the tables' glass bar: a caption that says what to do and reads the hand, then Max, −, the bet, +, Zoom and Deal (Draw once you've held). Max sets the top bet you can cover without dealing, as at the slots; it used to deal as well. Zoom brings the screen out of the cabinet as big as fits, for bigger cards. HELD now sits just over the card it holds. The cards keep their screen look (Mike). Until a machine's picture is drawn the game paints a plain cabinet round the screen in its venue's colours. The pictures come in through the slots' tool, `tools/import_slots.py`, from `Images/VideoPoker/`. Prompts for Bridgehead's red upright, Kasia's bar-top machine and the Lanes' machine by the counter (Mike) are on [Bridgehead](#bridgehead), [Kasia's Tap](#kasias-tap) and [Millstone Lanes](#millstone-lanes), and all three are drawn and in the game, each with a wide copy for a phone on its side (Mike). The Flare's waits for its floor. The odds don't change.
