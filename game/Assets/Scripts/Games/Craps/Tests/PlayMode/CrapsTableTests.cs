@@ -154,6 +154,50 @@ namespace Starflare.Tests
             Assert.That(new CircleArt(plate, new Rect(0.1f, 0.5f, 0.8f, 0.1f), 0.7f).WallFoot, Is.EqualTo(0.7f));
         }
 
+        /// <summary>Before the first throw the dice lie on real faces, one to six pips each, not blank.</summary>
+        [Test]
+        public void BeforeTheFirstThrow_TheDiceShowFaces()
+        {
+            var table = MakeTable(new PlayerState());
+            var dice = table.GetComponentsInChildren<RectTransform>(true).Where(t => t.name == "Die").ToArray();
+            Assert.That(dice, Has.Length.EqualTo(2));
+            foreach (var die in dice)
+            {
+                int pips = die.GetComponentsInChildren<Image>(true).Count(i => i.name == "Pip" && i.enabled);
+                Assert.That(pips, Is.InRange(1, 6), die.name);
+            }
+        }
+
+        /// <summary>
+        /// On its side the screen splits two parts circle to three controls whatever the text
+        /// says, so a bet's "Down $1" or a throw's message never shifts the layout (Mike, 2026-12-09).
+        /// </summary>
+        [Test]
+        public void OnItsSide_TheColumnsKeepTheirWidths_WhateverTheTextSays()
+        {
+            var table = MakeTable(new PlayerState());
+            var parts = table.GetComponentsInChildren<RectTransform>(true);
+            var row = parts.First(t => t.name == "Landscape");
+            var circleSide = parts.First(t => t.name == "Circle Side");
+            var controls = parts.First(t => t.name == "Controls");
+            var message = table.GetComponentsInChildren<TMP_Text>(true).First(t => t.name == "Message");
+            bool wasActive = row.gameObject.activeSelf;
+            var wasParent = message.transform.parent;
+            row.gameObject.SetActive(true);
+            message.transform.SetParent(controls, false);
+
+            message.text = "Hi";
+            LayoutRebuilder.ForceRebuildLayoutImmediate(row);
+            float width = circleSide.rect.width;
+            Assert.That(width / (width + controls.rect.width), Is.EqualTo(0.4f).Within(0.01f), "two parts to three");
+            message.text = "A long message that wants the whole width of the screen and then some more besides";
+            LayoutRebuilder.ForceRebuildLayoutImmediate(row);
+            Assert.That(circleSide.rect.width, Is.EqualTo(width).Within(0.5f));
+
+            message.transform.SetParent(wasParent, false);
+            row.gameObject.SetActive(wasActive);
+        }
+
         static Sprite PlainSprite()
         {
             var texture = new Texture2D(9, 16);

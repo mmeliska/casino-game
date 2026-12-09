@@ -76,7 +76,7 @@ namespace Starflare.Game
             _table.Init(rules, null, Art.Focus("lanes_backlot"), waiting);
             _table.SetCircleArt(
                 Circle("lanes_circle_night", new Rect(0.064f, 0.526f, 0.869f, 0.124f), wallFoot: 0.719f),
-                Circle("lanes_circle_night_wide", new Rect(0.001f, 0.071f, 0.434f, 0.369f), wallFoot: 0.655f));
+                Circle("lanes_circle_night_wide", new Rect(0.017f, 0.072f, 0.435f, 0.373f), wallFoot: 0.655f));
             _table.BreakPointReached += OnBreakPoint;
         }
 

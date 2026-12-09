@@ -76,6 +76,12 @@ namespace Starflare.Craps
         Sitting _sitting;
         int _sittingStartBankroll;
         Roll? _lastRoll;
+
+        /// <summary>
+        /// The faces the dice lie on before the first throw, picked at random as you step in, so
+        /// they never sit blank (Mike, 2026-12-09). Only for show, like the tumble's faces.
+        /// </summary>
+        readonly int[] _restingFaces = { 1, 1 };
         int _lastShooter;
         string _message = "";
 
@@ -210,6 +216,8 @@ namespace Starflare.Craps
             _sitting = new Sitting(_pace);
             _sittingStartBankroll = _state.BankrollNow;
             _lastRoll = null;
+            _restingFaces[0] = UnityEngine.Random.Range(1, 7);
+            _restingFaces[1] = UnityEngine.Random.Range(1, 7);
             FinishRoll();
             if (practice != null)
             {
@@ -528,8 +536,8 @@ namespace Starflare.Craps
 
             if (!_rolling)
             {
-                ShowDie(0, _lastRoll?.Die1 ?? 0);
-                ShowDie(1, _lastRoll?.Die2 ?? 0);
+                ShowDie(0, _lastRoll?.Die1 ?? _restingFaces[0]);
+                ShowDie(1, _lastRoll?.Die2 ?? _restingFaces[1]);
             }
             bool on = game.Phase == CrapsPhase.Point;
             _pointText.text = on ? $"POINT  <size=64><b>{game.Point}</b></size>" : "POINT  <size=40><b>OFF</b></size>";
@@ -672,8 +680,8 @@ namespace Starflare.Craps
                 _dice[die].anchoredPosition = DiceRest[die];
                 _dice[die].localRotation = Quaternion.identity;
             }
-            ShowDie(0, _lastRoll?.Die1 ?? 0);
-            ShowDie(1, _lastRoll?.Die2 ?? 0);
+            ShowDie(0, _lastRoll?.Die1 ?? _restingFaces[0]);
+            ShowDie(1, _lastRoll?.Die2 ?? _restingFaces[1]);
             foreach (var group in _reveal) group.alpha = 1;
             if (_payoutPending && _root.activeSelf) _payout.SetActive(true);
             _payoutPending = false;
@@ -787,10 +795,13 @@ namespace Starflare.Craps
             sides.spacing = 40;
             sides.padding = new RectOffset(36, 36, 36, 36);
             sides.childForceExpandHeight = true;
+            // A fixed split, two parts circle to three controls, whatever the text says: a split
+            // that followed the text's width moved everything when a bet put "Down $1" in the
+            // header or a throw changed the message (Mike, 2026-12-09).
             _circleSide = MakeColumn(_landscapeRow, "Circle Side", 0);
-            _circleSide.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1.2f;
+            FixedShare(_circleSide, 2);
             _controlSide = MakeColumn(_landscapeRow, "Controls", 0);
-            _controlSide.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            FixedShare(_controlSide, 3);
 
             BuildHeader();
             BuildSeats();
@@ -1177,6 +1188,15 @@ namespace Starflare.Craps
             button.GetComponent<Image>().color = GlassBar.CoralFill;
             button.transform.Find("Edge").GetComponent<Image>().color = GlassBar.Coral;
             foreach (var text in button.GetComponentsInChildren<TMP_Text>(true)) text.color = PrimaryText;
+        }
+
+        /// <summary>A column whose width is only its share of the row, never what its contents ask for.</summary>
+        static void FixedShare(RectTransform column, float share)
+        {
+            var layout = column.gameObject.AddComponent<LayoutElement>();
+            layout.minWidth = 0;
+            layout.preferredWidth = 0;
+            layout.flexibleWidth = share;
         }
 
         static RectTransform MakeColumn(Transform parent, string name, int padding)

@@ -1,5 +1,9 @@
 ## 9 Dec 2026
 
+### Craps: the circle under the dice, and a steady screen
+
+At the back lot's circle with the phone on its side, the chalk circle is redrawn a little further in from the edge, so it lies under the dice (Mike). The screen keeps a fixed split, two parts circle to three parts bets, so a bet's "Down $1" in the header or a throw's message no longer shifts everything sideways; it used to follow the text's width (Mike). Before the first throw the dice lie on random faces instead of blank (Mike). See [Millstone Lanes](#millstone-lanes).
+
 ### The Lanes' counter shows its own machines
 
 The counter picture at [Millstone Lanes](#millstone-lanes) is redrawn with the machines you actually play there, the navy video poker machine and three Lucky Lanes, in place of the classic slots it first had (Mike). The wide pictures of Bridgehead's and the Lanes' video poker machines and of Lucky Lanes are redrawn too, with the machine in the middle, so its screen sits in the centre with a phone on its side.
