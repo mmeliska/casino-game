@@ -81,7 +81,7 @@ namespace Starflare.Game
 
         /// <summary>
         /// A slot machine's look with its pictures, where they've been drawn: each symbol's
-        /// (<c>triplebar_seven</c>) and the cabinet's (<see cref="SlotCabinet"/>). The machine
+        /// (<c>triplebar_seven</c>) and the cabinet's (<see cref="Cabinet"/>). The machine
         /// draws whatever isn't.
         /// </summary>
         public static Slots.SlotLook WithArt(Slots.SlotRules rules, Slots.SlotLook look)
@@ -91,30 +91,43 @@ namespace Starflare.Game
                 var art = Symbol($"{rules.Id}_{symbol}");
                 if (art != null) look.For(symbol).Art = art;
             }
-            look.Art = SlotCabinet($"{rules.Id}_cabinet") ?? look.Art;
-            look.WideArt = SlotCabinet($"{rules.Id}_cabinet_wide") ?? look.WideArt;
+            look.Art = Cabinet("Slots", $"{rules.Id}_cabinet") ?? look.Art;
+            look.WideArt = Cabinet("Slots", $"{rules.Id}_cabinet_wide") ?? look.WideArt;
             return look;
         }
 
         /// <summary>
-        /// A slot machine's cabinet picture, Resources/Slots/{tag} (<c>luckylanes_cabinet</c>, or its
-        /// landscape copy <c>luckylanes_cabinet_wide</c>), with its reel window measured beside it in
-        /// {tag}_window (tools/import_slots.py), or null. Quiet when it's missing: the machine
-        /// paints a plain cabinet until the art exists. A picture without its window is
-        /// reported, since the reels wouldn't know where to go.
+        /// A video poker machine's look with its cabinet pictures, where they've been drawn:
+        /// Resources/VideoPoker/{machine}_cabinet (<c>bridgehead_cabinet</c>) and its landscape copy
+        /// {machine}_cabinet_wide, each with its screen measured beside it (tools/import_slots.py).
+        /// The machine paints a plain cabinet round its screen until then.
         /// </summary>
-        public static Slots.CabinetArt SlotCabinet(string tag)
+        public static VideoPoker.VideoPokerLook WithArt(string machine, VideoPoker.VideoPokerLook look)
         {
-            var picture = Find($"Slots/{tag}");
+            look.Art = Cabinet("VideoPoker", $"{machine}_cabinet") ?? look.Art;
+            look.WideArt = Cabinet("VideoPoker", $"{machine}_cabinet_wide") ?? look.WideArt;
+            return look;
+        }
+
+        /// <summary>
+        /// A machine's cabinet picture, Resources/{folder}/{tag} (<c>Slots/luckylanes_cabinet</c>,
+        /// or its landscape copy <c>luckylanes_cabinet_wide</c>; <c>VideoPoker/bridgehead_cabinet</c>),
+        /// with its window measured beside it in {tag}_window (tools/import_slots.py), or null.
+        /// Quiet when it's missing: the machine paints a plain cabinet until the art exists. A
+        /// picture without its window is reported, since the game wouldn't know where to draw.
+        /// </summary>
+        public static Ui.CabinetArt Cabinet(string folder, string tag)
+        {
+            var picture = Find($"{folder}/{tag}");
             if (picture == null) return null;
-            var measured = Find<TextAsset>($"Slots/{tag}_window");
-            if (!Slots.CabinetArt.TryParse(measured != null ? measured.text : null, out var window, out bool full))
+            var measured = Find<TextAsset>($"{folder}/{tag}_window");
+            if (!Ui.CabinetArt.TryParse(measured != null ? measured.text : null, out var window, out bool full))
             {
-                if (Reported.Add($"Slots/{tag}_window"))
-                    Debug.LogWarning($"Slots/{tag} has no window measured; run tools/import_slots.py. The machine is painted instead.");
+                if (Reported.Add($"{folder}/{tag}_window"))
+                    Debug.LogWarning($"{folder}/{tag} has no window measured; run tools/import_slots.py. The machine is painted instead.");
                 return null;
             }
-            return new Slots.CabinetArt(picture, window, full);
+            return new Ui.CabinetArt(picture, window, full);
         }
 
         /// <summary>

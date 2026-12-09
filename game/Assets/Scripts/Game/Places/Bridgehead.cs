@@ -37,7 +37,7 @@ namespace Starflare.Game
             _host = host;
             _machine = gameObject.AddComponent<VideoPokerMachine>();
             string plate = Art.PlateAt(Store, host.State.Clock);
-            _machine.Init(Art.Plate(plate), Art.Focus(plate), VideoPokerRules.SixFive());
+            _machine.Init(Art.Plate(plate), Art.Focus(plate), VideoPokerRules.SixFive(), Art.WithArt("bridgehead", VideoPokerLook.Bridgehead()));
             _machine.BreakPointReached += OnBreakPoint;
 
             _slots = gameObject.AddComponent<SlotMachine>();

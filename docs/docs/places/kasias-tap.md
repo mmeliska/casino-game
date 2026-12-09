@@ -36,6 +36,32 @@ Night one (A1.2): pull tabs and video poker, Raffy's envelope. Most nights at th
 Background plate, no people. A Great Lakes neighbourhood tavern: a long dark wood bar with a brass foot rail along the right, stools, a row of old reel machines glowing against the left wall, blank neon beer signs, a small television high in the corner. Wood-panelled walls. Timeless retro details. Night: a deep navy sky and cool blue shadows, old yellow streetlamps and lit windows casting small warm pools, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
+### The video poker machine
+
+The bar-top machines you play on night one (Mike, 2026-12-09): one picture, made like Bridgehead's (**The video poker machine** on [Bridgehead](#bridgehead), for the tool and the checks). Saved in `Images/VideoPoker/` and brought in with `python3 tools/import_slots.py`. Drawn and in the game (Mike, 2026-12-09); without the picture the game paints a burgundy cabinet with brass trim round the screen.
+
+`kasia_cabinet.png` (full scene, portrait 2:3): attach `Images/Locations/kasias_tap/inside_night.png` (the burgundy machines set on the bar are the design; its drawing is the style).
+
+```
+A bar-top video poker machine sitting on the long dark wood bar of a Great Lakes neighbourhood tavern at night, seen from the bar stool in front of it, perfectly straight on, looking squarely at its screen, in a portrait 2:3 picture. No perspective on the machine, no angle; its left and right halves are mirror images of each other.
+
+The machine is one of the burgundy bar-top machines in the attached picture; copy its design: a burgundy cabinet with polished brass edges, worn at the corners, its screen in a thick burgundy bezel with a thin brass line round it. Above the screen a narrow brass-trimmed band with the words "VIDEO POKER" in small cream capitals. Below the screen a short sloped brass lip with a row of five square lit buttons (four amber and one red at the right end) and a coin slot.
+
+Framing: the machine fills about four fifths of the picture's width, centred. The screen about two thirds of the picture's width and a little wider than it is tall, its top edge about three tenths of the way down and its bottom edge a little below the middle. The button lip under it, then the dark wood bar top running across the whole picture with a brass rail along its front edge, filling the bottom quarter. Above and behind the machine, the back bar: shelves of bottles lit warm from below, the brick wall, a pendant lamp's glow, cut off by the top edge.
+
+Night: warm amber bar light, the buttons and the "VIDEO POKER" band glowing. Palette: brick red, burgundy, brass, warm amber, deep navy shadows.
+
+The screen is an empty cut-out: a plain rectangle of solid flat magenta (#FF00FF) filling the whole opening inside the bezel. Nothing inside it at all: no paytable, no cards, no words, no glass, no reflections, no shading, no glow. The only magenta anywhere is the screen; nothing else is magenta or pink.
+
+Style: match the attached picture's drawing exactly: bold black ink outlines, flat colour fills with hard-edged cel-shaded shadows, muted colours. Not a 3D render: no soft airbrushed shading, no bloom, no photographic texture. No people, no text other than the words "VIDEO POKER".
+```
+
+`kasia_cabinet_wide.png` (full scene, landscape 3:2): in the same chat, with no new attachment
+
+```
+Now the same scene as a landscape 3:2 picture. Keep the machine exactly as in the picture you just made: the same design, the same empty magenta screen, perfectly straight on, centred, its screen's top edge about a quarter of the way down and its bottom edge a little below the middle. Extend the bar sideways: the dark wood bar top and its brass rail running to both edges, the edge of the next bar-top machine cut off at the left, a half-full beer glass on a coaster at the right, and more of the lit back bar behind. The screen is one flat patch of solid magenta (#FF00FF) with nothing in it; the only magenta anywhere is the screen. No people, no text other than the words "VIDEO POKER".
+```
+
 ### The bar by day
 
 Daytime at the Tap: pierogi, the bar-back shift (A1.3), Kasia's jobs. Also where the bar TV news lands. Make it from the night bar.

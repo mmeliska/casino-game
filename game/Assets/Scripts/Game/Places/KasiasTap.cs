@@ -30,7 +30,7 @@ namespace Starflare.Game
         {
             _host = host;
             _machine = gameObject.AddComponent<VideoPokerMachine>();
-            _machine.Init(Art.Plate("kasia_bar_night"), Art.Focus("kasia_bar_night"));
+            _machine.Init(Art.Plate("kasia_bar_night"), Art.Focus("kasia_bar_night"), look: Art.WithArt("kasia", VideoPokerLook.Classic));
             _machine.BreakPointReached += OnBreakPoint;
             _backRoom = gameObject.AddComponent<KasiasBackRoom>();
             _backRoom.Init(host, ShowBar);

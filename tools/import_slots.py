@@ -1,4 +1,5 @@
-"""Bring the slot machines' art into the game: each cabinet, with its reel window, and its symbols.
+"""Bring the machines' art into the game: each slot machine's cabinet, with its reel window, and
+its symbols; and each video poker machine's cabinet, with its screen.
 
 Everything is drawn in ChatGPT on flat magenta and saved in Images/Slots/ (docs: Bridgehead,
 "Slot machine art"):
@@ -20,12 +21,18 @@ Everything is drawn in ChatGPT on flat magenta and saved in Images/Slots/ (docs:
 
   The game turns the reels behind the picture, in that window (SlotMachine, CabinetArt).
 
+- A video poker cabinet, Images/VideoPoker/<machine>_cabinet.png (POKER_CABINETS), and
+  optionally <machine>_cabinet_wide.png: the same, with the machine's screen left as the
+  magenta hole, written to game/Assets/Resources/VideoPoker/. The game draws the screen,
+  paytable and cards, in that window (VideoPokerMachine; docs: Bridgehead, "The video poker machine").
+
 - A symbol sheet, <machine>_symbols.png (SYMBOL_SHEETS): the machine's symbols in a grid on
   magenta, read left to right and top to bottom, cut out with the scratchers' cutter
   (tools/import_tickets.py) and written as game/Assets/Resources/Symbols/<machine>_<symbol>.png,
   the tags the machine looks its symbols up by (Art.WithArt).
 
-    python3 tools/import_slots.py             # Images/Slots/ -> Resources/Slots, Resources/Symbols
+    python3 tools/import_slots.py             # Images/Slots/ -> Resources/Slots, Resources/Symbols;
+                                              # Images/VideoPoker/ -> Resources/VideoPoker
     python3 tools/import_slots.py --dry-run   # say what would be written, and measure the windows
 
 Needs Pillow and NumPy.
@@ -43,10 +50,14 @@ from import_tickets import cut_picture, keyed, pictures
 
 ROOT = Path(__file__).resolve().parent.parent
 DROP = ROOT / "Images" / "Slots"
+POKER_DROP = ROOT / "Images" / "VideoPoker"
 OUT = ROOT / "game" / "Assets" / "Resources"
 
 # The machines with a cabinet picture: their ids (SlotRules.Id).
 CABINETS = ["triplebar", "luckylanes"]
+
+# The video poker machines with a cabinet picture: named for their venue, as Art.WithArt loads them.
+POKER_CABINETS = ["bridgehead", "kasia", "lanes"]
 
 # Each machine's symbols in sheet order, as SlotRules names them.
 SYMBOL_SHEETS = {
@@ -106,8 +117,8 @@ def window_of(ground):
     return box if size >= SMALLEST_WINDOW * ground.size else None
 
 
-def import_cabinet(tag, dry_run, required=True):
-    path = DROP / f"{tag}.png"
+def import_cabinet(tag, dry_run, required=True, drop=DROP, folder="Slots"):
+    path = drop / f"{tag}.png"
     if not path.exists():
         if required:
             print(f"  {path.name}: not drawn yet")
@@ -126,7 +137,7 @@ def import_cabinet(tag, dry_run, required=True):
 
     box = window_of(ground)
     if box is None:
-        print(f"  {path.name}: no reel window found; skipped. The window must be plain magenta, "
+        print(f"  {path.name}: no window found; skipped. The window must be plain magenta, "
               "walled in all round by the cabinet.")
         return
     x0, y0, x1, y1 = box
@@ -149,7 +160,7 @@ def import_cabinet(tag, dry_run, required=True):
     if height > CABINET_HEIGHT:
         picture = picture.resize((round(width * CABINET_HEIGHT / height), CABINET_HEIGHT), Image.LANCZOS)
 
-    out = OUT / "Slots"
+    out = OUT / folder
     out.mkdir(parents=True, exist_ok=True)
     picture.save(out / f"{tag}.png")
     (out / f"{tag}_window.json").write_text(json.dumps(window) + "\n")
@@ -180,14 +191,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="measure only; write nothing")
     args = parser.parse_args()
-    if not DROP.exists():
-        print(f"No {DROP.relative_to(ROOT)}/ yet: nothing to bring in.")
-        return
-    for machine in CABINETS:
-        import_cabinet(f"{machine}_cabinet", args.dry_run)
-        import_cabinet(f"{machine}_cabinet_wide", args.dry_run, required=False)
-    for machine, names in SYMBOL_SHEETS.items():
-        import_symbols(machine, names, args.dry_run)
+    if DROP.exists():
+        for machine in CABINETS:
+            import_cabinet(f"{machine}_cabinet", args.dry_run)
+            import_cabinet(f"{machine}_cabinet_wide", args.dry_run, required=False)
+        for machine, names in SYMBOL_SHEETS.items():
+            import_symbols(machine, names, args.dry_run)
+    else:
+        print(f"No {DROP.relative_to(ROOT)}/ yet: no slot machines to bring in.")
+    if POKER_DROP.exists():
+        for machine in POKER_CABINETS:
+            import_cabinet(f"{machine}_cabinet", args.dry_run, drop=POKER_DROP, folder="VideoPoker")
+            import_cabinet(f"{machine}_cabinet_wide", args.dry_run, required=False, drop=POKER_DROP, folder="VideoPoker")
+    else:
+        print(f"No {POKER_DROP.relative_to(ROOT)}/ yet: no video poker machines to bring in.")
 
 
 if __name__ == "__main__":

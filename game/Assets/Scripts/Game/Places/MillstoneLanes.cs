@@ -113,7 +113,7 @@ namespace Starflare.Game
 
             string plate = Art.PlateAt(Counter, host.State.Clock);
             _poker = gameObject.AddComponent<VideoPokerMachine>();
-            _poker.Init(Art.Plate(plate), Art.Focus(plate), VideoPokerRules.EightFive());
+            _poker.Init(Art.Plate(plate), Art.Focus(plate), VideoPokerRules.EightFive(), Art.WithArt("lanes", VideoPokerLook.Lanes()));
             _poker.BreakPointReached += _ => OffTheMachine();
             _slots = gameObject.AddComponent<SlotMachine>();
             var reels = SlotRules.LuckyLanes();

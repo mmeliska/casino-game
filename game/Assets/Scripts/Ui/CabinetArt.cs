@@ -1,12 +1,14 @@
 using System;
 using UnityEngine;
 
-namespace Starflare.Slots
+namespace Starflare.Ui
 {
     /// <summary>
-    /// A machine's front as one picture, with the reel window cut clear, so the reels turn behind
-    /// the glass and every machine is only a picture swap (Mike, 2026-12-08). Drawn in ChatGPT on
-    /// flat magenta; tools/import_slots.py keys the magenta out and measures the window. Either a
+    /// A machine's front as one picture, with its window cut clear, so the game draws behind the
+    /// glass and every machine is only a picture swap (Mike, 2026-12-08): a slot's reels turn in
+    /// it, a video poker machine's screen shows in it. Shared by both, so it sits here. Drawn in
+    /// ChatGPT on flat magenta; tools/import_slots.py keys the magenta out and measures the
+    /// window. Either a
     /// cutout, the cabinet alone, which stands over the venue's plate; or a full scene, the
     /// machine in front of its own wall (Mike, 2026-12-08: Lucky Lanes against the alley's
     /// brick), which fills the screen in the plate's place.

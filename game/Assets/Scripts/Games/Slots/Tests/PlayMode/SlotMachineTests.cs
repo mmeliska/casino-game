@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using Starflare.Slots;
 using Starflare.State;
+using Starflare.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;

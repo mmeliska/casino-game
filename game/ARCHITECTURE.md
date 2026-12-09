@@ -21,7 +21,7 @@ handed to it through `Init` or a constructor.
 | Folder | Assembly | Engine? | What's in it |
 | --- | --- | --- | --- |
 | `Core/` | `Starflare.Core` | no | The game state every module shares: `PlayerState`, `GameClock` (and its weather, `Forecast`), `Sitting`, `ClockPace`, `BreakPoint`, the hidden scales |
-| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `LookAround`, `Reveal`, `ClockRow`, the date, time and weather line), the picture grade (`Grade`, `PictureGrade` and its shader), `Tween`, `ReducedMotion` and `ICoachable` |
+| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `CabinetArt` (a slot or video poker machine's picture and its window), `LookAround`, `Reveal`, `ClockRow`, the date, time and weather line), the picture grade (`Grade`, `PictureGrade` and its shader), `Tween`, `ReducedMotion` and `ICoachable` |
 | `Games/Shared/<Kit>/` | `Starflare.<Kit>` | no | Kits used across many games, one assembly each. Today `Cards` (`Card`, `Shoe`); craps will add `Dice` |
 | `Games/Shared/<Kit>/View/` | `Starflare.<Kit>.View` | yes | How a kit is drawn, for every game that uses it. Today `Cards/View`: the deck's art (`CardDeck`), a card flat or lying on a felt (`CardView`, `FeltPerspective`, `CardLighting`) and the layer that deals, turns and sweeps them (`CardLayer`) |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |

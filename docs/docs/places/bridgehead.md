@@ -130,6 +130,36 @@ Now the same scene as a landscape 3:2 picture. Keep the machine exactly as in th
 Five symbols, three on the top row and two on the bottom, in this order: a bold red number 7 with a black outline; three black bars stacked one above another, each lettered BAR in white; two black bars stacked, each lettered BAR in white; one black bar lettered BAR in white; a pair of glossy red cherries on two green stems joined at the top with one small leaf. The only lettering is the 7 and the word BAR.
 ```
 
+### The video poker machine
+
+Each video poker machine is one picture, its cabinet, made like a slot machine's (Mike, 2026-12-09): you stand at the machine with the venue behind it, and the game draws the machine's screen in the cabinet's window, the blue glass with the paytable over the five cards. Below it is the same glass bar as the slots: a caption that says what to do and reads the hand, then Max, −, the bet, +, Zoom and Deal (Draw once you've held). There's no Pays button: the paytable is on the glass the whole time, your bet's column lit and the hand you're holding glowing. Max sets the top bet you can cover without dealing, as at the slots. Zoom brings the screen out of the cabinet as big as fits, for bigger cards. Until a venue's picture is drawn the game paints a plain cabinet round the screen in the machine's colours, its name on the marquee.
+
+The cabinet is drawn on flat magenta exactly like a slot's (**The slot machine** above: cutout or full scene, the checks, and the fixes to send if the window comes back filled or the machine angled), with the **screen** left as the empty magenta hole: no paytable, no cards, no glass, nothing in it. The game draws the screen to the window's shape, so any screen works, but an old tube a little wider than tall reads best. Save the pictures in `Images/VideoPoker/` as `<machine>_cabinet.png` and, for landscape, `<machine>_cabinet_wide.png`, and run `python3 tools/import_slots.py`: it handles both kinds of machine and writes `game/Assets/Resources/VideoPoker/<machine>_cabinet.png` with its window beside it. The machines are named for their venue: `bridgehead`, `kasia` ([Kasia's Tap](#kasias-tap)) and `lanes` ([Millstone Lanes](#millstone-lanes)). The Flare's waits until its floor is built, and is painted until then.
+
+The cabinets carry "VIDEO POKER" on the topper, as in the plates; that's the one lettering allowed. Make each machine's pictures in one ChatGPT chat.
+
+`bridgehead_cabinet.png` (full scene, portrait 2:3): attach two pictures, `Images/Slots/triplebar_cabinet_wide.png` first (the video poker machine at its right is the design; its drawing is the style) and `Images/Slots/triplebar_cabinet.png` second (for the framing only). Drawn and in the game, with its wide copy (Mike, 2026-12-09).
+
+```
+A video poker machine standing against the wall of a small gas-station convenience store at night, seen perfectly straight on from directly in front at standing height, in a portrait 2:3 picture. No perspective, no angle, no side panels showing; the machine's left and right halves are mirror images of each other.
+
+The machine is the red video poker machine at the right of the first attached picture; copy its design. A red cabinet with cream trim, worn and chipped. An arched topper of red framed in cream, with the words "VIDEO POKER" in bold white capitals across it. Under the topper a cream band with a row of three small amber lights, then the screen in a thick red bezel with a cream outline. Below the screen a cream button deck that juts out a little, with a row of five square lit plastic buttons (four yellow and one red at the right end) and a bill slot; then the tall red lower cabinet door with a cream edge, two small rows of vent slots near its foot and a scuffed metal kick plate. No stool, no stickers.
+
+Framing: match the second attached picture (the slot machine), using it only for how the machine sits in the picture, not for its design. The machine centred and about two thirds of the picture's width, with wall showing at both sides. The top of the arch about one eighth of the way down. The screen about half the picture's width and a little wider than it is tall, its top edge about a quarter of the way down and its bottom edge just above the middle. The button deck just below the middle, the lower door ending about four fifths of the way down, and only the plain dark base of the cabinet below that, running off the bottom edge.
+
+Behind the machine: the store's plain dark grey painted wall, lit flat white from fluorescent tubes above the picture (the tubes out of view). At the far left edge, the red side of the slot machine standing beside it; at the far right edge, the end of a shelf of snacks; both cut off by the picture's edges. Night: flat white gas-station fluorescents, the topper and the amber lights glowing warm. Palette: flat white, oil-slick purple, the cabinet's red and cream.
+
+The screen is an empty cut-out: a plain rectangle of solid flat magenta (#FF00FF) filling the whole opening inside the bezel. Nothing inside it at all: no paytable, no cards, no words, no glass, no reflections, no shading, no glow. The only magenta anywhere is the screen; nothing else is magenta or pink.
+
+Style: match the first attached picture's drawing exactly: bold black ink outlines, flat colour fills with hard-edged cel-shaded shadows, muted colours, worn paint shown as chips and scuffs. Not a 3D render: no soft airbrushed shading, no bloom, no photographic texture. No people, no text other than the words "VIDEO POKER".
+```
+
+`bridgehead_cabinet_wide.png` (full scene, landscape 3:2): in the same chat, with no new attachment
+
+```
+Now the same scene as a landscape 3:2 picture. Keep the machine exactly as in the picture you just made: the same design, the same empty magenta screen, perfectly straight on, centred. Show the whole machine from the top of its arch down to its lower door, its screen's top edge about a quarter of the way down and its bottom edge at the middle. Extend the store sideways: more of the dark grey wall, the whole red "Slots" machine beside it to the left with its reel window dark, and shelves of snacks to the right. The screen is one flat patch of solid magenta (#FF00FF) with nothing in it; the only magenta anywhere is the screen. No people, no text other than the words "VIDEO POKER" and "Slots".
+```
+
 ### The scratcher tickets
 
 **Drawn** (Mike, 2026-11-23): all ten, in `Images/LotteryTickets/` (`lucky_sevens.png` and so on), each one picture with the upright card on the left and the landscape card on the right, on a grey table. `tools/import_tickets.py` cuts both cards out, clears the table and shadow round their rounded corners, and writes them to `game/Assets/Resources/Scratchers/` as `<tag>.png` and `<tag>_wide.png`. It also prints where each picture ends and the card's flat colour, which go into the ticket's look in the code. The upright cards run 0.51 to 0.6 as wide as they're tall, the landscape ones 1.3 to 1.5, and the pictures fill the top 30 to 39% of an upright card and 40 to 49% of a landscape one.

@@ -125,6 +125,32 @@ Now the same for this landscape picture, landscape 3:2: keep the machine exactly
 A sheet of the slot machine reel symbols from the attached picture, each a separate illustration, laid out in a grid of three rows (three, three and two) with wide empty space between them, none touching. Solid flat magenta background (#FF00FF), the same everywhere: no tiles, no reel strip, no frames, no shadows, no gradient. Each symbol centred in its own cell, all the same size, filling most of the cell, drawn exactly in the style of the attached picture's symbols. Nothing magenta or pink in the symbols. Eight symbols, in this order: a red 7 on a navy starburst; the word STRIKE! in a yellow and red starburst; the word SPARE on a red and navy oval badge with a small star; a bowling lane seen straight down the lane to its lit pins; a rack of ten white pins with red neck stripes; a pair of red and cream bowling shoes; a glossy red bowling ball; a glossy blue bowling ball. The only lettering is the 7, STRIKE! and SPARE.
 ```
 
+### The video poker machine
+
+The 8/5 machine by the counter (Mike, 2026-12-09): one picture, made like Bridgehead's (**The video poker machine** on [Bridgehead](#bridgehead), for the tool and the checks), and framed like Lucky Lanes so the two machines sit the same on screen. Saved in `Images/VideoPoker/` and brought in with `python3 tools/import_slots.py`. Drawn and in the game (Mike, 2026-12-09); without the picture the game paints a dark cabinet with brass trim round the screen.
+
+`lanes_cabinet.png` (full scene, portrait 2:3): attach two pictures, `Images/Locations/millstone_lanes/inside_counter.png` first (the video poker machine at the far left is the design; its drawing is the style) and `Images/Slots/luckylanes_cabinet.png` second (the framing and the brick wall).
+
+```
+A video poker machine standing against the red brick wall of an old bowling alley at night, seen perfectly straight on from directly in front at standing height, in a portrait 2:3 picture. No perspective, no angle, no side panels showing; the machine's left and right halves are mirror images of each other.
+
+The machine is the video poker machine at the far left of the first attached picture; copy its design. A near-black cabinet with polished brass trim, worn at the edges. A lit topper of deep navy framed in brass, with the words "VIDEO POKER" in bold white capitals and a small row of card suits (spade, heart, diamond, club) under them, and a small brass lamp on top. Under the topper the screen in a thick black bezel with a thin brass line round it. Below the screen a brass-edged button deck that juts out a little, with a row of five square lit buttons (cream, and one blue at the right end); then the tall black lower cabinet with a brass edge and a scuffed metal kick plate. No stool, no stickers.
+
+Framing: match the second attached picture (the Lucky Lanes machine and its wall), using it for how the machine sits in the picture and for the wall behind, not for the machine's design. The machine centred and about two thirds of the picture's width, with brick showing at both sides. The lamp about one eighth of the way down. The screen about half the picture's width and a little wider than it is tall, its top edge about a quarter of the way down and its bottom edge just above the middle. The button deck just below the middle, the lower cabinet ending about four fifths of the way down, and only its plain dark base below that, running off the bottom edge.
+
+Behind the machine: the alley's old red brick wall, as in the second picture. At the far right edge, the red side of the Lucky Lanes slot machine standing beside it, cut off by the picture's edge. Night: warm lamplight, the topper and the buttons glowing. Palette: brick red, navy, brass, warm amber.
+
+The screen is an empty cut-out: a plain rectangle of solid flat magenta (#FF00FF) filling the whole opening inside the bezel. Nothing inside it at all: no paytable, no cards, no words, no glass, no reflections, no shading, no glow. The only magenta anywhere is the screen; nothing else is magenta or pink.
+
+Style: match the first attached picture's drawing exactly: bold black ink outlines, flat colour fills with hard-edged cel-shaded shadows, muted colours. Not a 3D render: no soft airbrushed shading, no bloom, no photographic texture. No people, no text other than the words "VIDEO POKER".
+```
+
+`lanes_cabinet_wide.png` (full scene, landscape 3:2): in the same chat, with no new attachment
+
+```
+Now the same scene as a landscape 3:2 picture. Keep the machine exactly as in the picture you just made: the same design, the same empty magenta screen, perfectly straight on, centred. Show the whole machine from its lamp down to its lower cabinet, its screen's top edge about a quarter of the way down and its bottom edge at the middle. Extend the brick wall to both edges: the whole red Lucky Lanes slot machine beside it to the right with its reel window dark, and a wall lamp and the edge of a framed picture to the left. The screen is one flat patch of solid magenta (#FF00FF) with nothing in it; the only magenta anywhere is the screen. No people, no text other than the words "VIDEO POKER" and the slot machine's name.
+```
+
 ### Bowling: the lane
 
 Not a plate: the lane is built as geometry and drawn with four repeating textures, `lane_boards`, `lane_approach`, `lane_gutter` and `lane_masking`, whose prompts are on [Bowling](#bowling) (Mike, 2026-11-24). This replaces `lanes_lane_pov`.
