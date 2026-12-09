@@ -4,36 +4,46 @@ using UnityEngine;
 namespace Starflare.Slots
 {
     /// <summary>
-    /// A machine's colours and symbols, kept apart from its layout so each venue's theme is
+    /// A machine's cabinet and symbols, kept apart from its layout so each venue's theme is
     /// only data: the rules say what's on the reels, the look says how it's drawn. A venue
-    /// hands its own look to <see cref="SlotMachine.Init"/>.
+    /// hands its own look to <see cref="SlotMachine.Init"/>. The controls aren't the machine's:
+    /// they're the kit's glass bar, the same at every machine, as at the tables.
     /// </summary>
     public sealed class SlotLook
     {
-        /// <summary>Fills the screen around the reels: the cabinet's paint.</summary>
+        /// <summary>
+        /// The cabinet's picture with its reel window (<see cref="CabinetArt"/>), set by the venue
+        /// once it's drawn. Until then the machine paints a plain cabinet in these colours.
+        /// </summary>
+        public CabinetArt Art { get; set; }
+
+        /// <summary>
+        /// The same picture made wide, for a phone on its side, where a full scene drawn tall
+        /// would have to be cut down to fill the screen; null to use <see cref="Art"/> both ways.
+        /// </summary>
+        public CabinetArt WideArt { get; set; }
+
+        /// <summary>The painted cabinet's body, while there's no picture.</summary>
         public Color Cabinet { get; set; } = new Color(0.13f, 0.09f, 0.17f);
 
-        /// <summary>The glass over the paytable and behind the meters.</summary>
-        public Color Glass { get; set; } = new Color(0.04f, 0.03f, 0.06f);
-
-        public Color GlassText { get; set; } = new Color(0.95f, 0.93f, 0.86f);
-
-        /// <summary>The machine's name on the glass, and the payline across the window.</summary>
+        /// <summary>The payline across the window.</summary>
         public Color Accent { get; set; } = new Color(0.86f, 0.16f, 0.16f);
 
-        /// <summary>The stripe behind the paytable column for the current bet.</summary>
-        public Color LitColumn { get; set; } = new Color(0.32f, 0.22f, 0.4f);
-
         public Color ReelFace { get; set; } = new Color(0.96f, 0.95f, 0.91f);
+
+        /// <summary>The painted cabinet's chrome: its edge and the frame round the window.</summary>
         public Color Trim { get; set; } = new Color(0.72f, 0.72f, 0.76f);
+
+        /// <summary>A lit bulb, and the machine's name on the painted cabinet, in the same warm light.</summary>
         public Color BulbOn { get; set; } = new Color(1f, 0.9f, 0.62f);
         public Color BulbOff { get; set; } = new Color(0.28f, 0.22f, 0.2f);
-        public Color Button { get; set; } = new Color(0.93f, 0.91f, 0.86f);
-        public Color ButtonText { get; set; } = new Color(0.1f, 0.08f, 0.08f);
 
-        /// <summary>The spin button, the one you press most.</summary>
-        public Color SpinButton { get; set; } = new Color(0.8f, 0.12f, 0.12f);
-        public Color SpinButtonText { get; set; } = Color.white;
+        /// <summary>
+        /// The paytable a row a symbol, with a column for each count in a row at your bet, for a
+        /// machine whose symbols pay three, four and five of a kind; otherwise a row a pay, with a
+        /// column for each bet, as on Bridgehead's glass.
+        /// </summary>
+        public bool PaytableByCount { get; set; }
 
         public Dictionary<string, SymbolLook> Symbols { get; } = new Dictionary<string, SymbolLook>();
 
@@ -50,13 +60,17 @@ namespace Starflare.Slots
         }
 
         /// <summary>
-        /// Bridgehead's cheap three-reel: a scuffed purple-black cabinet under the canopy
-        /// fluorescents (the Bridges' flat white and oil-slick purple), warm bulbs, a red 7 and
-        /// red spin button, black bars.
+        /// Bridgehead's cheap three-reel, as the store's pictures have it: a red cabinet with
+        /// cream trim, warm bulbs, a red 7, black bars (Mike, 2026-12-08: the machine matches
+        /// the store's pictures, not the other way round).
         /// </summary>
         public static SlotLook TripleBar()
         {
-            var look = new SlotLook();
+            var look = new SlotLook
+            {
+                Cabinet = new Color(0.58f, 0.09f, 0.08f),
+                Trim = new Color(0.93f, 0.88f, 0.76f),
+            };
             var bar = new Color(0.08f, 0.07f, 0.08f);
             look.Symbols["seven"] = SymbolLook.Lettered("7", new Color(0.82f, 0.1f, 0.1f));
             look.Symbols["bar3"] = SymbolLook.BarStack(3, bar);
@@ -68,25 +82,29 @@ namespace Starflare.Slots
         }
 
         /// <summary>
-        /// The Lanes' Ten Pin: the alley's brick red, tired green and navy (proposed, Claude,
-        /// 2026-12-02), a red X for the strike and a slash for the spare as on a score sheet; the
-        /// pin and ball show their names until they're drawn.
+        /// The Lanes' Lucky Lanes, painted while its pictures aren't in: a red cabinet with brass
+        /// trim and the alley's navy on the payline, like Mike's mock-ups (2026-12-08). The paytable
+        /// reads a row a symbol, by how many in a row, since five reels make three pays each.
         /// </summary>
-        public static SlotLook TenPin()
+        public static SlotLook LuckyLanes()
         {
+            var navy = new Color(0.12f, 0.18f, 0.36f);
+            var red = new Color(0.72f, 0.14f, 0.12f);
             var look = new SlotLook
             {
-                Cabinet = new Color(0.09f, 0.12f, 0.2f),
-                Glass = new Color(0.03f, 0.04f, 0.07f),
-                Accent = new Color(0.72f, 0.2f, 0.16f),
-                LitColumn = new Color(0.2f, 0.3f, 0.24f),
-                SpinButton = new Color(0.72f, 0.2f, 0.16f),
+                Cabinet = new Color(0.5f, 0.1f, 0.09f),
+                Trim = new Color(0.78f, 0.6f, 0.32f),
+                Accent = navy,
+                PaytableByCount = true,
             };
-            look.Symbols["strike"] = SymbolLook.Lettered("X", new Color(0.78f, 0.12f, 0.1f));
-            look.Symbols["spare"] = SymbolLook.Lettered("/", new Color(0.1f, 0.1f, 0.12f));
-            look.Symbols["pin"] = SymbolLook.Lettered("PIN", new Color(0.1f, 0.1f, 0.12f));
-            look.Symbols["ball"] = SymbolLook.Lettered("BALL", new Color(0.12f, 0.22f, 0.4f));
-            look.Symbols[SlotRules.Blank] = SymbolLook.Blank();
+            look.Symbols["seven"] = SymbolLook.Lettered("7", red);
+            look.Symbols["strike"] = SymbolLook.Lettered("X", red);
+            look.Symbols["spare"] = SymbolLook.Lettered("/", navy);
+            look.Symbols["lane"] = SymbolLook.Lettered("LANE", new Color(0.55f, 0.35f, 0.12f));
+            look.Symbols["pins"] = SymbolLook.Lettered("PINS", new Color(0.1f, 0.1f, 0.12f));
+            look.Symbols["shoes"] = SymbolLook.Lettered("SHOES", red);
+            look.Symbols["redball"] = SymbolLook.Lettered("BALL", red);
+            look.Symbols["blueball"] = SymbolLook.Lettered("BALL", navy);
             return look;
         }
     }

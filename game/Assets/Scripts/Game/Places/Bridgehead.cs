@@ -42,7 +42,7 @@ namespace Starflare.Game
 
             _slots = gameObject.AddComponent<SlotMachine>();
             var reels = SlotRules.TripleBar();
-            _slots.Init(reels, Art.Plate(plate), Art.Focus(plate), Art.WithSymbols(reels, SlotLook.TripleBar()));
+            _slots.Init(reels, Art.Plate(plate), Art.Focus(plate), Art.WithArt(reels, SlotLook.TripleBar()));
             _slots.BreakPointReached += _ => PlayScene(StoryContract.Knots.BridgeheadSlotsGetUp, ShowStore);
 
             _scratchers = gameObject.AddComponent<ScratcherCounter>();
@@ -136,7 +136,7 @@ namespace Starflare.Game
 
         void PlayScene(string knot, Action then)
         {
-            int cheapest = Math.Min(Math.Min(_machine.Rules.CreditValue, _slots.Rules.BetFor(1)), _scratchers.CheapestPrice);
+            int cheapest = Math.Min(Math.Min(_machine.Rules.CreditValue, _slots.Rules.BetFor(1, 1)), _scratchers.CheapestPrice);
             _host.Story.Set(StoryContract.Broke, _host.State.BankrollNow < cheapest);
             _host.Story.Set(StoryContract.SittingNet, _lastNet?.Invoke() ?? 0);
             _host.PlayScene(knot, then);

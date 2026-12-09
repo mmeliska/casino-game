@@ -64,7 +64,18 @@ namespace Starflare.Slots
         /// <summary>Credits per line; the bet is this many on every line.</summary>
         public int MaxCredits { get; set; } = 3;
 
-        public int BetFor(int credits) => credits * _lines.Length * CreditValue;
+        public int BetFor(int credits) => BetFor(credits, _lines.Length);
+
+        /// <summary>
+        /// The bet on the first <paramref name="lines"/> lines: you pick how many you play, and
+        /// they switch on in the machine's order (Mike, 2026-12-08). Each line pays back the
+        /// same, so playing fewer is cheaper at the same odds.
+        /// </summary>
+        public int BetFor(int credits, int lines)
+        {
+            if (lines < 1 || lines > _lines.Length) throw new ArgumentOutOfRangeException(nameof(lines));
+            return credits * lines * CreditValue;
+        }
 
         /// <summary>Every symbol on the strips, blanks included, in the order first seen.</summary>
         public IEnumerable<string> Symbols => _reels.SelectMany(r => r).Distinct();
@@ -114,33 +125,52 @@ namespace Starflare.Slots
         }
 
         /// <summary>
-        /// Millstone Lanes' licensed bowling machine (Mike, 2026-12-02: a bowling-themed three-reel,
-        /// about 90% back). Built like the Triple Bar: strikes, spares, pins and balls, a blank
-        /// between every symbol, one payline. "Any mark" is any strike or spare, as on a score
-        /// sheet. 88.5% back at one credit and 90.4% at three; a win about one pull in five;
-        /// three strikes once in 10,648 pulls (strips and pays proposed, Claude, 2026-12-02).
+        /// Millstone Lanes' licensed bowling machine, Lucky Lanes (Mike, 2026-12-08, from his
+        /// mock-ups; it replaced the three-reel Ten Pin): five reels, three rows, five lines (the
+        /// three rows, a V and an upside-down V), $1 a credit, 1 to 3 credits a line. Pays left to
+        /// right for three, four or five of a kind; any mix of the red and blue balls counts as
+        /// one. No blanks. 89.6% back, about the Ten Pin's 90% (Mike, 2026-12-02); some line pays
+        /// about one spin in three; five 7s on a line once in 3.2 million (strips and pays
+        /// proposed, Claude, 2026-12-08).
         /// </summary>
-        public static SlotRules TenPin()
+        public static SlotRules LuckyLanes()
         {
-            const string strike = "strike", spare = "spare", pin = "pin", ball = "ball";
-            return new SlotRules("tenpin", "TEN PIN", 3,
+            const string seven = "seven", strike = "strike", spare = "spare", lane = "lane", pins = "pins",
+                shoes = "shoes", red = "redball", blue = "blueball";
+            string[] Strip(string strip) => strip.Split(' ');
+            var pays = new System.Collections.Generic.List<SlotPay>();
+            void Pays(string name, int three, int four, int five, params string[] symbols)
+            {
+                pays.Add(new SlotPay($"{name} x5", 5, five, symbols));
+                pays.Add(new SlotPay($"{name} x4", 4, four, symbols));
+                pays.Add(new SlotPay($"{name} x3", 3, three, symbols));
+            }
+            Pays("7", 50, 200, 1000, seven);
+            pays[0].PaysAtMaxBet = 2000;
+            Pays("STRIKE", 30, 120, 400, strike);
+            Pays("SPARE", 20, 60, 200, spare);
+            Pays("LANE", 15, 50, 150, lane);
+            Pays("PINS", 12, 30, 80, pins);
+            Pays("SHOES", 8, 25, 60, shoes);
+            Pays("ANY BALL", 4, 12, 40, red, blue);
+            return new SlotRules("luckylanes", "LUCKY LANES", 3,
                 new[]
                 {
-                    WithBlanks(strike, pin, ball, spare, pin, ball, spare, ball, pin, spare, ball),
-                    WithBlanks(strike, pin, spare, ball, pin, spare, pin, spare, ball, spare, pin),
-                    WithBlanks(strike, pin, spare, pin, spare, ball, pin, spare, pin, spare, spare),
+                    Strip("redball shoes blueball pins redball spare blueball lane shoes redball seven blueball pins redball shoes blueball strike pins lane spare"),
+                    Strip("blueball pins redball shoes blueball lane redball spare pins blueball strike redball shoes blueball pins redball seven shoes spare lane"),
+                    Strip("shoes redball blueball spare pins redball lane blueball shoes seven redball pins blueball spare shoes redball strike blueball lane pins"),
+                    Strip("pins blueball redball shoes lane blueball spare redball pins strike blueball shoes redball seven pins blueball lane redball shoes spare"),
+                    Strip("redball lane blueball pins shoes redball spare blueball strike pins redball shoes blueball seven lane redball pins blueball spare shoes"),
                 },
-                new[] { new[] { 1, 1, 1 } },
                 new[]
                 {
-                    new SlotPay("X X X", 3, 200, strike) { PaysAtMaxBet = 400 },
-                    new SlotPay("SPARE SPARE SPARE", 3, 50, spare),
-                    new SlotPay("PIN PIN PIN", 3, 20, pin),
-                    new SlotPay("BALL BALL BALL", 3, 20, ball),
-                    new SlotPay("BALL BALL", 2, 8, ball),
-                    new SlotPay("ANY MARK", 3, 4, strike, spare),
-                    new SlotPay("BALL", 1, 2, ball),
-                })
+                    new[] { 1, 1, 1, 1, 1 },
+                    new[] { 0, 0, 0, 0, 0 },
+                    new[] { 2, 2, 2, 2, 2 },
+                    new[] { 0, 1, 2, 1, 0 },
+                    new[] { 2, 1, 0, 1, 2 },
+                },
+                pays.ToArray())
             {
                 CreditValue = 1,
                 MaxCredits = 3,

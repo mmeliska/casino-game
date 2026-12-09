@@ -563,7 +563,7 @@ namespace Starflare.Tests
             Assert.That(host.Labels, Is.EqualTo(new[] { "I'll play the poker machine", "I'll play the slots", "Never mind" }));
             host.Press("I'll play the slots");
             var slots = lanes.GetComponent<Starflare.Slots.SlotMachine>();
-            Assert.That(slots.Rules.Id, Is.EqualTo("tenpin"));
+            Assert.That(slots.Rules.Id, Is.EqualTo("luckylanes"));
             var leave = slots.transform.Find("Slot Machine Canvas").GetComponentsInChildren<Button>(true).First(x => x.name == "Leave game Button");
             leave.onClick.Invoke();
             Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.LanesMachineGetUp));

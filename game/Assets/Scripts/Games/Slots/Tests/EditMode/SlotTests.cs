@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Starflare.Slots;
+using Rect = UnityEngine.Rect;
+using Vector2 = UnityEngine.Vector2;
 
 namespace Starflare.Tests
 {
@@ -30,20 +32,55 @@ namespace Starflare.Tests
         }
 
         /// <summary>
-        /// The Lanes' Ten Pin: about 90% back (Mike, 2026-12-02), better than Bridgehead's Triple
-        /// Bar and under the 8/5 poker beside it.
+        /// The Lanes' Lucky Lanes: about 90% back, like the Ten Pin it replaced (Mike, 2026-12-02,
+        /// 2026-12-08), better than Bridgehead's Triple Bar and under the 8/5 poker beside it.
         /// </summary>
         [Test]
-        public void TenPin_PaysAboutNinetyPercent_BetterThanTheTripleBar()
+        public void LuckyLanes_PaysAboutNinetyPercent_BetterThanTheTripleBar()
         {
-            var rules = SlotRules.TenPin();
+            var rules = SlotRules.LuckyLanes();
+            Assert.That(rules.Columns, Is.EqualTo(5));
+            Assert.That(rules.Lines.Count, Is.EqualTo(5));
+            Assert.That(rules.BetFor(1), Is.EqualTo(5), "a dollar on each of five lines");
             var one = SlotOdds.Of(rules, 1);
-            var max = SlotOdds.Of(rules, rules.MaxCredits);
-            Assert.That(one.ReturnToPlayer, Is.EqualTo(0.8847).Within(0.0005));
-            Assert.That(max.ReturnToPlayer, Is.EqualTo(0.9035).Within(0.0005), "betting max earns the strikes' bonus");
-            Assert.That(1 / one.HitRate, Is.EqualTo(5.06).Within(0.01), "a win about one pull in five");
-            Assert.That(max.ReturnToPlayer, Is.GreaterThan(SlotOdds.Of(SlotRules.TripleBar(), 3).ReturnToPlayer));
-            Assert.That(max.ReturnToPlayer, Is.LessThan(0.97), "under the 8/5 poker machine next to it");
+            Assert.That(one.ReturnToPlayer, Is.EqualTo(0.8959).Within(0.0005));
+            Assert.That(1 / one.HitRate, Is.EqualTo(3.08).Within(0.01), "some line pays about one spin in three");
+            Assert.That(one.ReturnToPlayer, Is.GreaterThan(SlotOdds.Of(SlotRules.TripleBar(), 3).ReturnToPlayer));
+            Assert.That(one.ReturnToPlayer, Is.LessThan(0.97), "under the 8/5 poker machine next to it");
+        }
+
+        [Test]
+        public void LuckyLanes_PaysFromTheLeft_AndAnyMixOfBallsCounts()
+        {
+            var rules = SlotRules.LuckyLanes();
+            // Middle row at stop s - 1: index 0 is a red ball on reel 1, index 0 a blue ball on reel 2,
+            // index 1 a red ball on reel 3, then shoes on reels 4 and 5 (indexes 3, 4).
+            var balls = new SlotSpin(rules, 1, new[] { 19, 19, 0, 2, 3 });
+            Assert.That(balls.LineSymbols(0), Is.EqualTo(new[] { "redball", "blueball", "redball", "shoes", "shoes" }));
+            Assert.That(balls.Wins.Any(w => w.Line == 0 && w.Pay.Label == "ANY BALL x3"), Is.True);
+        }
+
+        [Test]
+        public void YouPickHowManyLines_TheFirstOnesPlay_AndOnlyTheyPay()
+        {
+            var rules = SlotRules.LuckyLanes();
+            Assert.That(rules.BetFor(2, 3), Is.EqualTo(6), "two credits on each of three lines");
+            Assert.Throws<ArgumentOutOfRangeException>(() => rules.BetFor(1, 6));
+            Assert.Throws<ArgumentOutOfRangeException>(() => rules.BetFor(1, 0));
+
+            // Balls across the middle row, line 1.
+            var stops = new[] { 19, 19, 0, 2, 3 };
+            var one = new SlotSpin(rules, 1, stops, 1);
+            Assert.That(one.Lines, Is.EqualTo(1));
+            Assert.That(one.Bet, Is.EqualTo(1));
+            Assert.That(one.Wins.Single().Line, Is.EqualTo(0));
+
+            var all = new SlotSpin(rules, 1, stops);
+            Assert.That(all.Lines, Is.EqualTo(5));
+            Assert.That(all.Bet, Is.EqualTo(5));
+            Assert.That(all.Wins.Count, Is.GreaterThanOrEqualTo(one.Wins.Count));
+            for (int lines = 1; lines <= 5; lines++)
+                Assert.That(new SlotSpin(rules, 1, stops, lines).Wins.All(w => w.Line < lines), Is.True);
         }
 
         [Test]
@@ -224,6 +261,107 @@ namespace Starflare.Tests
         {
             Assert.That(LightShow.IsLit(LightPattern.Jackpot, 0, 22, 0), Is.Not.EqualTo(LightShow.IsLit(LightPattern.Jackpot, 1, 22, 0)));
             Assert.That(LightShow.IsLit(LightPattern.Jackpot, 0, 22, 0), Is.Not.EqualTo(LightShow.IsLit(LightPattern.Jackpot, 0, 22, LightShow.JackpotStep)));
+        }
+
+        [Test]
+        public void ACabinetsWindow_ReadsFromTheImportersMeasurement()
+        {
+            Assert.That(CabinetArt.TryParse("{\"x\":0.21,\"y\":0.18,\"width\":0.58,\"height\":0.42}", out var window, out bool full), Is.True);
+            Assert.That(window.x, Is.EqualTo(0.21f).Within(1e-5));
+            Assert.That(window.y, Is.EqualTo(0.18f).Within(1e-5));
+            Assert.That(window.width, Is.EqualTo(0.58f).Within(1e-5));
+            Assert.That(window.height, Is.EqualTo(0.42f).Within(1e-5));
+            Assert.That(full, Is.False, "a cutout unless the tool says otherwise");
+
+            Assert.That(CabinetArt.TryParse("{\"x\":0.3,\"y\":0.4,\"width\":0.4,\"height\":0.15,\"full\":true}", out _, out full), Is.True);
+            Assert.That(full, Is.True);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("not json")]
+        [TestCase("{\"x\":0.2,\"y\":0.2,\"width\":0,\"height\":0.4}")]
+        [TestCase("{\"x\":0.6,\"y\":0.2,\"width\":0.5,\"height\":0.4}")]
+        public void AWindowThatIsntOne_IsNone_SoTheMachineIsPainted(string json)
+        {
+            Assert.That(CabinetArt.TryParse(json, out _, out _), Is.False);
+        }
+
+        // A full scene drawn tall (2:3), its window in the middle, as the prompts ask.
+        static readonly Rect MiddleWindow = new Rect(0.3f, 0.42f, 0.4f, 0.16f);
+
+        [Test]
+        public void AFullScene_CoversATallScreen_WithItsWindowInTheMachinesSpace()
+        {
+            var screen = new Vector2(1080, 2338);
+            var space = Rect.MinMaxRect(16, 380, 1064, 2178);
+            var placed = CabinetArt.Place(screen, space, 2f / 3, MiddleWindow, cover: true);
+
+            Assert.That(placed.xMin, Is.LessThanOrEqualTo(0.01f));
+            Assert.That(placed.yMin, Is.LessThanOrEqualTo(0.01f));
+            Assert.That(placed.xMax, Is.GreaterThanOrEqualTo(screen.x - 0.01f));
+            Assert.That(placed.yMax, Is.GreaterThanOrEqualTo(screen.y - 0.01f));
+            AssertWindowIn(placed, space);
+        }
+
+        [Test]
+        public void OnAWideScreen_ATallScene_ShrinksToKeepItsWindowWhole_RatherThanCover()
+        {
+            var screen = new Vector2(2338, 1080);
+            var space = Rect.MinMaxRect(16, 238, 2322, 920);
+            // A big window, as the Ten Pin's: covering the wide screen would blow it past the space.
+            var big = new Rect(0.15f, 0.4f, 0.7f, 0.25f);
+            var placed = CabinetArt.Place(screen, space, 2f / 3, big, cover: true);
+
+            Assert.That(placed.width, Is.LessThan(screen.x), "covering would cut the window off; the plate shows at the sides");
+            AssertWindowIn(placed, space, big);
+        }
+
+        [Test]
+        public void OnAWideScreen_ATallScene_KeepsMostOfItselfOnScreen_EvenWithASmallWindow()
+        {
+            var screen = new Vector2(2338, 1080);
+            var placed = CabinetArt.Place(screen, Rect.MinMaxRect(16, 238, 2322, 920), 2f / 3, MiddleWindow, cover: true);
+            Assert.That(screen.y / placed.height, Is.GreaterThanOrEqualTo(CabinetArt.LeastShown - 1e-4f), "the topper stays in view");
+        }
+
+        [Test]
+        public void AWideScene_OnAWideScreen_Covers()
+        {
+            var screen = new Vector2(2338, 1080);
+            var space = Rect.MinMaxRect(16, 238, 2322, 920);
+            var placed = CabinetArt.Place(screen, space, 1.5f, new Rect(0.38f, 0.38f, 0.24f, 0.22f), cover: true);
+
+            Assert.That(placed.width, Is.GreaterThanOrEqualTo(screen.x - 0.01f));
+            Assert.That(placed.height, Is.GreaterThanOrEqualTo(screen.y - 0.01f));
+            AssertWindowIn(placed, space, new Rect(0.38f, 0.38f, 0.24f, 0.22f));
+        }
+
+        [Test]
+        public void ACutout_IsAsBigAsTheScreenAllows_ItsWindowStillBetweenTheBars()
+        {
+            // The Ten Pin cutout as drawn: 860 x 1192, its window 72% wide and a quarter tall.
+            var cutout = new Rect(0.14f, 0.245f, 0.72f, 0.248f);
+            var screen = new Vector2(1080, 2338);
+            var space = Rect.MinMaxRect(16, 380, 1064, 2178);
+            var placed = CabinetArt.Place(screen, space, 860f / 1192, cutout, cover: false);
+
+            Assert.That(placed.width, Is.EqualTo(screen.x).Within(0.5f), "as wide as the phone");
+            Assert.That(placed.xMin, Is.GreaterThanOrEqualTo(-0.5f));
+            Assert.That(placed.yMin, Is.GreaterThanOrEqualTo(-0.5f));
+            Assert.That(placed.yMax, Is.LessThanOrEqualTo(screen.y + 0.5f), "the whole cutout on screen");
+            AssertWindowIn(placed, space, cutout);
+        }
+
+        static void AssertWindowIn(Rect placed, Rect space, Rect? window = null)
+        {
+            var w = window ?? MiddleWindow;
+            float xMin = placed.x + w.xMin * placed.width, xMax = placed.x + w.xMax * placed.width;
+            float yMin = placed.y + w.yMin * placed.height, yMax = placed.y + w.yMax * placed.height;
+            Assert.That(xMin, Is.GreaterThanOrEqualTo(space.xMin - 0.5f));
+            Assert.That(xMax, Is.LessThanOrEqualTo(space.xMax + 0.5f));
+            Assert.That(yMin, Is.GreaterThanOrEqualTo(space.yMin - 0.5f));
+            Assert.That(yMax, Is.LessThanOrEqualTo(space.yMax + 0.5f));
         }
     }
 }

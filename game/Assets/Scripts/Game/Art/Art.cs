@@ -79,15 +79,42 @@ namespace Starflare.Game
         /// </summary>
         public static Sprite Symbol(string tag) => Find($"Symbols/{tag}");
 
-        /// <summary>Each slot symbol's picture, where one's been drawn (<c>triplebar_seven</c>); the machine draws the rest.</summary>
-        public static Slots.SlotLook WithSymbols(Slots.SlotRules rules, Slots.SlotLook look)
+        /// <summary>
+        /// A slot machine's look with its pictures, where they've been drawn: each symbol's
+        /// (<c>triplebar_seven</c>) and the cabinet's (<see cref="SlotCabinet"/>). The machine
+        /// draws whatever isn't.
+        /// </summary>
+        public static Slots.SlotLook WithArt(Slots.SlotRules rules, Slots.SlotLook look)
         {
             foreach (string symbol in rules.Symbols)
             {
                 var art = Symbol($"{rules.Id}_{symbol}");
                 if (art != null) look.For(symbol).Art = art;
             }
+            look.Art = SlotCabinet($"{rules.Id}_cabinet") ?? look.Art;
+            look.WideArt = SlotCabinet($"{rules.Id}_cabinet_wide") ?? look.WideArt;
             return look;
+        }
+
+        /// <summary>
+        /// A slot machine's cabinet picture, Resources/Slots/{tag} (<c>luckylanes_cabinet</c>, or its
+        /// landscape copy <c>luckylanes_cabinet_wide</c>), with its reel window measured beside it in
+        /// {tag}_window (tools/import_slots.py), or null. Quiet when it's missing: the machine
+        /// paints a plain cabinet until the art exists. A picture without its window is
+        /// reported, since the reels wouldn't know where to go.
+        /// </summary>
+        public static Slots.CabinetArt SlotCabinet(string tag)
+        {
+            var picture = Find($"Slots/{tag}");
+            if (picture == null) return null;
+            var measured = Find<TextAsset>($"Slots/{tag}_window");
+            if (!Slots.CabinetArt.TryParse(measured != null ? measured.text : null, out var window, out bool full))
+            {
+                if (Reported.Add($"Slots/{tag}_window"))
+                    Debug.LogWarning($"Slots/{tag} has no window measured; run tools/import_slots.py. The machine is painted instead.");
+                return null;
+            }
+            return new Slots.CabinetArt(picture, window, full);
         }
 
         /// <summary>

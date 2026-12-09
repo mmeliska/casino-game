@@ -1,3 +1,35 @@
+## 9 Dec 2026
+
+### Slots: the line numbers sit beside the reels
+
+On a machine of many lines, the numbered tabs at each end of each line now sit in a narrow strip of glass on each side of the reels instead of over the first and last reel, so they never cover a symbol (Mike). Tabs for lines that end on the same row stack down the strip, and a line drawn across the reels runs out to its own numbers. See [Millstone Lanes](#millstone-lanes).
+
+### Bridgehead's slot machine is drawn as a full scene, like Lucky Lanes
+
+The Triple Bar's cabinet prompt is now a tall full scene: the whole machine down to the floor in front of the store's grey wall, framed like Lucky Lanes so both machines sit the same on screen (Mike). Its window is a little above the middle, and below it are a real cabinet's button deck, belly panel, coin tray and lower door, with only plain base in the bottom fifth, where the bar sits in portrait. A wide copy for landscape shows more of the store and the video poker machine beside it. All three pictures, the tall and wide scenes and the sheet of five symbols, are drawn and in the game (Mike), so the Triple Bar no longer paints its own cabinet. The prompts are on [Bridgehead](#bridgehead).
+
+## 8 Dec 2026
+
+### Slots: pick how many lines you play
+
+On a machine of many lines (Lucky Lanes has five), a Lines button on the bar steps through 1 to 5 lines and back to 1, and the bet follows: $1 to $15 a spin at the Lanes (Mike). Lines switch on in order: the middle row, the top, the bottom, then the V and the upside-down V. Every line pays back the same, so fewer lines is cheaper at the same odds. Numbered tabs at the ends of each line light up in its colour while you play it, and changing lines draws the live ones across the reels for two seconds (Mike); a win draws the lines that won. Max plays every line you can cover, then every credit. Every sitting starts on one credit on one line, the cheapest bet, as an old reel machine does; more is your choice (Mike). See [Millstone Lanes](#millstone-lanes).
+
+### Millstone Lanes' slot is now Lucky Lanes, and the machine fills the screen
+
+From Mike's mock-ups: the Lanes' bowling slot is now Lucky Lanes, a five-reel machine with three rows and five lines (the rows, a V and an upside-down V), replacing the three-reel Ten Pin. Its symbols are a 7, STRIKE!, SPARE, a lane, a rack of pins, shoes and red and blue balls; it pays three, four or five of a kind from the left, any mix of balls counting as one, and gives back 89.6%, about the Ten Pin's 90%. Bets are $1 to $3 a line, $5 to $15 a spin. The strips and pays are proposed (Claude). Its Pays sheet is a row a symbol with a column for each count, and with five lines no payline is drawn across the reels.
+
+Every slot machine is now as big as the screen allows: the header and the bar may overlap its topper and base, never its reels, and in landscape the header sits in the top-right corner, as at blackjack (Mike). The bar keeps the slots' own controls rather than the mock-ups' chips (Mike). The Lucky Lanes pictures, a tall and a wide scene against the alley's brick and a sheet of its eight symbols, are drawn from the mock-ups and in the game (Mike). The prompts for them, and for redrawing the counter to match, are on [Millstone Lanes](#millstone-lanes).
+
+### Slot machines can stand in front of their own wall
+
+A machine's picture can now be a full scene, the machine in front of its own wall, filling the screen in the venue's place, as well as a cutout standing over the venue's picture (Mike). The Ten Pin is getting the alley's red brick behind it. A full scene is drawn tall, with an optional wide copy for a phone on its side; without the wide copy, landscape shows the whole tall picture with the venue at its sides. The game never lets the picture hide the reel window under the bars, nor zooms in so far that the machine's top is lost. The tool tells a full scene from a cutout by itself. The Ten Pin's prompts are now two edits of the drawn cutout, on [Millstone Lanes](#millstone-lanes); the how-to is on [Bridgehead](#bridgehead).
+
+### Slot machines: the cabinet is a picture, and the bar is the tables' glass
+
+The slots now look like the proof-of-concept screens (Mike). You stand at the machine with the venue behind it. The machine's cabinet is a picture, with the reels turning in its window, so each machine is only a picture swap: its cabinet and a sheet of its symbols, drawn in ChatGPT on magenta and brought in with a new tool, `tools/import_slots.py`, which also measures where the window is. Along the bottom is the tables' glass bar: a caption that reads the pays one at a time between pulls and the win after one, then −, the bet, +, Max, Pays and Spin. Max sets the top bet you can cover without pulling (Mike), and Pays opens the whole paytable, your bet's column lit, so the odds stay one tap away (Mike). Until a machine's pictures are drawn the game paints a plain cabinet with its name and bulbs. The reels and odds don't change.
+
+Bridgehead's machine matches the store's pictures, since there are six of them (Mike): a red cabinet with cream trim and "Slots" on its topper. The Lanes' Ten Pin gets a navy-and-brass bowling cabinet (proposed, Claude; Mike left the Lanes' machines open, since the counter is one picture and easy to redraw), and the counter plate gets a redraw prompt to put three of them by the video poker. The Rocket Jackpot and Railroad Express from the concepts are noted as the Flare's and the RailYard's machines, planned. The prompts are on [Bridgehead](#bridgehead) and [Millstone Lanes](#millstone-lanes).
+
 ## 7 Dec 2026
 
 ### Bowling: the lane fee shows as paid from the start

@@ -6,6 +6,8 @@ A locals' casino in the old rail depot on the Levee's edge: clean, busy, a littl
 | --- | --- | --- | --- | --- |
 | The Levee, the old rail depot at its edge | Rail-themed slots, video poker, blackjack, craps, roulette, poker, keno; players' card and weeknight slot tournaments | $10–$500 | Reach $1,500 once | Mill pensioners, Chase/Brooke early on; most Flare regulars after the fall |
 
+**The slots** (planned, not built): a rail machine on the order of the slot proof-of-concept screens' Railroad Express (Mike, 2026-12-08: `Images/Slots/_concepts.png`), a brass-and-wood cabinet with lanterns, and crossings, conductors' caps, locomotives, lanterns and pocket watches on its reels. Its reels, odds and name wait until the RailYard is built; its cabinet and symbols will be made like Bridgehead's (**The slot machine** on [Bridgehead](#bridgehead)).
+
 Mike named it on 2026-10-19; the details are proposals. No casino or well-known game uses the name; Santa Fe and Texarkana have "Railyard" districts, but it's a common word. It fills the gap between the Flare ($5 to $100) and the Harborlight ($25 to $1,000).
 
 ## Look and mood

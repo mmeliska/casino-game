@@ -18,8 +18,8 @@ namespace Starflare.Game
     /// games, a chat, equipment, just watching, or nothing (Mike, 2026-12-02). Out on
     /// the lanes Juan comes over, once a visit; the lanes are open for bowling (bowling spec),
     /// and the steel door opens on the back lot and his late game (<see cref="MillstoneBackLot"/>). The licensed machines by the
-    /// counter pay real money, like Kasia's (Mike, 2026-11-20): 8/5 video poker and the Ten Pin
-    /// slot, about 90% back (Mike, 2026-12-02).
+    /// counter pay real money, like Kasia's (Mike, 2026-11-20): 8/5 video poker and the Lucky Lanes
+    /// slot, about 90% back (Mike, 2026-12-02; Lucky Lanes replaced the Ten Pin, 2026-12-08).
     ///
     /// The lanes: open bowling any time but league night (Tuesdays 7 to 10, when you watch),
     /// unless a short team has asked you to sub. The venue does everything the lane can't know:
@@ -116,8 +116,8 @@ namespace Starflare.Game
             _poker.Init(Art.Plate(plate), Art.Focus(plate), VideoPokerRules.EightFive());
             _poker.BreakPointReached += _ => OffTheMachine();
             _slots = gameObject.AddComponent<SlotMachine>();
-            var reels = SlotRules.TenPin();
-            _slots.Init(reels, Art.Plate(plate), Art.Focus(plate), Art.WithSymbols(reels, SlotLook.TenPin()));
+            var reels = SlotRules.LuckyLanes();
+            _slots.Init(reels, Art.Plate(plate), Art.Focus(plate), Art.WithArt(reels, SlotLook.LuckyLanes()));
             _slots.BreakPointReached += _ => OffTheMachine();
         }
 
@@ -404,7 +404,7 @@ namespace Starflare.Game
             AtTheDesk(actions);
         }
 
-        /// <summary>The licensed machines by the counter: the 8/5 poker machine and the Ten Pin slot.</summary>
+        /// <summary>The licensed machines by the counter: the 8/5 poker machine and the Lucky Lanes slot.</summary>
         void ShowMachines() => AtTheDesk(new List<(string, UnityAction)>
         {
             ("I'll play the poker machine", () => _host.LeavePlaceScreen(SitAtPoker)),
@@ -445,7 +445,7 @@ namespace Starflare.Game
         /// <summary>Up from a machine, a break point: a line about how it went, then back to the desk.</summary>
         void OffTheMachine()
         {
-            int cheapest = Math.Min(_poker.Rules.CreditValue, _slots.Rules.BetFor(1));
+            int cheapest = Math.Min(_poker.Rules.CreditValue, _slots.Rules.BetFor(1, 1));
             _host.Story.Set(StoryContract.Broke, _host.State.BankrollNow < cheapest);
             _host.Story.Set(StoryContract.SittingNet, _lastNet?.Invoke() ?? 0);
             _host.PlayScene(StoryContract.Knots.LanesMachineGetUp, ShowCounter);
