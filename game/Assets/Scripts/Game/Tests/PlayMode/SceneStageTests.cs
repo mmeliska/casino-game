@@ -119,6 +119,33 @@ The bar hums.
             Assert.That(figure.anchoredPosition.y, Is.EqualTo(1920 - framing.HeadRoom - framing.FigureHeight).Within(0.5f));
         }
 
+        /// <summary>
+        /// A drag on a portrait place screen pans the plate behind whoever's standing there; the
+        /// vignette's clear middle stays on their face, so it moves across the plate the other way.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WhenThePlatePansBehindTheFigure_TheVignetteStaysOnTheirFace()
+        {
+            _go = new GameObject("Stage Test", typeof(RectTransform));
+            var area = (RectTransform)_go.transform;
+            area.sizeDelta = new Vector2(1080, 1920);
+            var plate = new GameObject("Plate", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            plate.transform.SetParent(area, false);
+            plate.rectTransform.sizeDelta = new Vector2(3400, 1920);
+            var stage = _go.AddComponent<SceneStage>();
+            stage.Init(area, plate);
+            stage.Begin(reducedMotion: true);
+            stage.Speak("kasia_neutral");
+            yield return Wait(0.4f);
+            float before = plate.material.GetVector("_Vignette").x;
+
+            plate.rectTransform.anchoredPosition += new Vector2(500, 0);
+            yield return null;
+
+            float after = plate.material.GetVector("_Vignette").x;
+            Assert.That(after, Is.EqualTo(before - 500f / 3400f).Within(0.002f), "the face is 500 units further left on the plate");
+        }
+
         /// <summary>Lets the line type out (and anything fading settle), then taps on to the next.</summary>
         IEnumerator Next()
         {

@@ -434,8 +434,8 @@ namespace Starflare.Game
 
         /// <summary>
         /// A press the screen below would drag (the bowling ball, a scratcher, a list) is left to
-        /// it. A place's backdrop is always there to drag, but it pans only while Look around is
-        /// on, so the rest of the time the swipe wins.
+        /// it. A place's backdrop is always there to drag, and pans sideways under the bar too, but
+        /// the swipe up from the edge wins there unless the eye's Look around is on.
         /// </summary>
         static bool SomethingDragsAt(Vector2 position)
         {

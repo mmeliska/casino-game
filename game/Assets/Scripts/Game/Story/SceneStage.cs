@@ -28,7 +28,7 @@ namespace Starflare.Game
         PictureGrade _plateGrade;
         SceneLook _look = SceneLooks.Default;
         Tween _talk = new Tween(0);
-        Vector2 _arrangedFor;
+        Vector2 _arrangedFor, _gradedAt;
         bool _reducedMotion, _conversation, _dirty;
 
         /// <summary>Someone came on stage (true) or the last one left (false): the top bar steps back or forward.</summary>
@@ -187,6 +187,8 @@ namespace Starflare.Game
             // A turn rearranges before the canvas has resized, so the spots are measured again
             // once the stage's own size has caught up.
             if (_area.rect.size != _arrangedFor) Arrange();
+            // The plate panned under the figures (a look around): the vignette follows the face.
+            if (_plate.rectTransform.anchoredPosition != _gradedAt) _dirty = true;
             float step = Mathf.Min(Time.unscaledDeltaTime, MaxStep);
             bool moved = _talk.Step(step);
             foreach (var figure in _figures) moved |= figure.Step(step);
@@ -200,6 +202,7 @@ namespace Starflare.Game
         void ApplyPlate()
         {
             _dirty = false;
+            _gradedAt = _plate.rectTransform.anchoredPosition;
             var rect = _plate.rectTransform.rect;
             if (rect.width <= 0 || rect.height <= 0) return;
             var target = _look.Background;

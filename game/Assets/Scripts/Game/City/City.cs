@@ -222,8 +222,9 @@ namespace Starflare.Game
         public void StartOver() => StartOverRequested?.Invoke();
 
         /// <summary>
-        /// Looking around: the top bar and actions step aside so you can pan the plate. When you
-        /// close it, the view keeps where you panned to, in scenes too (Art.KeepLook).
+        /// Looking around with the eye: the top bar and actions step aside so you can pan the plate
+        /// clear of them (a drag on the bare backdrop pans it anyway). When you close it, the view
+        /// keeps where you panned to, in scenes too (Art.KeepLook).
         /// </summary>
         void Look(bool on)
         {
@@ -251,6 +252,9 @@ namespace Starflare.Game
             _plateFit = _plate.gameObject.AddComponent<CoverFit>();
             _look = backdrop.gameObject.AddComponent<LookAround>();
             _look.Init(_plateFit);
+            // A quick look under the bar: the plate pans behind whoever's standing there (the
+            // stage keeps the vignette on their face), and the view is kept as the eye keeps it.
+            _look.Panned += () => Art.KeepLook(_view, _plateFit.KeepLook());
 
             var safe = new GameObject("Safe Area", typeof(RectTransform), typeof(SafeAreaFitter));
             safe.transform.SetParent(canvas.transform, false);
