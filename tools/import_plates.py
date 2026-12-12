@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Drop-folder path under Locations/ -> plate tag.
+# Drop-folder path under Locations/ -> plate tag, or a list of tags for a picture that serves several.
 SOURCES = {
     "millstone_lanes/inside_counter.png": "lanes_counter_night",
     "millstone_lanes/inside_lanes.png": "lanes_lanes_night",
@@ -78,12 +78,14 @@ SOURCES = {
     "bridge_head_fuel/outside_night_snow.png": "bridgehead_forecourt_night_winter",
     "kasias_tap/back_room_day.png": "kasia_backroom_day",
     "kasias_tap/back_room_night.png": "kasia_backroom_night",
-    "kasias_tap/inside_day.png": "kasia_bar_day",
-    "kasias_tap/inside_day_rain.png": "kasia_bar_day_rain",
-    "kasias_tap/inside_day_snow.png": "kasia_bar_day_winter",
-    "kasias_tap/inside_night.png": "kasia_bar_night",
-    "kasias_tap/inside_night_rain.png": "kasia_bar_night_rain",
-    "kasias_tap/inside_night_snow.png": "kasia_bar_night_winter",
+    # The bar has no windows, so it's drawn by how busy it is, not the weather (Mike, 2026-12-12):
+    # 1-2 by day, 2-4 on weeknights, 5-6 on Friday and Saturday nights. Picture 2 serves both.
+    "kasias_tap/inside_1.png": "kasia_bar_day",
+    "kasias_tap/inside_2.png": ["kasia_bar_day_2", "kasia_bar_night"],
+    "kasias_tap/inside_3.png": "kasia_bar_night_2",
+    "kasias_tap/inside_4.png": "kasia_bar_night_3",
+    "kasias_tap/inside_5.png": "kasia_bar_night_weekend",
+    "kasias_tap/inside_6.png": "kasia_bar_night_weekend_2",
     "kasias_tap/outside_day.png": "kasia_front_day",
     "kasias_tap/outside_day_rain.png": "kasia_front_day_rain",
     "kasias_tap/outside_day_snow.png": "kasia_front_day_winter",
@@ -148,19 +150,20 @@ def main():
     unmapped = []
     for path in sorted(source.rglob("*.png")):
         key = path.relative_to(source).as_posix()
-        tag = SOURCES.get(key)
-        if tag is None:
+        tags = SOURCES.get(key)
+        if tags is None:
             unmapped.append(key)
             continue
-        dest = target / f"{tag}.png"
-        if dest.exists() and filecmp.cmp(path, dest, shallow=False):
-            unchanged += 1
-            continue
-        print(f"{'would copy' if args.dry_run else 'copied'}  {key}  ->  {dest.relative_to(ROOT)}")
-        if not args.dry_run:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, dest)
-        copied += 1
+        for tag in [tags] if isinstance(tags, str) else tags:
+            dest = target / f"{tag}.png"
+            if dest.exists() and filecmp.cmp(path, dest, shallow=False):
+                unchanged += 1
+                continue
+            print(f"{'would copy' if args.dry_run else 'copied'}  {key}  ->  {dest.relative_to(ROOT)}")
+            if not args.dry_run:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, dest)
+            copied += 1
 
     print(f"{copied} {'to copy' if args.dry_run else 'copied'}, {unchanged} already up to date.")
     if unmapped:

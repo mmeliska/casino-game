@@ -137,6 +137,20 @@ namespace Starflare.State
         /// </summary>
         public DayOfWeek Weekday => (DayOfWeek)(Day % 7);
 
+        /// <summary>
+        /// Friday or Saturday night, the busy nights at the bars, counting the small hours as the
+        /// night before (<see cref="Night"/>): 1 a.m. on Sunday is still Saturday night.
+        /// </summary>
+        public bool WeekendNight
+        {
+            get
+            {
+                if (!AfterDark) return false;
+                var night = (DayOfWeek)(Night % 7);
+                return night == DayOfWeek.Friday || night == DayOfWeek.Saturday;
+            }
+        }
+
         /// <summary>The day number of the next Saturday after today: a week on if today is Saturday.</summary>
         public int NextSaturday => Day + (12 - (int)Weekday) % 7 + 1;
 

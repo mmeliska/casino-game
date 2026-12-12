@@ -1,3 +1,9 @@
+## 12 Dec 2026
+
+### Kasia's bar fills up on weekends
+
+The bar at [Kasia's Tap](#kasias-tap) is redrawn with no windows, in six pictures by how busy it is instead of by the weather (Mike). It's quiet by day (pictures 1 and 2), has a few more in on weeknights (2 to 4) and is full on Friday and Saturday nights (5 and 6), each set's pictures taking turns from day to day. With no windows it's lamplit by day as well. The front is redrawn too, day and night, clear, rain and snow.
+
 ## 9 Dec 2026
 
 ### Craps: the circle under the dice, and a steady screen

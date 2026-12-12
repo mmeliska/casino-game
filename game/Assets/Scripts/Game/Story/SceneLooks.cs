@@ -88,7 +88,8 @@ namespace Starflare.Game
         /// </summary>
         static readonly (string view, string when, Func<SceneLook, SceneLook> adjust)[] Places =
         {
-            ("kasia_bar", "_night", Lamplit),
+            // No windows since the crowd pictures (Mike, 2026-12-12): lamplit by day too.
+            ("kasia_bar", null, Lamplit),
             ("kasia_backroom", null, Lamplit),
             ("kasia_wedding", null, Lamplit),
             ("pq_bar", null, Lamplit),

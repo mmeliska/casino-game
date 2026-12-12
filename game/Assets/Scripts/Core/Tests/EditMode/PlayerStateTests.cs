@@ -219,6 +219,21 @@ namespace Starflare.Tests
             Assert.That(clock.NextSaturday, Is.EqualTo(nextSaturday));
         }
 
+        // Day 4 is Thursday, 5 Friday, 6 Saturday, 7 Sunday.
+        [TestCase(4, GameClock.NightStart, false)]
+        [TestCase(5, GameClock.AfternoonStart, false)]
+        [TestCase(5, GameClock.NightStart, true)]
+        [TestCase(6, 60, true)]
+        [TestCase(6, GameClock.NightStart, true)]
+        [TestCase(7, 60, true)]
+        [TestCase(7, GameClock.MorningStart, false)]
+        [TestCase(7, GameClock.NightStart, false)]
+        public void Clock_KnowsAWeekendNight_SmallHoursIncluded(int day, int minute, bool weekend)
+        {
+            var clock = new GameClock { Day = day, MinuteOfDay = minute };
+            Assert.That(clock.WeekendNight, Is.EqualTo(weekend));
+        }
+
         [Test]
         public void State_SurvivesAJsonRoundTrip()
         {

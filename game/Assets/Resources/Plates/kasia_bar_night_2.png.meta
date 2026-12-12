@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 09d81b734f0f14d798d6c3ed4daf3e9b
+guid: 640c47e4fe4b84ec1a3e3306aec45dac
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8740288318177835934
-    second: kasia_bar_night_rain_0
+      213: 2595869895945804978
+    second: kasia_bar_night_2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -116,7 +116,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 2
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -128,12 +128,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: kasia_bar_night_rain_0
+      name: kasia_bar_night_2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1671
+        width: 1672
         height: 941
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2648388251244b680800000000000000
-      internalID: -8740288318177835934
+      spriteID: 2bcdaf6bae1660420800000000000000
+      internalID: 2595869895945804978
       vertices: []
       indices: 
       edges: []

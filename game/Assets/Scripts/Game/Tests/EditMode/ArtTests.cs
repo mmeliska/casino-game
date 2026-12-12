@@ -129,6 +129,42 @@ namespace Starflare.Tests
             Assert.That(Art.PlateAt("kasia_front", clock, have), Is.EqualTo(clock.AfterDark ? "kasia_front_night_rain" : "kasia_front_day_rain"));
         }
 
+        static readonly System.Func<string, bool> KasiasBar = Have(
+            "kasia_bar_day", "kasia_bar_day_2", "kasia_bar_night", "kasia_bar_night_2", "kasia_bar_night_3",
+            "kasia_bar_night_weekend", "kasia_bar_night_weekend_2");
+
+        /// <summary>The bar by how busy it is (Mike, 2026-12-12): quiet by day, a few in on weeknights, full on weekends.</summary>
+        [TestCase(false, false, 1, "kasia_bar_day")]
+        [TestCase(false, false, 2, "kasia_bar_day_2")]
+        [TestCase(false, false, 3, "kasia_bar_day")]
+        [TestCase(true, false, 1, "kasia_bar_night")]
+        [TestCase(true, false, 2, "kasia_bar_night_2")]
+        [TestCase(true, false, 3, "kasia_bar_night_3")]
+        [TestCase(true, false, 4, "kasia_bar_night")]
+        [TestCase(true, true, 5, "kasia_bar_night_weekend")]
+        [TestCase(true, true, 6, "kasia_bar_night_weekend_2")]
+        public void KasiasBar_ShowsTheCrowdForTheTime(bool dark, bool weekend, int day, string plate) =>
+            Assert.That(Art.PlateAt("kasia_bar", dark, Sky.Snow, KasiasBar, day, weekend), Is.EqualTo(plate), "no windows, so no weather");
+
+        [Test]
+        public void TheClock_FillsTheBarOnFridayAndSaturdayNights()
+        {
+            // Day 5 is a Friday; 1 a.m. on day 7 is still Saturday night.
+            Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 5, MinuteOfDay = GameClock.NightStart }, KasiasBar), Is.EqualTo("kasia_bar_night_weekend"));
+            Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 7, MinuteOfDay = 60 }, KasiasBar), Is.EqualTo("kasia_bar_night_weekend_2"));
+            Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 7, MinuteOfDay = GameClock.NightStart }, KasiasBar), Does.Not.Contain("weekend"));
+        }
+
+        [Test]
+        public void AViewWithoutACrowdOrASecondPicture_KeepsItsPlate()
+        {
+            var have = Have("motel_lot_day", "motel_lot_night");
+            Assert.That(Art.PlateAt("motel_lot", true, Sky.Clear, have, 6, true), Is.EqualTo("motel_lot_night"));
+        }
+
+        [TestCase("kasia_bar_night_weekend_2", "kasia_bar")]
+        [TestCase("kasia_bar_day_2", "kasia_bar")]
+        [TestCase("kasia_bar_night_3", "kasia_bar")]
         [TestCase("kasia_bar_night", "kasia_bar")]
         [TestCase("kasia_bar_winter", "kasia_bar")]
         [TestCase("kasia_bar_rain", "kasia_bar")]
@@ -146,7 +182,7 @@ namespace Starflare.Tests
             Assert.That(Art.Focus("kasia_front_day", ArtStyles.Base, none), Is.EqualTo(0.45f));
             Assert.That(Art.Focus("kasia_front_night_winter", ArtStyles.Base, none), Is.EqualTo(0.45f));
             Assert.That(Art.Focus("lanes_front_night_rain", ArtStyles.Base, none), Is.EqualTo(0.42f));
-            Assert.That(Art.Focus("kasia_bar_night", ArtStyles.Base, none), Is.EqualTo(0.74f));
+            Assert.That(Art.Focus("kasia_bar_night", ArtStyles.Base, none), Is.EqualTo(0.3f));
         }
 
         /// <summary>The motel lot opens on Dot's office, and the arrival's river view on the same plates doesn't.</summary>

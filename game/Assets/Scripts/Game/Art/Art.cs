@@ -19,7 +19,8 @@ namespace Starflare.Game
         /// Lanes front were redrawn with the door and the sign left of centre (the alt style,
         /// Mike, 2026-11-29 and 2026-12-02), which is now the base (Mike, 2026-12-02). The motel
         /// lot opens on Dot's office, at the far left of the redrawn lot (Mike, 2026-12-03); the
-        /// river view on the same plates keeps its own framing.
+        /// river view on the same plates keeps its own framing. Kasia's bar was redrawn by how busy
+        /// it is, with the bar and its machines down the left (Mike, 2026-12-12).
         /// </summary>
         static readonly Dictionary<string, float> PlateFocus = new Dictionary<string, float>
         {
@@ -32,7 +33,7 @@ namespace Starflare.Game
             ["flare_lounge"] = 0.5f,
             ["flare_office"] = 0.72f,
             ["kasia_backroom"] = 0.58f,
-            ["kasia_bar"] = 0.74f,
+            ["kasia_bar"] = 0.3f,
             ["kasia_front"] = 0.45f,
             ["lanes_backlot"] = 0.38f,
             ["lanes_counter"] = 0.55f,
@@ -208,11 +209,13 @@ namespace Starflare.Game
         /// <summary>
         /// The view a plate tag shows: the tag without its weather or season (<c>_rain</c>,
         /// <c>_winter</c>) and then its time of day (<c>_day</c>, <c>_night</c>), so
-        /// <c>kasia_front_night_winter</c> and <c>kasia_bar_winter</c> are both their view's.
+        /// <c>kasia_front_night_winter</c> and <c>kasia_bar_winter</c> are both their view's. A
+        /// picture number and the weekend crowd (<c>kasia_bar_night_weekend_2</c>) come off first.
         /// </summary>
         public static string ViewOf(string plateTag)
         {
-            string tag = StripSuffix(StripSuffix(plateTag, "_winter"), "_rain");
+            string tag = StripSuffix(StripPictureNumber(plateTag), Weekend);
+            tag = StripSuffix(StripSuffix(tag, "_winter"), "_rain");
             return StripSuffix(StripSuffix(tag, "_day"), "_night");
         }
 
@@ -228,25 +231,50 @@ namespace Starflare.Game
         /// they follow the sky, not the season (Mike, 2026-11-25). A view drawn only at night shows
         /// its night plate all day. A view that is itself a whole plate, such as a decline stage
         /// (<c>flare_floor_night_decline</c>), shows as it is.
+        ///
+        /// A room with no windows is drawn by how busy it is instead of by the weather: on Friday
+        /// and Saturday nights it's <c>view_night_weekend</c> when there is one. Any of a view's
+        /// plates can have more pictures, <c>_2</c>, <c>_3</c> and so on, taken in turn day by day
+        /// (by night, night by night), so the room isn't the same every visit. Kasia's bar is quiet
+        /// by day, has a few in on weeknights and is full on weekend nights (Mike, 2026-12-12).
         /// </summary>
         public static string PlateAt(string view, GameClock clock) => PlateAt(view, clock, HasPlate);
 
         /// <summary><see cref="PlateAt(string, GameClock)"/> with the plates that exist given, for tests.</summary>
         public static string PlateAt(string view, GameClock clock, System.Func<string, bool> hasPlate) =>
-            PlateAt(view, clock.AfterDark, clock.Weather.Sky, hasPlate);
+            PlateAt(view, clock.AfterDark, clock.Weather.Sky, hasPlate, clock.AfterDark ? clock.Night : clock.Day, clock.WeekendNight);
 
         /// <summary><see cref="PlateAt(string, GameClock)"/> for a given time of day and sky, for tests.</summary>
-        public static string PlateAt(string view, bool dark, Sky sky, System.Func<string, bool> hasPlate)
+        public static string PlateAt(string view, bool dark, Sky sky, System.Func<string, bool> hasPlate, int day = 1, bool weekendNight = false)
         {
             if (hasPlate(view)) return view;
             string tag = dark ? $"{view}_night" : $"{view}_day";
             string weather = sky == Sky.Snow ? "_winter" : sky == Sky.Rain || sky == Sky.Storm ? "_rain" : null;
             if (weather != null)
             {
-                if (hasPlate(tag + weather)) return tag + weather;
-                if (hasPlate(view + weather)) return view + weather;
+                if (hasPlate(tag + weather)) return PictureFor(tag + weather, day, hasPlate);
+                if (hasPlate(view + weather)) return PictureFor(view + weather, day, hasPlate);
             }
-            return hasPlate(tag) ? tag : $"{view}_night";
+            if (!hasPlate(tag)) tag = $"{view}_night";
+            if (weekendNight && hasPlate(tag + Weekend)) tag += Weekend;
+            return PictureFor(tag, day, hasPlate);
+        }
+
+        const string Weekend = "_weekend";
+        /// <summary>The plate or one of its other pictures (<c>_2</c>, <c>_3</c>), in turn by day: day 1 the plate itself.</summary>
+        static string PictureFor(string tag, int day, System.Func<string, bool> hasPlate)
+        {
+            int count = 1;
+            while (hasPlate($"{tag}_{count + 1}")) count++;
+            int turn = ((day - 1) % count + count) % count;
+            return turn == 0 ? tag : $"{tag}_{turn + 1}";
+        }
+
+        /// <summary>A plate tag without its picture number, if it has one: <c>kasia_bar_night_3</c> to <c>kasia_bar_night</c>.</summary>
+        static string StripPictureNumber(string tag)
+        {
+            int cut = tag.LastIndexOf('_');
+            return cut > 0 && int.TryParse(tag.Substring(cut + 1), out int n) && n > 1 ? tag.Substring(0, cut) : tag;
         }
 
         /// <summary>

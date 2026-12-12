@@ -43,13 +43,14 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void KasiasTapAtNight_IsLamplit_AndByDay_AsDrawn()
+        public void KasiasTap_IsLamplit_DayAndNight()
         {
             var night = SceneLooks.For("kasia_bar_night");
             Assert.That(night.LightStrength, Is.GreaterThan(0));
             Assert.That(night.Light.b, Is.LessThan(night.Light.r), "warm");
-            Assert.That(SceneLooks.For("kasia_bar_night_rain").LightStrength, Is.EqualTo(night.LightStrength));
-            Assert.That(SceneLooks.For("kasia_bar_day").LightStrength, Is.EqualTo(0));
+            Assert.That(SceneLooks.For("kasia_bar_night_weekend_2").LightStrength, Is.EqualTo(night.LightStrength));
+            Assert.That(SceneLooks.For("kasia_bar_day").LightStrength, Is.EqualTo(night.LightStrength), "no windows");
+            Assert.That(SceneLooks.For("lanes_counter_day").LightStrength, Is.EqualTo(0), "a room with windows, by day, as drawn");
         }
 
         [Test]

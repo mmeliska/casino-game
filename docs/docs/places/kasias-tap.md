@@ -30,6 +30,8 @@ Background plate, no people. A small old corner tavern on a Backwater street: a 
 
 Night one (A1.2): pull tabs and video poker, Raffy's envelope. Most nights at the Tap.
 
+**Drawn by how busy it is, not by the weather (Mike, 2026-12-12).** The bar was redrawn with no windows, the long bar and its machines down the left and the tables to the right, in six pictures from quiet to packed, saved as `Images/Locations/kasias_tap/inside_1.png` to `inside_6.png`, and with people in them, unlike the prompts below. By day it's 1 or 2 (`kasia_bar_day`, `kasia_bar_day_2`), on weeknights 2, 3 or 4 (`kasia_bar_night`, `_2`, `_3`), and on Friday and Saturday nights, small hours included, 5 or 6 (`kasia_bar_night_weekend`, `_2`). Each set's pictures take turns day by day, so the room isn't the same every visit. There are no rain or snow versions, and the bar is lamplit by day too. `tools/import_plates.py` maps them to their tags.
+
 `kasia_bar_night` (plate, portrait 9:16)
 
 ```
@@ -40,7 +42,7 @@ Background plate, no people. A Great Lakes neighbourhood tavern: a long dark woo
 
 The bar-top machines you play on night one (Mike, 2026-12-09): one picture, made like Bridgehead's (**The video poker machine** on [Bridgehead](#bridgehead), for the tool and the checks). Saved in `Images/VideoPoker/` and brought in with `python3 tools/import_slots.py`. Drawn and in the game (Mike, 2026-12-09); without the picture the game paints a burgundy cabinet with brass trim round the screen.
 
-`kasia_cabinet.png` (full scene, portrait 2:3): attach `Images/Locations/kasias_tap/inside_night.png` (the burgundy machines set on the bar are the design; its drawing is the style).
+`kasia_cabinet.png` (full scene, portrait 2:3): attach `Images/Locations/kasias_tap/inside_1.png` (the burgundy machines set on the bar are the design; its drawing is the style).
 
 ```
 A bar-top video poker machine sitting on the long dark wood bar of a Great Lakes neighbourhood tavern at night, seen from the bar stool in front of it, perfectly straight on, looking squarely at its screen, in a portrait 2:3 picture. No perspective on the machine, no angle; its left and right halves are mirror images of each other.
@@ -64,7 +66,7 @@ Now the same scene as a landscape 3:2 picture. Keep the machine exactly as in th
 
 ### The bar by day
 
-Daytime at the Tap: pierogi, the bar-back shift (A1.3), Kasia's jobs. Also where the bar TV news lands. Make it from the night bar.
+Daytime at the Tap: pierogi, the bar-back shift (A1.3), Kasia's jobs. Also where the bar TV news lands. Now one of the two quietest crowd pictures (see **The bar at night**).
 
 `kasia_bar_day` (plate, portrait 9:16)
 
