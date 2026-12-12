@@ -37,6 +37,7 @@ TestResults*.xml
 # Test runner and crash recovery (left in Assets when a run or the editor is cut short)
 /[Aa]ssets/InitTestScene*.unity*
 /[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
 mono_crash.*
 sysinfo.txt
 *.tmp

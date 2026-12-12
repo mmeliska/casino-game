@@ -34,3 +34,7 @@ docs/all-docs.txt
 # (anchored, so a plugin folder such as Assets/Plugins/iOS is still tracked)
 /game/ios/
 /game/*_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# Python bytecode from the tools/ scripts
+__pycache__/
+*.pyc
