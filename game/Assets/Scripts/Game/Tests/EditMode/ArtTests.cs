@@ -10,7 +10,7 @@ namespace Starflare.Tests
     public class ArtTests
     {
         // Day 1, the arrival, is always fair (Forecast), so these clocks never rain or snow.
-        static GameClock At(PartOfDay part) => new GameClock { MinuteOfDay = GameClock.StartOf(part) };
+        static GameClock At(DaySlot part) => new GameClock { MinuteOfDay = GameClock.StartOf(part) };
 
         static System.Func<string, bool> Have(params string[] plates)
         {
@@ -39,10 +39,10 @@ namespace Starflare.Tests
         public void DayAndNight_PickTheirOwnPlates()
         {
             var have = Have("kasia_bar_day", "kasia_bar_night");
-            Assert.That(Art.PlateAt("kasia_bar", At(PartOfDay.Morning), have), Is.EqualTo("kasia_bar_day"));
-            Assert.That(Art.PlateAt("kasia_bar", At(PartOfDay.Afternoon), have), Is.EqualTo("kasia_bar_day"));
-            Assert.That(Art.PlateAt("kasia_bar", At(PartOfDay.Night), have), Is.EqualTo("kasia_bar_night"));
-            Assert.That(Art.PlateAt("kasia_bar", At(PartOfDay.BeforeDawn), have), Is.EqualTo("kasia_bar_night"));
+            Assert.That(Art.PlateAt("kasia_bar", At(DaySlot.Morning), have), Is.EqualTo("kasia_bar_day"));
+            Assert.That(Art.PlateAt("kasia_bar", At(DaySlot.Afternoon), have), Is.EqualTo("kasia_bar_day"));
+            Assert.That(Art.PlateAt("kasia_bar", At(DaySlot.Evening), have), Is.EqualTo("kasia_bar_night"));
+            Assert.That(Art.PlateAt("kasia_bar", At(DaySlot.LateNight), have), Is.EqualTo("kasia_bar_night"));
         }
 
         /// <summary>A view that's a whole plate (the Flare's decline floor, drawn only at night) shows as it is, by day too.</summary>
@@ -50,30 +50,30 @@ namespace Starflare.Tests
         public void AViewThatIsAWholePlate_ShowsAsItIs()
         {
             var have = Have("flare_floor_night", "flare_floor_night_decline");
-            Assert.That(Art.PlateAt("flare_floor_night_decline", At(PartOfDay.Afternoon), have), Is.EqualTo("flare_floor_night_decline"));
-            Assert.That(Art.PlateAt("flare_floor", At(PartOfDay.Afternoon), have), Is.EqualTo("flare_floor_night"));
+            Assert.That(Art.PlateAt("flare_floor_night_decline", At(DaySlot.Afternoon), have), Is.EqualTo("flare_floor_night_decline"));
+            Assert.That(Art.PlateAt("flare_floor", At(DaySlot.Afternoon), have), Is.EqualTo("flare_floor_night"));
         }
 
         [Test]
         public void ASceneNamingAView_GetsThePlateForTheTime()
         {
             var have = Have("bridgehead_store_day", "bridgehead_store_night", "bridgehead_store_night_winter");
-            Assert.That(Art.ScenePlate("bridgehead_store", At(PartOfDay.Afternoon), have), Is.EqualTo("bridgehead_store_day"));
-            Assert.That(Art.ScenePlate("bridgehead_store", At(PartOfDay.Night), have), Is.EqualTo("bridgehead_store_night"));
+            Assert.That(Art.ScenePlate("bridgehead_store", At(DaySlot.Afternoon), have), Is.EqualTo("bridgehead_store_day"));
+            Assert.That(Art.ScenePlate("bridgehead_store", At(DaySlot.Evening), have), Is.EqualTo("bridgehead_store_night"));
         }
 
         [Test]
         public void ASceneNamingAWholePlate_GetsThatPlate()
         {
             var have = Have("kasia_bar_day", "kasia_bar_night");
-            Assert.That(Art.ScenePlate("kasia_bar_night", At(PartOfDay.Morning), have), Is.EqualTo("kasia_bar_night"));
+            Assert.That(Art.ScenePlate("kasia_bar_night", At(DaySlot.Morning), have), Is.EqualTo("kasia_bar_night"));
         }
 
         [Test]
         public void AViewWithOnlyANightPlate_ShowsItAllDay()
         {
             var have = Have("lanes_front_night");
-            Assert.That(Art.PlateAt("lanes_front", At(PartOfDay.Morning), have), Is.EqualTo("lanes_front_night"));
+            Assert.That(Art.PlateAt("lanes_front", At(DaySlot.Morning), have), Is.EqualTo("lanes_front_night"));
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace Starflare.Tests
         [Test]
         public void TheClock_ChoosesThePlateByItsWeather()
         {
-            var clock = new GameClock { WeatherSeed = 7, Day = 30, MinuteOfDay = GameClock.StartOf(PartOfDay.Morning) };
+            var clock = new GameClock { WeatherSeed = 7, Day = 30, MinuteOfDay = GameClock.StartOf(DaySlot.Morning) };
             int toRain = Forecast.MinutesUntil(clock.WeatherSeed, clock.Day, clock.MinuteOfDay, Sky.Rain);
             Assume.That(toRain, Is.GreaterThan(0));
             clock.Advance(toRain);
@@ -150,9 +150,9 @@ namespace Starflare.Tests
         public void TheClock_FillsTheBarOnFridayAndSaturdayNights()
         {
             // Day 5 is a Friday; 1 a.m. on day 7 is still Saturday night.
-            Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 5, MinuteOfDay = GameClock.NightStart }, KasiasBar), Is.EqualTo("kasia_bar_night_weekend"));
+            Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 5, MinuteOfDay = GameClock.EveningStart }, KasiasBar), Is.EqualTo("kasia_bar_night_weekend"));
             Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 7, MinuteOfDay = 60 }, KasiasBar), Is.EqualTo("kasia_bar_night_weekend_2"));
-            Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 7, MinuteOfDay = GameClock.NightStart }, KasiasBar), Does.Not.Contain("weekend"));
+            Assert.That(Art.PlateAt("kasia_bar", new GameClock { Day = 7, MinuteOfDay = GameClock.EveningStart }, KasiasBar), Does.Not.Contain("weekend"));
         }
 
         [Test]

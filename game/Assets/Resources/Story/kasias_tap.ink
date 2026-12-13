@@ -41,7 +41,7 @@ Kasia's Tap. Warm inside, and nearly empty.
 # pose: kasia_neutral
 KASIA: In or out, but shut the door. That wind's coming off the lake.
 KASIA: I'm Kasia. This is the Tap. My dad's place, before it was mine.
-KASIA: Kitchen closed at ten, but there's pierogi left if you're not fussy.
+KASIA: Kitchen closes at ten, but there's pierogi left if you're not fussy.
 * [Take a stool at the bar.]
     KASIA: Saw your plates when you pulled into the motel. You're from away.
     KASIA: Most people only see Backwater through a windshield on the way to somewhere else.

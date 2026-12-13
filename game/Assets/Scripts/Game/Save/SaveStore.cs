@@ -161,7 +161,7 @@ namespace Starflare.Game
             var match = ClockObject.Match(json);
             if (!match.Success) return json;
             var old = JsonUtility.FromJson<PartsClock>("{" + match.Value + "}").Clock;
-            int minutes = GameClock.MorningStart + old.Part * GameClock.MinutesPerPart + old.MinutesIntoPart;
+            int minutes = GameClock.MorningStart + old.Part * GameClock.MinutesPerSlot + old.MinutesIntoPart;
             int day = old.Day + minutes / GameClock.MinutesPerDay;
             string clock = $"\"Clock\": {{ \"Day\": {day}, \"MinuteOfDay\": {minutes % GameClock.MinutesPerDay} }}";
             return json.Substring(0, match.Index) + clock + json.Substring(match.Index + match.Length);

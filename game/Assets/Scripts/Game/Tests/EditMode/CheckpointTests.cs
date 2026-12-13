@@ -53,7 +53,7 @@ namespace Starflare.Tests
             Assert.That(state.Place, Is.EqualTo(KasiasTap.PlaceId));
         }
 
-        /// <summary>Bridgehead opens after Juan's word and the wedding (Bridgehead.IsOpen); the first stop is still to come.</summary>
+        /// <summary>Bridgehead opens after Juan's word and the wedding (Bridgehead.OnMap); the first stop is still to come.</summary>
         [Test]
         public void OverTheBridge_OpensBridgehead_BeforeMeetingMitch()
         {
@@ -70,7 +70,7 @@ namespace Starflare.Tests
             var (state, story) = Apply(Checkpoints.TruckerAtThePumps);
             Assert.That(story.Met(StoryContract.People.Mitch), Is.True);
             Assert.That(state.Clock.Day, Is.GreaterThan(story.Int(StoryContract.MetMitchDay)));
-            Assert.That(state.Clock.Part, Is.EqualTo(PartOfDay.Night));
+            Assert.That(state.Clock.Slot, Is.EqualTo(DaySlot.Evening));
             Assert.That(story.Flag(StoryContract.TruckerPassed), Is.False);
         }
 
@@ -88,7 +88,7 @@ namespace Starflare.Tests
         {
             var (state, story) = Apply(Checkpoints.WeddingNight);
             Assert.That(state.Clock.Weekday, Is.EqualTo(System.DayOfWeek.Saturday));
-            Assert.That(state.Clock.Part, Is.EqualTo(PartOfDay.Night));
+            Assert.That(state.Clock.Slot, Is.EqualTo(DaySlot.Evening));
             Assert.That(story.Int(StoryContract.WeddingDay), Is.EqualTo(state.Clock.Day));
             Assert.That(story.Flag(StoryContract.WeddingOver), Is.False);
         }
@@ -113,7 +113,7 @@ namespace Starflare.Tests
             Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll + 50));
         }
 
-        /// <summary>Kasia's Tap isn't on the map until Dot sends you there, or you've been (KasiasTap.IsOpen).</summary>
+        /// <summary>Kasia's Tap isn't on the map until Dot sends you there, or you've been (KasiasTap.OnMap).</summary>
         [Test]
         public void TheTap_OpensWhenDotSendsYou()
         {

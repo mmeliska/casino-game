@@ -238,14 +238,27 @@ namespace Starflare.Tests
 
         // The lane's wear
 
+        /// <summary>Millstone's hours: 9:00 a.m. to midnight, league Tuesdays 7 to 10.</summary>
+        static readonly LaneHours Millstone = new LaneHours(9 * 60, 24 * 60, DayOfWeek.Tuesday, 19 * 60, 22 * 60);
+
         [Test]
         public void TheLane_IsFreshAtFive_AndTheLeagueWearsIt()
         {
-            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 17 * 60), Is.EqualTo(0));
-            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 22 * 60), Is.EqualTo(50));
-            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Tuesday, 22 * 60), Is.EqualTo(20 + 180));
-            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 2 * 60), Is.EqualTo(200 + 10), "After midnight it's still Tuesday's oil.");
-            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 16 * 60), Is.EqualTo(210 + 20));
+            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 17 * 60, Millstone), Is.EqualTo(0));
+            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 22 * 60, Millstone), Is.EqualTo(50));
+            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Tuesday, 22 * 60, Millstone), Is.EqualTo(20 + 180));
+            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 2 * 60, Millstone), Is.EqualTo(200 + 20), "Open bowling till midnight, and after it's still Tuesday's oil.");
+            Assert.That(LaneWear.BallsSinceOiling(DayOfWeek.Wednesday, 16 * 60, Millstone), Is.EqualTo(220 + 6 + 20), "Morning bowlers from nine, more after noon.");
+        }
+
+        [TestCase(8, 0)]
+        [TestCase(9, LaneWear.MorningBalls)]
+        [TestCase(12, LaneWear.AfternoonBalls)]
+        [TestCase(23, LaneWear.EveningBalls)]
+        [TestCase(0, 0)]
+        public void NobodyBowls_WhileTheDoorsAreShut(int hour, int balls)
+        {
+            Assert.That(LaneWear.BallsAnHour(DayOfWeek.Wednesday, hour, Millstone), Is.EqualTo(balls));
         }
     }
 }

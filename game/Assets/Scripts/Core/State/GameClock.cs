@@ -2,14 +2,19 @@ using System;
 
 namespace Starflare.State
 {
-    /// <summary>Morning, afternoon and night keep their old numbers in saves; before dawn came later.</summary>
-    public enum PartOfDay { Morning, Afternoon, Night, BeforeDawn }
+    /// <summary>
+    /// The four slots of the day (Mike, 2026-12-13): morning 6:00 a.m. to noon, afternoon noon to
+    /// 6:00 p.m., evening 6:00 p.m. to midnight, late night midnight to 6:00 a.m. Places and people
+    /// keep their hours by slot and weekday (<see cref="Schedule"/>). The numbers are the old
+    /// morning, afternoon, night and before dawn, which version 2 saves stored.
+    /// </summary>
+    public enum DaySlot { Morning, Afternoon, Evening, LateNight }
 
     public enum Season { Spring, Summer, Fall, Winter }
 
     /// <summary>
-    /// The in-game clock. It runs straight through the hours, and the part of the day is read
-    /// from the hour: before dawn from midnight, morning from 6:00, afternoon from noon, night
+    /// The in-game clock. It runs straight through the hours, and the slot of the day is read
+    /// from the hour: late night from midnight, morning from 6:00, afternoon from noon, evening
     /// from 6:00 p.m. The date changes at midnight, so playing past midnight on Saturday makes
     /// it Sunday (Mike, 2026-11-05). Time moves only on what you do: play (see <see cref="Sitting"/>),
     /// travel, jobs, waiting and sleep.
@@ -27,12 +32,14 @@ namespace Starflare.State
     public sealed class GameClock
     {
         public const int MinutesPerDay = 24 * 60;
-        public const int MinutesPerPart = 6 * 60;
+        public const int MinutesPerSlot = 6 * 60;
         public const int DaysPerYear = 365;
 
+        // Where the slots start: the one place their bounds are set.
+        public const int LateNightStart = 0;
         public const int MorningStart = 6 * 60;
         public const int AfternoonStart = 12 * 60;
-        public const int NightStart = 18 * 60;
+        public const int EveningStart = 18 * 60;
 
         static readonly int[] DaysInMonth = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
         static readonly string[] MonthNames = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
@@ -48,45 +55,74 @@ namespace Starflare.State
         /// <summary>Minutes since midnight.</summary>
         public int MinuteOfDay = MorningStart;
 
-        /// <summary>Night and before dawn: the night plates, and the moon on the weather icon.</summary>
-        public bool AfterDark => Part == PartOfDay.Night || Part == PartOfDay.BeforeDawn;
+        /// <summary>Evening and late night: the night plates, and the moon on the weather icon.</summary>
+        public bool AfterDark => Slot == DaySlot.Evening || Slot == DaySlot.LateNight;
 
         /// <summary>The weather right now: the icon by the clock, the temperature, the rain and snow plates.</summary>
         public Weather Weather => Forecast.At(WeatherSeed, Day, MinuteOfDay);
 
-        public PartOfDay Part =>
-            MinuteOfDay < MorningStart ? PartOfDay.BeforeDawn
-            : MinuteOfDay < AfternoonStart ? PartOfDay.Morning
-            : MinuteOfDay < NightStart ? PartOfDay.Afternoon
-            : PartOfDay.Night;
+        public DaySlot Slot => SlotAt(MinuteOfDay);
+
+        /// <summary>The slot any minute of the day falls in.</summary>
+        public static DaySlot SlotAt(int minuteOfDay) =>
+            minuteOfDay < MorningStart ? DaySlot.LateNight
+            : minuteOfDay < AfternoonStart ? DaySlot.Morning
+            : minuteOfDay < EveningStart ? DaySlot.Afternoon
+            : DaySlot.Evening;
 
         /// <summary>
         /// Which night it is, for things counted once a night (heat): the day's number, but the
-        /// hours before dawn still belong to the night before, so midnight at the late game
-        /// doesn't start a new night.
+        /// late night still belongs to the night before, so midnight at the late game doesn't
+        /// start a new night.
         /// </summary>
         public int Night => MinuteOfDay < MorningStart ? Day - 1 : Day;
 
-        /// <summary>Where each part of the day starts, minutes after midnight.</summary>
-        public static int StartOf(PartOfDay part) => part switch
+        /// <summary>
+        /// The weekday schedules go by: late night belongs to the day before, so 1 a.m. on Sunday
+        /// is Saturday's late night (Mike, 2026-12-13).
+        /// </summary>
+        public DayOfWeek SlotWeekday => WeekdayOf(Night);
+
+        /// <summary>A day number's weekday: day 1 is a Monday.</summary>
+        public static DayOfWeek WeekdayOf(int day) => (DayOfWeek)((day % 7 + 7) % 7);
+
+        /// <summary>Where each slot starts, minutes after midnight.</summary>
+        public static int StartOf(DaySlot slot) => slot switch
         {
-            PartOfDay.BeforeDawn => 0,
-            PartOfDay.Morning => MorningStart,
-            PartOfDay.Afternoon => AfternoonStart,
-            _ => NightStart,
+            DaySlot.LateNight => LateNightStart,
+            DaySlot.Morning => MorningStart,
+            DaySlot.Afternoon => AfternoonStart,
+            _ => EveningStart,
         };
 
-        /// <summary>The part that comes after this one: night runs into before dawn.</summary>
-        public PartOfDay NextPart => Part switch
+        /// <summary>Where each slot ends, minutes after midnight: evening ends at 24:00, not 0:00.</summary>
+        public static int EndOf(DaySlot slot) => slot == DaySlot.Evening ? MinutesPerDay : StartOf(NextOf(slot));
+
+        /// <summary>The slot after this one: evening runs into late night.</summary>
+        public static DaySlot NextOf(DaySlot slot) => slot switch
         {
-            PartOfDay.BeforeDawn => PartOfDay.Morning,
-            PartOfDay.Morning => PartOfDay.Afternoon,
-            PartOfDay.Afternoon => PartOfDay.Night,
-            _ => PartOfDay.BeforeDawn,
+            DaySlot.LateNight => DaySlot.Morning,
+            DaySlot.Morning => DaySlot.Afternoon,
+            DaySlot.Afternoon => DaySlot.Evening,
+            _ => DaySlot.LateNight,
         };
 
-        /// <summary>How long until the next part of the day starts, for "until night".</summary>
-        public int MinutesToNextPart => ((StartOf(NextPart) - MinuteOfDay) % MinutesPerDay + MinutesPerDay) % MinutesPerDay;
+        public DaySlot NextSlot => NextOf(Slot);
+
+        /// <summary>The slot's player-facing name (Mike, 2026-12-13): "late night", not "before dawn".</summary>
+        public static string NameOf(DaySlot slot) => slot switch
+        {
+            DaySlot.Morning => "morning",
+            DaySlot.Afternoon => "afternoon",
+            DaySlot.Evening => "evening",
+            _ => "late night",
+        };
+
+        /// <summary>The slot's name for the story's <c>slot</c> variable: "morning" to "late_night".</summary>
+        public static string IdOf(DaySlot slot) => NameOf(slot).Replace(' ', '_');
+
+        /// <summary>How long until the next slot starts, for "until evening".</summary>
+        public int MinutesToNextSlot => ((StartOf(NextSlot) - MinuteOfDay) % MinutesPerDay + MinutesPerDay) % MinutesPerDay;
 
         /// <summary>Days since Jan 1 of year 1.</summary>
         int DaysSinceYearOne => ArrivalDayOfYear + Day - 1;
@@ -135,7 +171,7 @@ namespace Starflare.State
         /// Day 1 is a Monday (Mike, 2026-11-06), and the week runs on through the years, so
         /// Kasia's wedding falls on a Saturday night the player can plan for (A1.4).
         /// </summary>
-        public DayOfWeek Weekday => (DayOfWeek)(Day % 7);
+        public DayOfWeek Weekday => WeekdayOf(Day);
 
         /// <summary>
         /// Friday or Saturday night, the busy nights at the bars, counting the small hours as the
@@ -146,7 +182,7 @@ namespace Starflare.State
             get
             {
                 if (!AfterDark) return false;
-                var night = (DayOfWeek)(Night % 7);
+                var night = SlotWeekday;
                 return night == DayOfWeek.Friday || night == DayOfWeek.Saturday;
             }
         }

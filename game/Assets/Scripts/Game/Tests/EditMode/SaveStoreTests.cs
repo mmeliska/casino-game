@@ -48,7 +48,7 @@ namespace Starflare.Tests
             Assert.That(loaded.Debts, Is.EqualTo(50));
             Assert.That(loaded.RoundsPlayed, Is.EqualTo(1));
             Assert.That(loaded.Place, Is.EqualTo("kasias-tap"));
-            Assert.That(loaded.Clock.TimeLabel, Is.EqualTo("6:10 PM"));
+            Assert.That(loaded.Clock.TimeLabel, Is.EqualTo("8:10 PM"));
             Assert.That(loaded.Scales.Straight, Is.EqualTo(-1));
             Assert.That(loaded.Clock.WeatherSeed, Is.EqualTo(state.Clock.WeatherSeed), "the same weather after a restart");
             Assert.That(loaded.Version, Is.EqualTo(PlayerState.CurrentVersion));
@@ -105,7 +105,7 @@ namespace Starflare.Tests
             Assert.That(state.Box, Is.EqualTo(RegisterBox.Mr));
             Assert.That(state.Place, Is.EqualTo("millstone-lanes"));
             Assert.That(state.Clock.Day, Is.EqualTo(3));
-            Assert.That(state.Clock.Part, Is.EqualTo(PartOfDay.Night));
+            Assert.That(state.Clock.Slot, Is.EqualTo(DaySlot.Evening));
             Assert.That(state.Clock.TimeLabel, Is.EqualTo("6:40 PM"));
         }
 
@@ -139,11 +139,11 @@ namespace Starflare.Tests
         /// A version 2 save kept a part of the day and minutes into it; version 3 keeps minutes
         /// since midnight. A night played to its end was "late": midnight, the next day.
         /// </summary>
-        [TestCase(0, 90, 5, "7:30 AM", PartOfDay.Morning)]
-        [TestCase(1, 0, 5, "12:00 PM", PartOfDay.Afternoon)]
-        [TestCase(2, 200, 5, "9:20 PM", PartOfDay.Night)]
-        [TestCase(2, 360, 6, "12:00 AM", PartOfDay.BeforeDawn)]
-        public void VersionTwo_MigratesTheClock(int part, int minutesIntoPart, int day, string time, PartOfDay newPart)
+        [TestCase(0, 90, 5, "7:30 AM", DaySlot.Morning)]
+        [TestCase(1, 0, 5, "12:00 PM", DaySlot.Afternoon)]
+        [TestCase(2, 200, 5, "9:20 PM", DaySlot.Evening)]
+        [TestCase(2, 360, 6, "12:00 AM", DaySlot.LateNight)]
+        public void VersionTwo_MigratesTheClock(int part, int minutesIntoPart, int day, string time, DaySlot newSlot)
         {
             string versionTwo = @"{
                 ""Version"": 2,
@@ -161,7 +161,7 @@ namespace Starflare.Tests
             Assert.That(state.Version, Is.EqualTo(PlayerState.CurrentVersion));
             Assert.That(state.Clock.Day, Is.EqualTo(day));
             Assert.That(state.Clock.TimeLabel, Is.EqualTo(time));
-            Assert.That(state.Clock.Part, Is.EqualTo(newPart));
+            Assert.That(state.Clock.Slot, Is.EqualTo(newSlot));
             Assert.That(state.BankrollNow, Is.EqualTo(310));
             Assert.That(state.Box, Is.EqualTo(RegisterBox.PreferNotToAnswer));
             Assert.That(state.Place, Is.EqualTo("kasias-tap"));

@@ -117,7 +117,7 @@ DOT: Never mind me. Ice machine's working again. You kick it low.
 ~ asked_dot_about_bar = true
 # pose: dot_neutral
 DOT: Can't sleep? That radiator's louder than it is warm.
-DOT: The bar up the block? That's Kasia's Tap. She keeps late hours.
+DOT: The bar up the block? That's Kasia's Tap. Open till midnight, later on weekends.
 # pose: dot_story
 DOT: Cold beer, hot pierogi, and nobody asks your business.
 # pose: dot_neutral

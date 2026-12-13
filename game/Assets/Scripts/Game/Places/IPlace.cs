@@ -18,8 +18,11 @@ namespace Starflare.Game
         /// <summary>Its pin on the phone's map (from the pin table on the Northlight page).</summary>
         PhoneMap.Place Pin { get; }
 
-        /// <summary>Whether the map shows it yet.</summary>
-        bool IsOpen { get; }
+        /// <summary>
+        /// Whether the map shows it yet, by story (Bridgehead after the wedding). Not its hours:
+        /// "open" is kept for those (time redesign, step 3).
+        /// </summary>
+        bool OnMap { get; }
 
         /// <summary>You've just arrived: show the first screen.</summary>
         void Arrive();

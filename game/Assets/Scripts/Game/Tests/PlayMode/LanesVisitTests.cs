@@ -126,7 +126,7 @@ namespace Starflare.Tests
         public void AShiftChange_TheNewClerkIntroducesThemselves_IfYouveNeverMet(bool metBefore)
         {
             var host = new FakeHost();
-            At(host, DayOfWeek.Wednesday, MillstoneLanes.ShiftChange - 30);
+            At(host, DayOfWeek.Wednesday, Hours.DeskShiftChange - 30);
             AtTheDesk(host);
             string first = MillstoneLanes.ClerkOn(host.State.Clock);
             host.Press(ToLanes);
@@ -212,12 +212,12 @@ namespace Starflare.Tests
             Assert.That(MillstoneLanes.SubAskDue(host.Story, host.State.Clock), Is.True, "The next short Tuesday, they ask.");
         }
 
-        /// <summary>From 10 p.m. Juan's out back running the late game, so he doesn't come over.</summary>
+        /// <summary>From midnight Juan's out back running the late game, so he doesn't come over.</summary>
         [Test]
         public void DuringTheLateGame_JuanDoesntComeOver()
         {
             var host = new FakeHost();
-            At(host, DayOfWeek.Wednesday, 22 * 60 + 30);
+            At(host, DayOfWeek.Thursday, 30); // Wednesday's late night
             var (_, lane) = Make(host);
             Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan));
             Assert.That(host.Labels, Has.No.Member("Find and talk to Juan"), "He's out back.");

@@ -57,7 +57,7 @@ namespace Starflare.Tests
             state.PassTime(GameClock.MinutesPerDay - state.Clock.MinuteOfDay - 60);
             state.PlayIllegalGame(BackLot, 1);
             state.PassTime(2 * 60);
-            Assert.That(state.Clock.Part, Is.EqualTo(PartOfDay.BeforeDawn));
+            Assert.That(state.Clock.Slot, Is.EqualTo(DaySlot.LateNight));
             state.PlayIllegalGame(BackLot, 1);
             Assert.That(state.Heat.Points, Is.EqualTo(1));
         }
@@ -68,7 +68,7 @@ namespace Starflare.Tests
             var state = Arrived();
             state.PlayIllegalGame(BackLot, 1);
             state.Sleep();
-            state.PassTime(GameClock.NightStart - GameClock.MorningStart);
+            state.PassTime(GameClock.EveningStart - GameClock.MorningStart);
             state.PlayIllegalGame(BackLot, 1);
             Assert.That(state.Heat.Points, Is.EqualTo(2));
         }
@@ -115,7 +115,7 @@ namespace Starflare.Tests
             var state = Arrived();
             state.SetHeatPoints(5);
             for (int i = 0; i < 5; i++) state.Sleep();
-            state.PassTime(GameClock.NightStart - GameClock.MorningStart);
+            state.PassTime(GameClock.EveningStart - GameClock.MorningStart);
             state.PlayIllegalGame(BackLot, 1);
             for (int i = 0; i < Heat.NightsToCoolAStep - 1; i++) state.Sleep();
             Assert.That(state.Heat.Points, Is.EqualTo(6));

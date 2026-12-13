@@ -31,10 +31,13 @@ VAR book = 0
 VAR broke = false
 VAR sitting_net = 0
 // The calendar: today's day number, the day number of the next Saturday after today (day 1 is
-// a Monday), and the hour, 0 to 23.
+// a Monday), the hour, 0 to 23, and the slot of the day: "morning" (6:00 a.m. to noon),
+// "afternoon" (to 6:00 p.m.), "evening" (to midnight) or "late_night" (to 6:00 a.m.), which
+// belongs to the day before (Mike, 2026-12-13).
 VAR day = 1
 VAR next_saturday = 6
-VAR hour = 18
+VAR hour = 20
+VAR slot = "evening"
 // The box on Dot's register (A1.1): "mr", "ms" or "none".
 VAR register_box = "none"
 // The weather right now: the sky ("clear", "partly_cloudy", "cloudy", "rain", "storm" or

@@ -5,24 +5,34 @@ namespace Starflare.Bowling
     /// <summary>
     /// How many balls a lane has seen since Juan oiled it, from the clock: the venue's helper at
     /// sit-down, so the lane is computed, not saved. He oils every afternoon at 5 (proposed); from
-    /// then a few open bowlers an hour, more in the evening, and the league's sixty an hour from 7
-    /// to 10 on a Tuesday. The lanes see nobody from 11 p.m. to noon.
+    /// opening a couple of morning bowlers an hour, a few in the afternoon, more in the evening,
+    /// and the league's sixty an hour on league night. Nobody bowls while the doors are shut
+    /// (9:00 a.m. to midnight at Millstone, Mike, 2026-12-13). Counted by the hour, so an opening
+    /// or closing between hours counts from the hour it falls in.
     /// </summary>
     public static class LaneWear
     {
         public const int OiledAt = 17 * 60;
 
+        /// <summary>Balls an hour on one lane, by when it is (proposed starting values).</summary>
+        public const int MorningBalls = 2, AfternoonBalls = 5, EveningBalls = 10, LeagueBalls = 60;
+
+        /// <summary>The evening crowd comes in after work.</summary>
+        public const int EveningFrom = 17 * 60;
+
         /// <summary>Balls an hour on one lane, by the hour that starts at <paramref name="hour"/>.</summary>
-        public static int BallsAnHour(DayOfWeek day, int hour)
+        public static int BallsAnHour(DayOfWeek day, int hour, LaneHours hours)
         {
-            if (day == DayOfWeek.Tuesday && hour >= 19 && hour < 22) return 60;
-            if (hour >= 17 && hour < 23) return 10;
-            if (hour >= 12 && hour < 17) return 5;
-            return 0;
+            int minute = hour * 60;
+            if (minute < hours.Opens / 60 * 60 || minute >= hours.Closes) return 0;
+            if (day == hours.LeagueDay && minute >= hours.LeagueFrom && minute < hours.LeagueTo) return LeagueBalls;
+            if (minute >= EveningFrom) return EveningBalls;
+            if (minute >= 12 * 60) return AfternoonBalls;
+            return MorningBalls;
         }
 
         /// <summary>Balls since the last oiling, at this weekday and minute of the day.</summary>
-        public static int BallsSinceOiling(DayOfWeek weekday, int minuteOfDay)
+        public static int BallsSinceOiling(DayOfWeek weekday, int minuteOfDay, LaneHours hours)
         {
             var day = minuteOfDay >= OiledAt ? weekday : (DayOfWeek)(((int)weekday + 6) % 7);
             int minute = OiledAt;
@@ -32,7 +42,7 @@ namespace Starflare.Bowling
             {
                 int hour = minute / 60;
                 int step = Math.Min(elapsed, 60 - minute % 60);
-                balls += BallsAnHour(day, hour) * step / 60.0;
+                balls += BallsAnHour(day, hour, hours) * step / 60.0;
                 elapsed -= step;
                 minute += step;
                 if (minute >= 24 * 60)

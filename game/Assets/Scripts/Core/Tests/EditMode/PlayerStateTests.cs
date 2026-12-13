@@ -39,20 +39,20 @@ namespace Starflare.Tests
 
             Assert.That(state.RoundsPlayed, Is.EqualTo(12));
             Assert.That(state.Clock.TimeLabel, Is.EqualTo("7:00 PM"));
-            Assert.That(state.Clock.Part, Is.EqualTo(PartOfDay.Night));
+            Assert.That(state.Clock.Slot, Is.EqualTo(DaySlot.Evening));
             Assert.That(state.Clock.Day, Is.EqualTo(2));
         }
 
-        [TestCase(0, PartOfDay.BeforeDawn)]
-        [TestCase(359, PartOfDay.BeforeDawn)]
-        [TestCase(360, PartOfDay.Morning)]
-        [TestCase(720, PartOfDay.Afternoon)]
-        [TestCase(1079, PartOfDay.Afternoon)]
-        [TestCase(1080, PartOfDay.Night)]
-        [TestCase(1439, PartOfDay.Night)]
-        public void Clock_ReadsThePartFromTheHour(int minuteOfDay, PartOfDay part)
+        [TestCase(0, DaySlot.LateNight)]
+        [TestCase(359, DaySlot.LateNight)]
+        [TestCase(360, DaySlot.Morning)]
+        [TestCase(720, DaySlot.Afternoon)]
+        [TestCase(1079, DaySlot.Afternoon)]
+        [TestCase(1080, DaySlot.Evening)]
+        [TestCase(1439, DaySlot.Evening)]
+        public void Clock_ReadsThePartFromTheHour(int minuteOfDay, DaySlot part)
         {
-            Assert.That(new GameClock { MinuteOfDay = minuteOfDay }.Part, Is.EqualTo(part));
+            Assert.That(new GameClock { MinuteOfDay = minuteOfDay }.Slot, Is.EqualTo(part));
         }
 
         /// <summary>The date changes at midnight: past midnight on Saturday is Sunday (Mike, 2026-11-05).</summary>
@@ -63,7 +63,7 @@ namespace Starflare.Tests
             clock.Advance(90);
             Assert.That(clock.Day, Is.EqualTo(2));
             Assert.That(clock.TimeLabel, Is.EqualTo("12:30 AM"));
-            Assert.That(clock.Part, Is.EqualTo(PartOfDay.BeforeDawn));
+            Assert.That(clock.Slot, Is.EqualTo(DaySlot.LateNight));
         }
 
         /// <summary>The phone counts through a trip that runs past midnight without a clock of its own.</summary>
@@ -76,17 +76,17 @@ namespace Starflare.Tests
             Assert.That(GameClock.TimeLabelAt(minuteOfDay), Is.EqualTo(label));
         }
 
-        [TestCase(7 * 60, 5 * 60, PartOfDay.Afternoon)]
-        [TestCase(15 * 60, 3 * 60, PartOfDay.Night)]
-        [TestCase(20 * 60, 4 * 60, PartOfDay.BeforeDawn)]
-        [TestCase(1 * 60, 5 * 60, PartOfDay.Morning)]
-        public void Clock_KnowsHowLongUntilTheNextPart(int minuteOfDay, int minutes, PartOfDay next)
+        [TestCase(7 * 60, 5 * 60, DaySlot.Afternoon)]
+        [TestCase(15 * 60, 3 * 60, DaySlot.Evening)]
+        [TestCase(20 * 60, 4 * 60, DaySlot.LateNight)]
+        [TestCase(1 * 60, 5 * 60, DaySlot.Morning)]
+        public void Clock_KnowsHowLongUntilTheNextPart(int minuteOfDay, int minutes, DaySlot next)
         {
             var clock = new GameClock { MinuteOfDay = minuteOfDay };
-            Assert.That(clock.NextPart, Is.EqualTo(next));
-            Assert.That(clock.MinutesToNextPart, Is.EqualTo(minutes));
-            clock.Advance(clock.MinutesToNextPart);
-            Assert.That(clock.Part, Is.EqualTo(next));
+            Assert.That(clock.NextSlot, Is.EqualTo(next));
+            Assert.That(clock.MinutesToNextSlot, Is.EqualTo(minutes));
+            clock.Advance(clock.MinutesToNextSlot);
+            Assert.That(clock.Slot, Is.EqualTo(next));
         }
 
         [Test]
@@ -98,7 +98,7 @@ namespace Starflare.Tests
             state.PassTime(0);
             Assert.That(changes, Is.EqualTo(0));
             state.PassTime(45);
-            Assert.That(state.Clock.TimeLabel, Is.EqualTo("6:45 PM"));
+            Assert.That(state.Clock.TimeLabel, Is.EqualTo("8:45 PM"));
             Assert.That(changes, Is.EqualTo(1));
             Assert.Throws<ArgumentOutOfRangeException>(() => state.PassTime(-1));
         }
@@ -108,19 +108,19 @@ namespace Starflare.Tests
         {
             var state = new PlayerState();
             state.MoveTo(state.Place, 30);
-            Assert.That(state.Clock.TimeLabel, Is.EqualTo("6:00 PM"));
+            Assert.That(state.Clock.TimeLabel, Is.EqualTo("8:00 PM"));
             state.MoveTo("kasias-tap", 30);
-            Assert.That(state.Clock.TimeLabel, Is.EqualTo("6:30 PM"));
+            Assert.That(state.Clock.TimeLabel, Is.EqualTo("8:30 PM"));
         }
 
         [Test]
-        public void NewGame_StartsOnTheFirstNightWith200()
+        public void NewGame_StartsAtEightOnTheFirstNightWith200()
         {
             var state = new PlayerState();
             Assert.That(state.BankrollNow, Is.EqualTo(200));
             Assert.That(state.Clock.Day, Is.EqualTo(1));
-            Assert.That(state.Clock.Part, Is.EqualTo(PartOfDay.Night));
-            Assert.That(state.Clock.TimeLabel, Is.EqualTo("6:00 PM"));
+            Assert.That(state.Clock.Slot, Is.EqualTo(DaySlot.Evening));
+            Assert.That(state.Clock.TimeLabel, Is.EqualTo("8:00 PM"));
         }
 
         [Test]
@@ -169,7 +169,7 @@ namespace Starflare.Tests
             clock.Sleep();
 
             Assert.That(clock.Day, Is.EqualTo(2));
-            Assert.That(clock.Part, Is.EqualTo(PartOfDay.Morning));
+            Assert.That(clock.Slot, Is.EqualTo(DaySlot.Morning));
             Assert.That(clock.TimeLabel, Is.EqualTo("6:00 AM"));
         }
 
@@ -220,14 +220,14 @@ namespace Starflare.Tests
         }
 
         // Day 4 is Thursday, 5 Friday, 6 Saturday, 7 Sunday.
-        [TestCase(4, GameClock.NightStart, false)]
+        [TestCase(4, GameClock.EveningStart, false)]
         [TestCase(5, GameClock.AfternoonStart, false)]
-        [TestCase(5, GameClock.NightStart, true)]
+        [TestCase(5, GameClock.EveningStart, true)]
         [TestCase(6, 60, true)]
-        [TestCase(6, GameClock.NightStart, true)]
+        [TestCase(6, GameClock.EveningStart, true)]
         [TestCase(7, 60, true)]
         [TestCase(7, GameClock.MorningStart, false)]
-        [TestCase(7, GameClock.NightStart, false)]
+        [TestCase(7, GameClock.EveningStart, false)]
         public void Clock_KnowsAWeekendNight_SmallHoursIncluded(int day, int minute, bool weekend)
         {
             var clock = new GameClock { Day = day, MinuteOfDay = minute };
@@ -257,8 +257,8 @@ namespace Starflare.Tests
             state.WorkShift(60, 4);
             Assert.That(state.BankrollNow, Is.EqualTo(260));
             Assert.That(state.BestBankroll, Is.EqualTo(260));
-            Assert.That(state.Clock.TimeLabel, Is.EqualTo("10:30 PM"));
-            Assert.That(state.Clock.Day, Is.EqualTo(1));
+            Assert.That(state.Clock.TimeLabel, Is.EqualTo("12:30 AM"));
+            Assert.That(state.Clock.Day, Is.EqualTo(2));
         }
 
         [Test]

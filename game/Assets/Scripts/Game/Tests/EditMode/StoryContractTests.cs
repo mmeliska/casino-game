@@ -59,7 +59,8 @@ namespace Starflare.Tests
             Assert.That(bridge.Ink.variablesState[StoryContract.Book], Is.EqualTo(50));
             Assert.That(bridge.Ink.variablesState[StoryContract.Day], Is.EqualTo(1));
             Assert.That(bridge.Ink.variablesState[StoryContract.NextSaturday], Is.EqualTo(6));
-            Assert.That(bridge.Ink.variablesState[StoryContract.Hour], Is.EqualTo(18));
+            Assert.That(bridge.Ink.variablesState[StoryContract.Hour], Is.EqualTo(20));
+            Assert.That(bridge.Ink.variablesState[StoryContract.Slot], Is.EqualTo("evening"));
             Assert.That(bridge.Ink.variablesState[StoryContract.RegisterBox], Is.EqualTo("ms"));
         }
 
@@ -89,7 +90,7 @@ namespace Starflare.Tests
 
             while (bridge.Ink.canContinue) bridge.Ink.Continue();
             Assert.That(state.BankrollNow, Is.EqualTo(300));
-            Assert.That(state.Clock.TimeLabel, Is.EqualTo("10:00 PM"));
+            Assert.That(state.Clock.TimeLabel, Is.EqualTo("12:00 AM"));
             Assert.That(state.Scales.Straight, Is.EqualTo(-1));
         }
 

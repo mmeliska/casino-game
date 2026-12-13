@@ -78,8 +78,8 @@ namespace Starflare.Tests
                 string morning = MillstoneLanes.ClerkOn(At(day, 9 * 60));
                 string night = MillstoneLanes.ClerkOn(At(day, 20 * 60));
                 Assert.That(night, Is.Not.EqualTo(morning), "Never on together.");
-                Assert.That(MillstoneLanes.ClerkOn(At(day, MillstoneLanes.ShiftChange - 1)), Is.EqualTo(morning));
-                Assert.That(MillstoneLanes.ClerkOn(At(day, MillstoneLanes.ShiftChange)), Is.EqualTo(night));
+                Assert.That(MillstoneLanes.ClerkOn(At(day, Hours.DeskShiftChange - 1)), Is.EqualTo(morning));
+                Assert.That(MillstoneLanes.ClerkOn(At(day, Hours.DeskShiftChange)), Is.EqualTo(night));
                 Assert.That(MillstoneLanes.ClerkOn(At(day + 1, 2 * 60)), Is.EqualTo(night), "After midnight, still last night's shift.");
                 Assert.That(MillstoneLanes.ClerkOn(At(day + 1, 9 * 60)), Is.EqualTo(night), "Whoever closed opens.");
             }

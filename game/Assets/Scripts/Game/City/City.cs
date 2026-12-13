@@ -132,7 +132,7 @@ namespace Starflare.Game
             _hud.PointAtPhone(false);
             var open = new List<PhoneMap.Place>();
             foreach (var place in _places)
-                if (place.IsOpen) open.Add(place.Pin);
+                if (place.OnMap) open.Add(place.Pin);
             _map.Show(open, State.Place, State.Clock, TravelMinutes, id =>
             {
                 if (id != State.Place) GoTo(id);
@@ -186,12 +186,12 @@ namespace Starflare.Game
         public void ShowWait(string view, string how, int price, Action then)
         {
             var clock = State.Clock;
-            string next = clock.NextPart switch
+            string next = clock.NextSlot switch
             {
-                PartOfDay.Morning => "morning",
-                PartOfDay.Afternoon => "the afternoon",
-                PartOfDay.Night => "night",
-                _ => "after midnight",
+                DaySlot.Morning => "morning",
+                DaySlot.Afternoon => "the afternoon",
+                DaySlot.Evening => "evening",
+                _ => "midnight",
             };
             string cost = price > 0 ? $" ({Money(price)})" : "";
             if (State.BankrollNow < price)
@@ -201,7 +201,7 @@ namespace Starflare.Game
             }
             ShowPlace(view,
                 ($"{how}{cost}, an hour", () => Wait(price, 60, then)),
-                ($"{how}{cost}, until {next}", () => Wait(price, clock.MinutesToNextPart, then)),
+                ($"{how}{cost}, until {next}", () => Wait(price, clock.MinutesToNextSlot, then)),
                 ("Never mind", () => then()));
         }
 

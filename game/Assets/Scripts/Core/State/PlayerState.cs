@@ -47,8 +47,14 @@ namespace Starflare.State
         /// <summary>Where you are: a place id, as on the docs' place pages. You start at the motel.</summary>
         public string Place = "slack-water";
 
-        /// <summary>You arrive at night (A1.1), under weather of this playthrough's own.</summary>
-        public GameClock Clock = new GameClock { MinuteOfDay = GameClock.NightStart, WeatherSeed = NewWeatherSeed() };
+        /// <summary>
+        /// You pull into the Slack Water at 8:00 p.m. (Mike, 2026-12-13), so night one has hours
+        /// at Kasia's before her midnight close ends it.
+        /// </summary>
+        public const int ArrivesAt = 20 * 60;
+
+        /// <summary>You arrive in the evening (A1.1), under weather of this playthrough's own.</summary>
+        public GameClock Clock = new GameClock { MinuteOfDay = ArrivesAt, WeatherSeed = NewWeatherSeed() };
 
         /// <summary>The four hidden scales, nudged by choices in scenes and jobs.</summary>
         public Scales Scales = new Scales();

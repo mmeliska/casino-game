@@ -135,7 +135,7 @@ namespace Starflare.Tests
 
             Assert.That(game.State.Place, Is.EqualTo(Bridgehead.PlaceId));
             Assert.That(game.GetComponent<StoryPlayer>().IsPlaying, Is.True, "Mitch's first scene should be playing");
-            Assert.That(game.GetComponent<Bridgehead>().IsOpen, Is.True);
+            Assert.That(game.GetComponent<Bridgehead>().OnMap, Is.True);
         }
 
         [UnityTest]
@@ -156,7 +156,7 @@ namespace Starflare.Tests
             yield return null;
 
             Assert.That(game.State.Place, Is.EqualTo(TheFlare.PlaceId));
-            Assert.That(game.GetComponent<TheFlare>().IsOpen, Is.True);
+            Assert.That(game.GetComponent<TheFlare>().OnMap, Is.True);
             Assert.That(game.GetComponent<StoryPlayer>().IsPlaying, Is.True, "Gus's coffee should be playing");
         }
 

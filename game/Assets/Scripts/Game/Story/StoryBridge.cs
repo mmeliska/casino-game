@@ -135,6 +135,7 @@ namespace Starflare.Game
             Set(StoryContract.Day, state.Clock.Day);
             Set(StoryContract.NextSaturday, state.Clock.NextSaturday);
             Set(StoryContract.Hour, state.Clock.MinuteOfDay / 60);
+            Set(StoryContract.Slot, GameClock.IdOf(state.Clock.Slot));
             Set(StoryContract.RegisterBox, BoxName(state.Box));
             var weather = state.Clock.Weather;
             Set(StoryContract.Sky, SkyName(weather.Sky));

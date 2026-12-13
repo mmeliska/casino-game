@@ -43,7 +43,7 @@ namespace Starflare.Game
         /// On the map once Dot has told you about it on night one (A1.2), or once you've been
         /// (saves from before Dot sent you there).
         /// </summary>
-        public bool IsOpen => OpenTo(_host.Story);
+        public bool OnMap => OpenTo(_host.Story);
 
         public static bool OpenTo(StoryBridge story) =>
             story.Flag(StoryContract.AskedDotAboutTheBar) || story.Met(StoryContract.People.Kasia);
@@ -79,7 +79,7 @@ namespace Starflare.Game
         bool WeddingTonight =>
             !_host.Story.Flag(StoryContract.WeddingOver)
             && _host.Story.Int(StoryContract.WeddingDay) == _host.State.Clock.Day
-            && _host.State.Clock.Part == PartOfDay.Night;
+            && _host.State.Clock.Slot == DaySlot.Evening;
 
         /// <summary>The Saturday she booked you for has come and gone without you.</summary>
         bool WeddingMissed

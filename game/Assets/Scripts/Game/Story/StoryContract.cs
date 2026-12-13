@@ -15,6 +15,7 @@ namespace Starflare.Game
         public const string Day = "day";
         public const string NextSaturday = "next_saturday";
         public const string Hour = "hour";
+        public const string Slot = "slot";
         public const string RegisterBox = "register_box";
 
         // The weather right now (Forecast), for lines that notice it: the sky as
@@ -158,7 +159,7 @@ namespace Starflare.Game
 
         public static readonly string[] Variables =
         {
-            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, RegisterBox, Sky, Temperature, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, RegisterBox, Sky, Temperature, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             OfferedCoupons, OfferedBarBack, RolledWithJuan, SawLateGame,

@@ -39,7 +39,7 @@ namespace Starflare.Tests
         public void TheFirstSitting_IsJuansPracticeRoll_AndTheLotCountsHeatOnce()
         {
             var host = new FakeHost();
-            host.State.PassTime(MillstoneBackLot.OpensAt + 30 - host.State.Clock.MinuteOfDay);
+            PassTo(host, Hours.DiceFrom + 30);
             var (lot, table) = Make(host);
 
             lot.StepOut();
@@ -61,7 +61,7 @@ namespace Starflare.Tests
             Assert.That(table.Practicing, Is.False, "the set dice ran out");
             Assert.That(host.State.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll), "Juan's money, pretend");
             Assert.That(host.State.RoundsPlayed, Is.EqualTo(0));
-            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("10:30 PM"), "no time passes through the practice");
+            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("12:30 AM"), "no time passes through the practice");
 
             Click(table, "Leave game Button");
             Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BackLotGetUp));
@@ -77,9 +77,9 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void BeforeTen_ItsTheEmptyLot_AndHangingOutBringsTheGameOut()
+        public void BeforeMidnight_ItsTheEmptyLot_AndHangingOutBringsTheGameOut()
         {
-            var host = new FakeHost(); // 6:00 p.m.
+            var host = new FakeHost(); // 8:00 p.m.
             bool backInside = false, backOutFront = false;
             var (lot, _) = Make(host, () => backInside = true, () => backOutFront = true);
 
@@ -88,22 +88,22 @@ namespace Starflare.Tests
             Assert.That(host.Labels, Has.No.Member(Circle));
 
             Assert.That(host.Labels, Has.Member(HangOut));
-            host.State.PassTime(MillstoneBackLot.OpensAt - 10 - host.State.Clock.MinuteOfDay); // 9:50 p.m.
+            PassTo(host, GameClock.MinutesPerDay - 10); // 11:50 p.m.
 
             host.Press(HangOut);
             Assert.That(host.Labels, Is.EqualTo(new[] { "Hang out 5 minutes", "Hang out 15 minutes", "Hang out 30 minutes", "Never mind" }));
             host.Press("Hang out 5 minutes");
-            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("9:55 PM"));
+            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("11:55 PM"));
             Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.BackLotEmpty }), "still nobody out");
             Assert.That(host.Labels, Has.Member(HangOut));
 
             host.Press(HangOut);
             host.Press("Never mind");
-            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("9:55 PM"));
+            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("11:55 PM"));
 
             host.Press(HangOut);
             host.Press("Hang out 15 minutes");
-            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("10:10 PM"));
+            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("12:10 AM"));
             Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BackLot), "Juan's out with the chalk");
             Assert.That(host.Labels, Has.Member(Circle));
             Assert.That(host.State.Heat.Points, Is.EqualTo(0), "no heat for standing in the lot");
@@ -117,6 +117,10 @@ namespace Starflare.Tests
             host.Press("Back inside");
             Assert.That(backInside, Is.True);
         }
+
+        /// <summary>On to the next time the clock reads this minute of the day.</summary>
+        static void PassTo(FakeHost host, int minuteOfDay) =>
+            host.State.PassTime(((minuteOfDay - host.State.Clock.MinuteOfDay) % GameClock.MinutesPerDay + GameClock.MinutesPerDay) % GameClock.MinutesPerDay);
 
         (MillstoneBackLot lot, CrapsTable table) Make(FakeHost host, Action backInside = null, Action backOutFront = null)
         {

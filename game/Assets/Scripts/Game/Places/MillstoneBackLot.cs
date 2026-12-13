@@ -8,7 +8,8 @@ namespace Starflare.Game
 {
     /// <summary>
     /// Millstone Lanes' back lot: a chalk circle under the lean-to by the steel door, where Juan
-    /// runs the late game after the last frame, 10 p.m. to 3 a.m. (Mike, 2026-11-20). You can step
+    /// runs the late game after the last frame, from the Lanes' midnight close to about 4:00 a.m.
+    /// (Mike, 2026-12-13; <see cref="Hours.Dice"/>). You can step
     /// out the steel door from the lanes, or walk around back from the lot out front, any time;
     /// outside those hours it's the empty lot. Your first time in the circle, Juan
     /// coaches a practice roll on set dice, his money and nothing counting; from then on it's
@@ -16,15 +17,9 @@ namespace Starflare.Game
     /// </summary>
     public sealed class MillstoneBackLot : MonoBehaviour
     {
-        /// <summary>The late game opens at 10 p.m. ...</summary>
-        public const int OpensAt = 22 * 60;
-
-        /// <summary>... and Juan picks up the chalk at 3 a.m.</summary>
-        public const int ClosesAt = 3 * 60;
-
         /// <summary>
-        /// Hanging out by the back door: a few minutes at a time, so turning up at 9:55 gets you
-        /// to the game at ten, and nobody waits out a whole day in a parking lot (Mike, 2026-11-21).
+        /// Hanging out by the back door: a few minutes at a time, so turning up at 11:55 gets you
+        /// to the game at midnight, and nobody waits out a whole day in a parking lot (Mike, 2026-11-21).
         /// </summary>
         static readonly int[] HangOutMinutes = { 5, 15, 30 };
 
@@ -52,8 +47,8 @@ namespace Starflare.Game
         bool _cameAround;
         int _crowdNight = -1;
 
-        /// <summary>The late game is on: from 10 p.m. to 3 a.m.</summary>
-        public static bool GameOn(GameClock clock) => clock.MinuteOfDay >= OpensAt || clock.MinuteOfDay < ClosesAt;
+        /// <summary>The late game is on: late night, till about 4:00 a.m.</summary>
+        public static bool GameOn(GameClock clock) => Hours.Dice.IsOn(clock);
 
         /// <summary>Tonight's three in the circle (with you), as face ids, from the roster.</summary>
         public static string[] CrowdFor(int night, IEnumerable<CrowdFace> roster, int seats)

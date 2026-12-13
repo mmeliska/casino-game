@@ -8,21 +8,22 @@ using Starflare.State;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Millstone Lanes' back lot: the late game's hours (10 p.m. to 3 a.m.), and the crowd in the
+    /// Millstone Lanes' back lot: the late game's hours (midnight to 4 a.m.), and the crowd in the
     /// circle, picked by the night with at least one of Chuy, Nick and Teddy always there.
     /// </summary>
     public class BackLotTests
     {
         static readonly string[] Patrons = { "p1", "p2", "p3", "p4", "p5" };
 
-        [TestCase(21, 59, false)]
-        [TestCase(22, 0, true)]
-        [TestCase(23, 30, true)]
+        [TestCase(22, 30, false)]
+        [TestCase(23, 59, false)]
         [TestCase(0, 0, true)]
-        [TestCase(2, 59, true)]
-        [TestCase(3, 0, false)]
+        [TestCase(0, 30, true)]
+        [TestCase(3, 59, true)]
+        [TestCase(4, 0, false)]
+        [TestCase(4, 30, false)]
         [TestCase(12, 0, false)]
-        public void TheLateGame_RunsFromTenToThree(int hour, int minute, bool on)
+        public void TheLateGame_RunsFromMidnightToFour(int hour, int minute, bool on)
         {
             var clock = new GameClock { MinuteOfDay = hour * 60 + minute };
             Assert.That(MillstoneBackLot.GameOn(clock), Is.EqualTo(on));

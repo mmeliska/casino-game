@@ -84,7 +84,7 @@ namespace Starflare.Game
             var state = _host.State;
             var clock = state.Clock;
 
-            Label($"{(state.HasSigned ? state.Name : "(unsigned)")}  •  {state.Place}  •  {clock.DateLabel}, {clock.Part} {clock.TimeLabel}\n" +
+            Label($"{(state.HasSigned ? state.Name : "(unsigned)")}  •  {state.Place}  •  {clock.DateLabel}, {GameClock.NameOf(clock.Slot)} {clock.TimeLabel}\n" +
                   $"Cash {Money(state.BankrollNow)}   Owed {Money(state.Debts)}   Best {Money(state.BestBankroll)}   Rounds {state.RoundsPlayed}");
 
             // Who asks first at the wedding (A1.4) follows the box; Other is "Prefer not to answer".
@@ -131,7 +131,7 @@ namespace Starflare.Game
 
             Heading("Clock");
             Buttons(("+1 hour", () => state.PassTime(60)),
-                    ("Until " + (clock.NextPart == PartOfDay.BeforeDawn ? "midnight" : clock.NextPart.ToString().ToLowerInvariant()), () => state.PassTime(clock.MinutesToNextPart)),
+                    ("Until " + (clock.NextSlot == DaySlot.LateNight ? "midnight" : GameClock.NameOf(clock.NextSlot)), () => state.PassTime(clock.MinutesToNextSlot)),
                     ("Sleep till morning", state.Sleep));
 
             // The plates change with the sky, so the game boots again on close to redraw them.

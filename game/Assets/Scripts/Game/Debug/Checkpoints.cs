@@ -51,14 +51,14 @@ namespace Starflare.Game
             });
 
         /// <summary>
-        /// A1.3: Juan has his box; 10:30 that night at Millstone Lanes, the late game on out back.
+        /// A1.3: Juan has his box; 12:30 a.m. at Millstone Lanes, the late game on out back.
         /// "Step out back", then "Step into the circle", plays Juan's practice roll.
         /// </summary>
         public static readonly Checkpoint LateGame = new Checkpoint("A1.3 Late game out back", JuanHasTheBox, MillstoneLanes.PlaceId,
             (state, story) =>
             {
                 var clock = state.Clock;
-                int target = MillstoneBackLot.OpensAt + 30;
+                int target = Hours.DiceFrom + 30;
                 state.PassTime(((target - clock.MinuteOfDay) % GameClock.MinutesPerDay + GameClock.MinutesPerDay) % GameClock.MinutesPerDay);
             });
 
@@ -136,7 +136,7 @@ namespace Starflare.Game
             {
                 var clock = state.Clock;
                 int booked = story.Int(StoryContract.WeddingDay);
-                state.PassTime((booked - clock.Day) * GameClock.MinutesPerDay + GameClock.NightStart - clock.MinuteOfDay);
+                state.PassTime((booked - clock.Day) * GameClock.MinutesPerDay + GameClock.EveningStart - clock.MinuteOfDay);
             });
 
         /// <summary>A1.4: worked the wedding as a server and said you were on the clock both times; slept, Sunday morning.</summary>
@@ -162,7 +162,7 @@ namespace Starflare.Game
                 story.Set(StoryContract.MetMitchDay, state.Clock.Day);
                 state.Sleep();
                 var clock = state.Clock;
-                state.PassTime(GameClock.NightStart + 4 * 60 - clock.MinuteOfDay);
+                state.PassTime(GameClock.EveningStart + 4 * 60 - clock.MinuteOfDay);
             });
 
         /// <summary>A1.6: stopped at Bridgehead and met Mitch; at the Flare, where arriving plays coffee with Gus.</summary>

@@ -37,7 +37,7 @@ namespace Starflare.Game
         public string Id => PlaceId;
         public string Name => "Slack Water Motel";
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.45f, 0.32f);
-        public bool IsOpen => true;
+        public bool OnMap => true;
 
         public void Arrive()
         {

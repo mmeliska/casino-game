@@ -7,30 +7,30 @@ namespace Starflare.Tests
     public class SittingTests
     {
         [Test]
-        public void ARealMinute_IsThirtyStoryMinutes_ByDefault()
+        public void ARealMinute_IsFifteenStoryMinutes_ByDefault()
         {
             var sitting = new Sitting(new ClockPace());
             sitting.Play(60);
-            Assert.That(sitting.TakeMinutes(), Is.EqualTo(30));
+            Assert.That(sitting.TakeMinutes(), Is.EqualTo(15));
         }
 
         [Test]
         public void Minutes_AreHandedOverOnce_AndPartMinutesWait()
         {
             var sitting = new Sitting(new ClockPace());
-            sitting.Play(19);
+            sitting.Play(38);
             Assert.That(sitting.TakeMinutes(), Is.EqualTo(9), "9.5 story minutes: the half waits");
-            sitting.Play(1);
+            sitting.Play(2);
             Assert.That(sitting.TakeMinutes(), Is.EqualTo(1));
             Assert.That(sitting.TakeMinutes(), Is.EqualTo(0));
         }
 
-        /// <summary>Twenty real minutes at the default pace would be ten hours; the sitting stops at eight.</summary>
+        /// <summary>Forty real minutes at the default pace would be ten hours; the sitting stops at eight.</summary>
         [Test]
         public void ASitting_MovesTheClockAtMostItsCap_ThenPlayIsFree()
         {
             var sitting = new Sitting(new ClockPace());
-            for (int i = 0; i < 20; i++) sitting.Play(60);
+            for (int i = 0; i < 40; i++) sitting.Play(60);
             Assert.That(sitting.ClockStopped, Is.True);
             Assert.That(sitting.TakeMinutes(), Is.EqualTo(8 * 60));
             sitting.Play(600);
@@ -45,7 +45,7 @@ namespace Starflare.Tests
             sitting.Play(60);
             pace.StoryMinutesPerRealMinute = 60;
             sitting.Play(60);
-            Assert.That(sitting.TakeMinutes(), Is.EqualTo(90));
+            Assert.That(sitting.TakeMinutes(), Is.EqualTo(15 + 60));
 
             pace.MaxHoursPerSitting = 1;
             Assert.That(sitting.ClockStopped, Is.True);
@@ -62,7 +62,7 @@ namespace Starflare.Tests
 
             var second = new Sitting(pace);
             second.Play(60);
-            Assert.That(second.TakeMinutes(), Is.EqualTo(30));
+            Assert.That(second.TakeMinutes(), Is.EqualTo(15));
         }
     }
 }

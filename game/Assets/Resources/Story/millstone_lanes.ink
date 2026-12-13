@@ -1,6 +1,6 @@
 // MILLSTONE LANES: Backwater, night. Juan's bowling alley. The coupons (A1.3), then Juan at work,
 // the lanes themselves (bowling, the bowling spec), and out the steel door, the back lot and his
-// late game (street craps, 10 p.m. to 3 a.m.).
+// late game (street craps, from the Lanes' midnight close to about 4 a.m.).
 // Included by northlight.ink. The licensed machines by the counter pay real money, like
 // Kasia's (Mike, 2026-11-20): 8/5 video poker and the Ten Pin slot (Mike, 2026-12-02).
 
@@ -526,7 +526,7 @@ JUAN: Glad you came back.
 // wall the dice go off. Juan runs the game from the edge and doesn't bet. Outside the
 // alley he says "dice"; inside, it's "the late game".
 
-// Stepping out while the late game's on (10 p.m. to 3 a.m.).
+// Stepping out while the late game's on (midnight to about 4 a.m.).
 === back_lot ===
 # plate: lanes_backlot
 {saw_late_game: -> again}
@@ -590,12 +590,12 @@ JUAN: That was practice. Next roll, it's your own money.
 -> END
 
 
-// Getting up from the circle: a break point. After three, Juan's picking up.
+// Getting up from the circle: a break point. After four, Juan's picking up.
 === back_lot_get_up ===
 # plate: lanes_backlot
 # pose: juan_back_lot
 {
-- hour >= 3 && hour < 22: JUAN: That's three. I'm picking up the chalk.
+- hour >= 4: JUAN: That's four. I'm picking up the chalk.
 - broke: JUAN: Circle's for cash. Come back with some.
 - sitting_net >= 50: JUAN: Walking off ahead. Don't tell the league.
 - else: JUAN: {~Night.|Mind the grate going in.|Same circle tomorrow.}

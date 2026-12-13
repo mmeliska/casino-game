@@ -33,9 +33,6 @@ namespace Starflare.Game
         /// <summary>Chuy, the league bowler from the back-lot circle: the lanes' main opponent.</summary>
         public const string Chuy = "avatars-7_r1c1";
 
-        /// <summary>League night: Tuesdays, 7 to 10 (Mike, 2026-11-23).</summary>
-        public const int LeagueFrom = 19 * 60, LeagueTo = 22 * 60;
-
         /// <summary>A short team asks between 6:30 and 7:30, at a break point.</summary>
         public const int SubAskFrom = 18 * 60 + 30, SubAskTo = 19 * 60 + 30;
 
@@ -47,13 +44,6 @@ namespace Starflare.Game
 
         /// <summary>Juan's warmer greeting opens at this standing, and he's easy with you at the next.</summary>
         public const int Warmer = 2, Easy = 6;
-
-        /// <summary>
-        /// The front desk's two back-to-back shifts: morning from 6 a.m., night from 4 p.m. to
-        /// close (proposed). Jeff and Kristi swap every day, so whoever closed last night opens
-        /// this morning (Mike, 2026-12-02).
-        /// </summary>
-        public const int ShiftChange = 16 * 60;
 
         /// <summary>The clerks, by their cast ids, so a clerk is also who you have or haven't met.</summary>
         public const string Jeff = StoryContract.People.Jeff, Kristi = StoryContract.People.Kristi;
@@ -97,7 +87,7 @@ namespace Starflare.Game
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.22f, 0.44f);
 
         /// <summary>Opens once Kasia's given you the box to carry.</summary>
-        public bool IsOpen => _host.Story.Flag(StoryContract.CarryingCoupons) || _host.Story.Met(StoryContract.People.Juan);
+        public bool OnMap => _host.Story.Flag(StoryContract.CarryingCoupons) || _host.Story.Met(StoryContract.People.Juan);
 
         public BowlingLane Lane => _lane;
 
@@ -134,19 +124,22 @@ namespace Starflare.Game
 
         // ---- The calendar ----
 
-        /// <summary>The league has every lane: Tuesday, 7 to 10.</summary>
-        public static bool LeagueOn(GameClock clock) =>
-            clock.Weekday == DayOfWeek.Tuesday && clock.MinuteOfDay >= LeagueFrom && clock.MinuteOfDay < LeagueTo;
+        /// <summary>The league has every lane: Tuesday, 7 to 10 (<see cref="Hours.League"/>).</summary>
+        public static bool LeagueOn(GameClock clock) => Hours.League.IsOn(clock);
 
         /// <summary>
         /// A team's short this Tuesday: one in three, by the date, so a reload asks the same.
         /// The ask comes between 6:30 and 7:30.
         /// </summary>
         public static bool ShortTonight(GameClock clock) =>
-            clock.Weekday == DayOfWeek.Tuesday && clock.MinuteOfDay >= SubAskFrom && clock.MinuteOfDay < SubAskTo &&
+            clock.Weekday == Hours.LeagueDay && clock.MinuteOfDay >= SubAskFrom && clock.MinuteOfDay < SubAskTo &&
             ShortTuesday(clock.Day);
 
         public static bool ShortTuesday(int day) => unchecked((uint)(day * 2654435761u) >> 7) % SubAskOdds == 0;
+
+        /// <summary>The Lanes' hours as lane wear reads them (<see cref="Hours"/>).</summary>
+        static readonly LaneHours LaneHoursHere =
+            new LaneHours(Hours.LanesOpen, Hours.LanesClose, Hours.LeagueDay, Hours.LeagueFrom, Hours.LeagueTo);
 
         /// <summary>Millstone's lanes (Mike, 2026-12-02).</summary>
         public const int LaneCount = 20;
@@ -180,12 +173,14 @@ namespace Starflare.Game
             LeagueOn(clock) ? Art.ViewOr(League, Lanes, clock, hasPlate) : Lanes;
 
         /// <summary>
-        /// Who's at the front desk: Jeff opens on even days and Kristi closes them, and the
-        /// next day they swap. The hours before dawn belong to the night before's shift.
+        /// Who's at the front desk: two back-to-back shifts, the night one from 4 p.m. to close
+        /// (<see cref="Hours.MorningDesk"/>). Jeff opens on even days and Kristi closes them, and
+        /// the next day they swap, so whoever closed last night opens this morning (Mike,
+        /// 2026-12-02). Late night belongs to the night before's shift.
         /// </summary>
         public static string ClerkOn(GameClock clock)
         {
-            bool morning = clock.MinuteOfDay >= GameClock.MorningStart && clock.MinuteOfDay < ShiftChange;
+            bool morning = Hours.MorningDesk.IsOn(clock);
             bool jeffOpens = clock.Night % 2 == 0;
             return morning == jeffOpens ? Jeff : Kristi;
         }
@@ -586,7 +581,7 @@ namespace Starflare.Game
         public static LaneSetup Tonight(GameClock clock, bool subbing, BowlingRules rules, int lane)
         {
             var pattern = lane == 6 ? LanePattern.LaneSix : LanePattern.House;
-            int balls = LaneWear.BallsSinceOiling(clock.Weekday, clock.MinuteOfDay);
+            int balls = LaneWear.BallsSinceOiling(clock.Weekday, clock.MinuteOfDay, LaneHoursHere);
             var faces = TonightsFaces(clock.Night, subbing ? 7 : 3);
             var setup = new LaneSetup
             {

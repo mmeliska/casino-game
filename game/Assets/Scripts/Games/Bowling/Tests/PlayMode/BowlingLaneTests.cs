@@ -294,7 +294,7 @@ namespace Starflare.Tests
             Assert.That(Message(lane), Does.Contain("Your game now"));
             Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll), "No money changes hands.");
             Assert.That(state.RoundsPlayed, Is.EqualTo(0));
-            Assert.That(state.Clock.TimeLabel, Is.EqualTo("6:00 PM"), "The clock doesn't move through a coached frame.");
+            Assert.That(state.Clock.TimeLabel, Is.EqualTo("8:00 PM"), "The clock doesn't move through a coached frame.");
             Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand), "Then it's your game.");
         }
 
