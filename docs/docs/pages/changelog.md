@@ -1,3 +1,13 @@
+## 13 Dec 2026
+
+### Time: four slots, places with hours, waits that tell the story
+
+Time in the city is reworked (Mike). The day is four slots, morning, afternoon, evening and late night, and places, people and timed games are scheduled by slot and weekday. The clock at a table runs at 15 story minutes a real minute instead of 30, adjustable on the debug panel. Places keep hours: Kasia's opens at noon and stays open late on Friday and Saturday; Rosa deals five nights, with Monday and Tuesday off; Millstone Lanes opens at 9:00 a.m., with league night on Tuesday and Juan's dice out back late night instead of 10 p.m. to 3 a.m.; the Slack Water, Bridgehead and the Flare never close. A closed place shows its front and when it opens. At every slot of the week and every stage of the story something you can reach is open with a game or a job, except late night before the Lanes are on the map, when the answer is sleep. The ways to wait stay (a beer at Kasia's, watching the lanes, a coffee, the TV and internet in your room), and each now ends on a short piece, mostly flavour and sometimes a tip, story news, a clue, a job opening or tomorrow's weather; there's no skip to a chosen hour. Sleep lasts 8 hours and never wakes you before 6:00 a.m., so staying out late costs part of the next day. Staying up too long brings penalties instead of forced sleep: first a tired mark, remarks and docked pay; robbery, money slips and dropping from exhaustion come later as written scenes. The phone gets a Calendar, for planning only. Closing times, tiredness thresholds and robbery amounts are proposals, and every time number is kept easy to change so it can be tuned through playtests. See "Time and pacing" in the [GDD](#gdd) and the place pages.
+
+### A steady job: bar-back mornings at Kasia's
+
+After her two jobs, Kasia offers regular mornings stocking the bar before she opens (Mike). You choose up to three mornings a week; it pays $60 a shift, $40 if you turn up tired. A missed shift loses that day's pay, and after three in a row the mornings go to someone else until you ask for them back. See [Kasia's Tap](#kasias-tap) and "Jobs, the phone and inventory" in the [GDD](#gdd).
+
 ## 12 Dec 2026
 
 ### Kasia's bar fills up on weekends

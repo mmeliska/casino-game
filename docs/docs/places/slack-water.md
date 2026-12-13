@@ -6,6 +6,8 @@ Your first home: the weekly motel you start in, and one of the three places that
 
 **The picnic table.** Gus confesses here (A4.1), the visits in O6 happen here, and Richard plays War here (A3.7). Truth is told where nothing records.
 
+**Hours, waiting and sleep** (Mike, 2026-12-13). The motel never closes. In your room you can watch TV or browse the internet for an hour, or until the next slot or until a place you know opens; each wait ends on a short piece: on the TV, local news, the Field, Opening Day, tomorrow's weather, ballgames, ads for the casinos over the bridge; on the internet, the classifieds (jobs), forums, old stories about the Flare and the mills (pool contents proposed, Claude, 2026-12-13). Your room's one other action is Sleep: 8 hours, never waking before 6:00 a.m., so stay out till 3:00 a.m. and you're up at 11:00. There's no stash in the room; your money is one bankroll (see "Time and pacing" in the [GDD](#gdd)).
+
 ## Look and mood
 
 Backwater's key light: sodium streetlamps and the motel's own sign. The lot looks across the river at the Levee, so the Starflare's rocket sign is a small coral glow on the far bank until the Flare is demolished at the ground-breaking (A3.5); plates for act 4 on leave it out. This framing is one of the game's two big compositions: the yacht deck later shows the same city from the other side of the climb.

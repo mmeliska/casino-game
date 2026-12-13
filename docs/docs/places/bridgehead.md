@@ -8,6 +8,8 @@ A gas station at the main bridge: worst odds in town, best gossip. Mitch is at t
 | --- | --- | --- | --- | --- |
 | The Bridges | Cheap three-reel slots, video poker, pull tabs, scratchers | $1–$5 | Anyone | Mitch at the counter (and his race book out back) |
 
+**Hours** (Mike, 2026-12-13). Open around the clock, so once it's on the map (after the wedding) it's the late answer on the dry side: the place by the bridge, pointing where the story goes. Waiting here is nursing a coffee, and the wait ends on something from the counter: Mitch's regulars, truckers on the bridge, the far side of the river (pool contents proposed, Claude, 2026-12-13; see "Time and pacing" in the [GDD](#gdd)).
+
 **The slots** (Mike, 2026-11-22): a cheap three-reel called Triple Bar, plain and old, no theme: cherries, single, double and triple BAR, and a red 7, with a blank between every symbol. Three rows show in the window and the one payline runs across the middle. $1 a credit, 1 to 3 credits. It pays back 86% at one credit and 88% at three, the worst machine in town (the 6/5 poker beside it is about 95%); it pays something about one pull in four and a half, and three 7s come up once in 10,648 pulls. The glass, per credit:
 
 | Line | 1 credit | 2 | 3 |
