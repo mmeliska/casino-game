@@ -81,7 +81,13 @@ namespace Starflare.Game
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.355f, 0.335f, labelLeft: true);
 
         /// <summary>After Juan's word about the Starflare (A1.3) and the wedding (A1.4).</summary>
-        public bool OnMap => _host.Story.Met(StoryContract.People.Juan) && _host.Story.Flag(StoryContract.WeddingOver);
+        public bool OnMap => OnMapFor(_host.Story);
+
+        public static bool OnMapFor(StoryBridge story) =>
+            story.Met(StoryContract.People.Juan) && story.Flag(StoryContract.WeddingOver);
+
+        /// <summary>Open around the clock: the late answer on the dry side (Mike, 2026-12-13).</summary>
+        public Schedule OpenHours => Hours.Bridgehead;
 
         /// <summary>
         /// Pulling in: the first time, the stop on the way over (A1.6), after which the phone points

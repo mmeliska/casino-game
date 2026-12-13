@@ -40,17 +40,30 @@ namespace Starflare.Game
         void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions);
 
         /// <summary>
+        /// A shut place's front: the view's plate, a line saying when <paramref name="hours"/> next
+        /// opens, and no way in; only these actions (round the back to the dice).
+        /// </summary>
+        void ShowClosed(string view, Schedule hours, params (string label, UnityAction action)[] actions);
+
+        /// <summary>
         /// Dips to black, hides the place screen and top bar, and opens the module that fills the
         /// screen (<paramref name="then"/>) while it's dark.
         /// </summary>
         void LeavePlaceScreen(Action then);
 
         /// <summary>
-        /// Passing time without playing, the place's own way (a nap, a beer): an hour, or until the
-        /// next part of the day, for <paramref name="price"/> each time. Then <paramref name="then"/>,
+        /// Passing time without playing, the place's own way (a beer, the TV): an hour, or until the
+        /// next slot or the next opening of a place on the map, whichever comes first ("until the
+        /// Lanes open"), for <paramref name="price"/> each time. Then <paramref name="then"/>,
         /// at the new time, which is a break point; or straight back if you don't.
         /// </summary>
         void ShowWait(string view, string how, int price, Action then);
+
+        /// <summary>
+        /// When the next place on your map opens, as a line ("Kasia's Tap opens at 12:00 PM"), or
+        /// null if one besides this one is open now. For teaching waiting when nothing is.
+        /// </summary>
+        string NextOpening { get; }
 
         /// <summary>Opens the map on your phone.</summary>
         void OpenMap();

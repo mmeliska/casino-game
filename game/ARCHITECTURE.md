@@ -233,6 +233,10 @@ games use, and nothing specific to one of them.
    `PlaceList` on the playthrough's object and handed in (`SlackWaterMotel` gets its
    `RegisterCard`).
 2. Its id from the place's docs page, and its pin from the pin table on the Northlight page.
+   Its hours as a `Schedule` in `Places/Hours.cs` (the place page's "Hours" paragraph), read by
+   `OpenHours`. If it closes, its front shows `ShowClosed` when shut, and the inside screen it
+   always comes back to puts you out once shut (the next break point). Add it to
+   `SomethingToDoTests`' list if it has a game.
 3. One line in `PlaceList.Build`. `City.cs` doesn't change.
 4. Its Ink file, included from `northlight.ink`; any variable or knot the code uses goes in
    `StoryContract`.

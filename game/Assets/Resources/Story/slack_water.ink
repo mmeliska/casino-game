@@ -11,6 +11,11 @@ VAR told_dot = ""
 // told you it's Kasia's Tap and sent you to your phone's map, which glows until you open it.
 VAR cant_sleep = false
 VAR asked_dot_about_bar = false
+// The first daytime you're in your room with nothing on your map open (usually the morning
+// after night one), the room teaches waiting: the TV or the internet runs "until" the next
+// place opens. next_open is set by the code as it plays, e.g. "Kasia's Tap opens at 12:00 PM".
+VAR taught_waiting = false
+VAR next_open = ""
 
 
 // You pull in at night; the rocket sign across the river is the game's first image.
@@ -153,6 +158,16 @@ DOT: Kasia's Tap, hon. It's on your phone's map. Go on.
 // Going to your room on night one: you can't sleep, and you remember a bar you passed on the
 // drive in, so you go ask Dot (A1.2). After that night the room is a place screen (SlackWaterMotel):
 // sleep, TV or the internet, by the hour.
+// Nothing open yet: how to move the day on (time redesign). Plays once.
+=== nothing_open ===
+~ taught_waiting = true
+# plate: motel_room
+Nothing in town you know of is open yet.
+{next_open}.
+The TV or the internet will pass the time until then.
+-> END
+
+
 === turn_in ===
 # plate: motel_room_night
 {cant_sleep:

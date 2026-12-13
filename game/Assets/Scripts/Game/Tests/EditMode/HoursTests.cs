@@ -21,6 +21,77 @@ namespace Starflare.Tests
             return new GameClock { Day = day, MinuteOfDay = hour * 60 + minute };
         }
 
+        [Test]
+        public void KasiasTap_OpensAtNoon_AndClosesAtMidnight_TwoOnFridayAndSaturday()
+        {
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Tuesday, 10)), Is.False, "the bar-back stocks it");
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Tuesday, 13)), Is.True);
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Tuesday, 23, 59)), Is.True);
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Tuesday, 1)), Is.False, "Monday's late night: shut at midnight");
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Saturday, 1)), Is.True, "Friday's late night, till 2");
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Sunday, 1, 59)), Is.True, "Saturday's late night, till 2");
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Saturday, 2, 30)), Is.False, "after last call");
+            Assert.That(Hours.Kasias.IsOn(At(DayOfWeek.Friday, 1)), Is.False, "Thursday's late night");
+        }
+
+        [Test]
+        public void RosasTable_IsWednesdayToSundayEvenings_AndFridayAndSaturdayLate()
+        {
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Monday, 20)), Is.False, "her night off");
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Tuesday, 20)), Is.False, "her night off: a Lanes night");
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Wednesday, 18)), Is.True);
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Sunday, 23)), Is.True);
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Wednesday, 15)), Is.False, "the bar's open, the back room isn't");
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Thursday, 0, 30)), Is.False, "Wednesday ends at midnight");
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Saturday, 1)), Is.True, "Friday's late night");
+            Assert.That(Hours.RosasTable.IsOn(At(DayOfWeek.Saturday, 2)), Is.False, "last call");
+        }
+
+        [Test]
+        public void TheDryPlacesClose_TheMotelBridgeheadAndTheFlareNever()
+        {
+            for (int minute = 0; minute < 7 * GameClock.MinutesPerDay; minute += 30)
+            {
+                var clock = new GameClock { Day = 1 + minute / GameClock.MinutesPerDay, MinuteOfDay = minute % GameClock.MinutesPerDay };
+                Assert.That(Hours.Motel.IsOn(clock) && Hours.Bridgehead.IsOn(clock) && Hours.Flare.IsOn(clock), Is.True, clock.DateLabel);
+            }
+        }
+
+        [Test]
+        public void TheClosedFront_SaysWhenItOpens()
+        {
+            Assert.That(Hours.OpensLine(Hours.Lanes, At(DayOfWeek.Monday, 7)), Is.EqualTo("Opens at 9:00 AM"));
+            Assert.That(Hours.OpensLine(Hours.Kasias, At(DayOfWeek.Tuesday, 1)), Is.EqualTo("Opens at 12:00 PM"), "at 1 a.m., noon is today");
+            Assert.That(Hours.OpensLine(Hours.RosasTable, At(DayOfWeek.Tuesday, 20)), Is.EqualTo("Opens tomorrow at 6:00 PM"));
+            Assert.That(Hours.OpensLine(Hours.RosasTable, At(DayOfWeek.Monday, 20)), Is.EqualTo("Opens Wednesday at 6:00 PM"));
+        }
+
+        /// <summary>A wait stops at the next slot or the next opening you know of, whichever is sooner (plan, section 5).</summary>
+        [Test]
+        public void AWait_StopsAtTheNextOpening_OrTheNextSlot()
+        {
+            var lanes = ("Millstone Lanes", Hours.Lanes);
+            var kasias = ("Kasia's Tap", Hours.Kasias);
+
+            Assert.That(City.WaitStop(At(DayOfWeek.Monday, 6), new[] { lanes, kasias }), Is.EqualTo((3 * 60, "Millstone Lanes opens")));
+            Assert.That(City.WaitStop(At(DayOfWeek.Monday, 10), new[] { lanes, kasias }), Is.EqualTo((2 * 60, "Kasia's Tap opens")),
+                "an opening on the slot's edge is said as the opening");
+            Assert.That(City.WaitStop(At(DayOfWeek.Monday, 20), new[] { lanes, kasias }), Is.EqualTo((4 * 60, "midnight")),
+                "both open: nothing to wait for but the slot");
+            Assert.That(City.WaitStop(At(DayOfWeek.Monday, 6, 30), new (string, Schedule)[0]), Is.EqualTo((330, "the afternoon")));
+        }
+
+        /// <summary>What the room's waiting lesson says: the soonest place on your map to open, or nothing if one's open.</summary>
+        [Test]
+        public void TheNextOpening_IsTheSoonestShutPlace()
+        {
+            var lanes = ("Millstone Lanes", Hours.Lanes);
+            var kasias = ("Kasia's Tap", Hours.Kasias);
+            Assert.That(City.NextOpeningOf(At(DayOfWeek.Tuesday, 6), new[] { kasias }), Is.EqualTo("Kasia's Tap opens at 12:00 PM"));
+            Assert.That(City.NextOpeningOf(At(DayOfWeek.Tuesday, 6), new[] { kasias, lanes }), Is.EqualTo("Millstone Lanes opens at 9:00 AM"));
+            Assert.That(City.NextOpeningOf(At(DayOfWeek.Tuesday, 10), new[] { kasias, lanes }), Is.Null, "the Lanes are open");
+        }
+
         [TestCase(0, 30, true)]
         [TestCase(22, 30, false)]
         [TestCase(4, 30, false)]

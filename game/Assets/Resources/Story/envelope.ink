@@ -64,7 +64,7 @@ RAY: Buddy! A new face. I love a new face. Ray.
 RAY: I'm looking for a kid. Hoodie, one earbud, talks fast.
 RAY: He's got an envelope of mine. Sentimental value.
 # pose: kasia_stern
-KASIA: I told him. We don't keep envelopes here.
+KASIA: I told him we don't keep envelopes here.
 # pose: ray_pitch
 RAY: Course not. But if one turns up, I'm at the Starflare bar most nights.
 RAY: A friend who finds my envelope never pays full price again. Ask anybody.
@@ -80,8 +80,9 @@ RAY: A friend who finds my envelope never pays full price again. Ask anybody.
     -> ray_takes_it
 - # pose: kasia_neutral
 After he goes, Kasia wipes the same spot on the bar for a while.
-KASIA: Juan's had a new kid sweeping lanes this week. Hood up, all hours.
-KASIA: Not my business. Maybe not yours either.
+KASIA: Juan's had a new kid sweeping lanes this week.
+KASIA: He keeps his hood up, and he's there every hour they're open.
+KASIA: It's not my business. Maybe it isn't yours either.
 -> END
 
 
@@ -223,10 +224,10 @@ Nobody sees Raffy after that.
 ~ kasia_mom_called = true
 # plate: kasia_bar_night
 # pose: kasia_stern
-KASIA: Raffy's mother called the bar. Twice. Nobody's seen him.
+KASIA: Raffy's mother called the bar twice. Nobody's seen him.
 KASIA: I told her you were the last one he talked to.
 # pose: kasia_neutral
-KASIA: Beer's cold. If you're staying.
+KASIA: The beer's cold, if you're staying.
 -> END
 
 

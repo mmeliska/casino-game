@@ -11,6 +11,37 @@ namespace Starflare.Game
     /// </summary>
     public static class Hours
     {
+        // ---- The places that never close ----
+
+        /// <summary>
+        /// The motel, Bridgehead and the Flare never close: the dry side's late answer is the
+        /// place by the bridge, and the casinos never shut (Mike, 2026-12-13).
+        /// </summary>
+        public static readonly Schedule Motel = Schedule.Always, Bridgehead = Schedule.Always, Flare = Schedule.Always;
+
+        // ---- Kasia's Tap ----
+
+        /// <summary>Last call on Friday and Saturday nights: 2:00 a.m. (proposed). Other nights she closes at midnight.</summary>
+        public const int KasiasLastCall = 2 * 60;
+
+        /// <summary>
+        /// Kasia's doors: noon to midnight every day, the afternoon and evening (Mike, 2026-12-13),
+        /// and Friday's and Saturday's late nights till last call. Mornings the bar-back stocks it.
+        /// </summary>
+        public static readonly Schedule Kasias = Schedule.Never
+            .On(DaySlot.Afternoon)
+            .On(DaySlot.Evening)
+            .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Friday, DayOfWeek.Saturday);
+
+        /// <summary>
+        /// Rosa's table in the back room: Wednesday to Sunday evenings, and Friday's and Saturday's
+        /// late nights till Kasia's last call. She takes Monday and Tuesday off, so Tuesday is a
+        /// Lanes night (Mike, 2026-12-13).
+        /// </summary>
+        public static readonly Schedule RosasTable = Schedule.Never
+            .On(DaySlot.Evening, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday)
+            .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Friday, DayOfWeek.Saturday);
+
         // ---- Millstone Lanes ----
 
         /// <summary>The Lanes open at 9:00 a.m., the one opening inside a slot (Mike, 2026-12-13) ...</summary>
@@ -32,7 +63,10 @@ namespace Starflare.Game
         /// <summary>Juan's late game out back: from the Lanes' midnight close till he picks up the chalk about 4:00 a.m. (Mike, 2026-12-13).</summary>
         public const int DiceFrom = 0, DiceTo = 4 * 60;
 
-        /// <summary>The Lanes' doors: 9:00 a.m. to midnight, every day. Places don't keep hours yet; lane wear reads them.</summary>
+        /// <summary>
+        /// The Lanes' doors: 9:00 a.m. to midnight, every day; lane wear reads them too. The back
+        /// lot is outside them: you walk round from the lot out front when the doors are shut.
+        /// </summary>
         public static readonly Schedule Lanes = Schedule.Never
             .On(DaySlot.Morning, LanesOpen, GameClock.AfternoonStart)
             .On(DaySlot.Afternoon)
@@ -48,5 +82,27 @@ namespace Starflare.Game
 
         /// <summary>The late game is on, every night of the week.</summary>
         public static readonly Schedule Dice = Schedule.Never.On(DaySlot.LateNight, DiceFrom, DiceTo);
+
+        // ---- Saying it ----
+
+        /// <summary>
+        /// When a shut place next opens, as the line on its closed front says it: "Opens at 9:00 AM",
+        /// "Opens tomorrow at 12:00 PM", "Opens Wednesday at 6:00 PM". Days are the calendar's, so
+        /// at 1:00 a.m. noon is today.
+        /// </summary>
+        public static string OpensLine(Schedule hours, GameClock clock)
+        {
+            int? until = hours.MinutesUntilOn(clock);
+            if (until == null) return "Closed";
+            int at = clock.MinuteOfDay + until.Value;
+            int days = at / GameClock.MinutesPerDay;
+            string time = GameClock.TimeLabelAt(at);
+            return days switch
+            {
+                0 => $"Opens at {time}",
+                1 => $"Opens tomorrow at {time}",
+                _ => $"Opens {GameClock.WeekdayOf(clock.Day + days)} at {time}",
+            };
+        }
     }
 }

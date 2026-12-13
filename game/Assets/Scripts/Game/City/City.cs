@@ -159,14 +159,23 @@ namespace Starflare.Game
         public void ShowPlace(string view, params (string label, UnityAction action)[] actions) =>
             ShowPlaceWith(view, null, actions);
 
-        public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions)
+        public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions) =>
+            ShowPlace(view, pose, null, actions);
+
+        public void ShowClosed(string view, Schedule hours, params (string label, UnityAction action)[] actions) =>
+            ShowPlace(view, null, $"Closed. {Hours.OpensLine(hours, State.Clock)}.", actions);
+
+        void ShowPlace(string view, string pose, string notice, (string label, UnityAction action)[] actions)
         {
             string plate = Art.PlateAt(view, State.Clock);
-            if (_placeScreen.activeSelf && plate == _shownPlate && pose == _figure) ShowPlace(view, plate, pose, actions);
-            else _fader.Cover(() => ShowPlace(view, plate, pose, actions));
+            if (_placeScreen.activeSelf && plate == _shownPlate && pose == _figure) ShowPlace(view, plate, pose, notice, actions);
+            else _fader.Cover(() => ShowPlace(view, plate, pose, notice, actions));
         }
 
-        void ShowPlace(string view, string plate, string pose, (string label, UnityAction action)[] actions)
+        /// <summary>A line over the actions, for what the plate can't say: when a shut place opens.</summary>
+        const int NoticeSize = 44, NoticeHeight = 112;
+
+        void ShowPlace(string view, string plate, string pose, string notice, (string label, UnityAction action)[] actions)
         {
             Look(false);
             _view = view;
@@ -177,6 +186,15 @@ namespace Starflare.Game
             if (restage) Stage();
             LayOutActions(OrientationLayout.IsLandscape);
             ClearChildren(_actions);
+            if (notice != null)
+            {
+                // On the choices' dark glass, so it reads over any plate; no stripe, as it isn't one.
+                var panel = MakePanel(_actions, "Notice", ChoiceFill);
+                var layout = panel.gameObject.AddComponent<LayoutElement>();
+                layout.preferredHeight = NoticeHeight;
+                layout.flexibleWidth = 1;
+                Stretch(MakeText(panel.transform, notice, NoticeSize, TextAnchor.MiddleCenter, 0).rectTransform);
+            }
             foreach (var (label, action) in actions) MakeChoiceButton(_actions, label, action);
             _actionsReveal.Play(ActionsFadeSeconds, _arriving ? ArrivalHoldSeconds : 0f);
             _hud.Show(_current.Name, buttons: true);
@@ -185,14 +203,10 @@ namespace Starflare.Game
 
         public void ShowWait(string view, string how, int price, Action then)
         {
-            var clock = State.Clock;
-            string next = clock.NextSlot switch
-            {
-                DaySlot.Morning => "morning",
-                DaySlot.Afternoon => "the afternoon",
-                DaySlot.Evening => "evening",
-                _ => "midnight",
-            };
+            var known = new List<(string, Schedule)>();
+            foreach (var place in _places)
+                if (place.OnMap && place != _current) known.Add((place.Name, place.OpenHours));
+            var (minutes, until) = WaitStop(State.Clock, known);
             string cost = price > 0 ? $" ({Money(price)})" : "";
             if (State.BankrollNow < price)
             {
@@ -201,8 +215,65 @@ namespace Starflare.Game
             }
             ShowPlace(view,
                 ($"{how}{cost}, an hour", () => Wait(price, 60, then)),
-                ($"{how}{cost}, until {next}", () => Wait(price, clock.MinutesToNextSlot, then)),
+                ($"{how}{cost}, until {until}", () => Wait(price, minutes, then)),
                 ("Never mind", () => then()));
+        }
+
+        /// <summary>
+        /// Where a wait's "until" stops: the next slot, or the next opening of a place you know of
+        /// that's shut now, whichever comes first, so an opening inside a slot never means a long
+        /// wait ("until Millstone Lanes opens" at 6:00 a.m.; Mike, 2026-12-13). An opening on the
+        /// slot's own boundary is said as the opening ("until Kasia's Tap opens", not "the afternoon").
+        /// </summary>
+        public static (int minutes, string until) WaitStop(GameClock clock, IEnumerable<(string name, Schedule hours)> known)
+        {
+            int minutes = clock.MinutesToNextSlot;
+            string until = clock.NextSlot switch
+            {
+                DaySlot.Morning => "morning",
+                DaySlot.Afternoon => "the afternoon",
+                DaySlot.Evening => "evening",
+                _ => "midnight",
+            };
+            foreach (var (name, hours) in known)
+            {
+                if (hours.MinutesUntilOn(clock) is not int opens || opens == 0 || opens > minutes) continue;
+                if (opens == minutes && until.EndsWith(" opens", StringComparison.Ordinal)) continue;
+                minutes = opens;
+                until = $"{name} opens";
+            }
+            return (minutes, until);
+        }
+
+        public string NextOpening
+        {
+            get
+            {
+                var known = new List<(string, Schedule)>();
+                foreach (var place in _places)
+                    if (place.OnMap && place != _current) known.Add((place.Name, place.OpenHours));
+                return NextOpeningOf(State.Clock, known);
+            }
+        }
+
+        /// <summary>
+        /// The soonest of these to open, as a line ("Kasia's Tap opens at 12:00 PM"), or null if
+        /// one is open now or none ever opens.
+        /// </summary>
+        public static string NextOpeningOf(GameClock clock, IEnumerable<(string name, Schedule hours)> known)
+        {
+            string next = null;
+            Schedule nextHours = null;
+            int soonest = int.MaxValue;
+            foreach (var (name, hours) in known)
+            {
+                if (!(hours.MinutesUntilOn(clock) is int opens)) continue;
+                if (opens == 0) return null;
+                if (opens < soonest) (next, nextHours, soonest) = (name, hours, opens);
+            }
+            if (next == null) return null;
+            string line = Hours.OpensLine(nextHours, clock);
+            return $"{next} {char.ToLowerInvariant(line[0])}{line.Substring(1)}";
         }
 
         void Wait(int price, int minutes, Action then)

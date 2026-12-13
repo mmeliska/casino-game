@@ -73,6 +73,52 @@ namespace Starflare.Tests
         }
 
         /// <summary>
+        /// Places keep hours (time redesign): at 7:00 a.m. the Lanes are shut, so arriving shows the
+        /// front, when they open, and no way in; round the back is still there, to the empty lot.
+        /// </summary>
+        [Test]
+        public void ArrivingBeforeNine_TheLanesAreShut()
+        {
+            var host = new FakeHost();
+            host.Story.SetMet(StoryContract.People.Juan);
+            At(host, DayOfWeek.Wednesday, 7 * 60);
+            var go = new GameObject("Lanes");
+            _made.Add(go);
+            var lanes = go.AddComponent<MillstoneLanes>();
+            lanes.Init(host, go.AddComponent<MillstoneBackLot>(), go.AddComponent<BowlingLane>());
+
+            lanes.Arrive();
+
+            Assert.That(host.Closed, Is.True);
+            Assert.That(host.View, Is.EqualTo("lanes_front"));
+            Assert.That(Hours.OpensLine(lanes.OpenHours, host.State.Clock), Is.EqualTo("Opens at 9:00 AM"));
+            Assert.That(host.Labels, Does.Not.Contain("Go inside"));
+            Assert.That(host.Labels, Does.Contain("Go around back"));
+        }
+
+        /// <summary>
+        /// Closing while you're in: watching the lanes past midnight, at the next break point the
+        /// clerk on shift comes to tell you it's closing time (Mike, 2026-12-13), and you're out in
+        /// the lot, shut, with round the back the way to Juan's late game.
+        /// </summary>
+        [Test]
+        public void WaitingPastMidnight_PutsYouOutInTheLot()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 23 * 60 + 30);
+            Make(host);
+            Assert.That(host.Closed, Is.False);
+
+            host.Press("Watch the lanes");
+
+            Assert.That(host.Scenes.Last(), Is.EqualTo(MillstoneLanes.ClosingKnot(MillstoneLanes.ClerkOn(host.State.Clock))),
+                "whoever's on the desk tells you");
+            Assert.That(host.Closed, Is.True, "half past twelve: the Lanes are shut");
+            Assert.That(host.View, Is.EqualTo("lanes_front"));
+            Assert.That(host.Labels, Is.EqualTo(new[] { "Go around back" }));
+        }
+
+        /// <summary>
         /// In the front door, the clerk on shift greets you at the counter; out on the lanes Juan
         /// comes over, once a visit (Mike, 2026-12-02).
         /// </summary>
@@ -212,17 +258,28 @@ namespace Starflare.Tests
             Assert.That(MillstoneLanes.SubAskDue(host.Story, host.State.Clock), Is.True, "The next short Tuesday, they ask.");
         }
 
-        /// <summary>From midnight Juan's out back running the late game, so he doesn't come over.</summary>
+        /// <summary>
+        /// From midnight Juan's out back running the late game, after the Lanes close: the doors
+        /// are shut, and round the back is where he is.
+        /// </summary>
         [Test]
-        public void DuringTheLateGame_JuanDoesntComeOver()
+        public void DuringTheLateGame_TheLanesAreShut_AndJuansOutBack()
         {
             var host = new FakeHost();
+            host.Story.SetMet(StoryContract.People.Juan);
             At(host, DayOfWeek.Thursday, 30); // Wednesday's late night
-            var (_, lane) = Make(host);
-            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan));
-            Assert.That(host.Labels, Has.No.Member("Find and talk to Juan"), "He's out back.");
-            ToALane(host);
-            Assert.That(lane.CanTakeAdvice, Is.False, "Nobody to ask for advice.");
+            var go = new GameObject("Lanes");
+            _made.Add(go);
+            var lanes = go.AddComponent<MillstoneLanes>();
+            lanes.Init(host, go.AddComponent<MillstoneBackLot>(), go.AddComponent<BowlingLane>());
+
+            lanes.Arrive();
+            Assert.That(host.Closed, Is.True);
+            Assert.That(host.Labels, Does.Not.Contain("Go inside"));
+
+            host.Press("Go around back");
+            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.BackLot }), "Juan's out with the chalk");
+            Assert.That(host.Labels, Does.Contain("Step into the circle"));
         }
 
         /// <summary>
@@ -667,6 +724,16 @@ namespace Starflare.Tests
                 View = view;
                 Figure = pose;
                 _actions = actions;
+                Closed = false;
+            }
+
+            /// <summary>The last screen was a shut front.</summary>
+            public bool Closed;
+
+            public void ShowClosed(string view, Schedule hours, params (string label, UnityAction action)[] actions)
+            {
+                ShowPlaceWith(view, null, actions);
+                Closed = true;
             }
 
             public void LeavePlaceScreen(Action then) => then();
@@ -677,6 +744,7 @@ namespace Starflare.Tests
                 then();
             }
 
+            public string NextOpening => null;
             public void OpenMap() { }
             public void StartOver() { }
         }

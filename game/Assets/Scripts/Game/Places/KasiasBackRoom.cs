@@ -13,7 +13,9 @@ namespace Starflare.Game
     /// hand on the house: your eighteen against her ace. She coaches it over the table, and you
     /// press the real buttons she points at: deal, insurance, stand. From then on the table is
     /// the shoe's, and always fair. The table never sees the
-    /// story; this room plays the scenes around it.
+    /// story; this room plays the scenes around it. Rosa deals Wednesday to Sunday evenings
+    /// (<see cref="Hours.RosasTable"/>): the back door is there only then, and when she's done
+    /// you're back out at the bar at the next break point.
     /// </summary>
     public sealed class KasiasBackRoom : MonoBehaviour
     {
@@ -128,8 +130,14 @@ namespace Starflare.Game
         /// <summary>Through the back door: Rosa says hello (the first time, you meet her).</summary>
         public void Enter() => PlayScene(StoryContract.Knots.BackRoom, Show);
 
+        /// <summary>The back room, between hands; once Rosa's done for the night, back out to the bar.</summary>
         void Show()
         {
+            if (!Hours.RosasTable.IsOn(_host.State.Clock))
+            {
+                _backToBar();
+                return;
+            }
             _host.ShowPlace(Room,
                 ("Sit down at Rosa's table", SitDown),
                 ("Back out to the bar", () => _backToBar()));

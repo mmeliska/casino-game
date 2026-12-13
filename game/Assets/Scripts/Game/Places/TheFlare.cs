@@ -80,7 +80,12 @@ namespace Starflare.Game
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.475f, 0.41f);
 
         /// <summary>Over the bridge: once you've made the stop at Bridgehead (A1.6).</summary>
-        public bool OnMap => _host.Story.Met(StoryContract.People.Mitch);
+        public bool OnMap => OnMapFor(_host.Story);
+
+        public static bool OnMapFor(StoryBridge story) => story.Met(StoryContract.People.Mitch);
+
+        /// <summary>The casinos never close (Mike, 2026-12-13).</summary>
+        public Schedule OpenHours => Hours.Flare;
 
         public void Arrive()
         {

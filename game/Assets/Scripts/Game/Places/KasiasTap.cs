@@ -17,6 +17,8 @@ namespace Starflare.Game
     /// the bar has a way up to the wedding in the hall (A1.4). Getting up from the machine is a break
     /// point, where Kasia's scene for the moment plays (her book when you're broke, settling up
     /// when you're flush), and then you're back at the bar. The machine never sees the story.
+    /// She keeps hours (<see cref="Hours.Kasias"/>): shut, the sidewalk says when she opens;
+    /// closing with you inside, she puts you out at the next break point.
     /// </summary>
     public sealed class KasiasTap : MonoBehaviour, IPlace
     {
@@ -43,26 +45,41 @@ namespace Starflare.Game
         /// On the map once Dot has told you about it on night one (A1.2), or once you've been
         /// (saves from before Dot sent you there).
         /// </summary>
-        public bool OnMap => OpenTo(_host.Story);
+        public bool OnMap => OnMapFor(_host.Story);
 
-        public static bool OpenTo(StoryBridge story) =>
+        public static bool OnMapFor(StoryBridge story) =>
             story.Flag(StoryContract.AskedDotAboutTheBar) || story.Met(StoryContract.People.Kasia);
+
+        /// <summary>Noon to midnight, Friday and Saturday till 2:00 a.m. (<see cref="Hours.Kasias"/>).</summary>
+        public Schedule OpenHours => Hours.Kasias;
 
         public void Arrive() => ShowOutside();
 
         public void Leave() { }
 
+        /// <summary>The sidewalk across from the mill gate: the door, or when she's shut, when she opens.</summary>
         void ShowOutside()
         {
-            _host.ShowPlace("kasia_front",
+            if (!Hours.Kasias.IsOn(_host.State.Clock)) _host.ShowClosed("kasia_front", Hours.Kasias);
+            else _host.ShowPlace("kasia_front",
                 ("Go inside", () => _host.LeavePlaceScreen(Enter)));
         }
 
+        /// <summary>
+        /// The bar, which every scene and game here comes back to: so if she's shut since, this is
+        /// the next break point, and she puts you out (time redesign; the first time teaches her hours).
+        /// </summary>
         void ShowBar()
         {
+            if (!Hours.Kasias.IsOn(_host.State.Clock))
+            {
+                PlayScene(StoryContract.Knots.KasiaCloses, ShowOutside);
+                return;
+            }
             var actions = new List<(string, UnityAction)> { ("Sit down at the machine", () => _host.LeavePlaceScreen(SitDown)) };
             if (WeddingTonight) actions.Add(("Go up to the hall", () => PlayScene(StoryContract.Knots.Wedding, ShowOutside)));
-            if (_host.Story.Flag(StoryContract.BackRoomOpen)) actions.Add(("Go through the back door", _backRoom.Enter));
+            if (_host.Story.Flag(StoryContract.BackRoomOpen) && Hours.RosasTable.IsOn(_host.State.Clock))
+                actions.Add(("Go through the back door", _backRoom.Enter));
             actions.Add(NurseABeer);
             actions.Add(("Step back outside", StepOutside));
             _host.ShowPlace("kasia_bar", actions.ToArray());

@@ -209,7 +209,7 @@ Things to handle along the way:
 - **Night one (Mike, 2026-12-13):** a new game starts at 8:00 p.m., not 6:00 p.m. (`PlayerState.cs`). Kasia's line becomes "Kitchen closes at ten…" and Dot's "She keeps late hours" becomes "Open till midnight, later on weekends." (`kasias_tap.ink`, `slack_water.ink`). Kasia's midnight close ends night one.
 - **The dice in Ink (step 2):** the two comments in `millstone_lanes.ink` still say 10 p.m. to 3 a.m. "After the last frame" now means closing at midnight.
 - **The coupon run** works whenever Kasia's and the Lanes are both open (Mike, 2026-12-13).
-- **Two bar-back jobs (Mike, 2026-12-13):** the A1.3 one-off stays an evening shift till close; the steady job is morning stocking, offered with "Nights I can handle. Mornings I need hands." (proposed).
+- **Two bar-back jobs (Mike, 2026-12-13):** the A1.3 one-off stays an evening shift till close; the steady job is morning stocking, offered with "I can handle the nights myself. Mornings, I need another pair of hands." (proposed).
 - **The "always something to do" test** lands with step 3, when hours first exist.
 
 ## Open questions for Mike

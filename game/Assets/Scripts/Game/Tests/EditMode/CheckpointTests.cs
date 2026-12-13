@@ -28,6 +28,26 @@ namespace Starflare.Tests
             Assert.That(BuiltPlaces, Does.Contain(state.Place));
         }
 
+        /// <summary>
+        /// Places keep hours (time redesign): a checkpoint leaves you where the doors are open, or,
+        /// for the late game, at the Lanes shut with the dice on round the back.
+        /// </summary>
+        [TestCaseSource(nameof(All))]
+        public void EveryCheckpoint_LandsWhereSomethingsOpen(Checkpoint checkpoint)
+        {
+            var (state, _) = Apply(checkpoint);
+            var hours = state.Place switch
+            {
+                KasiasTap.PlaceId => Hours.Kasias,
+                MillstoneLanes.PlaceId when checkpoint == Checkpoints.LateGame => Hours.Dice,
+                MillstoneLanes.PlaceId => Hours.Lanes,
+                Bridgehead.PlaceId => Hours.Bridgehead,
+                TheFlare.PlaceId => Hours.Flare,
+                _ => Hours.Motel,
+            };
+            Assert.That(hours.IsOn(state.Clock), Is.True, $"{state.Place} at {state.Clock.DateLabel} {state.Clock.TimeLabel}");
+        }
+
         [Test]
         public void CheckpointNames_AreUnique()
         {
@@ -48,7 +68,7 @@ namespace Starflare.Tests
             Assert.That(story.Flag(StoryContract.BackRoomOpen), Is.True);
             Assert.That(story.Flag(StoryContract.SatWithRosa), Is.True);
             Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll + 50 + 60));
-            Assert.That(state.Clock.Day, Is.EqualTo(2));
+            Assert.That(state.Clock.Weekday, Is.EqualTo(System.DayOfWeek.Wednesday), "Rosa deals Wednesday to Sunday");
             Assert.That(state.Scales.Straight, Is.EqualTo(1));
             Assert.That(state.Place, Is.EqualTo(KasiasTap.PlaceId));
         }
@@ -118,14 +138,14 @@ namespace Starflare.Tests
         public void TheTap_OpensWhenDotSendsYou()
         {
             var (_, story) = Apply(Checkpoints.CheckedIn);
-            Assert.That(KasiasTap.OpenTo(story), Is.False, "just checked in");
+            Assert.That(KasiasTap.OnMapFor(story), Is.False, "just checked in");
             story.Set(StoryContract.CantSleep, true);
-            Assert.That(KasiasTap.OpenTo(story), Is.False, "lain awake, not asked Dot yet");
+            Assert.That(KasiasTap.OnMapFor(story), Is.False, "lain awake, not asked Dot yet");
             story.Set(StoryContract.AskedDotAboutTheBar, true);
-            Assert.That(KasiasTap.OpenTo(story), Is.True);
+            Assert.That(KasiasTap.OnMapFor(story), Is.True);
 
             var (_, nightOne) = Apply(Checkpoints.NightOneDone);
-            Assert.That(KasiasTap.OpenTo(nightOne), Is.True, "been there (saves from before Dot sent you)");
+            Assert.That(KasiasTap.OnMapFor(nightOne), Is.True, "been there (saves from before Dot sent you)");
         }
 
         [Test]

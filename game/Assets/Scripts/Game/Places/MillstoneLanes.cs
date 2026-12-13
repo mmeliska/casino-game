@@ -87,7 +87,13 @@ namespace Starflare.Game
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.22f, 0.44f);
 
         /// <summary>Opens once Kasia's given you the box to carry.</summary>
-        public bool OnMap => _host.Story.Flag(StoryContract.CarryingCoupons) || _host.Story.Met(StoryContract.People.Juan);
+        public bool OnMap => OnMapFor(_host.Story);
+
+        public static bool OnMapFor(StoryBridge story) =>
+            story.Flag(StoryContract.CarryingCoupons) || story.Met(StoryContract.People.Juan);
+
+        /// <summary>9:00 a.m. to midnight; the back lot, round the side, keeps the dice's hours.</summary>
+        public Schedule OpenHours => Hours.Lanes;
 
         public BowlingLane Lane => _lane;
 
@@ -212,9 +218,19 @@ namespace Starflare.Game
 
         // ---- Screens ----
 
-        /// <summary>The lot under the sign. Around back opens once you've met Juan, so the coupons come first.</summary>
+        /// <summary>
+        /// The lot under the sign. Around back opens once you've met Juan, so the coupons come
+        /// first; it's there with the doors shut too, as the late game starts when they close.
+        /// </summary>
         void ShowOutside()
         {
+            if (!Hours.Lanes.IsOn(_host.State.Clock))
+            {
+                if (_host.Story.Met(StoryContract.People.Juan))
+                    _host.ShowClosed("lanes_front", Hours.Lanes, ("Go around back", _backLot.WalkAround));
+                else _host.ShowClosed("lanes_front", Hours.Lanes);
+                return;
+            }
             if (!_host.Story.Met(StoryContract.People.Juan))
             {
                 _host.ShowPlace("lanes_front", ("Go inside", WalkInWithTheBox));
@@ -350,6 +366,7 @@ namespace Starflare.Game
         /// </summary>
         void ShowInside()
         {
+            if (ClosedOnYou()) return;
             if (JuanFirst(ShowInside)) return;
             var clock = _host.State.Clock;
             var actions = new List<(string, UnityAction)>();
@@ -521,8 +538,28 @@ namespace Starflare.Game
         }
 
         /// <summary>The counter, with whoever's on shift standing behind it.</summary>
-        void AtTheDesk(List<(string, UnityAction)> actions) =>
+        /// <summary>
+        /// The doors have shut since you came in: the lanes and the desk are where everything here
+        /// comes back to, so this is the next break point. Whoever's on the desk comes to tell you
+        /// it's closing time (Mike, 2026-12-13), and you're out in the lot.
+        /// </summary>
+        bool ClosedOnYou()
+        {
+            var clock = _host.State.Clock;
+            if (Hours.Lanes.IsOn(clock)) return false;
+            _host.PlayScene(ClosingKnot(ClerkOn(clock)), ShowOutside);
+            return true;
+        }
+
+        /// <summary>The clerk on shift telling you it's closing time; the first time, the hours.</summary>
+        public static string ClosingKnot(string clerk) =>
+            clerk == Jeff ? StoryContract.Knots.LanesClosesJeff : StoryContract.Knots.LanesClosesKristi;
+
+        void AtTheDesk(List<(string, UnityAction)> actions)
+        {
+            if (ClosedOnYou()) return;
             _host.ShowPlaceWith(Counter, DeskPose(ClerkOn(_host.State.Clock)), actions.ToArray());
+        }
 
         BowlingBall OwnedBall => BowlingBall.ById(_host.Story.Text(StoryContract.OwnsBall));
 

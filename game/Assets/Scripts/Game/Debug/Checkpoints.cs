@@ -19,7 +19,7 @@ namespace Starflare.Game
                 story.SetMet(StoryContract.People.Dot);
             });
 
-        /// <summary>A1.2: met Kasia on night one, Raffy left you his envelope (unopened) and fifty, and you slept; the next morning, outside the Tap.</summary>
+        /// <summary>A1.2: met Kasia on night one, Raffy left you his envelope (unopened) and fifty, and you slept; the next day at noon, as the Tap opens.</summary>
         public static readonly Checkpoint NightOneDone = new Checkpoint("A1.2 Night one done", CheckedIn, KasiasTap.PlaceId,
             (state, story) =>
             {
@@ -28,6 +28,7 @@ namespace Starflare.Game
                 story.Set(StoryContract.HasEnvelope, true);
                 state.Earn(RaffysFifty);
                 state.Sleep();
+                Noon(state);
             });
 
         /// <summary>A1.2: tapped out at the machine with nothing on Kasia's book, so getting up offers it.</summary>
@@ -51,8 +52,8 @@ namespace Starflare.Game
             });
 
         /// <summary>
-        /// A1.3: Juan has his box; 12:30 a.m. at Millstone Lanes, the late game on out back.
-        /// "Step out back", then "Step into the circle", plays Juan's practice roll.
+        /// A1.3: Juan has his box; 12:30 a.m. at Millstone Lanes, shut, the late game on out back.
+        /// "Go around back", then "Step into the circle", plays Juan's practice roll.
         /// </summary>
         public static readonly Checkpoint LateGame = new Checkpoint("A1.3 Late game out back", JuanHasTheBox, MillstoneLanes.PlaceId,
             (state, story) =>
@@ -113,10 +114,14 @@ namespace Starflare.Game
                 story.Set(StoryContract.DidBarBack, true);
             });
 
-        /// <summary>A1.3: the back door's open, and you said yes to the wedding next Saturday; Rosa's first hand is next.</summary>
+        /// <summary>
+        /// A1.3: the back door's open, and you said yes to the wedding next Saturday; Wednesday
+        /// 8 p.m., Rosa's dealing, so her first hand is next.
+        /// </summary>
         public static readonly Checkpoint BackRoomOpen = new Checkpoint("A1.3 Back room open", BarBackDone, KasiasTap.PlaceId,
             (state, story) =>
             {
+                GoTo(state, DayOfWeek.Wednesday, 20 * 60);
                 story.Set(StoryContract.BackRoomOpen, true);
                 story.Set(StoryContract.WeddingAskedDay, state.Clock.Day);
                 story.Set(StoryContract.WeddingDay, state.Clock.NextSaturday);
@@ -139,7 +144,7 @@ namespace Starflare.Game
                 state.PassTime((booked - clock.Day) * GameClock.MinutesPerDay + GameClock.EveningStart - clock.MinuteOfDay);
             });
 
-        /// <summary>A1.4: worked the wedding as a server and said you were on the clock both times; slept, Sunday morning.</summary>
+        /// <summary>A1.4: worked the wedding as a server and said you were on the clock both times; slept, Sunday noon as the Tap opens.</summary>
         public static readonly Checkpoint WorkedTheWedding = new Checkpoint("A1.4 Worked the wedding", WeddingNight, KasiasTap.PlaceId,
             (state, story) =>
             {
@@ -148,6 +153,7 @@ namespace Starflare.Game
                 story.Set(StoryContract.WorkedWedding, true);
                 story.Set(StoryContract.WeddingOver, true);
                 state.Sleep();
+                Noon(state);
             });
 
         /// <summary>A1.6: the wedding's behind you; at Bridgehead, where pulling in plays the stop on the way over.</summary>
@@ -313,6 +319,13 @@ namespace Starflare.Game
         {
             state.Sleep();
             NightOf(state);
+        }
+
+        /// <summary>On to noon today, when Kasia's opens, if it isn't later already.</summary>
+        static void Noon(PlayerState state)
+        {
+            int minutes = GameClock.AfternoonStart - state.Clock.MinuteOfDay;
+            if (minutes > 0) state.PassTime(minutes);
         }
 
         /// <summary>On to 8:00 p.m. today, if it isn't later already.</summary>

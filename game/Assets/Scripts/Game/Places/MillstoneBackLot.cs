@@ -111,7 +111,8 @@ namespace Starflare.Game
             var actions = new List<(string, UnityEngine.Events.UnityAction)>();
             if (GameOn(_host.State.Clock)) actions.Add(("Step into the circle", SitDown));
             else actions.Add(("Hang out", ShowHangOut));
-            if (_cameAround) actions.Add(("Back around front", () => _backOutFront()));
+            // With the Lanes shut, the steel door's locked behind you: round the front, the only way out.
+            if (_cameAround || !Hours.Lanes.IsOn(_host.State.Clock)) actions.Add(("Back around front", () => _backOutFront()));
             else actions.Add(("Back inside", () => _backInside()));
             _host.ShowPlace("lanes_backlot", actions.ToArray());
         }

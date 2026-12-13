@@ -31,6 +31,9 @@ namespace Starflare.Game
         public const string CheckedIn = "checked_in";
         public const string CantSleep = "cant_sleep";
         public const string AskedDotAboutTheBar = "asked_dot_about_bar";
+
+        /// <summary>The room has taught waiting once; the line it says, "Kasia's Tap opens at 12:00 PM".</summary>
+        public const string TaughtWaiting = "taught_waiting", NextOpen = "next_open";
         public const string CarryingCoupons = "carrying_coupons";
         public const string DidBarBack = "did_bar_back";
         public const string BackRoomOpen = "back_room_open";
@@ -160,6 +163,7 @@ namespace Starflare.Game
         public static readonly string[] Variables =
         {
             Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, RegisterBox, Sky, Temperature, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            TaughtWaiting, NextOpen,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             OfferedCoupons, OfferedBarBack, RolledWithJuan, SawLateGame,
@@ -217,6 +221,7 @@ namespace Starflare.Game
             public const string Office = "office";
             public const string TurnIn = "turn_in";
             public const string OpenEnvelope = "open_envelope";
+            public const string NothingOpen = "nothing_open";
 
             // Kasia's Tap (A1.2, A1.3)
             public const string NightOne = "night_one";
@@ -226,6 +231,7 @@ namespace Starflare.Game
             public const string BarBackJob = "bar_back_job";
             public const string BackRoomInvite = "back_room_invite";
             public const string Raffy = "raffys_envelope";
+            public const string KasiaCloses = "kasia_closes";
 
             // Kasia's back room (A1.3)
             public const string BackRoom = "back_room";
@@ -242,6 +248,8 @@ namespace Starflare.Game
             public const string Juan = "juan_comes_over";
             public const string DeskJeff = "desk_jeff";
             public const string DeskKristi = "desk_kristi";
+            public const string LanesClosesJeff = "lanes_closes_jeff";
+            public const string LanesClosesKristi = "lanes_closes_kristi";
             public const string DeskBowlingJeff = "desk_bowling_jeff";
             public const string DeskBowlingKristi = "desk_bowling_kristi";
             public const string DeskGamesJeff = "desk_games_jeff";
@@ -300,8 +308,8 @@ namespace Starflare.Game
 
             public static readonly string[] All =
             {
-                Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NightOne, WalkIn, GetUp, CouponJob, BarBackJob,
-                BackRoomInvite, Raffy, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi,
+                Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NothingOpen, NightOne, WalkIn, GetUp, CouponJob, BarBackJob,
+                BackRoomInvite, Raffy, KasiaCloses, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi, LanesClosesJeff, LanesClosesKristi,
                 DeskBowlingJeff, DeskBowlingKristi, DeskGamesJeff, DeskGamesKristi, DeskGossipJeff, DeskGossipKristi, LanesMachineGetUp,
                 LaneCostJeff, LaneCostKristi, YourLaneJeff, YourLaneKristi,
                 BackLot, BackLotEmpty, BackLotPractice, BackLotGetUp,

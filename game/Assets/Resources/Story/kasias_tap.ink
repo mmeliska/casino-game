@@ -39,31 +39,55 @@ VAR opened_envelope = false
 # plate: kasia_bar_night
 Kasia's Tap. Warm inside, and nearly empty.
 # pose: kasia_neutral
-KASIA: In or out, but shut the door. That wind's coming off the lake.
-KASIA: I'm Kasia. This is the Tap. My dad's place, before it was mine.
+KASIA: Come in or stay out, but shut the door behind you.
+KASIA: That wind's coming straight off the lake.
+KASIA: I'm Kasia, and this is the Tap.
+KASIA: It was my dad's place before it was mine.
 KASIA: Kitchen closes at ten, but there's pierogi left if you're not fussy.
 * [Take a stool at the bar.]
-    KASIA: Saw your plates when you pulled into the motel. You're from away.
+    KASIA: I saw your plates when you pulled into the motel. You're from away.
     KASIA: Most people only see Backwater through a windshield on the way to somewhere else.
-    KASIA: First night in a new town, nobody sleeps. Eat something. It helps.
+    KASIA: Nobody sleeps their first night in a new town.
+    KASIA: Eat something, though. It helps more than you'd think.
     KASIA: May's supposed to be spring. Up here, spring takes its time.
 * (machines) [Nod at the machines along the bar.]
     # pose: kasia_joke
-    KASIA: Video poker. Licensed by the state. The sticker's right there on the side.
+    KASIA: That's video poker, licensed by the state.
+    KASIA: The sticker's right there on the side, if you don't believe me.
     # pose: kasia_neutral
     KASIA: Backwater voted no on table games. A few bar machines is all we allow.
-    KASIA: A dollar a hand. Five cards, keep the ones you like, draw the rest.
+    KASIA: It's a dollar a hand, and you get five cards.
+    KASIA: Keep the ones you like and draw new ones for the rest.
 * {bankroll >= 5} [Leave a five on the bar for a beer. (-$5)]
     ~ spend(5)
     ~ tipped_kasia = true
-    KASIA: Beer's three. I'll remember the other two.
+    KASIA: Beer's three dollars. I'll remember the other two.
     KASIA: I remember every dollar that crosses this bar. Ask anybody in here.
 - {not machines:
-    KASIA: Those machines along the bar are video poker. A dollar a hand, if you're curious.
+    KASIA: Those machines along the bar are video poker, a dollar a hand.
   }
 KASIA: They run honest. I check them myself every morning before I open.
-KASIA: Anybody tells you different, you send them to me.
+KASIA: If anybody tells you different, you send them to me.
 KASIA: Go on and try one if you like. I'll be down at the taps.
+-> END
+
+
+// Closing time with you inside (her hours: noon to midnight, Friday and Saturday till 2:00 a.m.).
+// It plays at the next break point after she shuts: you finish, get up, then she puts you out.
+// The first time, usually night one, teaches her hours.
+=== kasia_closes ===
+# plate: kasia_bar
+{kasia_closes > 1:
+    # pose: kasia_neutral
+    KASIA: That's closing time. Go on home, and I'll see you tomorrow.
+- else:
+    # pose: none
+    Kasia flips the stools up onto the bar, one by one.
+    # pose: kasia_neutral
+    KASIA: That's closing time. I close at midnight most nights.
+    KASIA: On Fridays and Saturdays I stay open till two.
+    KASIA: I open again at noon. Go home and get some sleep.
+}
 -> END
 
 
@@ -74,23 +98,24 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 # pose: kasia_neutral
 {
 - day == wedding_day && hour >= 18:
-    KASIA: Family's upstairs already. Apron's on the hook by the stairs.
+    KASIA: The family's already upstairs. Your apron's on the hook by the stairs.
 - day == wedding_day:
-    KASIA: Wedding's tonight. Upstairs, six o'clock. Eat something first.
+    KASIA: The wedding's tonight, upstairs at six o'clock.
+    KASIA: Make sure you eat something first.
 - book > 0:
-    KASIA: Evening. Book's still open. No rush.
+    KASIA: {slot == "afternoon":Afternoon|Evening}. Your page in the book is still open, but there's no rush.
 - sky == "storm":
-    KASIA: {~Lights flickered twice already. The machines don't care.|Shut that door before it takes the sign with it.}
+    KASIA: {~The lights have flickered twice already. The machines don't seem to care.|Shut that door before it takes the sign with it.}
 - raining():
-    KASIA: {~Shake off by the door, not on my floor.|Rain brings them in. Sit anywhere.|Coats on the hooks. The floor's slick enough.}
+    KASIA: {~Shake off by the door, please, not all over my floor.|Rain always brings people in. Sit anywhere you like.|Hang your coat on the hooks. The floor's slick enough already.}
 - snowing():
-    KASIA: {~Stamp your boots. I just mopped.|Coming down sideways out there. Sit by the radiator.|Plows won't see this street till spring.}
+    KASIA: {~Stamp your boots off, would you? I just mopped.|It's coming down sideways out there. Sit by the radiator and thaw out.|The plows won't get to this street till spring.}
 - bitter():
-    KASIA: {~Get in, you're letting the heat out.|Cold enough for you? Furnace is working, for once.}
+    KASIA: {~Get in, you're letting the heat out.|Cold enough for you? The furnace is working, for once.}
 - sweltering():
-    KASIA: {~Fan's on. Beer's colder.|Hot one. The stools by the door get the breeze.}
+    KASIA: {~The fan's on, and the beer's colder than the fan.|It's a hot one. The stools by the door get the breeze.}
 - else:
-    KASIA: {~Evening. Machines are warm, beer's cold.|Back again. Your stool's where you left it.|Wind brought you in? Sit anywhere.}
+    KASIA: {~{slot == "afternoon":Afternoon|Evening}. The machines are warmed up and the beer's cold.|Back again? Your stool's right where you left it.|Did the wind blow you in? Sit anywhere you like.}
 }
 -> END
 
@@ -115,14 +140,15 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 = credit
 {turned_down_book: -> credit_again}
 # pose: kasia_stern
-KASIA: Machine cleaned you out? Happens to the regulars too.
+KASIA: Did the machine clean you out? It happens to the regulars too.
 # pose: kasia_neutral
-KASIA: I'll put you on the book. Fifty. No interest, no due date.
+KASIA: I'll put you on the book for ${book_limit}.
+KASIA: There's no interest and no due date. Pay me back when you can.
 -> credit_choice
 
 = credit_again
 # pose: kasia_neutral
-KASIA: Offer's still good. Fifty on the book.
+KASIA: My offer's still good. I can put ${book_limit} on the book for you.
 -> credit_choice
 
 = credit_choice
@@ -133,36 +159,38 @@ KASIA: Offer's still good. Fifty on the book.
     -> END
 + [Shake your head and push the stool in.]
     ~ turned_down_book = true
-    KASIA: Suit yourself. Door's open tomorrow.
+    KASIA: Suit yourself. The door's open again tomorrow.
     -> END
 
 = tapped_out
 # pose: kasia_stern
-KASIA: Book's still open. I don't stack pages.
-KASIA: Get some sleep. The machines will be here.
+KASIA: Your page in the book is still open, and I don't start a second one.
+KASIA: Go get some sleep. The machines will still be here tomorrow.
 -> END
 
 = settle_up
 # pose: kasia_neutral
-KASIA: You're up tonight. The book's still open, though.
+KASIA: You're up tonight. Your page in the book is still open, though.
 + [Count out what you owe. (-${book})]
     ~ repay(book)
     # insert: kasia_ledger
-    KASIA: Square. I'll draw the line once I know you're staying.
+    KASIA: That squares us.
+    KASIA: I'll draw a line under your page once I know you're staying.
     -> END
 + [Tell her you'll square it tomorrow.]
     # pose: kasia_joke
-    KASIA: Tomorrow. Everybody's favorite day of the week.
+    KASIA: Tomorrow. That's everybody's favorite day of the week.
     -> END
 
 = up_on_the_night
 # pose: kasia_joke
-KASIA: Look at you. Don't tell the regulars, they'll want your stool.
+KASIA: Look at you, up on the night.
+KASIA: Don't tell the regulars, or they'll all want your stool.
 -> END
 
 = quiet_night
 # pose: kasia_neutral
-KASIA: {~Lake wind's coming up. Walk back quick.|Snow by the weekend, the regulars say. They're always wrong.|Same stool tomorrow. It's not going anywhere.}
+KASIA: {~The lake wind's coming up. Walk back quick.|The regulars say snow by the weekend. They're always wrong.|Your stool will be here tomorrow. It's not going anywhere.}
 -> END
 
 
@@ -202,10 +230,11 @@ The stool beside you is still turning.
 {offered_coupons: -> again}
 ~ offered_coupons = true
 # pose: kasia_asks
-KASIA: You. You've got legs and nowhere to be. Do me a favor.
+KASIA: You've got two good legs and nowhere to be. Do me a favor?
 # pose: kasia_neutral
-KASIA: Box of drink coupons for Juan's Tuesday league. Good here, on me.
-KASIA: Millstone Lanes, up the block. Follow the bowling pin.
+KASIA: I've got a box of drink coupons for Juan's Tuesday league.
+KASIA: They're good here, and the drinks are on me.
+KASIA: Take them to Millstone Lanes, up the block. Follow the big bowling pin.
 -> take_it
 
 = again
@@ -217,10 +246,10 @@ KASIA: Juan's box is still behind the bar.
 * [Tuck the box under your arm.]
     ~ carrying_coupons = true
     # pose: kasia_joke
-    KASIA: Don't let the regulars see. They'll want a league.
+    KASIA: Don't let the regulars see that, or they'll want a league of their own.
     -> END
 * [Tell her you came to play.]
-    KASIA: Box'll keep. Machines first, then.
+    KASIA: The box will keep. Go play the machines first, then.
     -> END
 
 
@@ -231,14 +260,16 @@ KASIA: Juan's box is still behind the bar.
 {offered_bar_back: -> again}
 ~ offered_bar_back = true
 # pose: kasia_asks
-KASIA: Juan got his box. Now I need hands. Mine are full.
+KASIA: Juan got his box, thanks to you.
+KASIA: Now I need another pair of hands, because mine are full.
 # pose: kasia_neutral
-KASIA: Bar-back. Cases, ice, glasses. Sixty, cash.
+KASIA: It's a bar-back shift: hauling cases, filling ice, washing glasses.
+KASIA: It pays sixty, cash.
 -> take_it
 
 = again
 # pose: kasia_neutral
-KASIA: Apron's on the hook if you want the shift.
+KASIA: The apron's on the hook if you want the shift.
 -> take_it
 
 = take_it
@@ -246,7 +277,7 @@ KASIA: Apron's on the hook if you want the shift.
     -> shift
 + [Tell her you came to play.]
     # pose: kasia_joke
-    KASIA: Machines first. The ice will wait. It's ice.
+    KASIA: Machines first, then. The ice will wait. It's ice.
     -> END
 
 = shift
@@ -264,7 +295,8 @@ A fat wallet, half under the rail. He's already at the door.
     # pose: none
     He takes it without looking at you. The ice well's half melted.
     # pose: kasia_stern
-    KASIA: That was Stan. I'd have kept it for him. Ice, please.
+    KASIA: That was Stan. I'd have kept it behind the bar for him.
+    KASIA: Now the ice, please, before it all melts.
     -> paid
 * [Thumb out two twenties, then hand Kasia the wallet. (+$40)]
     ~ earn(40)
@@ -272,13 +304,14 @@ A fat wallet, half under the rail. He's already at the door.
     ~ lean("crooked")
     ~ lean("reliable")
     # pose: kasia_neutral
-    KASIA: Stan's. I'll keep it behind the till. You never left the ice.
+    KASIA: That's Stan's. I'll keep it behind the till for him.
+    KASIA: And you never left the ice. Good.
     -> paid
 
 = paid
 ~ work(60, 4)
 ~ did_bar_back = true
-KASIA: Sixty. You showed up and didn't break anything.
+KASIA: Here's your sixty. You showed up and didn't break anything.
 -> END
 
 
@@ -287,9 +320,11 @@ KASIA: Sixty. You showed up and didn't break anything.
 ~ back_room_open = true
 # plate: kasia_bar_night
 # pose: kasia_neutral
-KASIA: Box to Juan. A shift on the ice. You keep showing up.
+KASIA: You took the box to Juan, and you worked a shift on the ice.
+KASIA: You keep showing up. I notice that.
 # pose: kasia_asks
-KASIA: Back door. There's a game. Rosa deals. Mind her.
+KASIA: There's a game through the back door. Rosa deals it.
+KASIA: She deals Wednesday to Sunday nights. Mind her.
 -> wedding_ask.first
 
 
@@ -304,12 +339,13 @@ KASIA: Another mill wedding's booked the hall. I'm still short a pair of hands.
 
 = first
 # pose: kasia_neutral
-KASIA: Saturday there's a mill wedding upstairs. I'm short a pair of hands.
+KASIA: There's a mill wedding upstairs on Saturday, and I'm short a pair of hands.
 -> ask
 
 = ask
 ~ wedding_asked_day = day
-KASIA: Eighty, cash, plus tips. Saturday night, six o'clock.
+KASIA: It pays eighty, cash, plus whatever tips you make.
+KASIA: It's Saturday night, starting at six o'clock.
 + [Say you'll be there.]
     ~ wedding_day = next_saturday
     # pose: kasia_joke
@@ -320,10 +356,10 @@ KASIA: Eighty, cash, plus tips. Saturday night, six o'clock.
     {wedding_misses >= 2:
         ~ wedding_over = true
         # pose: kasia_joke
-        KASIA: My cousin's kid, then. He breaks glasses, but he says yes.
+        KASIA: I'll ask my cousin's kid, then. He breaks glasses, but he says yes.
     - else:
         # pose: kasia_neutral
-        KASIA: Suit yourself. Mill families get married a lot.
+        KASIA: Suit yourself. Mill families get married a lot, so there'll be others.
     }
     -> END
 
@@ -335,15 +371,15 @@ KASIA: Eighty, cash, plus tips. Saturday night, six o'clock.
 ~ lean("flaky")
 # plate: kasia_bar_night
 # pose: kasia_stern
-KASIA: Saturday came. The wedding came. You didn't.
+KASIA: Saturday came, and so did the wedding. You didn't.
 {wedding_misses >= 2:
     ~ wedding_over = true
     # pose: kasia_neutral
-    KASIA: Hired my cousin's kid. He broke four glasses. I'm keeping him.
+    KASIA: I hired my cousin's kid instead. He broke four glasses, and I'm keeping him.
     -> END
 }
 # pose: kasia_neutral
-KASIA: Another mill family's booked the hall. One more try.
+KASIA: Another mill family's booked the hall, so I'll give you one more try.
 -> wedding_ask.ask
 
 
@@ -357,8 +393,8 @@ KASIA: Another mill family's booked the hall. One more try.
 # plate: kasia_wedding_night
 String lights over the beams. A polka band tuning up by the cake.
 # pose: kasia_neutral
-KASIA: Two jobs tonight. Plates or bins.
-KASIA: Plates tip better. Bins hear more.
+KASIA: There are two jobs tonight: carrying plates or busing tables.
+KASIA: Plates tip better, but the bus tub hears more.
 * [Take the tray.]
     ~ wedding_role = "server"
     # pose: none
@@ -416,11 +452,11 @@ KASIA: Plates tip better. Bins hear more.
 Another tray, another round of toasts. Kasia finds you by the coffee urn.
 # pose: kasia_neutral
 {who == "maid_of_honor":
-    KASIA: The maid of honor asked me to ask. Quietly.
+    KASIA: The maid of honor asked me to ask you, quietly.
 - else:
-    KASIA: The bride's brother asked me to ask. Quietly.
+    KASIA: The bride's brother asked me to ask you, quietly.
 }
-KASIA: If you'd dance. Yes or no, it stays with me.
+KASIA: Would you dance? Yes or no, it stays with me.
 {who == "maid_of_honor":
     Over by the cake table. # pose: maid_of_honor_neutral
 - else:
@@ -443,7 +479,7 @@ KASIA: Fair enough. I'll tell {who == "maid_of_honor":her|him} you're on the clo
 
 = both
 # pose: kasia_asks
-KASIA: The maid of honor and the bride's brother. Both asked if you'd dance.
+KASIA: The maid of honor and the bride's brother both asked if you'd dance.
 KASIA: I'll cover your tables.
 + [Dance with the maid of honor.]
     -> dance("maid_of_honor", false)
@@ -493,13 +529,13 @@ One o'clock. Chairs up. The bride's asleep with her shoes in her lap.
 # pose: kasia_neutral
 {wedding_role == "server":
     ~ work(120, 25 - hour)
-    KASIA: Eighty from me. Forty in tips. The family says thank you.
+    KASIA: That's eighty from me and forty in tips. The family says thank you.
 - else:
     ~ work(95, 25 - hour)
-    KASIA: Eighty from me. Fifteen in tips. The family says thank you.
+    KASIA: That's eighty from me and fifteen in tips. The family says thank you.
 }
 # pose: kasia_joke
-KASIA: Go sleep. Sunday's for sleeping.
+KASIA: Go get some sleep. That's what Sundays are for.
 -> END
 
 

@@ -121,6 +121,40 @@ JEFF: So! What can I do for you?
 -> END
 
 
+// Closing time with you inside (the Lanes: 9:00 a.m. to midnight): whoever's on the desk comes
+// to tell you, at the next break point after midnight. The first time, from either of them,
+// teaches the hours. Neither says where the night goes from here.
+=== lanes_closes_jeff ===
+# plate: lanes_lanes
+{lanes_closes_jeff + lanes_closes_kristi > 1:
+    # pose: jeff_neutral
+    JEFF: That's midnight, friend. Lights are going off.
+- else:
+    # pose: none
+    The lane lights click off, pair by pair, from the far end.
+    # pose: jeff_wince
+    JEFF: Ope, sorry. That's midnight. We're closing up.
+    # pose: jeff_story
+    JEFF: Doors open at nine. Every day, rain or shine.
+}
+-> END
+
+=== lanes_closes_kristi ===
+# plate: lanes_lanes
+{lanes_closes_jeff + lanes_closes_kristi > 1:
+    # pose: kristi_flat
+    KRISTI: Midnight. {owns_shoes:Lights are going off.|Shoes on the counter.}
+- else:
+    # pose: none
+    The lane lights click off, pair by pair, from the far end.
+    # pose: kristi_flat
+    KRISTI: Midnight. We're closed.
+    # pose: kristi_neutral
+    KRISTI: Nine to midnight, every day.{not owns_shoes: Shoes on the counter on your way out.}
+}
+-> END
+
+
 // Kristi: quick and short, warm underneath; knows you by your shoe size.
 === desk_kristi ===
 # plate: lanes_counter

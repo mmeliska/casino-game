@@ -139,7 +139,57 @@ namespace Starflare.Tests
             bridge.Set(StoryContract.Broke, true);
             string again = Play(bridge, StoryContract.Knots.GetUp);
             Assert.That(again, Does.Not.Contain("RAFFY"));
-            Assert.That(again, Does.Contain("I'll put you on the book."));
+            Assert.That(again, Does.Contain("I'll put you on the book for $50."));
+        }
+
+        /// <summary>
+        /// The Lanes' closing time: whoever's on the desk tells you; the first time, from either
+        /// clerk, the hours; after that, one line.
+        /// </summary>
+        [Test]
+        public void LanesCloses_TeachesTheHoursOnce_FromEitherClerk()
+        {
+            var (state, bridge) = WeddingStory(RegisterBox.Mr, day: 2, hour: 0);
+            bridge.Sync(state);
+            string first = Play(bridge, StoryContract.Knots.LanesClosesKristi);
+            Assert.That(first, Does.Contain("Nine to midnight, every day."));
+            Assert.That(first, Does.Not.Contain("back"), "never a word about the back lot");
+
+            string jeff = Play(bridge, StoryContract.Knots.LanesClosesJeff);
+            Assert.That(jeff, Does.Contain("That's midnight, friend. Lights are going off."));
+            Assert.That(jeff, Does.Not.Contain("nine"));
+        }
+
+        /// <summary>The room's waiting lesson says when the next place opens, and plays once (the flag).</summary>
+        [Test]
+        public void NothingOpen_SaysWhenTheNextPlaceOpens()
+        {
+            var (state, bridge) = WeddingStory(RegisterBox.Mr, day: 2, hour: 6);
+            bridge.Sync(state);
+            bridge.Set(StoryContract.NextOpen, "Kasia's Tap opens at 12:00 PM");
+            string text = Play(bridge, StoryContract.Knots.NothingOpen);
+            Assert.That(text, Does.Contain("Kasia's Tap opens at 12:00 PM."));
+            Assert.That(text, Does.Contain("The TV or the internet will pass the time until then."));
+            Assert.That(bridge.Flag(StoryContract.TaughtWaiting), Is.True);
+        }
+
+        /// <summary>
+        /// Kasia's closing time with you inside (time redesign): the first time she tells you her
+        /// hours, usually on night one; after that, just "That's time."
+        /// </summary>
+        [Test]
+        public void KasiaCloses_TeachesHerHoursOnce()
+        {
+            var (state, bridge) = WeddingStory(RegisterBox.Mr, day: 2, hour: 0);
+            bridge.Sync(state);
+            string first = Play(bridge, StoryContract.Knots.KasiaCloses);
+            Assert.That(first, Does.Contain("I close at midnight most nights."));
+            Assert.That(first, Does.Contain("On Fridays and Saturdays I stay open till two."));
+            Assert.That(bridge.Ink.currentChoices, Is.Empty);
+
+            string again = Play(bridge, StoryContract.Knots.KasiaCloses);
+            Assert.That(again, Does.Contain("Go on home, and I'll see you tomorrow."));
+            Assert.That(again, Does.Not.Contain("midnight"));
         }
 
         /// <summary>Up from a challenge you walked out on: the regular's line comes first, with his name and your stake.</summary>
@@ -285,7 +335,7 @@ namespace Starflare.Tests
 
             bridge.Ink.ChooseChoiceIndex(2); // look past him
             string second = Play(bridge);
-            Assert.That(second, Does.Contain("The maid of honor asked me to ask. Quietly."));
+            Assert.That(second, Does.Contain("The maid of honor asked me to ask you, quietly."));
             Assert.That(bridge.Ink.currentChoices[3].text, Is.EqualTo("Tell Kasia you're not that kind of gal."));
             bridge.Ink.ChooseChoiceIndex(0); // apron off before Kasia finishes
             string dance = Play(bridge);
@@ -331,7 +381,7 @@ namespace Starflare.Tests
             bridge.Ink.ChooseChoiceIndex(0); // take the tray
             Play(bridge);
             bridge.Ink.ChooseChoiceIndex(2); // look past her at the bride's brother
-            Assert.That(Play(bridge), Does.Contain("The bride's brother asked me to ask. Quietly."));
+            Assert.That(Play(bridge), Does.Contain("The bride's brother asked me to ask you, quietly."));
             Assert.That(bridge.Ink.currentChoices[3].text, Is.EqualTo("Tell Kasia you're not that kind of guy."));
             bridge.Ink.ChooseChoiceIndex(3);
             Assert.That(Play(bridge), Does.Contain("Fair enough. I'll tell him you're on the clock."));
@@ -347,7 +397,7 @@ namespace Starflare.Tests
             var (_, bridge) = WeddingStory(RegisterBox.PreferNotToAnswer, day: 6, hour: 18);
             Play(bridge, StoryContract.Knots.Wedding);
             bridge.Ink.ChooseChoiceIndex(0); // take the tray
-            Assert.That(Play(bridge), Does.Contain("Both asked if you'd dance."));
+            Assert.That(Play(bridge), Does.Contain("both asked if you'd dance."));
             Assert.That(bridge.Ink.currentChoices.Count, Is.EqualTo(3));
             bridge.Ink.ChooseChoiceIndex(1); // the bride's brother
             Play(bridge);

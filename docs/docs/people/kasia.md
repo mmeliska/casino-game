@@ -112,6 +112,8 @@ Brisk, warm, bar talk; weather, the mill and the regulars; never discusses the b
 | --- | --- | --- | --- |
 | Brisk, warm, bar-talk | Weather, the mill, the regulars; never discusses the back room in front of strangers | A joke | "Your tab's in the book. The book never forgets. Neither do I." |
 
+**Full sentences (Mike, 2026-12-13).** Brisk is her manner, not clipped speech. She talks in real, connected sentences ("I'll put you on the book for fifty. There's no interest and no due date."), not fragments ("Fifty. No interest, no due date."). The 15-word cap is per panel, so a thought runs over as many panels as it needs and the player taps through.
+
 More settled lines:
 - Closing your page (Mike, 2026-10-28): "Book's closed. Drinks aren't." / "New page. Same book." / "I keep these." / If you never had credit: "You never owed me anything."
 - Asking about Juan, once a season (Mike, 2026-10-28): "Tell Juan his Tuesday crowd owes me for the coupons. He'll know it's a joke. Tell him anyway."

@@ -37,12 +37,12 @@ namespace Starflare.Tests
         public void EverySky_HasItsStoryName(Sky sky, string name) =>
             Assert.That(StoryBridge.SkyName(sky), Is.EqualTo(name));
 
-        [TestCase(StoryContract.Knots.WalkIn, "storm", 70, "Lights flickered", "takes the sign")]
-        [TestCase(StoryContract.Knots.WalkIn, "rain", 50, "Shake off", "Rain brings", "Coats on the hooks")]
-        [TestCase(StoryContract.Knots.WalkIn, "snow", 28, "Stamp your boots", "sideways", "Plows")]
-        [TestCase(StoryContract.Knots.WalkIn, "clear", 8, "heat out", "Furnace")]
-        [TestCase(StoryContract.Knots.WalkIn, "clear", 90, "Fan's on", "Hot one")]
-        [TestCase(StoryContract.Knots.WalkIn, "cloudy", 60, "Machines are warm", "Your stool", "Wind brought")]
+        [TestCase(StoryContract.Knots.WalkIn, "storm", 70, "lights have flickered", "takes the sign")]
+        [TestCase(StoryContract.Knots.WalkIn, "rain", 50, "Shake off", "Rain always brings", "Hang your coat")]
+        [TestCase(StoryContract.Knots.WalkIn, "snow", 28, "Stamp your boots", "sideways", "plows")]
+        [TestCase(StoryContract.Knots.WalkIn, "clear", 8, "heat out", "furnace")]
+        [TestCase(StoryContract.Knots.WalkIn, "clear", 90, "fan's on", "hot one")]
+        [TestCase(StoryContract.Knots.WalkIn, "cloudy", 60, "machines are warmed up", "Your stool", "wind blow you in")]
         [TestCase(StoryContract.Knots.Office, "rain", 50, "Towel", "Wipe your feet")]
         [TestCase(StoryContract.Knots.Office, "snow", 30, "Snow on your shoulders", "plowed")]
         [TestCase(StoryContract.Knots.Office, "clear", 60, "There you are", "Back again", "Door sticks")]

@@ -1,4 +1,5 @@
 using Starflare.Phone;
+using Starflare.State;
 
 namespace Starflare.Game
 {
@@ -23,6 +24,13 @@ namespace Starflare.Game
         /// "open" is kept for those (time redesign, step 3).
         /// </summary>
         bool OnMap { get; }
+
+        /// <summary>
+        /// When its doors are open (<see cref="Hours"/>). Shut, you get the front and when it opens;
+        /// shutting while you're in, you're put out at the next break point. A wait stops at the
+        /// next opening of a place on the map.
+        /// </summary>
+        Schedule OpenHours { get; }
 
         /// <summary>You've just arrived: show the first screen.</summary>
         void Arrive();

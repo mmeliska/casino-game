@@ -18,8 +18,8 @@ namespace Starflare.Tests
     /// Millstone Lanes' back lot with a stand-in city: your first time in the circle is Juan's
     /// practice roll, coached over the table, costing nothing and moving no clock, while the lot
     /// (not the table) counts the night's heat once. Outside the late game's hours it's the empty
-    /// lot, and hanging out a few minutes at a time brings Juan out at ten. You leave the way you came: around
-    /// the front, or back in through the steel door.
+    /// lot, and hanging out a few minutes at a time brings Juan out at midnight. You leave the way you came: around
+    /// the front, or back in through the steel door while the Lanes are open.
     /// </summary>
     public class BackLotVisitTests
     {
@@ -113,6 +113,22 @@ namespace Starflare.Tests
             Assert.That(backOutFront, Is.True);
             Assert.That(backInside, Is.False);
 
+            // Past midnight the Lanes are shut, so even out the steel door, the way out is round the front.
+            backOutFront = false;
+            lot.StepOut();
+            Assert.That(host.Labels, Has.No.Member("Back inside"), "the Lanes are shut since midnight");
+            host.Press("Back around front");
+            Assert.That(backOutFront, Is.True);
+        }
+
+        /// <summary>While the Lanes are open, out the steel door and back in the same way.</summary>
+        [Test]
+        public void WhileTheLanesAreOpen_TheSteelDoorTakesYouBackInside()
+        {
+            var host = new FakeHost(); // 8:00 p.m.
+            bool backInside = false;
+            var (lot, _) = Make(host, () => backInside = true);
+
             lot.StepOut();
             host.Press("Back inside");
             Assert.That(backInside, Is.True);
@@ -188,6 +204,16 @@ namespace Starflare.Tests
             {
                 View = view;
                 _actions = actions;
+                Closed = false;
+            }
+
+            /// <summary>The last screen was a shut front.</summary>
+            public bool Closed;
+
+            public void ShowClosed(string view, Schedule hours, params (string label, UnityAction action)[] actions)
+            {
+                ShowPlace(view, actions);
+                Closed = true;
             }
 
             public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions) =>
@@ -201,6 +227,7 @@ namespace Starflare.Tests
                 then();
             }
 
+            public string NextOpening => null;
             public void OpenMap() { }
             public void StartOver() { }
         }
