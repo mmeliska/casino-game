@@ -94,6 +94,28 @@ namespace Starflare.State
             return null;
         }
 
+        /// <summary>
+        /// How long it stays on from now, across slots it runs straight on into (Friday's evening
+        /// into its late night till 2:00 a.m.): 0 if it's off now. For a shift that runs to close.
+        /// </summary>
+        public int MinutesUntilOff(GameClock clock) => MinutesUntilOff(clock.Day, clock.MinuteOfDay);
+
+        /// <inheritdoc cref="MinutesUntilOff(GameClock)"/>
+        public int MinutesUntilOff(int day, int minuteOfDay)
+        {
+            long now = (long)day * GameClock.MinutesPerDay + minuteOfDay, at = now;
+            // At most once round the week: something on every hour never goes off.
+            for (int i = 0; i <= SlotsAWeek; i++)
+            {
+                int atDay = (int)Math.Floor(at / (double)GameClock.MinutesPerDay);
+                int atMinute = (int)(at - (long)atDay * GameClock.MinutesPerDay);
+                var window = _cells[Cell(SlotWeekday(atDay, atMinute), GameClock.SlotAt(atMinute))];
+                if (!(window is { } w) || atMinute < w.from || atMinute >= w.to) return (int)(at - now);
+                at += w.to - atMinute;
+            }
+            return (int)(at - now);
+        }
+
         static DayOfWeek SlotWeekday(int day, int minuteOfDay) =>
             GameClock.WeekdayOf(minuteOfDay < GameClock.MorningStart ? day - 1 : day);
 

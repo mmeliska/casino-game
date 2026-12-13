@@ -26,9 +26,9 @@ Across the river, a little neon rocket glows on the far bank.
 The motel office still has a light on.
 # plate: motel_office
 # pose: dot_neutral
-DOT: Saw your headlights. Come in out of that wind.
-DOT: Weekly's cheaper than nightly, and you look like weekly.
-DOT: Just your name in the book, hon. Then you can tell me everything.
+DOT: I saw your headlights pull in. Come in out of that wind.
+DOT: The weekly rate's cheaper than nightly, and you look like a weekly to me.
+DOT: I just need your name in the book, hon. Then you can tell me everything.
 # insert: motel_register
 Dot turns the register around. The pen's on a chain.
 -> END
@@ -39,8 +39,9 @@ Dot turns the register around. The pen's on a chain.
 ~ met += dot
 # plate: motel_office
 # pose: dot_neutral
-DOT: {player_name}. I'm Dot. I own it, I run it, I fix the ice machine.
-DOT: So. What brings you to Northlight?
+DOT: Well, {player_name}, I'm Dot.
+DOT: I own this place, I run it, and I fix the ice machine.
+DOT: So, what brings you to Northlight?
 * {bankroll >= 20} [Slide a twenty across the desk. (-$20)]
     ~ spend(20)
     ~ told_dot = "twenty"
@@ -54,12 +55,12 @@ DOT: So. What brings you to Northlight?
 * [Ask about the neon rocket across the river.]
     ~ told_dot = "rocket"
     # pose: dot_warning
-    DOT: That's over the water, hon.
-    DOT: I'd stay on this side of the river tonight. No reason.
+    DOT: That's over the water.
+    DOT: I'd stay on this side of the river tonight, hon. No reason.
 * [Tell her that's your business.]
     ~ told_dot = "private"
-    DOT: Good answer. Everybody's business is their own here.
-- DOT: You're at the far end. Heat works if you're patient with it. # pose: dot_neutral
+    DOT: That's a good answer. Everybody's business is their own here.
+- DOT: Your room's at the far end. The heat works if you're patient with it. # pose: dot_neutral
 ~ checked_in = true
 -> END
 
@@ -73,17 +74,17 @@ DOT: So. What brings you to Northlight?
 # pose: dot_neutral
 {
 - sky == "storm":
-    DOT: {~Get in, hon, before you blow away.|Power's held so far. Candles under the desk if not.}
+    DOT: {~Get in, hon, before you blow away.|The power's held so far. There are candles under the desk if it goes.}
 - raining():
-    DOT: {~Look at you, hon. Towel's on the radiator.|Wipe your feet, hon. That carpet's older than me.}
+    DOT: {~Look at you, hon. There's a towel on the radiator.|Wipe your feet, hon. That carpet's older than me.}
 - snowing():
-    DOT: {~Snow on your shoulders, hon. Brush off out there.|Lot won't get plowed till noon. If then.}
+    DOT: {~You've got snow on your shoulders, hon. Brush it off out there.|The lot won't get plowed till noon, and maybe not even then.}
 - bitter():
-    DOT: {~Shut that door, hon. Heat costs money.|Cold one. Space heater's under the desk if you need it.}
+    DOT: {~Shut that door, hon. The heat costs money.|It's a cold one. There's a space heater under the desk if you need it.}
 - sweltering():
-    DOT: {~Hot one, hon. Ice machine's earning its keep.|Fan's for the guests. Pull it closer.}
+    DOT: {~It's a hot one, hon. The ice machine's earning its keep.|The fan's for the guests. Go on and pull it closer.}
 - else:
-    DOT: {~There you are.|Back again, hon.|Door sticks. Lift and push.}
+    DOT: {~There you are.|You're back again, hon.|That door sticks. You have to lift it and push.}
 }
 -> desk
 
@@ -94,9 +95,11 @@ DOT: So. What brings you to Northlight?
 # pose: dot_neutral
 DOT: You've been going over the river, hon. To the Starflare.
 # pose: dot_warning
-DOT: The big fella in the red jacket. How is he. Is he...
+DOT: There's a big fella over there in a red jacket.
+DOT: How is he doing? Is he...
 # pose: dot_neutral
-DOT: Never mind me. Ice machine's working again. You kick it low.
+DOT: Never mind me. The ice machine's working again.
+DOT: You just have to kick it low.
 -> desk
 
 = desk
@@ -108,9 +111,9 @@ DOT: Never mind me. Ice machine's working again. You kick it low.
     - raining():
         DOT: Night, hon. Mind the puddles.
     - snowing():
-        DOT: Night, hon. Lot's slick. Small steps.
+        DOT: Night, hon. The lot's slick, so take small steps.
     - temperature <= 32:
-        DOT: Night, hon. Steps are icy. Hold the rail.
+        DOT: Night, hon. The steps are icy, so hold the rail.
     - else:
         DOT: Night, hon. Lock your door.
     }
@@ -121,36 +124,39 @@ DOT: Never mind me. Ice machine's working again. You kick it low.
 {asked_dot_about_bar: -> the_bar_again}
 ~ asked_dot_about_bar = true
 # pose: dot_neutral
-DOT: Can't sleep? That radiator's louder than it is warm.
-DOT: The bar up the block? That's Kasia's Tap. Open till midnight, later on weekends.
+DOT: You can't sleep? That radiator's louder than it is warm.
+DOT: The bar up the block? That's Kasia's Tap.
+DOT: It's open till midnight, and later on weekends.
 # pose: dot_story
-DOT: Cold beer, hot pierogi, and nobody asks your business.
+DOT: It's cold beer and hot pierogi, and nobody asks your business.
 # pose: dot_neutral
 DOT: Check your phone, hon. The map will show you the way.
 -> END
 
 = the_bar_again
 # pose: dot_neutral
-DOT: Kasia's Tap, hon. It's on your phone's map. Go on.
+DOT: That's Kasia's Tap, hon. You'll find it on your phone's map. Go on.
 -> END
 
 = news
 {shuffle:
 - # pose: dot_story
-  DOT: Somebody left one bowling shoe in room 3. Just the one. Three years now.
+  DOT: Somebody left a single bowling shoe in room 3. It's been three years now.
 - {dot_warns_bridge():
     # pose: dot_warning
     DOT: Don't carry your winnings over the Long Bridge before dawn, hon. No reason.
   - else:
     # pose: dot_neutral
-    DOT: Rain tonight, they say. Or tomorrow. They never know.
+    DOT: They say it'll rain tonight, or maybe tomorrow. They never know.
   }
 - # pose: dot_neutral
   DOT: Coffee's on at six. It isn't good, but it's hot and it's free.
 - # pose: dot_story
-  DOT: Lake wind took the M off my sign once. Slack Water Otel, all winter.
+  DOT: The lake wind took the M off my sign once.
+  DOT: It said Slack Water Otel all winter long.
 - # pose: dot_neutral
-  DOT: Ice machine works if you kick it low. Not high. Low.
+  DOT: The ice machine works if you kick it low.
+  DOT: Not high, hon. It has to be low.
 }
 -> desk
 

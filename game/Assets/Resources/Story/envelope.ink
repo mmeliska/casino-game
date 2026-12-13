@@ -60,22 +60,22 @@ VAR drive_phoned_home = false
 # plate: kasia_bar_night
 A big man at the bar, loud, buying rounds nobody asked for.
 # pose: ray_neutral
-RAY: Buddy! A new face. I love a new face. Ray.
-RAY: I'm looking for a kid. Hoodie, one earbud, talks fast.
-RAY: He's got an envelope of mine. Sentimental value.
+RAY: Buddy! A new face, and I love a new face. I'm Ray.
+RAY: I'm looking for a kid in a hoodie with one earbud. He talks fast.
+RAY: He's got an envelope of mine. It has sentimental value.
 # pose: kasia_stern
 KASIA: I told him we don't keep envelopes here.
 # pose: ray_pitch
-RAY: Course not. But if one turns up, I'm at the Starflare bar most nights.
+RAY: Of course not. But if one turns up, I'm at the Starflare bar most nights.
 RAY: A friend who finds my envelope never pays full price again. Ask anybody.
 * [Say you haven't seen any envelope.]
     ~ lean("crooked")
     # pose: ray_neutral
-    RAY: No? Shame. Keep your eyes open, buddy.
+    RAY: No? That's a shame. Keep your eyes open, buddy.
 * [Say nothing and order a beer. (-$3)]
     ~ spend(3)
     # pose: ray_neutral
-    RAY: Strong and silent. I like that too.
+    RAY: You're the strong, silent type. I like that too.
 * [Slide Raffy's envelope across to him.]
     -> ray_takes_it
 - # pose: kasia_neutral
@@ -90,7 +90,7 @@ KASIA: It's not my business. Maybe it isn't yours either.
 === dot_envelope_warning ===
 ~ dot_warned_envelope = true
 # pose: dot_warning
-DOT: Loud fella came by asking after an envelope. Called me "friend".
+DOT: A loud fella came by asking after an envelope. He called me "friend".
 DOT: I told him I run a motel, not a post office.
 DOT: I'd stay on this side of the river tonight, hon. No reason.
 -> office.desk
@@ -107,13 +107,14 @@ RAFFY: Oh no. Oh no no. Did he send you? Is he outside?
 JUAN: He's sweeping. That's all he's doing here.
 # pose: raffy_nervous_laugh
 RAFFY: I took it outta his car. I thought it was just collection money. I swear.
-RAFFY: Mom's rent was due. I took four-fifty, gave you fifty. Dumb. So dumb.
+RAFFY: My mom's rent was due, so I took four-fifty and gave you fifty.
+RAFFY: It was dumb. It was so dumb.
 RAFFY: He's gonna want twenty-five hundred. I don't have five hundred. I don't have five.
 * {bankroll >= 500} [Cover the missing $500 and send it all back to Ray. (-$500)]
     -> helped
 * [Tell him you'll take Ray the envelope yourself.]
     # pose: raffy_hiding
-    RAFFY: Okay. Okay. Don't tell him where I am? Please?
+    RAFFY: Okay. Okay. Just don't tell him where I am. Please?
     -> END
 * [Tell him it's settled, and he owes you $500.]
     -> lied
@@ -129,7 +130,8 @@ RAFFY: He's gonna want twenty-five hundred. I don't have five hundred. I don't h
 # pose: juan_flat
 JUAN: I'll drive him over. Ray won't start anything with me in the car.
 # pose: raffy_nervous_laugh
-RAFFY: I'll pay you back. Every dollar. A little at a time, but every dollar.
+RAFFY: I'll pay you back, every dollar of it.
+RAFFY: It'll be a little at a time, but you'll get every dollar.
 # insert: raffy_envelope_open
 Under the cash: a little black thumb drive. It stays with you.
 -> END
@@ -141,8 +143,9 @@ Under the cash: a little black thumb drive. It stays with you.
 ~ raffy_paid_day = day
 ~ lean("crooked")
 # pose: raffy_nervous_laugh
-RAFFY: Settled? For real? You paid him? Oh man. Oh man, thank you.
-RAFFY: Five hundred. I'll get it to you. I can go home tonight.
+RAFFY: It's settled? For real? You paid him? Oh man. Oh man, thank you.
+RAFFY: I owe you five hundred. I'll get it to you.
+RAFFY: I can go home tonight.
 # insert: raffy_envelope_open
 Under the cash: a little black thumb drive. It stays with you.
 -> END
@@ -155,7 +158,7 @@ Under the cash: a little black thumb drive. It stays with you.
 RAFFY: ...
 RAFFY: Yeah. Okay. Okay.
 # pose: juan_flat
-JUAN: Door's that way.
+JUAN: The door's that way.
 # insert: raffy_envelope_open
 Under the cash: a little black thumb drive. It stays with you.
 -> END
@@ -208,8 +211,10 @@ He folds the cash into his coat and turns back to the bar.
 # plate: flare_floor
 # pose: ray_hands_in_pockets
 RAY: Buddy. We need to talk about an envelope.
-RAY: Found the kid. He says, "They said they paid you." Funny. I don't feel paid.
-RAY: Two thousand. Plus what waiting cost me. Twenty-two hundred.
+RAY: I found the kid. He says, "They said they paid you."
+RAY: That's funny. I don't feel paid.
+RAY: It was two thousand, plus what the waiting cost me.
+RAY: That makes twenty-two hundred.
 ~ owe_ray(ENVELOPE_DEBT)
 RAY: I'll put it on your tab. Friends get tabs.
 # pose: ray_flat
@@ -241,12 +246,12 @@ KASIA: The beer's cold, if you're staying.
 = through_juan
 # plate: lanes_lanes
 # pose: juan_flat
-JUAN: Kid left this for you. Said you'd know what it's for.
+JUAN: The kid left this for you. He said you'd know what it's for.
 A small envelope from Raffy. A hundred dollars inside, in fives and tens.
 + [Take it.]
     ~ earn(100)
     ~ raffy_owes -= 100
-    JUAN: He's delivering again. Bike's fixed.
+    JUAN: He's delivering again. His bike's fixed.
 + [Tell Juan the kid can stop paying.]
     ~ raffy_stopped_paying = true
     ~ raffy_owes = 0
@@ -259,9 +264,9 @@ A small envelope from Raffy. A hundred dollars inside, in fives and tens.
 ~ raffy_paid_off = true
 # plate: lanes_lanes
 # pose: raffy_last_payment
-Raffy, no hood, at the end of lane six. He waits till you're close.
+Raffy stands at the end of lane six, hood down. He waits till you're close.
 {raffy_stopped_paying:
-    RAFFY: Juan said stop. So, just the fifty.
+    RAFFY: Juan said to stop, so it's just the fifty.
     ~ earn(50)
 - else:
     RAFFY: That's all of it. The fifty too.

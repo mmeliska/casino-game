@@ -1,8 +1,12 @@
 ## 13 Dec 2026
 
+### The bar-back shift is booked for the next night
+
+Kasia's bar-back shift in A1.3 is no longer worked on the spot: she books you for the next night, eight o'clock till close, for $60 (Mike). That night "Tie on the apron" is at the bar from 7:30 to 9:00. Miss it and she has a word and books you again for the next night; each miss counts toward flaky, but she never gives the job away, since her back room waits on it. See [Kasia's Tap](#kasias-tap).
+
 ### Closing time, a lesson in waiting, and Kasia in full sentences
 
-Whoever's on shift tells you when a place closes with you inside (Mike): Kasia at the Tap, and Jeff or Kristi, whichever has the desk, at Millstone Lanes. It happens the next time you get up, and the first time you hear it from each place you also get its hours. The first time you're in your room during the day with nothing on your map open (usually the morning after night one, before Kasia opens at noon), a short scene says when the next place opens and that the TV or the internet will pass the time. That morning gap is now the game's lesson in skipping ahead (Mike). Kasia's back-room invite now says Rosa deals Wednesday to Sunday nights. Kasia speaks in full, connected sentences instead of clipped fragments, still under 15 words a panel, with a long thought running over several panels (Mike). See [Kasia](#kasia).
+Whoever's on shift tells you when a place closes with you inside (Mike): Kasia at the Tap, and Jeff or Kristi, whichever has the desk, at Millstone Lanes. It happens the next time you get up, and the first time you hear it from each place you also get its hours. The first time you're in your room during the day with nothing on your map open (usually the morning after night one, before Kasia opens at noon), a short scene says when the next place opens and that the TV or the internet will pass the time. That morning gap is now the game's lesson in skipping ahead (Mike). Kasia's back-room invite now says Rosa deals Wednesday to Sunday nights. Every character now speaks in full, connected sentences instead of clipped fragments, still under 15 words a panel, with a long thought running over several panels (Mike). Brief characters such as Pete, Mitch and Kristi stay brief, in whole sentences. See [Writing rules](#writing) and [Kasia](#kasia).
 
 ### Time: four slots, places with hours, waits that tell the story
 

@@ -43,11 +43,11 @@ namespace Starflare.Tests
         [TestCase(StoryContract.Knots.WalkIn, "clear", 8, "heat out", "furnace")]
         [TestCase(StoryContract.Knots.WalkIn, "clear", 90, "fan's on", "hot one")]
         [TestCase(StoryContract.Knots.WalkIn, "cloudy", 60, "machines are warmed up", "Your stool", "wind blow you in")]
-        [TestCase(StoryContract.Knots.Office, "rain", 50, "Towel", "Wipe your feet")]
-        [TestCase(StoryContract.Knots.Office, "snow", 30, "Snow on your shoulders", "plowed")]
-        [TestCase(StoryContract.Knots.Office, "clear", 60, "There you are", "Back again", "Door sticks")]
-        [TestCase(StoryContract.Knots.Mitch, "snow", 25, "Salt's", "Plow driver")]
-        [TestCase(StoryContract.Knots.Mitch, "partly_cloudy", 65, "Coffee's", "Gas went up", "Scratchers", "You again", "Track's dark")]
+        [TestCase(StoryContract.Knots.Office, "rain", 50, "towel", "Wipe your feet")]
+        [TestCase(StoryContract.Knots.Office, "snow", 30, "snow on your shoulders", "plowed")]
+        [TestCase(StoryContract.Knots.Office, "clear", 60, "There you are", "back again", "door sticks")]
+        [TestCase(StoryContract.Knots.Mitch, "snow", 25, "Salt's", "plow driver")]
+        [TestCase(StoryContract.Knots.Mitch, "partly_cloudy", 65, "Coffee's", "Gas went up", "Scratchers", "You again", "track's dark")]
         [TestCase(StoryContract.Knots.Juan, "rain", 55, "Wet shoes", "Rain fills")]
         [TestCase(StoryContract.Knots.Juan, "clear", 88, "Heat's bad", "AC's")]
         public void TheGreeting_FitsTheWeather(string knot, string sky, int temperature, params string[] oneOf)
@@ -61,8 +61,8 @@ namespace Starflare.Tests
         }
 
         [TestCase("rain", 50, "Mind the puddles")]
-        [TestCase("snow", 30, "Lot's slick")]
-        [TestCase("clear", 25, "Steps are icy")]
+        [TestCase("snow", 30, "lot's slick")]
+        [TestCase("clear", 25, "steps are icy")]
         [TestCase("clear", 60, "Lock your door")]
         public void DotsGoodnight_FitsTheWeather(string sky, int temperature, string line)
         {

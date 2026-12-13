@@ -14,6 +14,7 @@ There is no character animation, so the screen is the panel. Build every scene f
 
 - **One line per panel, 15 words at most.** On a portrait phone, anything longer splits into two panels or becomes an insert.
 - **The cap is per panel, not per speech** (Mike, 2026-11-08). A character can speak for three, four or more panels in a row. If a thought needs 40 words, it gets three panels; don't cut it to 15.
+- **Full sentences, not fragments** (Mike, 2026-12-13). The player taps from panel to panel, so nobody needs to talk in clipped bits ("Fifty. No interest, no due date."). Write real, connected sentences ("I'll put you on the book for fifty. There's no interest and no due date."). A terse character stays brief, in whole sentences; a verbal tic ("Cool? Cool.", "Ope") is fine.
 - **Motion is a short caption.** "Quick hands" goes under an insert of the chip tray, not in a sentence of action.
 - **Silence is a panel too.** An empty speech bubble or a plate with no text often says more than a line.
 

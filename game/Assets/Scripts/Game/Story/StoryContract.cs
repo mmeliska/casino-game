@@ -152,6 +152,14 @@ namespace Starflare.Game
         // Set only by the debug panel's checkpoints, so a beat's "again" lines play as they would.
         public const string OfferedCoupons = "offered_coupons";
         public const string OfferedBarBack = "offered_bar_back";
+
+        /// <summary>
+        /// The bar-back shift booked for a night (Mike, 2026-12-13): the day it's booked for (0 until
+        /// you say yes) and the nights you've missed; the code sets tomorrow night's day number
+        /// before Kasia's scenes and the hours till she closes as the shift starts.
+        /// </summary>
+        public const string BarBackDay = "bar_back_day", BarBackMisses = "bar_back_misses",
+            ShiftDay = "shift_day", ShiftHours = "shift_hours";
         public const string SawLateGame = "saw_late_game";
 
         /// <summary>
@@ -166,7 +174,7 @@ namespace Starflare.Game
             TaughtWaiting, NextOpen,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
-            OfferedCoupons, OfferedBarBack, RolledWithJuan, SawLateGame,
+            OfferedCoupons, OfferedBarBack, BarBackDay, BarBackMisses, ShiftDay, ShiftHours, RolledWithJuan, SawLateGame,
             BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
             LaneCost, TookLane, DeskLane, LeagueHasLanes, JuanIntroduced, FirstFrameWithJuan,
@@ -229,6 +237,8 @@ namespace Starflare.Game
             public const string GetUp = "get_up";
             public const string CouponJob = "coupon_job";
             public const string BarBackJob = "bar_back_job";
+            public const string BarBackShift = "bar_back_shift";
+            public const string BarBackMissed = "bar_back_missed";
             public const string BackRoomInvite = "back_room_invite";
             public const string Raffy = "raffys_envelope";
             public const string KasiaCloses = "kasia_closes";
@@ -308,7 +318,7 @@ namespace Starflare.Game
 
             public static readonly string[] All =
             {
-                Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NothingOpen, NightOne, WalkIn, GetUp, CouponJob, BarBackJob,
+                Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NothingOpen, NightOne, WalkIn, GetUp, CouponJob, BarBackJob, BarBackShift, BarBackMissed,
                 BackRoomInvite, Raffy, KasiaCloses, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi, LanesClosesJeff, LanesClosesKristi,
                 DeskBowlingJeff, DeskBowlingKristi, DeskGamesJeff, DeskGamesKristi, DeskGossipJeff, DeskGossipKristi, LanesMachineGetUp,
                 LaneCostJeff, LaneCostKristi, YourLaneJeff, YourLaneKristi,

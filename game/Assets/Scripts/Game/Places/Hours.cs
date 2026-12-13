@@ -38,6 +38,13 @@ namespace Starflare.Game
         /// late nights till Kasia's last call. She takes Monday and Tuesday off, so Tuesday is a
         /// Lanes night (Mike, 2026-12-13).
         /// </summary>
+        /// <summary>
+        /// The bar-back shift she books you for: eight till close (Mike, 2026-12-13). "Tie on the
+        /// apron" is at the bar from half past seven, so you can come in early, until nine; after
+        /// that the night counts as missed.
+        /// </summary>
+        public const int BarBackFrom = 19 * 60 + 30, BarBackLatest = 21 * 60;
+
         public static readonly Schedule RosasTable = Schedule.Never
             .On(DaySlot.Evening, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday)
             .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Friday, DayOfWeek.Saturday);

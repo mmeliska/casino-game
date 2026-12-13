@@ -94,16 +94,26 @@ namespace Starflare.Tests
             Assert.That(state.Scales.Straight, Is.EqualTo(-1));
         }
 
-        /// <summary>The bar-back shift (A1.3), played through: keep the twenties, take the pay.</summary>
+        /// <summary>
+        /// The bar-back shift (A1.3): she books you for tomorrow night (Mike, 2026-12-13); on the
+        /// night it runs till close, and you keep the twenties and take the pay.
+        /// </summary>
         [Test]
-        public void BarBackShift_KeepingTheTwenties_PaysAndLeansCrooked()
+        public void BarBackShift_BookedForTomorrow_ThenKeepingTheTwenties_PaysAndLeansCrooked()
         {
             var state = new PlayerState();
             var bridge = new StoryBridge(_json, null, state);
             var ink = bridge.Ink;
+            bridge.Set(StoryContract.ShiftDay, 2);
             ink.ChoosePathString(StoryContract.Knots.BarBackJob);
             while (ink.canContinue) ink.Continue();
-            ink.ChooseChoiceIndex(0); // tie on the apron
+            ink.ChooseChoiceIndex(0); // say you'll be there at eight
+            while (ink.canContinue) ink.Continue();
+            Assert.That(bridge.Int(StoryContract.BarBackDay), Is.EqualTo(2));
+            Assert.That(bridge.Flag(StoryContract.DidBarBack), Is.False, "booked, not worked");
+
+            bridge.Set(StoryContract.ShiftHours, 4);
+            ink.ChoosePathString(StoryContract.Knots.BarBackShift);
             while (ink.canContinue) ink.Continue();
             Assert.That(ink.currentChoices.Count, Is.EqualTo(2));
             ink.ChooseChoiceIndex(1); // thumb out two twenties
@@ -112,6 +122,23 @@ namespace Starflare.Tests
             Assert.That(state.BankrollNow, Is.EqualTo(300));
             Assert.That(state.Scales.Straight, Is.EqualTo(-1));
             Assert.That(bridge.Flag(StoryContract.DidBarBack), Is.True);
+        }
+
+        /// <summary>A booked night missed: she has a word, books you for tomorrow, and it leans flaky; never taken away.</summary>
+        [Test]
+        public void BarBackMissed_BooksYouAgain_AndLeansFlaky()
+        {
+            var state = new PlayerState();
+            var bridge = new StoryBridge(_json, null, state);
+            bridge.Set(StoryContract.BarBackDay, 2);
+            bridge.Set(StoryContract.ShiftDay, 4);
+            string text = Play(bridge, StoryContract.Knots.BarBackMissed);
+            Assert.That(text, Does.Contain("You were due at eight"));
+            Assert.That(bridge.Int(StoryContract.BarBackDay), Is.EqualTo(4));
+            Assert.That(state.Scales.Reliable, Is.EqualTo(-1));
+
+            Assert.That(Play(bridge, StoryContract.Knots.BarBackMissed), Does.Contain("I'm counting."));
+            Assert.That(bridge.Int(StoryContract.BarBackMisses), Is.EqualTo(2));
         }
 
         /// <summary>
@@ -152,11 +179,11 @@ namespace Starflare.Tests
             var (state, bridge) = WeddingStory(RegisterBox.Mr, day: 2, hour: 0);
             bridge.Sync(state);
             string first = Play(bridge, StoryContract.Knots.LanesClosesKristi);
-            Assert.That(first, Does.Contain("Nine to midnight, every day."));
+            Assert.That(first, Does.Contain("nine to midnight, every day."));
             Assert.That(first, Does.Not.Contain("back"), "never a word about the back lot");
 
             string jeff = Play(bridge, StoryContract.Knots.LanesClosesJeff);
-            Assert.That(jeff, Does.Contain("That's midnight, friend. Lights are going off."));
+            Assert.That(jeff, Does.Contain("Ope, that's midnight already. Lights are going off."));
             Assert.That(jeff, Does.Not.Contain("nine"));
         }
 
@@ -339,7 +366,7 @@ namespace Starflare.Tests
             Assert.That(bridge.Ink.currentChoices[3].text, Is.EqualTo("Tell Kasia you're not that kind of gal."));
             bridge.Ink.ChooseChoiceIndex(0); // apron off before Kasia finishes
             string dance = Play(bridge);
-            Assert.That(dance, Does.Contain("Asked Kasia to ask. Easier that way."));
+            Assert.That(dance, Does.Contain("I asked Kasia to ask you. It was easier that way."));
             Assert.That(dance, Does.Contain("MAID OF HONOR: Thanks. I wasn't sure anybody would say yes."));
 
             Assert.That(bridge.Ink.variablesState[StoryContract.DancedWith], Is.EqualTo("maid_of_honor"));

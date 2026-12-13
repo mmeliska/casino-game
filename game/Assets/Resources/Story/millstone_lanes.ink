@@ -58,18 +58,18 @@ VAR first_frame_with_juan = false
 Pins crash at the far end. Nobody cheers.
 A man in a work shirt is wiping down the ball returns.
 # pose: juan_flat
-JUAN: That box from Kasia's?
+JUAN: Is that box from Kasia's?
 * [Hand him Kasia's box.]
-    JUAN: Coupons. Good. The league drinks better on her dime.
+    JUAN: Those are the coupons. Good. The league drinks better on her dime.
 * [Say Kasia sent you.]
     JUAN: Then that's my box. I'll take it.
-- JUAN: Tell her thanks. Tell her Tuesday.
+- JUAN: Tell her thanks, and tell her Tuesday.
 * [Ask where a person plays cards around here.]
     JUAN: Kasia's got machines. You've seen those.
 * [Watch the bowler on lane six.]
-    JUAN: League guy. Practising. Don't stand behind him.
-- JUAN: You want real tables, there's the Starflare. Across the river. # pose: juan_shrug
-JUAN: The little rocket. Been lit since before I was clearing pins.
+    JUAN: He's a league guy, practising. Don't stand behind him.
+- JUAN: If you want real tables, there's the Starflare, across the river. # pose: juan_shrug
+JUAN: Look for the little rocket. It's been lit since before I was clearing pins.
 # pose: juan_flat
 JUAN: Shoes go back on the counter. Not the ball return.
 -> END
@@ -89,13 +89,13 @@ JUAN: Shoes go back on the counter. Not the ball return.
     JEFF: Hi there! Welcome to Millstone. I'm Jeff.
     # pose: jeff_story
     JEFF: Lanes are past the machines. Rentals are two dollars, shoes behind me.
-    JEFF: Bowled here thirty years. Then the knee went. Now I hand out shoes.
+    JEFF: I bowled here thirty years, then the knee went. Now I hand out shoes.
     -> ask
 }
 {
 - raining():
     # pose: jeff_wince
-    JEFF: Ope. Wipe your feet. Juan has a fit about the approaches.
+    JEFF: Ope, wipe your feet, would you? Juan has a fit about the approaches.
 - snowing():
     # pose: jeff_wince
     JEFF: Ope, stamp that snow off. Salt eats the approaches.
@@ -104,7 +104,7 @@ JUAN: Shoes go back on the counter. Not the ball return.
     JEFF: Your own shoes! Now you're a bowler.
 - else:
     # pose: jeff_story
-    JEFF: {~There you are. Lane four's running nice.|Back again! Chuy's average went up two pins.|Hi there. You know where the shoes are.|Ope, nearly missed you. Lanes are open.}
+    JEFF: {~There you are. Lane four's running nice.|Back again! Chuy's average went up two pins.|Hi there. You know where the shoes are.|Ope, I nearly missed you. The lanes are open.}
 }
 -> ask
 = ask
@@ -113,7 +113,7 @@ JUAN: Shoes go back on the counter. Not the ball return.
     JEFF: Ope, is that Kasia's box? Juan's been waiting on that.
     JEFF: He's out on the lanes, wiping down the ball returns.
     # pose: jeff_neutral
-    JEFF: Need anything after, come on back to the counter.
+    JEFF: If you need anything after, come on back to the counter.
     -> END
 }
 # pose: jeff_neutral
@@ -128,14 +128,14 @@ JEFF: So! What can I do for you?
 # plate: lanes_lanes
 {lanes_closes_jeff + lanes_closes_kristi > 1:
     # pose: jeff_neutral
-    JEFF: That's midnight, friend. Lights are going off.
+    JEFF: Ope, that's midnight already. Lights are going off.
 - else:
     # pose: none
     The lane lights click off, pair by pair, from the far end.
     # pose: jeff_wince
-    JEFF: Ope, sorry. That's midnight. We're closing up.
+    JEFF: Ope, sorry, that's midnight. We're closing up.
     # pose: jeff_story
-    JEFF: Doors open at nine. Every day, rain or shine.
+    JEFF: Doors open again at nine, every day, rain or shine.
 }
 -> END
 
@@ -143,14 +143,14 @@ JEFF: So! What can I do for you?
 # plate: lanes_lanes
 {lanes_closes_jeff + lanes_closes_kristi > 1:
     # pose: kristi_flat
-    KRISTI: Midnight. {owns_shoes:Lights are going off.|Shoes on the counter.}
+    KRISTI: It's midnight. {owns_shoes:Lights are going off.|Shoes go on the counter.}
 - else:
     # pose: none
     The lane lights click off, pair by pair, from the far end.
     # pose: kristi_flat
-    KRISTI: Midnight. We're closed.
+    KRISTI: It's midnight. We're closed.
     # pose: kristi_neutral
-    KRISTI: Nine to midnight, every day.{not owns_shoes: Shoes on the counter on your way out.}
+    KRISTI: We're open nine to midnight, every day.{not owns_shoes: Leave the shoes on the counter.}
 }
 -> END
 
@@ -172,20 +172,20 @@ JEFF: So! What can I do for you?
     KRISTI: Wipe your feet. Juan's already mad about the rain.
 - owns_shoes:
     # pose: kristi_neutral
-    KRISTI: Own shoes. Good. One less pair to spray.
+    KRISTI: You've got your own shoes. Good, that's one less pair to spray.
 - bowled_at_lanes:
     # pose: kristi_sizing
     KRISTI: Same size as last time? I've got them.
 - else:
     # pose: kristi_neutral
-    KRISTI: {~Hi again. Lanes are open.|Juan's on the lanes. He'll find you.|Shoes are right here when you want them.}
+    KRISTI: {~Hi again. The lanes are open.|Juan's on the lanes. He'll find you.|Shoes are right here when you want them.}
 }
 -> ask
 = ask
 {carrying_coupons:
     # pose: kristi_neutral
-    KRISTI: Kasia's coupons? Juan's on the lanes. Take them out to him.
-    KRISTI: Need anything after, come back to the counter.
+    KRISTI: Are those Kasia's coupons? Juan's on the lanes. Take them out to him.
+    KRISTI: If you need anything after, come back to the counter.
     -> END
 }
 # pose: kristi_neutral
@@ -200,37 +200,38 @@ KRISTI: What can I do for you?
 # plate: lanes_counter
 # pose: jeff_story
 JEFF: Open bowling's two dollars a game. Shoes are two more, till you buy your own.
-JEFF: Between games, a league guy might challenge you. For money.
-JEFF: Chuy does it to everybody. Carries a one-eighty-five, so watch yourself.
-JEFF: Tuesdays, seven to ten, the league has every lane. You watch.
+JEFF: Between games, a league guy might challenge you for money.
+JEFF: Chuy does it to everybody. He carries a one-eighty-five, so watch yourself.
+JEFF: Tuesdays from seven to ten, the league has every lane, and you watch.
 JEFF: Unless a team comes up short. Then anybody with shoes on can sub.
 -> END
 
 === desk_bowling_kristi ===
 # plate: lanes_counter
 # pose: kristi_neutral
-KRISTI: Two dollars a game. Two for shoes, unless you've got your own.
-KRISTI: League guys might challenge you between games. For cash.
-KRISTI: Tuesdays, seven to ten, it's league. You watch.
-KRISTI: Unless a team's short. Then they'll grab anybody.
+KRISTI: It's two dollars a game. Shoes are two more, unless you've got your own.
+KRISTI: League guys might challenge you between games, for cash.
+KRISTI: Tuesdays from seven to ten, it's league night. You watch.
+KRISTI: Unless a team's short, and then they'll grab anybody.
 -> END
 
 // The licensed machines by the counter: 8/5 poker and the Ten Pin slot (Mike, 2026-12-02).
 === desk_games_jeff ===
 # plate: lanes_counter
 # pose: jeff_story
-JEFF: Two machines, right there by the wall. State license and everything.
-JEFF: Poker pays eight on a full house, five on a flush. It's on the glass.
+JEFF: We've got two machines right there by the wall, state licensed and everything.
+JEFF: Poker pays eight on a full house and five on a flush.
+JEFF: It's printed right there on the glass.
 JEFF: The Ten Pin's got strikes and spares on the reels.
 # pose: jeff_neutral
-JEFF: Three strikes across, that's the big one. Never seen it myself.
+JEFF: Three strikes across, that's the big one. I've never seen it myself.
 -> END
 
 === desk_games_kristi ===
 # plate: lanes_counter
 # pose: kristi_neutral
-KRISTI: Poker machine and a slot. Both licensed.
-KRISTI: Poker's eight-five. The slot pays big on three strikes.
+KRISTI: There's a poker machine and a slot. They're both licensed.
+KRISTI: The poker's eight-five. The slot pays big on three strikes.
 # pose: kristi_flat
 KRISTI: Don't ask me how to win.
 -> END
@@ -241,16 +242,16 @@ KRISTI: Don't ask me how to win.
 # pose: jeff_story
 {shuffle:
 - JEFF: Fella rolled a 290 here in '94. Left the ten pin standing.
-  JEFF: Still comes in Thursdays. Still talks about that ten pin.
+  JEFF: He still comes in Thursdays, and he still talks about that ten pin.
 - JEFF: Lane two's team got matching shirts. Then the sponsor folded.
   JEFF: So they bowl for a muffler shop that isn't there anymore.
-- JEFF: Couple met on lane five. Thirty years married now.
+- JEFF: A couple met on lane five. They've been married thirty years now.
   JEFF: They still bowl Sundays. She still beats him.
 - JEFF: Chuy's average went up two pins. He says it's the new ball.
-  JEFF: It's not the ball. Rolls the same as the old one.
+  JEFF: It's not the ball. It rolls the same as the old one.
 - JEFF: Juan rebuilt the pinsetter on four with parts off a boat trailer.
   # pose: jeff_wince
-  JEFF: Ope. Don't repeat that. It runs fine.
+  JEFF: Ope, don't repeat that. It runs fine.
 }
 -> END
 
@@ -260,11 +261,11 @@ KRISTI: Don't ask me how to win.
 {shuffle:
 - KRISTI: Lane three's lights flicker. League guys say it's a ghost.
   KRISTI: It's the wiring.
-- KRISTI: Somebody left a sixteen-pound ball in the return. A month ago.
+- KRISTI: Somebody left a sixteen-pound ball in the return a month ago.
   KRISTI: Nobody's claimed it. It's the house ball now.
 - KRISTI: League guy tried to sneak in his own beer Tuesday.
   KRISTI: Juan made him bowl a whole game holding a pop.
-- KRISTI: I'm studying for my real estate license. Slow nights, mostly.
+- KRISTI: I'm studying for my real estate license, mostly on slow nights.
   # pose: kristi_flat
   KRISTI: Don't tell Jeff. He'll tell everybody.
 - KRISTI: Size eleven walked off with my good pen Saturday.
@@ -288,12 +289,12 @@ KRISTI: Don't ask me how to win.
     -> END
 - bankroll < lane_cost:
     # pose: jeff_wince
-    JEFF: Ope. It's ${lane_cost} for the first game. You're a little short.
+    JEFF: Ope, it's ${lane_cost} for the first game, and you're a little short.
     -> END
 - owns_shoes:
-    JEFF: Two dollars a game. You've got your own shoes, so that's it.
+    JEFF: It's two dollars a game. You've got your own shoes, so that's it.
 - else:
-    JEFF: Two dollars a game, and two for rental shoes. ${lane_cost} to start.
+    JEFF: It's two dollars a game and two for rental shoes. That's ${lane_cost} to start.
 }
 + [Sounds good.]
     ~ took_lane = true
@@ -310,16 +311,16 @@ KRISTI: Don't ask me how to win.
     KRISTI: Chuy's team is on four. They're waiting.
 - league_has_lanes:
     # pose: kristi_flat
-    KRISTI: League has every lane till ten. You can watch.
+    KRISTI: The league has every lane till ten. You can watch.
     -> END
 - bankroll < lane_cost:
     # pose: kristi_flat
     KRISTI: It's ${lane_cost} to start. You're short.
     -> END
 - owns_shoes:
-    KRISTI: Two a game. You've got shoes.
+    KRISTI: It's two a game. You've got your own shoes.
 - else:
-    KRISTI: Two a game, two for shoes. ${lane_cost} to start.
+    KRISTI: It's two a game and two for shoes. That's ${lane_cost} to start.
 }
 + [Sounds good.]
     ~ took_lane = true
@@ -356,9 +357,9 @@ JEFF: Holler if the pinsetter acts up.
 === your_lane_kristi ===
 # plate: lanes_lanes
 # pose: kristi_neutral
-KRISTI: Lane {desk_lane}. Have fun.
+KRISTI: You're on lane {desk_lane}. Have fun.
 {first_frame_with_juan:
-    KRISTI: First time? Juan! Come here a second.
+    KRISTI: Is this your first time? Juan! Come here a second.
     {juan_introduced:
         KRISTI: Juan'll walk you through your first shot.
     - else:
@@ -390,9 +391,9 @@ KRISTI: Lane {desk_lane}. Have fun.
 === lanes_machine_get_up ===
 # plate: lanes_counter
 {
-- broke: Nothing left to feed the machine.
+- broke: There's nothing left to feed the machine.
 - sitting_net >= 50: The machine rattles out a long payout. Somebody on lane two looks over.
-- sitting_net > 0: A little ahead. The machine plays a bowling-alley jingle about it.
+- sitting_net > 0: You're a little ahead. The machine plays a bowling-alley jingle about it.
 - else: {~Pins crash somewhere behind you.|The machine plays its jingle to nobody.|The ball return rumbles. Somebody's still bowling.}
 }
 -> END
@@ -416,26 +417,26 @@ Juan comes up from the far lanes, wiping his hands.
 # pose: juan_flat
 {
 - raining():
-    JUAN: {~Wet shoes on my approaches. Wipe them on the mat first.|Rain fills the lanes on a weeknight. Grab one while you can.}
+    JUAN: {~Wet shoes stay off my approaches. Wipe them on the mat first.|Rain fills the lanes on a weeknight. Grab one while you can.}
     JUAN: Wet soles slide. I've seen grown men land on their backs.
 - snowing():
-    JUAN: {~Salt on your shoes eats my approaches. Knock it off first.|Snow nights, the league still shows. Nobody else.}
-    JUAN: Rentals sit by the heater, at least. Warm shoes.
+    JUAN: {~Salt on your shoes eats my approaches. Knock it off first.|On snow nights the league still shows up. Nobody else does.}
+    JUAN: The rentals sit by the heater, at least, so the shoes are warm.
 - sweltering():
-    JUAN: {~Heat's bad for the oil. Lanes play different today.|AC's for the lanes. You're welcome to stand in it.}
-    JUAN: Ball's going to hook early. Don't fight it.
+    JUAN: {~Heat's bad for the oil. The lanes play different today.|AC's for the lanes. You're welcome to stand in it.}
+    JUAN: The ball's going to hook early. Don't fight it.
 - not bowled_at_lanes:
-    JUAN: Kasia's friend. You brought the coupons.
-    JUAN: First time on my lanes? Get a lane at the desk.
+    JUAN: You're Kasia's friend. You brought the coupons.
+    JUAN: Is this your first time on my lanes? Get a lane at the desk.
     JUAN: I'll walk you through your first shot.
 - else:
     {shuffle:
-    - JUAN: Pinsetter on four's jamming again. Take another lane.
+    - JUAN: The pinsetter on four's jamming again. Take another lane.
       JUAN: If one eats your ball, holler. I'll fish it out.
-    - JUAN: Slow night. Pick any lane but six.
-      JUAN: Six plays funny. The league guys know it. Takes a while.
-    - JUAN: You again. Good. Keep throwing.
-      JUAN: Stick around long enough, the league starts to notice.
+    - JUAN: It's a slow night. Pick any lane but six.
+      JUAN: Six plays funny. The league guys know it, but it takes a while.
+    - JUAN: You're back again. Good. Keep throwing.
+      JUAN: Stick around long enough and the league starts to notice.
     - JUAN: Tuesday nights the lanes belong to the league. Seven to ten.
       JUAN: Come watch sometime. That's real bowling.
     }
@@ -447,7 +448,7 @@ Juan comes up from the far lanes, wiping his hands.
 # pose: juan_neutral
 {sub_nights > 0:
     JUAN: Chuy says you filled in.
-    JUAN: Says you didn't embarrass him. From Chuy, that's a lot.
+    JUAN: He says you didn't embarrass him. From Chuy, that's a lot.
 - else:
     JUAN: Heard you've been taking the league's money.
     JUAN: Fair and square, they tell me. Keep it that way.
@@ -460,13 +461,13 @@ JUAN: Lane six is running dry tonight. Move left two boards.
 # pose: juan_neutral
 {
 - day % 7 == 2 && hour < 19:
-    JUAN: There's my sub. League's at seven.
+    JUAN: There's my sub. League starts at seven.
     JUAN: Chuy's been asking if you're coming.
 - raining():
     JUAN: Rain didn't keep you home. Good.
     JUAN: Wipe those shoes anyway. You know the rule.
 - else:
-    JUAN: {~Hey. Good to see you.|There you are. Lanes are quiet. Take your pick.|Pinsetter on four's fixed. Took me all morning.}
+    JUAN: {~Hey. Good to see you.|There you are. The lanes are quiet, so take your pick.|The pinsetter on four's fixed. It took me all morning.}
 }
 JUAN: Lane six is running dry tonight. Move left two boards.
 JUAN: And the late game's out back after the last frame.
@@ -484,10 +485,10 @@ JUAN: And the late game's out back after the last frame.
     -> juan_controls(on_lane)
 + [How does scoring work?]
     # pose: juan_neutral
-    JUAN: Ten frames. Two balls a frame to knock down all ten pins.
-    JUAN: All ten on the first ball's a strike. Ten, plus your next two balls.
-    JUAN: All ten with both balls is a spare. Ten, plus your next ball.
-    JUAN: Strike or spare in the tenth, you get the extra balls to finish it.
+    JUAN: A game's ten frames, with two balls a frame to knock down all ten pins.
+    JUAN: All ten on the first ball's a strike. That's ten, plus your next two balls.
+    JUAN: All ten with both balls is a spare. That's ten, plus your next ball.
+    JUAN: Get a strike or spare in the tenth for extra balls to finish it.
     # pose: juan_shrug
     JUAN: Twelve strikes in a row is three hundred. I've seen it twice.
     -> juan_questions(on_lane)
@@ -500,8 +501,8 @@ JUAN: And the late game's out back after the last frame.
         JUAN: Or don't. Chuy never listens either.
     - else:
         # pose: juan_shrug
-        JUAN: Same as always. Find your mark and stick to it.
-        JUAN: Bowl a few nights, you'll feel the lanes change.
+        JUAN: They're playing the same as always. Find your mark and stick to it.
+        JUAN: Bowl a few nights and you'll feel the lanes change.
     }
     -> juan_questions(on_lane)
 + {not on_lane && juan_standing() < 6} [Nod at the steel door out back.]
@@ -523,25 +524,25 @@ JUAN: And the late game's out back after the last frame.
     # pose: juan_pointing
     JUAN: Drag the ball along the foul line. Where you let go is where you start.
     JUAN: The middle dot's the twentieth board. Start on your hand's side of it.
-    JUAN: Seventh board's a fine start. The little arrows move you one board.
+    JUAN: The seventh board's a fine start. The little arrows move you one board.
     -> juan_controls(on_lane)
 + [How do I aim?]
     # pose: juan_pointing
     JUAN: See the arrows painted on the lane? Aim at those, not the pins.
     JUAN: The gold arrow swings across them. Tap when it's on your mark.
-    JUAN: Second arrow's a good start. Miss left, move left.
+    JUAN: The second arrow's a good start. If you miss left, move left.
     -> juan_controls(on_lane)
 + [What does the hook do?]
     # pose: juan_neutral
-    JUAN: The dial's your spin. Straight up, nothing on it. The ball rolls straight.
+    JUAN: The dial's your spin. Straight up means nothing on it, and the ball rolls straight.
     JUAN: Lean it toward your hand's side and the ball curls back to the pocket.
     JUAN: Oil keeps it skidding. Where the oil quits, it grabs and turns.
     -> juan_controls(on_lane)
 + [How fast should I throw it?]
     # pose: juan_neutral
     JUAN: The bar fills and drains. Tap where you want it.
-    JUAN: Sixteen's about right. Faster skids longer and hooks less.
-    JUAN: Slower grabs early. Too slow and it hooks right past the pocket.
+    JUAN: Sixteen's about right. A faster ball skids longer and hooks less.
+    JUAN: A slower one grabs early. Too slow and it hooks right past the pocket.
     -> juan_controls(on_lane)
 + [Got it.]
     -> juan_questions(on_lane)
@@ -552,7 +553,7 @@ JUAN: And the late game's out back after the last frame.
 ~ juan_introduced = true
 # pose: juan_neutral
 JUAN: We never did names. I'm Juan. This is my place.
-JUAN: Glad you came back.
+JUAN: I'm glad you came back.
 ->->
 
 
@@ -568,12 +569,12 @@ JUAN: Glad you came back.
 A bare bulb over the steel door. Chalk on the concrete.
 Three people around the circle. Dice crack off the brick.
 # pose: juan_back_lot
-JUAN: Late game. A dollar to twenty a bet.
+JUAN: This is the late game. Bets run a dollar to twenty.
 JUAN: I run it. I don't bet it.
 -> END
 = again
 # pose: juan_back_lot
-JUAN: {~Circle's open.|Dollar to twenty. Same as always.|Bulb's on. Game's on.|Mind the grate.}
+JUAN: {~The circle's open.|It's a dollar to twenty, same as always.|The bulb's on, so the game's on.|Mind the grate.}
 -> END
 
 
@@ -592,29 +593,32 @@ JUAN: {~Circle's open.|Dollar to twenty. Same as always.|Bulb's on. Game's on.|M
 JUAN: First roll's practice. It's my money, so nothing you win or lose counts.
 JUAN: Whoever's holding the dice is the shooter.
 JUAN: Betting right means you're with the shooter. Betting wrong means you're against.
-JUAN: You want to shoot, you have to bet right. Put a dollar on right. # point: right_up
+JUAN: If you want to shoot, you have to bet right. Put a dollar on right. # point: right_up
 JUAN: Your first throw is called the come-out.
 JUAN: Roll a seven or eleven on it, and your right bet wins straight off.
-JUAN: Roll two, three or twelve, that's craps. Your right bet loses.
+JUAN: Roll two, three or twelve, and that's craps. Your right bet loses.
 JUAN: Roll anything else, and that number's your point.
 JUAN: Then you have to roll your point again before you roll a seven.
 JUAN: Throw it off the wall. Both dice have to hit the brick. # point: throw
-JUAN: Six. So six is your point. Another six before a seven, and your bet wins.
+JUAN: That's a six, so six is your point.
+JUAN: Roll another six before a seven, and your bet wins.
 JUAN: Once there's a point, you can bet on the point itself.
 JUAN: It pays fair odds. Six comes up a lot, so it pays six for five.
 JUAN: Four and ten are hard to roll. Those pay two for one.
 JUAN: Put a bet for the six. Bets on the six go in fives. # point: for_up
 JUAN: You can bet against the point too. Then the odds run the other way.
 JUAN: Now you need that six again, before any seven. Go on. # point: throw
-JUAN: Six. You made your point, so your right bet and your point bet both pay.
+JUAN: That's six again. You made your point.
+JUAN: So your right bet and your point bet both pay.
 JUAN: Here's my end. For every ten dollars a bet wins, I take one.
-JUAN: Win less than ten, I take nothing.
+JUAN: If a bet wins less than ten, I take nothing.
 JUAN: That's the parts money. It keeps the pinsetters going.
 JUAN: You made your point, so the dice stay with you. Bet right again. # point: right_up
-JUAN: New come-out. Same as before. # point: throw
-JUAN: Ten. That's your new point. Ten's a hard one. Only three ways to roll it.
-JUAN: You need another ten before a seven. Throw. # point: throw
-JUAN: Seven. That's a seven out. Your right bet loses, and you give up the dice.
+JUAN: This is a new come-out, same as before. # point: throw
+JUAN: That's a ten, so ten's your new point.
+JUAN: Ten's a hard one. There are only three ways to roll it.
+JUAN: You need another ten before a seven. Go on and throw. # point: throw
+JUAN: That's a seven out. Your right bet loses, and you give up the dice.
 JUAN: The dice go around the circle. Next one over shoots now.
 JUAN: You can still bet on their roll, right or wrong, or sit it out.
 JUAN: Put your bets down, then call the throw. Nobody throws till you call it.
@@ -630,9 +634,9 @@ JUAN: That was practice. Next roll, it's your own money.
 # pose: juan_back_lot
 {
 - hour >= 4: JUAN: That's four. I'm picking up the chalk.
-- broke: JUAN: Circle's for cash. Come back with some.
-- sitting_net >= 50: JUAN: Walking off ahead. Don't tell the league.
-- else: JUAN: {~Night.|Mind the grate going in.|Same circle tomorrow.}
+- broke: JUAN: The circle's for cash. Come back with some.
+- sitting_net >= 50: JUAN: You're walking off ahead. Don't tell the league.
+- else: JUAN: {~Night.|Mind the grate going in.|The circle will be here tomorrow.}
 }
 -> END
 
@@ -649,18 +653,18 @@ JUAN: That was practice. Next roll, it's your own money.
     -> juan_intro ->
 }
 # pose: juan_flat
-JUAN: First one's with me. House ball. Nothing counts.
-JUAN: Ball's on the seventh board. Second arrow's your mark.
-JUAN: Arrow's swinging. Tap anywhere to stop it. # point: aim
-JUAN: Nothing on it. Stop the needle straight up. # point: hook
-JUAN: Sixteen miles an hour. Let it go. # point: speed
-JUAN: See that? Straight ball finds the head pin and leaves you two corners.
-JUAN: Now put something on it. Six boards left. Same arrow. # point: aim
-JUAN: Seventy on the hook, curling back to the pocket. # point: hook
-JUAN: Same speed. # point: speed
+JUAN: This first one's with me, on the house ball. Nothing counts.
+JUAN: The ball's on the seventh board, and the second arrow's your mark.
+JUAN: The arrow's swinging. Tap anywhere to stop it. # point: aim
+JUAN: Put nothing on it this time. Stop the needle straight up. # point: hook
+JUAN: Sixteen miles an hour is about right. Let it go. # point: speed
+JUAN: See that? A straight ball finds the head pin and leaves you two corners.
+JUAN: Now put something on it. Move six boards left, same arrow. # point: aim
+JUAN: Put seventy on the hook, so it curls back to the pocket. # point: hook
+JUAN: Throw it at the same speed. # point: speed
 JUAN: That's the lane doing the work.
 JUAN: You just have to find where it starts.
-JUAN: Your game now. Got a question, come find me.
+JUAN: It's your game now. If you've got a question, come find me.
 -> END
 
 
@@ -673,7 +677,7 @@ You step off the approach. Juan's by the ball returns.
     -> juan_intro ->
 }
 # pose: juan_neutral
-JUAN: {~What do you need?|Yeah? Ask away.|Stuck on something?}
+JUAN: {~What do you need?|Yeah? Ask away.|Are you stuck on something?}
 -> juan_questions(true)
 
 
@@ -685,8 +689,8 @@ JUAN: {~What do you need?|Yeah? Ask away.|Stuck on something?}
 - games_bowled == 0: Shoes back on the counter. Not the ball return.
 - challenges_won_tonight >= 2: The league's money is in your pocket. Somebody's going to mention it.
 - challenges_won_tonight == 1: A league bowler counts out bills onto the seat beside you.
-- best_game >= 200: Two hundred on a house shot. The pinsetter clanks like it noticed.
-- broke: Not enough left for another game.
+- best_game >= 200: You rolled two hundred on a house shot. The pinsetter clanks like it noticed.
+- broke: You don't have enough left for another game.
 - else: {~Pins reset somewhere down the line.|The ball return rumbles. Somebody's still bowling.|Your arm will feel that tomorrow.}
 }
 -> END
@@ -697,11 +701,11 @@ JUAN: {~What do you need?|Yeah? Ask away.|Stuck on something?}
 ~ sub_asked_day = day
 # plate: lanes_lanes_night
 # pose: juan_flat
-JUAN: Chuy's short one. You've got shoes on.
-JUAN: Three games. The side pot's five a game.
+JUAN: Chuy's team is short one. You've got shoes on.
+JUAN: It's three games, and the side pot's five a game.
 + [Bowl for Chuy's team.]
     ~ sub_tonight_day = day
-    JUAN: Lane four. Don't make him look bad.
+    JUAN: You're on lane four. Don't make him look bad.
 + [Shake your head.]
     # pose: juan_shrug
     JUAN: Suit yourself.
@@ -713,9 +717,9 @@ JUAN: Three games. The side pot's five a game.
 # plate: lanes_lanes_night
 {
 - not sub_finished: CHUY: Leaving us one short. We'll remember that.
-- sub_games_won >= 2: CHUY: Two out of three. You can bowl for us anytime.
-- sub_games_won == 1: CHUY: One out of three. Better than bowling short.
-- else: CHUY: Rough night. Thanks for filling the seat.
+- sub_games_won >= 2: CHUY: We won two out of three. You can bowl for us anytime.
+- sub_games_won == 1: CHUY: We won one out of three. That's better than bowling short.
+- else: CHUY: It was a rough night. Thanks for filling the seat.
 }
 -> END
 
@@ -724,12 +728,12 @@ JUAN: Three games. The side pot's five a game.
 === bowl_shirts ===
 ~ shirts_asked = true
 # plate: lanes_lanes_night
-CHUY: League's forty short for team shirts.
+CHUY: The league's forty dollars short for team shirts.
 CHUY: Everybody's kicking in what they can.
 * {bankroll >= 40} [Hand Chuy forty dollars.]
     ~ spend(40)
     ~ chipped_in_shirts = true
     CHUY: There it is. We'll get you one in your size.
 * [Keep your money.]
-    CHUY: No harm. Somebody'll cover it.
+    CHUY: No harm done. Somebody'll cover it.
 - -> END

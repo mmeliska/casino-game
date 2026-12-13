@@ -76,40 +76,45 @@ VAR gus_trust = 0
 ~ met += gus
 ~ met_gus_day = day
 # plate: flare_front
-Over the Long Bridge, the rocket sign. Coral and teal, humming over the water.
+Over the Long Bridge, the rocket sign hums over the water in coral and teal.
 A big man in a red dinner jacket stands under it, holding two mugs.
 # pose: gus_welcome
-GUS: New face. Good. We could use a few more of those.
-GUS: I'm Gus. This is my dad's place. Was. Is. You know what I mean.
-GUS: Coffee? Pot's older than me, but it's the best in the Levee.
+GUS: A new face! Good. We could use a few more of those around here.
+GUS: I'm Gus, and this is my dad's place.
+GUS: Well, it was his. It's still his, really. You know what I mean.
+GUS: You'll have a coffee? The pot's older than I am.
+GUS: It still makes the best coffee in the Levee.
 GUS: And you are?
 * [Tell him your name and take the mug.]
     # pose: gus_neutral
-    GUS: {player_name}. Good. I'll remember it. I remember everybody.
-    GUS: Comes with the jacket.
+    GUS: {player_name}. Good, I'll remember that. I remember everybody who comes through those doors.
+    GUS: It comes with the jacket.
 * [Take the mug and leave it at that.]
     # pose: gus_neutral
-    GUS: Fair enough. Coffee first, names later. That was my dad's rule too.
+    GUS: Fair enough. Coffee first and names later. That was my dad's rule too.
 - # pose: gus_old_days
 GUS: See the fella by the doors? My dad bought him before I was born.
 # insert: flare_spaceman_boot
-GUS: Regulars rub his boot on the way in. For luck. Look at that toe shine.
+GUS: The regulars rub his boot on the way in, for luck.
+GUS: Look at the shine on that toe.
 * [Rub the spaceman's boot.]
     ~ rubbed_boot = true
     # pose: gus_welcome
     GUS: There you go. Now you're a regular.
-    GUS: Took me a while. I was nearly born at table six.
+    GUS: It took me a while, and I was nearly born at table six.
 * [Leave the spaceman be.]
     # pose: gus_neutral
-    GUS: Suit yourself. He's patient. He'll still be waving next time.
+    GUS: Suit yourself. He's a patient fella, and he'll still be waving next time.
 - # plate: flare_floor
-Inside: a navy carpet full of coral starbursts. Half the stools are empty.
+Inside, a navy carpet is full of coral starbursts. Half the stools are empty.
 # pose: gus_old_days
-GUS: You should've seen this floor when the band played. Line out the door.
+GUS: You should've seen this floor when the band played.
+GUS: There was a line out the door.
 GUS: Anyway.
 # pose: gus_neutral
-GUS: Blackjack's five to a hundred. Poker machines by the bar, a dollar a credit.
-GUS: Pete runs the pit. He'll find you. He finds everybody.
+GUS: The blackjack tables run from five to a hundred dollars.
+GUS: The poker machines are by the bar, at a dollar a credit.
+GUS: Pete runs the pit. He'll find you, don't worry. He finds everybody.
 * [Drop a five in the busboys' jar by the door. (-$5)]
     ~ spend(5)
     ~ tipped_jar = true
@@ -121,7 +126,7 @@ GUS: Pete runs the pit. He'll find you. He finds everybody.
     GUS: ...
     # pose: gus_old_days
     GUS: My dad used to say a slow {evening() == "Evening":night|afternoon} is for the regulars.
-    GUS: Anyway. Coffee's free as long as you're here.
+    GUS: Anyway. The coffee's free as long as you're here.
 * [Head for the tables.]
     # pose: gus_welcome
     GUS: {rubbed_boot:You rubbed the boot. You'll be fine.|Good luck. The boot's still there if you change your mind.}
@@ -152,27 +157,27 @@ GUS: Pete runs the pit. He'll find you. He finds everybody.
 - raining():
     Gus holds the door with one hand, a mug in the other.
     # pose: gus_welcome
-    GUS: {~Shake it off. The spaceman doesn't mind getting wet. I do.|Rain on the river. My dad called it a full-house night. Anyway.|There's a towel by the coat check. Coffee's on.}
+    GUS: {~Shake it off. The spaceman doesn't mind getting wet. I do.|When it rained on the river, my dad called it a full-house night. Anyway.|There's a towel by the coat check, and the coffee's on.}
 - snowing():
     Gus is out front with a shovel, his jacket buttoned wrong.
     # pose: gus_neutral
-    GUS: {~Mind the steps. I salted. Mostly.|Snow on the sign. She looks like a postcard. Anyway.|My dad's first rule: shovel the front before you open the bar.}
+    GUS: {~Mind the steps. I salted them, mostly.|There's snow on the sign. She looks like a postcard. Anyway.|My dad's first rule: shovel the front before you open the bar.}
 - bitter():
     Gus meets you at the doors with a mug already poured.
     # pose: gus_welcome
-    GUS: {~Here. Hold this before your hands fall off.|Nights like this my dad kept the furnace roaring. Anyway. Drink.}
+    GUS: {~Here. Hold this before your hands fall off.|On nights like this, my dad kept the furnace roaring. Anyway. Drink up.}
 - sweltering():
     Gus stands in the open doorway, fanning himself with a menu.
     # pose: gus_neutral
-    GUS: {~The air conditioning's older than Pete. It tries. Come in anyway.|Hot one. Iced coffee? I've never made one. I'll try.}
+    GUS: {~The air conditioning's older than Pete, but it tries. Come in anyway.|It's a hot one. Iced coffee? I've never made one, but I'll try.}
 - hour >= 6 && hour < 12:
     Gus props the door with his foot, a mug in each hand.
     # pose: gus_welcome
-    GUS: {~{player_name}. Early bird. Coffee's fresh. Fresh enough.|Mornings are the best time. You can hear the building think.|You're up early. My dad never slept either. Anyway. Coffee?}
+    GUS: {~{player_name}! Early bird, aren't you? The coffee's fresh. Well, fresh enough.|Mornings are the best time. You can hear the building think.|You're up early. My dad never slept either. Anyway. Coffee?}
 - hour >= 12 && hour < 17:
     Gus waves from the doors, coffee in hand.
     # pose: gus_welcome
-    GUS: {~Afternoon. Tables are open, the seats are warm, coffee's free.|There's my regular. Come in, come in.|Afternoon. Slow, but the good kind of slow. Anyway.}
+    GUS: {~Afternoon. The tables are open, the seats are warm, and the coffee's free.|There's my regular. Come in, come in.|Afternoon. It's slow, but the good kind of slow. Anyway.}
 - hour >= 17:
     Gus is at the doors, greeting every car like an old friend.
     # pose: gus_welcome
@@ -180,7 +185,7 @@ GUS: Pete runs the pit. He'll find you. He finds everybody.
 - else:
     Gus is under the canopy, alone, finishing a cold coffee.
     # pose: gus_old_days
-    GUS: {~Late one. My dad closed at four sharp. I never could.|Can't sleep either? Come in. The pot's still warm.}
+    GUS: {~It's a late one. My dad closed at four sharp. I never could.|Can't sleep either? Come in. The pot's still warm.}
 }
 -> END
 
@@ -189,15 +194,15 @@ Pete stands by the doors, hands behind his back, counting the cars.
 # pose: pete_neutral
 {
 - raining():
-    PETE: {~Wipe your feet, {kid()}. The carpet's older than you.|Rain. Head count's down a third. Come in.}
+    PETE: {~Wipe your feet, {kid()}. The carpet's older than you.|Head count's down a third when it rains. Come in.}
 - snowing():
-    PETE: {~Eleven cars in the lot. You're twelve.|Steps are salted. Gus did it. Watch the left side.}
+    PETE: {~Eleven cars are in the lot. You make twelve.|Steps are salted. Gus did it. Watch the left side.}
 - hour < 6:
-    PETE: {~After midnight. Four players on the floor. Now five.|Late, {kid()}. The shoe's tired. So am I.}
+    PETE: {~It's after midnight. Four players were on the floor. Now there are five.|It's late, {kid()}. The shoe's tired, and so am I.}
 - hour < 17:
-    PETE: {~Afternoon, {kid()}. Pit's open. Seat three's free.|Walt's late. First time in nine years. Go on in.}
+    PETE: {~Afternoon, {kid()}. The pit's open, and seat three is free.|Walt's late. That's the first time in nine years. Go on in.}
 - else:
-    PETE: {~Evening, {kid()}. Five-dollar table's open.|Walt's up tonight. Don't sit next to him.|Count everything, {kid()}. You know the rest.}
+    PETE: {~Evening, {kid()}. The five-dollar table's open.|Walt's up tonight. Don't sit next to him.|Count everything, {kid()}. You know the rest.}
 }
 -> END
 
@@ -206,23 +211,23 @@ Pete stands by the doors, hands behind his back, counting the cars.
 - raining():
     Jalen meets you under the canopy with a big umbrella.
     # pose: jalen_neutral
-    JALEN: {~{evening()}{sir()}. Let me get the door. Watch the mat.|There's a towel by the coat check{sir()}. Gus insists.}
+    JALEN: {~{evening()}{sir()}. Let me get the door for you. Watch the mat.|There's a towel by the coat check{sir()}. Gus insists.}
 - snowing():
     Jalen is salting the steps, sleeves pushed up.
     # pose: jalen_neutral
-    JALEN: {~Careful{sir()}. The top step's the worst one.|Snow brings the regulars early. Miss Lorraine beat you here.}
+    JALEN: {~Be careful{sir()}. The top step's the worst one.|Snow brings the regulars early. Miss Lorraine beat you here.}
 - sweltering():
     Jalen holds out a glass of ice water at the doors.
     # pose: jalen_neutral
-    JALEN: {~Ice water{sir()}. It's on Gus. Everything's on Gus, honestly.|The air conditioning's doing its best{sir()}. So am I.}
+    JALEN: {~Ice water{sir()}? It's on Gus. Everything's on Gus, honestly.|The air conditioning's doing its best{sir()}. So am I.}
 - hour < 6:
     Jalen holds the door, hiding a yawn.
     # pose: jalen_tired
-    JALEN: {~Late one{sir()}. I've got a midterm at nine. I'm good.|Sorry{sir()}. Long shift. Welcome back.}
+    JALEN: {~It's a late one{sir()}. I've got a midterm at nine, but I'm good.|Sorry{sir()}. Long shifts do that to me. Welcome back.}
 - else:
     Jalen holds the door, a rocket on his vest.
     # pose: jalen_neutral
-    JALEN: {~{evening()}{sir()}. Good to see you again.|Mr. Walt's at seat one. He's in a good mood. So far.|Welcome back{sir()}. Coffee, or something stronger?}
+    JALEN: {~{evening()}{sir()}. It's good to see you again.|Mr. Walt's at seat one, and he's in a good mood so far.|Welcome back{sir()}. Can I get you a coffee, or something stronger?}
 }
 -> END
 
@@ -292,7 +297,7 @@ Pete stands by the doors, hands behind his back, counting the cars.
 ~ rubbed_boot = true
 # plate: flare_front
 # insert: flare_spaceman_boot
-{~Cold chrome. The toe's worn bright, like a coin.|You rub the boot. The spaceman keeps waving.|Somebody's rubbed it already tonight. It's still warm.}
+{~The chrome is cold. The toe's worn bright, like a coin.|You rub the boot. The spaceman keeps waving.|Somebody's rubbed it already tonight. It's still warm.}
 -> END
 
 
@@ -302,17 +307,17 @@ Pete stands by the doors, hands behind his back, counting the cars.
 ~ met += pete
 ~ met_pete_day = day
 # plate: {saw_notice:flare_floor_night_decline|flare_floor}
-A stocky man in a three-piece suit. A gold rocket pin on his lapel.
+A stocky man in a three-piece suit wears a gold rocket pin on his lapel.
 # pose: pete_neutral
-PETE: Pete. I run the pit.
+PETE: I'm Pete. I run the pit.
 # insert: pete_rating_card
 He writes on a little card. He doesn't show you.
 PETE: Kid. Your rating says you're a {rating()} player. Play like one.
 {
 - sitting_net > 0:
-    PETE: Up {sitting_net} tonight. Walk out with it. Most don't.
+    PETE: You're up {sitting_net} tonight. Walk out with it. Most people don't.
 - sitting_net < 0:
-    PETE: Down tonight. That's the five-dollar table. It'll still be here.
+    PETE: You're down tonight. That's the five-dollar table. It'll still be here.
 }
 # pose: pete_neutral
 PETE: Count everything, kid. Say nothing. Worked for forty years.
@@ -320,11 +325,12 @@ PETE: Count everything, kid. Say nothing. Worked for forty years.
     # pose: pete_eyes_down
     PETE: ...
     # pose: pete_neutral
-    PETE: Walt, seat one, thirty years. Twenty-five-dollar player.
-    PETE: Lorraine plays the Rocket Wheel. Ten. Augie's a five who bets like a hundred.
+    PETE: Walt's sat in seat one for thirty years. He's a twenty-five-dollar player.
+    PETE: Lorraine plays the Rocket Wheel. She's a ten.
+    PETE: Augie's a five who bets like a hundred.
 * [Tell him your name.]
     # pose: pete_neutral
-    PETE: Kid's fine. For now.
+    PETE: Kid's fine for now.
 * [Nod.]
     # pose: pete_appraising
     PETE: Good. You listen.
@@ -336,28 +342,28 @@ PETE: Count everything, kid. Say nothing. Worked for forty years.
 ~ met += jalen
 ~ met_jalen_day = day
 # plate: flare_bar
-A young busboy clears the bar, quick and quiet. A rocket on his vest.
+A young busboy clears the bar, quick and quiet, with a rocket on his vest.
 # pose: jalen_neutral
 JALEN: {evening()}{sir()}. I'm Jalen. Can I bring you anything?
 {tipped_jar:
     JALEN: Gus says you're the one with the jar. I won't make a thing of it.
 }
 # insert: jalen_notebook
-By his tray: a little black notebook, a handheld game, a fat textbook.
+By his tray sit a little black notebook, a handheld game and a fat textbook.
 * [Ask what's in the notebook.]
     # pose: jalen_caught
-    JALEN: Oh. Just orders{sir()}. Who has what.
+    JALEN: Oh, it's just orders{sir()}. I write down who has what.
     # pose: jalen_neutral
     JALEN: Sorry. You were saying.
 * [Nod at the handheld.]
     # pose: jalen_gaming
-    JALEN: Nah, this boss is impossible. You gotta cheese the second phase.
+    JALEN: Nah, that boss is impossible. You gotta cheese the second phase.
     # pose: jalen_neutral
-    JALEN: Sorry. Break's over.
+    JALEN: Sorry. My break's over.
 * [Ask who's worth knowing here.]
     # pose: jalen_neutral
     JALEN: Miss Lorraine drinks rye when she's winning, tea when she's not.
-    JALEN: Tonight's tea. I'd let her have the Wheel to herself.
+    JALEN: Tonight it's tea. I'd let her have the Wheel to herself.
 * [Leave a five on his tray. (-$5)]
     ~ spend(5)
     ~ lean("generous")
@@ -378,28 +384,29 @@ Half the rocket's tubes are dark tonight. It flickers, like it's thinking.
 # plate: flare_floor_night_decline
 Inside, half the starbursts are out. One table sits behind a velvet rope.
 # insert: flare_bucket
-A bucket on the carpet. Every few seconds, a drip.
+A bucket sits on the carpet. Every few seconds, it catches a drip.
 # pose: gus_welcome
-GUS: {player_name}! Come up a minute. Best view in the Levee's in my office.
+GUS: {player_name}! Come up a minute. The best view in the Levee is in my office.
 # plate: flare_office
-Wood panels, old photographs, a window full of river.
+The office has wood panels, old photographs and a window full of river.
 # pose: gus_old_days
 GUS: My dad picked this office for the window. You can see the whole bend.
 # insert: flare_notice
-On the desk: the power company. PAST DUE in red, and a shutoff date.
+On the desk lies a notice from the power company.
+It says PAST DUE in red, with a shutoff date.
 # pose: gus_eyes_down
 GUS: ...
 # insert: gus_mug
 He sets his mug down on top of it.
 # pose: gus_eyes_down
-GUS: That's nothing. Paperwork. Don't mention it to Pete, all right? He worries.
+GUS: That's nothing, just paperwork. Don't mention it to Pete, all right? He worries.
 * [Say you didn't see anything.]
     # pose: gus_neutral
     GUS: Good. Good.
 * [Ask how far behind he is.]
     # pose: gus_old_days
     GUS: You know, my dad lit the first neon sign on this river.
-    GUS: People drove out to see it. Sat on their hoods with a thermos. Anyway.
+    GUS: People drove out to see it and sat on their hoods with a thermos. Anyway.
 * [Tell him Pete should hear it from him.]
     ~ lean("straight")
     # pose: gus_eyes_down
@@ -411,11 +418,11 @@ GUS: That's nothing. Paperwork. Don't mention it to Pete, all right? He worries.
 ~ gus_asked_after_dot = true
 # plate: flare_office
 # pose: gus_neutral
-GUS: That sign across the water. The Slack Water. You're staying there?
-GUS: The lady at the desk. Dot. She doing all right?
+GUS: See that sign across the water? That's the Slack Water. You're staying there?
+GUS: There's a lady at the desk there, Dot. Is she doing all right?
 * [Tell him she runs the place like a ship.]
     # pose: gus_old_days
-    GUS: She would. She always did. Everybody fed, nobody's business but their own.
+    GUS: She would. She always did. Everybody got fed, and everybody's business stayed their own.
 * [Tell him she's fine.]
     # pose: gus_neutral
     GUS: Fine. Good. That's good.
@@ -432,7 +439,7 @@ GUS: Anyway. Coffee?
 # plate: flare_floor_night_decline
 # pose: pete_neutral
 Back down on the floor, Pete's at the pit. He doesn't look up.
-PETE: He show you the view?
+PETE: Did he show you the view?
 * [Tell Pete about the notice on Gus's desk.]
     ~ told_pete = true
     ~ gus_trust -= 1
@@ -464,7 +471,7 @@ PETE: {player_name}. Your rating says you're a {rating()} player. Play like one.
     JALEN: Excuse me{sir()}. He doesn't do that.
 }
 # pose: pete_neutral
-PETE: Same seat next time. I'll know where to find you.
+PETE: Take the same seat next time. I'll know where to find you.
 -> END
 
 
@@ -474,13 +481,13 @@ PETE: Same seat next time. I'll know where to find you.
 # pose: pete_neutral
 {
 - broke:
-    PETE: Tapped. Go home, {kid()}. Come back with a bankroll.
+    PETE: You're tapped out. Go home, {kid()}, and come back with a bankroll.
 - sitting_net > 0:
-    PETE: {~Up {sitting_net}. Cage is that way, {kid()}.|Up {sitting_net}. Don't give it to the machines.}
+    PETE: {~You're up {sitting_net}. The cage is that way, {kid()}.|You're up {sitting_net}. Don't give it to the machines.}
 - sitting_net < 0:
-    PETE: {~Shoe goes both ways, {kid()}. Tonight it went one.|Down. The shoe doesn't know you yet, {kid()}.}
+    PETE: {~The shoe goes both ways, {kid()}. Tonight it only went one.|You're down. The shoe doesn't know you yet, {kid()}.}
 - else:
-    PETE: Even. Nobody remembers even, {kid()}.
+    PETE: You broke even. Nobody remembers even, {kid()}.
 }
 -> END
 
@@ -493,7 +500,7 @@ PETE: Same seat next time. I'll know where to find you.
     The machine plays a little rocket tune for nobody. You're out.
 - met ? jalen:
     # pose: jalen_neutral
-    JALEN: {~Refill{sir()}?|Mind the stool. It spins.|Good luck tonight{sir()}.}
+    JALEN: {~Can I get you a refill{sir()}?|Mind the stool. It spins.|Good luck tonight{sir()}.}
 - sitting_net > 0:
     The machine plays a little rocket tune. Nobody looks up.
 - else:
@@ -505,5 +512,5 @@ PETE: Same seat next time. I'll know where to find you.
 // The lounge: a regular moment. Somebody's always at the piano, playing to empty booths.
 === flare_lounge ===
 # plate: flare_lounge
-{~Somebody's playing something slow to six empty booths.|Stars painted on the ceiling. Somebody took their time on those.|The piano player nods at you and doesn't stop.}
+{~Somebody's playing something slow to six empty booths.|Stars are painted on the ceiling. Somebody took their time on those.|The piano player nods at you and doesn't stop.}
 -> END

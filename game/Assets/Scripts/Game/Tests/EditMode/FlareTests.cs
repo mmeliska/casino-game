@@ -130,7 +130,7 @@ namespace Starflare.Tests
             Assert.That(Play(story, StoryContract.Knots.Office), Does.Not.Contain("red jacket"), "not yet");
             (_, story) = At(Checkpoints.MetPete);
             string first = Play(story, StoryContract.Knots.Office);
-            Assert.That(first, Does.Contain("The big fella in the red jacket."));
+            Assert.That(first, Does.Contain("a big fella over there in a red jacket."));
             Assert.That(story.Flag(StoryContract.DotAskedAfterGus), Is.True);
             Assert.That(Play(story, StoryContract.Knots.Office), Does.Not.Contain("red jacket"));
         }

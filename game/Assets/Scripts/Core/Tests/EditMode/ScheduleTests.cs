@@ -10,7 +10,7 @@ namespace Starflare.Tests
     /// </summary>
     public class ScheduleTests
     {
-        const int Monday = 1, Tuesday = 2, Saturday = 6, Sunday = 7;
+        const int Monday = 1, Tuesday = 2, Friday = 5, Saturday = 6, Sunday = 7;
 
         [TestCase(0, DaySlot.LateNight)]
         [TestCase(5 * 60 + 59, DaySlot.LateNight)]
@@ -135,6 +135,19 @@ namespace Starflare.Tests
             var saturdayLate = Schedule.Never.On(DaySlot.LateNight, DayOfWeek.Saturday);
             Assert.That(saturdayLate.MinutesUntilOn(Saturday, 23 * 60), Is.EqualTo(60));
             Assert.That(saturdayLate.MinutesUntilOn(Sunday, 60), Is.EqualTo(0));
+        }
+    
+        /// <summary>A shift to close: Kasia's runs into Friday's late night, and stops at midnight other nights.</summary>
+        [Test]
+        public void UntilOff_RunsOnAcrossSlots_ToTheClose()
+        {
+            var kasias = Schedule.Never.On(DaySlot.Afternoon).On(DaySlot.Evening)
+                .On(DaySlot.LateNight, 0, 2 * 60, DayOfWeek.Friday, DayOfWeek.Saturday);
+            Assert.That(kasias.MinutesUntilOff(Monday, 20 * 60), Is.EqualTo(4 * 60));
+            Assert.That(kasias.MinutesUntilOff(Friday, 20 * 60), Is.EqualTo(6 * 60), "till 2:00 a.m.");
+            Assert.That(kasias.MinutesUntilOff(Monday, 13 * 60), Is.EqualTo(11 * 60), "the afternoon runs into the evening");
+            Assert.That(kasias.MinutesUntilOff(Monday, 9 * 60), Is.Zero, "shut");
+            Assert.That(Schedule.Always.MinutesUntilOff(Monday, 0), Is.GreaterThanOrEqualTo(7 * GameClock.MinutesPerDay), "never goes off");
         }
     }
 }

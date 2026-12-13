@@ -11,6 +11,14 @@ VAR offered_coupons = false
 VAR carrying_coupons = false
 VAR offered_bar_back = false
 VAR did_bar_back = false
+// The bar-back shift is booked for a night (Mike, 2026-12-13): bar_back_day is the day number,
+// 0 until you've said yes; bar_back_misses counts the nights you didn't show. The code sets
+// shift_day (tomorrow night's day number, as she'd book it) before her scenes, and
+// shift_hours (hours till she closes) as the shift starts.
+VAR bar_back_day = 0
+VAR bar_back_misses = 0
+VAR shift_day = 0
+VAR shift_hours = 4
 VAR kept_wallet = false
 VAR back_room_open = false
 VAR sat_with_rosa = false
@@ -102,6 +110,8 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 - day == wedding_day:
     KASIA: The wedding's tonight, upstairs at six o'clock.
     KASIA: Make sure you eat something first.
+- day == bar_back_day && not did_bar_back:
+    KASIA: Your shift's tonight at eight. The apron's on the hook when you're ready.
 - book > 0:
     KASIA: {slot == "afternoon":Afternoon|Evening}. Your page in the book is still open, but there's no rush.
 - sky == "storm":
@@ -210,7 +220,8 @@ The door bangs open. A skinny kid in a grey hoodie, one earbud in.
 He looks the bar over once and comes straight to you.
 # pose: raffy_nervous_laugh
 RAFFY: Hey. You're new, right? Not from here? Perfect. That's perfect.
-RAFFY: Raffy. I do deliveries. Bike, mostly. My mom works doubles, so.
+RAFFY: I'm Raffy. I do deliveries, on the bike mostly.
+RAFFY: My mom works doubles, so.
 # pose: raffy_neutral
 RAFFY: Hold this till Friday? Don't open it. Don't lose it.
 # insert: raffy_envelope
@@ -254,7 +265,8 @@ KASIA: Juan's box is still behind the bar.
 
 
 // The bar-back shift (A1.3), her other job: offered when you walk in once Juan has his box.
-// Sixty cash for the shift, which takes about four hours.
+// She books you for tomorrow night, eight till close, sixty cash (Mike, 2026-12-13). On the
+// night, the bar has "Tie on the apron" from 7:30 to 9:00 (bar_back_shift).
 === bar_back_job ===
 # plate: kasia_bar_night
 {offered_bar_back: -> again}
@@ -264,23 +276,49 @@ KASIA: Juan got his box, thanks to you.
 KASIA: Now I need another pair of hands, because mine are full.
 # pose: kasia_neutral
 KASIA: It's a bar-back shift: hauling cases, filling ice, washing glasses.
-KASIA: It pays sixty, cash.
+KASIA: Tomorrow night, eight o'clock till close. It pays sixty, cash.
 -> take_it
 
 = again
 # pose: kasia_neutral
-KASIA: The apron's on the hook if you want the shift.
+KASIA: The shift's still yours if you want it. Tomorrow night, eight till close.
 -> take_it
 
 = take_it
-+ [Tie on the apron.]
-    -> shift
++ [Tell her you'll be there at eight.]
+    ~ bar_back_day = shift_day
+    # pose: kasia_joke
+    KASIA: Good. Wear shoes you don't mind getting wet.
+    -> END
 + [Tell her you came to play.]
     # pose: kasia_joke
     KASIA: Machines first, then. The ice will wait. It's ice.
     -> END
 
-= shift
+
+// A booked night that came and went without you: she has a word and books you again for
+// tomorrow night. Each miss leans flaky; the job is never taken away, as the back room waits on it.
+=== bar_back_missed ===
+~ bar_back_misses += 1
+~ lean("flaky")
+~ bar_back_day = shift_day
+# plate: kasia_bar_night
+# pose: kasia_stern
+{bar_back_misses > 1:
+    KASIA: That's another shift you didn't show up for. I'm counting.
+- else:
+    KASIA: You were due at eight, and the ice didn't fill itself.
+}
+# pose: kasia_neutral
+KASIA: I'll put you down for tomorrow night instead. Eight o'clock, till close.
+-> END
+
+
+// The booked night: "Tie on the apron" at the bar. The shift runs till she closes.
+=== bar_back_shift ===
+# plate: kasia_bar_night
+# pose: kasia_neutral
+KASIA: There you are. The apron's yours, and the cases are in the basement.
 # pose: none
 Cases up from the basement. Ice into the well. Glasses, glasses.
 # pose: kasia_joke
@@ -309,7 +347,7 @@ A fat wallet, half under the rail. He's already at the door.
     -> paid
 
 = paid
-~ work(60, 4)
+~ work(60, shift_hours)
 ~ did_bar_back = true
 KASIA: Here's your sixty. You showed up and didn't break anything.
 -> END
@@ -406,7 +444,7 @@ KASIA: Plates tip better, but the bus tub hears more.
     Plates, bones, napkins. The tub fills faster than the floor clears.
     At table six, two mill uncles, louder than they think.
     UNCLE: Took Marge to the Starflare for our twenty-fifth. The owner poured the coffee himself.
-    OTHER UNCLE: Half empty on a Saturday now. He still pours it.
+    OTHER UNCLE: It's half empty on a Saturday now, but he still pours it.
     By the window, somebody's grandpa squints toward the Bridges.
     GRANDPA: Bridgehead's got the worst machines in town.
     GRANDPA: Fella behind that counter bought a building the year of the vote.
@@ -492,9 +530,9 @@ KASIA: I'll cover your tables.
 ~ danced_with = who
 {
 - quiet && who == "maid_of_honor":
-    MAID OF HONOR: Asked Kasia to ask. Easier that way. # pose: maid_of_honor_hand_out
+    MAID OF HONOR: I asked Kasia to ask you. It was easier that way. # pose: maid_of_honor_hand_out
 - quiet:
-    BRIDE'S BROTHER: Asked Kasia to ask. Easier that way. # pose: brides_brother_hand_out
+    BRIDE'S BROTHER: I asked Kasia to ask you. It was easier that way. # pose: brides_brother_hand_out
 - who == "maid_of_honor":
     MAID OF HONOR: I don't really dance. Nobody up here does. # pose: maid_of_honor_hand_out
 - else:
@@ -549,13 +587,14 @@ One lamp over green felt. Folding chairs. Beer cases to the ceiling.
 # insert: kasia_meeting_sign
 The door swings shut behind you.
 # pose: rosa_neutral
-ROSA: Kasia's friend. Sit. A dollar minimum, fifty max.
+ROSA: You're Kasia's friend. Sit down.
+ROSA: It's a dollar minimum and fifty maximum.
 ROSA: I deal the rules as written. Ask, and I'll tell you them.
 -> END
 
 = again
 # pose: rosa_neutral
-ROSA: {~Seat's open.|Same rules as last time.|A dollar minimum. Fifty max.}
+ROSA: {~The seat's open.|The rules are the same as last time.|It's a dollar minimum, fifty maximum.}
 -> END
 
 
@@ -565,24 +604,25 @@ ROSA: {~Seat's open.|Same rules as last time.|A dollar minimum. Fifty max.}
 // so the insurance she has you take loses: she shows how it works and leaves the call to you.
 === rosa_first_hand ===
 # pose: rosa_neutral
-ROSA: First hand's practice. On the house. Nothing changes hands.
+ROSA: Your first hand is practice, on the house. No money changes hands.
 ROSA: Deal yourself in. # point: deal
-ROSA: Your eighteen. My ace, face up.
-ROSA: Ace up, the rules say I offer insurance.
+ROSA: You have eighteen. I have an ace, face up.
+ROSA: With an ace up, the rules say I offer insurance.
 # pose: rosa_teaching
 ROSA: It's a side bet, half your bet, that I have blackjack.
 ROSA: If I do, it pays two to one. Your hand still loses.
-ROSA: Take it this time. See how it works. # point: insurance
+ROSA: Take it this time, so you see how it works. # point: insurance
 # pose: rosa_neutral
-ROSA: Now your hand. Eighteen against an ace. Stand. # point: stand
-ROSA: Six under the ace. No blackjack, so the insurance is gone.
-ROSA: Seventeen. I stand on seventeen. Your eighteen wins.
+ROSA: Now your hand: eighteen against an ace. Stand on it. # point: stand
+ROSA: There's a six under the ace. No blackjack, so the insurance is gone.
+ROSA: That's seventeen, and I stand on seventeen. Your eighteen wins.
 # pose: rosa_teaching
-ROSA: Ace up, the house makes blackjack under a third of the time.
+ROSA: With an ace up, the house makes blackjack under a third of the time.
 # pose: rosa_one_finger
-ROSA: Insurance or not is your call. Every time.
+ROSA: Whether you take insurance is your call, every time.
 # pose: rosa_neutral
-ROSA: That's practice. Now it's your money. Bets.
+ROSA: That's the practice done. From here on it's your money.
+ROSA: Place your bet.
 ~ sat_with_rosa = true
 -> END
 
@@ -592,8 +632,8 @@ ROSA: That's practice. Now it's your money. Bets.
 # plate: kasia_backroom_night
 # pose: rosa_neutral
 {
-- broke: ROSA: Kasia keeps the book. Not me.
-- sitting_net >= 50: ROSA: Getting up ahead. Most people can't.
-- else: ROSA: {~Same game tomorrow.|Push your chair in.|Same rules tomorrow.}
+- broke: ROSA: Kasia keeps the book, not me.
+- sitting_net >= 50: ROSA: You're getting up ahead. Most people can't.
+- else: ROSA: {~The game will be here next time.|Push your chair in on your way out.|The rules will be the same next time.}
 }
 -> END

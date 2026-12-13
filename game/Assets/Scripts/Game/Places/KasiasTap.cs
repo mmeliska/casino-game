@@ -77,6 +77,7 @@ namespace Starflare.Game
                 return;
             }
             var actions = new List<(string, UnityAction)> { ("Sit down at the machine", () => _host.LeavePlaceScreen(SitDown)) };
+            if (ShiftTonight(_host.Story, _host.State.Clock)) actions.Insert(0, ("Tie on the apron", StartTheShift));
             if (WeddingTonight) actions.Add(("Go up to the hall", () => PlayScene(StoryContract.Knots.Wedding, ShowOutside)));
             if (_host.Story.Flag(StoryContract.BackRoomOpen) && Hours.RosasTable.IsOn(_host.State.Clock))
                 actions.Add(("Go through the back door", _backRoom.Enter));
@@ -90,6 +91,37 @@ namespace Starflare.Game
         {
             if (_host.Story.Met(StoryContract.People.Raffy)) ShowOutside();
             else PlayScene(StoryContract.Knots.Raffy, ShowOutside);
+        }
+
+        /// <summary>
+        /// Walking in before the bar-back shift's done (A1.3): the night you were booked for came
+        /// and went, so she has a word and books you again; not booked yet, she offers it for
+        /// tomorrow night; booked, she says hello (and that it's tonight, if it is).
+        /// </summary>
+        public static string BarBackKnot(StoryBridge story, GameClock clock) =>
+            ShiftMissed(story, clock) ? StoryContract.Knots.BarBackMissed
+            : story.Int(StoryContract.BarBackDay) == 0 ? StoryContract.Knots.BarBackJob
+            : StoryContract.Knots.WalkIn;
+
+        /// <summary>The night she booked you for, from half past seven till nine: "Tie on the apron" at the bar.</summary>
+        public static bool ShiftTonight(StoryBridge story, GameClock clock) =>
+            !story.Flag(StoryContract.DidBarBack) && story.Int(StoryContract.BarBackDay) == clock.Day
+            && clock.MinuteOfDay >= Hours.BarBackFrom && clock.MinuteOfDay < Hours.BarBackLatest;
+
+        /// <summary>The booked night's gone by without the shift: nine o'clock that night, or any later day.</summary>
+        public static bool ShiftMissed(StoryBridge story, GameClock clock)
+        {
+            int booked = story.Int(StoryContract.BarBackDay);
+            return !story.Flag(StoryContract.DidBarBack) && booked > 0
+                && (clock.Day > booked || (clock.Day == booked && clock.MinuteOfDay >= Hours.BarBackLatest));
+        }
+
+        /// <summary>The shift runs till she closes, whatever that is tonight: a part hour counts whole.</summary>
+        void StartTheShift()
+        {
+            int minutes = Hours.Kasias.MinutesUntilOff(_host.State.Clock);
+            _host.Story.Set(StoryContract.ShiftHours, (minutes + 59) / 60);
+            PlayScene(StoryContract.Knots.BarBackShift, ShowBar);
         }
 
         /// <summary>The Saturday night she booked you for: the hall upstairs is open (A1.4).</summary>
@@ -124,7 +156,8 @@ namespace Starflare.Game
         /// Walking in. Night one plays the first time. Raffy usually finds you when you first get
         /// up from the machine (the Ink's <c>get_up</c>); if you left without meeting him, he
         /// comes in as you do, before Kasia's jobs. After that night, until you meet Juan,
-        /// Kasia has his coupons for you; once he has them, the bar-back shift; once both jobs
+        /// Kasia has his coupons for you; once he has them, the bar-back shift, booked for a night
+        /// (<see cref="BarBackKnot"/>; the shift itself is "Tie on the apron" at the bar); once both jobs
         /// are done, she nods you toward the back door (A1.3) and asks you to work the wedding
         /// (A1.4). If you missed the Saturday, or said no, she has a word about it once. Weeks on,
         /// if you still hold Raffy's envelope, Ray is at the bar asking about it (A1.5), and once
@@ -138,7 +171,7 @@ namespace Starflare.Game
             else if (_host.State.Clock.Day > 1 && !story.Flag(StoryContract.CarryingCoupons) && !story.Met(StoryContract.People.Juan))
                 PlayScene(StoryContract.Knots.CouponJob, ShowBar);
             else if (story.Met(StoryContract.People.Juan) && !story.Flag(StoryContract.DidBarBack))
-                PlayScene(StoryContract.Knots.BarBackJob, ShowBar);
+                PlayScene(BarBackKnot(story, _host.State.Clock), ShowBar);
             else if (story.Flag(StoryContract.DidBarBack) && !story.Flag(StoryContract.BackRoomOpen))
                 PlayScene(StoryContract.Knots.BackRoomInvite, ShowBar);
             else if (WeddingMissed) PlayScene(StoryContract.Knots.WeddingMissed, ShowBar);
@@ -152,6 +185,8 @@ namespace Starflare.Game
         {
             _host.Story.Set(StoryContract.Broke, _host.State.BankrollNow < _machine.Rules.CreditValue);
             _host.Story.Set(StoryContract.SittingNet, _machine.SittingNet);
+            // "Tomorrow night", as she books it: at 1:00 a.m. that's tonight's evening.
+            _host.Story.Set(StoryContract.ShiftDay, _host.State.Clock.Night + 1);
             _host.PlayScene(knot, then);
         }
 

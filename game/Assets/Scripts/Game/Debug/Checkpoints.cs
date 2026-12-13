@@ -103,11 +103,25 @@ namespace Starflare.Game
             state.PassTime((day - clock.Day) * GameClock.MinutesPerDay + minute - clock.MinuteOfDay);
         }
 
+        /// <summary>
+        /// A1.3: said yes to the bar-back shift she offered for tomorrow night; that night, 7:30 p.m.
+        /// at the bar, where "Tie on the apron" plays the shift.
+        /// </summary>
+        public static readonly Checkpoint BarBackBooked = new Checkpoint("A1.3 Bar-back booked", JuanHasTheBox, KasiasTap.PlaceId,
+            (state, story) =>
+            {
+                story.Set(StoryContract.OfferedBarBack, true);
+                int booked = state.Clock.Night + 1;
+                story.Set(StoryContract.BarBackDay, booked);
+                state.PassTime((booked - state.Clock.Day) * GameClock.MinutesPerDay + Hours.BarBackFrom - state.Clock.MinuteOfDay);
+            });
+
         /// <summary>A1.3: worked the shift and ran the wallet out (straight, flaky); walking in plays Kasia's nod.</summary>
         public static readonly Checkpoint BarBackDone = new Checkpoint("A1.3 Bar-back done", JuanHasTheBox, KasiasTap.PlaceId,
             (state, story) =>
             {
                 story.Set(StoryContract.OfferedBarBack, true);
+                story.Set(StoryContract.BarBackDay, state.Clock.Day);
                 state.Lean("straight");
                 state.Lean("flaky");
                 state.WorkShift(60, 4);
@@ -341,7 +355,7 @@ namespace Starflare.Game
         public static readonly Checkpoint[] All =
         {
             CheckedIn, NightOneDone, Broke, CarryingCoupons, JuanHasTheBox, LateGame, OnTheLanes, ShortABowler, LeagueToJuan,
-            BarBackDone, BackRoomOpen, SatWithRosa,
+            BarBackBooked, BarBackDone, BackRoomOpen, SatWithRosa,
             WeddingNight, WorkedTheWedding, OverTheBridge, TruckerAtThePumps,
             AtTheFlare, MetGus, MetPete, MetJalen, KeptGusSecret, ARegular,
             EnvelopeDue, RayAsking, ToldRaffySettled, HelpedRaffy,
