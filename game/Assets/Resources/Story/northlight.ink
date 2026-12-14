@@ -8,6 +8,7 @@ INCLUDE millstone_lanes.ink
 INCLUDE bridgehead.ink
 INCLUDE the_flare.ink
 INCLUDE envelope.ink
+INCLUDE waiting.ink
 
 EXTERNAL spend(amount)
 EXTERNAL earn(amount)
@@ -46,6 +47,15 @@ VAR register_box = "none"
 // order, and otherwise their usual lines (Mike, 2026-11-25).
 VAR sky = "clear"
 VAR temperature = 60
+// The forecast for the next daytime (today's before 6:00 a.m., else tomorrow's), as the TV gives
+// it: the day's wettest sky if it rains, snows or storms, otherwise its sky at noon, and the
+// high. It comes true (Mike, 2026-12-13).
+VAR forecast_sky = "clear"
+VAR forecast_high = 60
+// Kept by the game (WaitPieces): the wait pieces you've had lately, newest last, and the
+// once-only ones you've heard, as space-separated knot names. Scenes leave them alone.
+VAR wait_recent = ""
+VAR wait_heard = ""
 
 -> END
 

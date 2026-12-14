@@ -188,5 +188,22 @@ namespace Starflare.Tests
         [Test]
         public void TheTemperature_ShowsInDegrees() =>
             Assert.That(new Weather(Sky.Cloudy, 54).TemperatureLabel, Is.EqualTo("54°"));
+
+        [Test]
+        public void TheOutlook_ComesTrue()
+        {
+            foreach (int seed in Seeds)
+            for (int day = 1; day <= GameClock.DaysPerYear; day++)
+            {
+                var (sky, high) = Forecast.Outlook(seed, day);
+                var spells = new List<Sky>();
+                for (int minute = GameClock.MorningStart; minute < GameClock.MinutesPerDay; minute += Forecast.SpellMinutes)
+                    spells.Add(Forecast.At(seed, day, minute).Sky);
+                Assert.That(spells, Does.Contain(sky), $"seed {seed}, day {day}");
+                bool wet = sky == Sky.Rain || sky == Sky.Snow || sky == Sky.Storm;
+                if (!wet) Assert.That(spells, Has.None.Matches<Sky>(s => s == Sky.Rain || s == Sky.Snow || s == Sky.Storm), $"seed {seed}, day {day}");
+                Assert.That(high, Is.EqualTo(Forecast.At(seed, day, 15 * 60).Temperature));
+            }
+        }
     }
 }

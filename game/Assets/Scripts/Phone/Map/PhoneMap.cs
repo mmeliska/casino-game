@@ -46,7 +46,8 @@ namespace Starflare.Phone
         /// <summary>How long a trip takes to watch, whatever it costs on the clock (starting value).</summary>
         const float TripSeconds = 1.2f;
 
-        GameObject _phone, _close, _skip;
+        GameObject _phone, _close, _back, _skip;
+        Action _backTo;
         TMP_Text _tripClock;
         RectTransform _marker, _trail;
         RectTransform _viewport, _content;
@@ -68,11 +69,12 @@ namespace Starflare.Phone
         /// <summary>
         /// Opens the map with these places on it. <paramref name="go"/> gets the one you tap, once
         /// you've watched the trip there, which counts on from <paramref name="now"/> by
-        /// <paramref name="tripMinutes"/>.
+        /// <paramref name="tripMinutes"/>. Back goes to <paramref name="back"/>, the home screen.
         /// </summary>
-        public void Show(IEnumerable<Place> places, string here, GameClock now, int tripMinutes, Action<string> go)
+        public void Show(IEnumerable<Place> places, string here, GameClock now, int tripMinutes, Action<string> go, Action back)
         {
             _go = go;
+            _backTo = back;
             _leftAt = now.MinuteOfDay;
             _tripMinutes = tripMinutes;
             ClearChildren(_content);
@@ -98,10 +100,18 @@ namespace Starflare.Phone
             _skip.SetActive(false);
             _tripClock.gameObject.SetActive(false);
             _close.SetActive(true);
+            _back.SetActive(true);
             _phone.SetActive(false);
         }
 
         void Close() => Hide();
+
+        void GoBack()
+        {
+            if (_trip >= 0) return;
+            Hide();
+            _backTo?.Invoke();
+        }
 
         // Pinch zoom reads two active touches through EnhancedTouch, which is off until asked.
         void OnEnable() => EnhancedTouchSupport.Enable();
@@ -121,6 +131,7 @@ namespace Starflare.Phone
             _tripTo = place.At;
             _trip = 0f;
             _close.SetActive(false);
+            _back.SetActive(false);
             _tripClock.gameObject.SetActive(true);
             _skip.SetActive(true);
             _marker.gameObject.SetActive(true);
@@ -290,60 +301,30 @@ namespace Starflare.Phone
 
         void Build()
         {
-            var canvas = MakeCanvas(transform, "Phone Canvas", 13);
-            _phone = canvas.gameObject;
+            var frame = PhoneFrame.Build(transform, "Phone Canvas", "Northlight", Close, GoBack);
+            _phone = frame.Root;
+            _close = frame.Close;
+            _back = frame.Back;
+            _viewport = frame.App;
 
-            // Tapping outside the phone puts it away.
-            var shade = MakeImage(canvas.transform, "Shade", new Color(0f, 0f, 0f, 0.7f));
-            Stretch(shade.rectTransform);
-            shade.gameObject.AddComponent<Button>().onClick.AddListener(Close);
-
-            var safe = new GameObject("Safe Area", typeof(RectTransform), typeof(SafeAreaFitter));
-            safe.transform.SetParent(canvas.transform, false);
-            Stretch((RectTransform)safe.transform);
-
-            var body = MakeImage(safe.transform, "Phone", new Color(0.1f, 0.1f, 0.12f));
-            body.sprite = Rounded;
-            body.type = Image.Type.Sliced;
-            body.pixelsPerUnitMultiplier = 0.4f;
-
-            var screen = MakeImage(body.transform, "Screen", new Color(0.2f, 0.27f, 0.33f));
-            screen.sprite = Rounded;
-            screen.type = Image.Type.Sliced;
-            screen.pixelsPerUnitMultiplier = 0.8f;
-            Stretch(screen.rectTransform);
-            screen.rectTransform.offsetMin = new Vector2(24, 24);
-            screen.rectTransform.offsetMax = new Vector2(-24, -24);
-            screen.gameObject.AddComponent<RectMask2D>();
-            _viewport = screen.rectTransform;
-
-            var map = MakeImage(screen.transform, "Map", Color.white);
+            var map = MakeImage(frame.App, "Map", Color.white);
             map.sprite = Resources.Load<Sprite>(MapResource);
             if (map.sprite == null) Debug.LogWarning($"No map at Resources/{MapResource}; showing the pins on blank.");
             map.enabled = map.sprite != null;
             _content = map.rectTransform;
             _content.anchorMin = _content.anchorMax = _content.pivot = new Vector2(0.5f, 0.5f);
 
-            _scroll = screen.gameObject.AddComponent<ScrollRect>();
+            _scroll = frame.App.gameObject.AddComponent<ScrollRect>();
             _scroll.viewport = _viewport;
             _scroll.content = _content;
             _scroll.movementType = ScrollRect.MovementType.Clamped;
             // The scroll wheel zooms instead.
             _scroll.scrollSensitivity = 0;
-
-            var bar = MakeImage(screen.transform, "Top Bar", new Color(0.06f, 0.05f, 0.05f, 0.85f));
-            Pin(bar.rectTransform, Vector2.up, Vector2.one, new Vector2(0, -120), Vector2.zero);
-            var title = MakeText(bar.transform, "Northlight", 48, TextAnchor.MiddleLeft, 0);
-            title.color = Gold;
-            title.fontStyle = FontStyles.Bold;
-            Stretch(title.rectTransform);
-            title.rectTransform.offsetMin = new Vector2(40, 0);
-            var close = MakeButton(bar.transform, "Close", Close);
-            Pin((RectTransform)close.transform, new Vector2(1, 0), Vector2.one, new Vector2(-220, 16), new Vector2(-20, -16));
-            _close = close.gameObject;
+            // A drag anywhere on the screen pans, not just on the map.
+            frame.App.gameObject.AddComponent<Image>().color = Color.clear;
 
             // On a trip, the clock takes the close button's place.
-            _tripClock = MakeText(bar.transform, "", 48, TextAnchor.MiddleRight, 0);
+            _tripClock = MakeText(frame.Bar, "", 48, TextAnchor.MiddleRight, 0);
             _tripClock.color = Paper;
             NoWrap(_tripClock);
             Stretch(_tripClock.rectTransform);
@@ -351,7 +332,7 @@ namespace Starflare.Phone
             _tripClock.gameObject.SetActive(false);
 
             // On a trip, a tap anywhere gets you there.
-            var skip = MakeImage(canvas.transform, "Skip", Color.clear);
+            var skip = MakeImage(frame.Root.transform, "Skip", Color.clear);
             Stretch(skip.rectTransform);
             skip.gameObject.AddComponent<Button>().onClick.AddListener(() =>
             {
@@ -359,16 +340,6 @@ namespace Starflare.Phone
             });
             _skip = skip.gameObject;
             _skip.SetActive(false);
-
-            // Portrait: the phone upright, nearly filling the screen. Landscape: turned on its side.
-            OnTurn(canvas, landscape =>
-            {
-                if (landscape)
-                    Pin(body.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(-850, 40), new Vector2(850, -40));
-                else
-                    Pin(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(48, 72), new Vector2(-48, -72));
-            });
-            _phone.SetActive(false);
         }
     }
 }

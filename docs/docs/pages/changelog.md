@@ -1,3 +1,9 @@
+## 14 Dec 2026
+
+### Waits end on a piece; the phone gets a home screen and a Calendar
+
+Every wait now ends on a short piece from its own pool before you're back at the place: the TV and the internet in your room, a beer at Kasia's, watching the lanes, a coffee at Bridgehead or the Flare (Mike). Most pieces are flavour, overheard talk, the weather, a ballgame; some are tips (Rosa's nights, the Lanes' hours, league night), and the TV's forecast for the next day always comes true. A tip plays once; a flavour piece doesn't come round again while it's one of the last two from that pool. The starter pools are a draft for Mike to cut or rewrite, and the weights and cooldown are starting values. The phone button now opens a home screen, with the Map and a Calendar for now. The Calendar looks a week ahead: your own bookings in gold first (the bar-back shift, Kasia's wedding), then what's on that someone has told you about (league night, Rosa's nights, Juan's game), then the hours of the places on your map. It's for planning only, with no skip. See "Time and pacing" and "Jobs, the phone and inventory" in the [GDD](#gdd).
+
 ## 13 Dec 2026
 
 ### The bar-back shift is booked for the next night

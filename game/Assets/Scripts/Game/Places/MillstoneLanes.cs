@@ -377,7 +377,7 @@ namespace Starflare.Game
             if (!MillstoneBackLot.GameOn(clock)) actions.Add(("Find and talk to Juan", () => TalkToJuan(ShowInside)));
             actions.Add(("Go to the counter", ShowCounter));
             string view = LanesView(clock);
-            actions.Add(("Watch the lanes", () => _host.ShowWait(view, "Watch the lanes", 0, ShowInside)));
+            actions.Add(("Watch the lanes", () => _host.ShowWait(view, "Watch the lanes", 0, StoryContract.WaitPools.Lanes, ShowInside)));
             actions.Add(("Step out back", _backLot.StepOut));
             actions.Add(("Step back outside", ShowOutside));
             _host.ShowPlace(view, actions.ToArray());

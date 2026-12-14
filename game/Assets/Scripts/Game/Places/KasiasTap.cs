@@ -148,7 +148,7 @@ namespace Starflare.Game
             && _host.State.Clock.Day > _host.Story.Int(StoryContract.WeddingAskedDay);
 
         /// <summary>Kasia's way to pass the time: three dollars a beer.</summary>
-        (string, UnityAction) NurseABeer => ("Nurse a beer", () => _host.ShowWait("kasia_bar", "Nurse a beer", BeerPrice, ShowBar));
+        (string, UnityAction) NurseABeer => ("Nurse a beer", () => _host.ShowWait("kasia_bar", "Nurse a beer", BeerPrice, StoryContract.WaitPools.Kasias, ShowBar));
 
         const int BeerPrice = 3;
 

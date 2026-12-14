@@ -135,7 +135,7 @@ namespace Starflare.Game
                 ("Play the slots", () => _host.LeavePlaceScreen(SitAtSlots)),
                 ("Buy scratchers", () => _host.LeavePlaceScreen(StepUpToScratchers)),
                 ("Talk to Mitch", () => PlayScene(StoryContract.Knots.Mitch, ShowStore)),
-                ("Nurse a coffee", () => _host.ShowWait(Store, "Nurse a coffee", CoffeePrice, ShowStore)),
+                ("Nurse a coffee", () => _host.ShowWait(Store, "Nurse a coffee", CoffeePrice, StoryContract.WaitPools.Bridgehead, ShowStore)),
                 ("Step back outside", ShowForecourt));
         }
 

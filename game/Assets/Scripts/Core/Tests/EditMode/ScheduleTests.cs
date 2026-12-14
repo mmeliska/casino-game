@@ -149,5 +149,28 @@ namespace Starflare.Tests
             Assert.That(kasias.MinutesUntilOff(Monday, 9 * 60), Is.Zero, "shut");
             Assert.That(Schedule.Always.MinutesUntilOff(Monday, 0), Is.GreaterThanOrEqualTo(7 * GameClock.MinutesPerDay), "never goes off");
         }
+
+        [Test]
+        public void ADaysWindows_JoinAcrossSlots_AndCountTheLateNightPastMidnight()
+        {
+            var kasias = Schedule.Never
+                .On(DaySlot.Afternoon)
+                .On(DaySlot.Evening)
+                .On(DaySlot.LateNight, 0, 2 * 60, DayOfWeek.Friday);
+
+            Assert.That(kasias.WindowsOn(Friday), Is.EqualTo(new[] { (12 * 60, 26 * 60) }));
+            Assert.That(kasias.WindowsOn(Monday), Is.EqualTo(new[] { (12 * 60, 24 * 60) }));
+        }
+
+        [Test]
+        public void ADaysWindows_KeepAGapApart_AndAnOffDayHasNone()
+        {
+            var split = Schedule.Never
+                .On(DaySlot.Morning, 9 * 60, 12 * 60, DayOfWeek.Tuesday)
+                .On(DaySlot.Evening, 19 * 60, 22 * 60, DayOfWeek.Tuesday);
+
+            Assert.That(split.WindowsOn(Tuesday), Is.EqualTo(new[] { (9 * 60, 12 * 60), (19 * 60, 22 * 60) }));
+            Assert.That(split.WindowsOn(Monday), Is.Empty);
+        }
     }
 }

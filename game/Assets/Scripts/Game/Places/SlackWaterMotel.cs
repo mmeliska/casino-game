@@ -89,8 +89,8 @@ namespace Starflare.Game
             var actions = new List<(string, UnityAction)>
             {
                 ("Sleep", () => ChooseHours("Sleep", SleepHours)),
-                ("Watch TV", () => _host.ShowWait("motel_room", "Watch TV", 0, ShowRoom)),
-                ("Browse the internet", () => _host.ShowWait("motel_room", "Browse the internet", 0, ShowRoom)),
+                ("Watch TV", () => _host.ShowWait("motel_room", "Watch TV", 0, StoryContract.WaitPools.Tv, ShowRoom)),
+                ("Browse the internet", () => _host.ShowWait("motel_room", "Browse the internet", 0, StoryContract.WaitPools.Internet, ShowRoom)),
             };
             if (_host.Story.Flag(StoryContract.HasEnvelope) && !_host.Story.Flag(StoryContract.OpenedEnvelope))
                 actions.Add(("Open Raffy's envelope", () => _host.PlayScene(StoryContract.Knots.OpenEnvelope, ShowRoom)));

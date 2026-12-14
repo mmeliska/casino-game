@@ -26,7 +26,7 @@ handed to it through `Init` or a constructor.
 | `Games/Shared/<Kit>/View/` | `Starflare.<Kit>.View` | yes | How a kit is drawn, for every game that uses it. Today `Cards/View`: the deck's art (`CardDeck`), a card flat or lying on a felt (`CardView`, `FeltPerspective`, `CardLighting`) and the layer that deals, turns and sweeps them (`CardLayer`) |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |
 | `Games/<Game>/Table/` | `Starflare.<Game>` | yes | The MonoBehaviour you sit at (`BlackjackTable`, `VideoPokerMachine`) |
-| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneMap` today, its other apps as they come |
+| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneFrame` (the phone every app shows on), the home screen (`Home/`), `Map/`, `Calendar/`, and its other apps as they come |
 | `Game/` | `Starflare.Game` | yes | Everything story-aware, by feature: `Playthrough/`, `City/`, `Places/`, `Story/`, `Save/`, `Art/`, `Debug/` |
 | `Editor/` | `Starflare.Editor` | editor only | The **Starflare > Rebuild Project Setup** menu and art import settings |
 
@@ -98,7 +98,7 @@ Inside `Game/`, the features:
 
 - `Playthrough/`: the scene's root. Loads the save, owns the state and story, builds the city,
   saves, starts over, attaches the debug panel (`Playthrough.Debug.cs`).
-- `City/`: the city layer of the core loop. Holds the places, opens the phone's map, runs the
+- `City/`: the city layer of the core loop. Holds the places, opens the phone (its home screen, map and Calendar), runs the
   trip, draws the place screen and plays the scenes places share. It is the `IPlaceHost`. It
   never saves.
 - `Places/`: one class per place implementing `IPlace`, listed once in `PlaceList.cs`. A place
@@ -244,7 +244,8 @@ games use, and nothing specific to one of them.
 
 ### Adding a phone app
 
-In `Phone/` (a subfolder per app once there are a few: `Map/`, `Messages/`). The city opens it
+In `Phone/`, a subfolder per app (`Home/`, `Map/`, `Calendar/`), built on `PhoneFrame` so every
+app is the same phone, with a tile on the home screen (`City.OpenPhone`). The city opens it
 with what to show and gets the player's choice back through a callback; the app never reads
 the save or the story. If an app needs story-aware data, the city computes it and passes it in.
 

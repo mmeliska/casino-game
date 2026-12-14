@@ -140,6 +140,10 @@ namespace Starflare.Game
             var weather = state.Clock.Weather;
             Set(StoryContract.Sky, SkyName(weather.Sky));
             Set(StoryContract.Temperature, weather.Temperature);
+            var clock = state.Clock;
+            var (sky, high) = Forecast.Outlook(clock.WeatherSeed, clock.MinuteOfDay < GameClock.MorningStart ? clock.Day : clock.Day + 1);
+            Set(StoryContract.ForecastSky, SkyName(sky));
+            Set(StoryContract.ForecastHigh, high);
         }
 
         /// <summary>The sky as the story spells it (northlight.ink's <c>sky</c>).</summary>

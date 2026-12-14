@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Starflare.State
 {
@@ -115,6 +116,30 @@ namespace Starflare.State
             }
             return (int)(at - now);
         }
+
+        /// <summary>
+        /// When it's on in this day's four slots, 6:00 a.m. round to 6:00 a.m., as windows in
+        /// minutes after the day's midnight, joined where one slot runs straight on into the next.
+        /// A late night counts past 24:00, so Friday at Kasia's is 12:00 to 26:00, last call at
+        /// 2:00 a.m. For the phone's Calendar, which lists a day's hours under that day.
+        /// </summary>
+        public IReadOnlyList<(int from, int to)> WindowsOn(int day)
+        {
+            var windows = new List<(int from, int to)>();
+            var weekday = GameClock.WeekdayOf(day);
+            foreach (var slot in DaySlotsInOrder)
+            {
+                if (!(_cells[Cell(weekday, slot)] is { } w)) continue;
+                int offset = slot == DaySlot.LateNight ? GameClock.MinutesPerDay : 0;
+                int from = w.from + offset, to = w.to + offset;
+                int last = windows.Count - 1;
+                if (last >= 0 && windows[last].to == from) windows[last] = (windows[last].from, to);
+                else windows.Add((from, to));
+            }
+            return windows;
+        }
+
+        static readonly DaySlot[] DaySlotsInOrder = { DaySlot.Morning, DaySlot.Afternoon, DaySlot.Evening, DaySlot.LateNight };
 
         static DayOfWeek SlotWeekday(int day, int minuteOfDay) =>
             GameClock.WeekdayOf(minuteOfDay < GameClock.MorningStart ? day - 1 : day);

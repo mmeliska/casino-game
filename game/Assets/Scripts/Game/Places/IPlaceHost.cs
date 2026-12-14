@@ -54,10 +54,12 @@ namespace Starflare.Game
         /// <summary>
         /// Passing time without playing, the place's own way (a beer, the TV): an hour, or until the
         /// next slot or the next opening of a place on the map, whichever comes first ("until the
-        /// Lanes open"), for <paramref name="price"/> each time. Then <paramref name="then"/>,
-        /// at the new time, which is a break point; or straight back if you don't.
+        /// Lanes open"), for <paramref name="price"/> each time. The wait ends on a piece from
+        /// <paramref name="pool"/> (one of <see cref="StoryContract.WaitPools"/>): the city talks
+        /// while you wait. Then <paramref name="then"/>, at the new time, which is a break point;
+        /// or straight back if you don't.
         /// </summary>
-        void ShowWait(string view, string how, int price, Action then);
+        void ShowWait(string view, string how, int price, string pool, Action then);
 
         /// <summary>
         /// When the next place on your map opens, as a line ("Kasia's Tap opens at 12:00 PM"), or
@@ -70,7 +72,8 @@ namespace Starflare.Game
 
         /// <summary>
         /// Pulses the phone button on the top bar, for when a scene has just told you to use it.
-        /// It stays on across screens until a place turns it off or you open the phone.
+        /// It stays on across screens until a place turns it off or you open the map; on the
+        /// phone's home screen the Map's tile pulses with it.
         /// </summary>
         void PointAtPhone(bool on);
 

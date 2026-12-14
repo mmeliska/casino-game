@@ -153,7 +153,7 @@ namespace Starflare.Ui
             return sprite;
         }
 
-        /// <summary>The phone button every screen outside the games carries: it opens the phone's map.</summary>
+        /// <summary>The phone button every screen outside the games carries: it opens the phone's home screen.</summary>
         public static Button MakePhoneButton(Transform parent, UnityAction onClick) =>
             MakeIconButton(parent, "Phone Button", PhoneGlyph, onClick);
 

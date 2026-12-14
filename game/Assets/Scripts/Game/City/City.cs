@@ -50,6 +50,8 @@ namespace Starflare.Game
         ScreenFader _fader;
         StoryPlayer _player;
         PhoneMap _map;
+        PhoneHome _home;
+        PhoneCalendar _calendar;
         Hud _hud;
 
         GameObject _placeScreen;
@@ -60,6 +62,9 @@ namespace Starflare.Game
         Reveal _actionsReveal;
         SceneStage _stage;
         string _view, _shownPlate, _figure;
+
+        /// <summary>The wait pieces in the story, read once.</summary>
+        List<WaitPieces.Piece> _waitPieces;
         bool _arriving;
 
         public void Init(PlayerState state, StoryBridge story, ClockPace pace)
@@ -72,8 +77,10 @@ namespace Starflare.Game
             _player = gameObject.AddComponent<StoryPlayer>();
             _player.Init(Story.Ink, tag => Art.ScenePlate(tag, State.Clock));
             _map = gameObject.AddComponent<PhoneMap>();
+            _home = gameObject.AddComponent<PhoneHome>();
+            _calendar = gameObject.AddComponent<PhoneCalendar>();
             _hud = gameObject.AddComponent<Hud>();
-            _hud.Init(State, OpenMap, () => Look(true), () => Look(false));
+            _hud.Init(State, OpenPhone, () => Look(true), () => Look(false));
             // While someone's talking in a scene, the bar's name and date step back; the cash doesn't.
             _player.ConversationChanged += on =>
                 _hud.Quiet(on ? _player.Look.HudOpacity : 1f, _player.Look.Timing.Hud);
@@ -127,6 +134,26 @@ namespace Starflare.Game
 
         public void PointAtPhone(bool on) => _hud.PointAtPhone(on);
 
+        /// <summary>The home screen's apps, by id.</summary>
+        public const string MapApp = "map", CalendarApp = "calendar";
+
+        /// <summary>The phone, home screen and all, for tests.</summary>
+        public PhoneHome Home => _home;
+        public PhoneCalendar Calendar => _calendar;
+
+        /// <summary>
+        /// The phone button: the home screen, with the day and time on top. While someone has
+        /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too.
+        /// </summary>
+        public void OpenPhone()
+        {
+            _home.Show(new[]
+            {
+                new PhoneHome.App(MapApp, "Map", () => { _home.Hide(); OpenMap(); }),
+                new PhoneHome.App(CalendarApp, "Calendar", () => { _home.Hide(); OpenCalendar(); }),
+            }, $"{State.Clock.Weekday} {State.Clock.TimeLabel}", _hud.PointingAtPhone ? MapApp : null);
+        }
+
         public void OpenMap()
         {
             _hud.PointAtPhone(false);
@@ -136,7 +163,16 @@ namespace Starflare.Game
             _map.Show(open, State.Place, State.Clock, TravelMinutes, id =>
             {
                 if (id != State.Place) GoTo(id);
-            });
+            }, OpenPhone);
+        }
+
+        /// <summary>The Calendar: the week ahead as far as you know it, worked out here so the app needn't read the story.</summary>
+        public void OpenCalendar()
+        {
+            var known = new List<CalendarBook.Known>();
+            foreach (var place in _places)
+                if (place.OnMap) known.Add(new CalendarBook.Known(place.Id, place.Name, place.OpenHours));
+            _calendar.Show(CalendarBook.Build(State, Story, known), OpenPhone);
         }
 
         /// <summary>The slow dip: the phone goes away in the dark and you arrive at the new time.</summary>
@@ -201,7 +237,7 @@ namespace Starflare.Game
             _placeScreen.SetActive(true);
         }
 
-        public void ShowWait(string view, string how, int price, Action then)
+        public void ShowWait(string view, string how, int price, string pool, Action then)
         {
             var known = new List<(string, Schedule)>();
             foreach (var place in _places)
@@ -214,8 +250,8 @@ namespace Starflare.Game
                 return;
             }
             ShowPlace(view,
-                ($"{how}{cost}, an hour", () => Wait(price, 60, then)),
-                ($"{how}{cost}, until {until}", () => Wait(price, minutes, then)),
+                ($"{how}{cost}, an hour", () => Wait(price, 60, pool, then)),
+                ($"{how}{cost}, until {until}", () => Wait(price, minutes, pool, then)),
                 ("Never mind", () => then()));
         }
 
@@ -276,11 +312,19 @@ namespace Starflare.Game
             return $"{next} {char.ToLowerInvariant(line[0])}{line.Substring(1)}";
         }
 
-        void Wait(int price, int minutes, Action then)
+        /// <summary>
+        /// The clock jumps, then the wait's piece plays at the new time before you're back at the
+        /// place, so beats due then fire after it (Mike, 2026-12-13).
+        /// </summary>
+        void Wait(int price, int minutes, string pool, Action then)
         {
             if (price > 0) State.Spend(price);
             State.PassTime(minutes);
-            then();
+            _waitPieces ??= WaitPieces.Read(Story.Ink);
+            Story.Sync(State);
+            string piece = WaitPieces.Choose(_waitPieces, Story, State, pool);
+            if (piece == null) then();
+            else PlayScene(piece, then);
         }
 
         public void LeavePlaceScreen(Action then) => _fader.Cover(() =>

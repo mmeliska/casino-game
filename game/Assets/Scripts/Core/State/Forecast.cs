@@ -65,6 +65,33 @@ namespace Starflare.State
             return new Weather(sky, (int)Math.Round(temperature));
         }
 
+        /// <summary>
+        /// What the TV says about a day, 6:00 a.m. to midnight: its wettest sky if it rains, snows
+        /// or storms at any point, otherwise the sky at noon, and the temperature at the warmest
+        /// hour. Worked out from the same spells as <see cref="At"/>, so the forecast comes true
+        /// (Mike, 2026-12-13: "tomorrow's weather, true to the forecast").
+        /// </summary>
+        public static (Sky sky, int high) Outlook(int seed, int day)
+        {
+            Sky wettest = Sky.Clear;
+            for (int spell = GameClock.MorningStart / SpellMinutes; spell < SpellsPerDay; spell++)
+            {
+                var sky = At(seed, day, spell * SpellMinutes).Sky;
+                if (Wetness(sky) > Wetness(wettest)) wettest = sky;
+            }
+            var outlook = Wetness(wettest) > 0 ? wettest : At(seed, day, GameClock.AfternoonStart).Sky;
+            return (outlook, At(seed, day, (int)WarmestHour * 60).Temperature);
+        }
+
+        /// <summary>Rain, then snow, then a storm count wetter than any cloud.</summary>
+        static int Wetness(Sky sky) => sky switch
+        {
+            Sky.Storm => 3,
+            Sky.Snow => 2,
+            Sky.Rain => 1,
+            _ => 0,
+        };
+
         /// <summary>Whether snow can fall on this day of the year at all (<see cref="FirstSnowDay"/> to <see cref="LastSnowDay"/>).</summary>
         public static bool SnowSeason(int dayOfYear) => dayOfYear >= FirstSnowDay || dayOfYear <= LastSnowDay;
 

@@ -45,6 +45,12 @@ namespace Starflare.Game
         /// </summary>
         public const int BarBackFrom = 19 * 60 + 30, BarBackLatest = 21 * 60;
 
+        /// <summary>When the bar-back shift starts, as she books it and the Calendar shows it: eight o'clock.</summary>
+        public const int BarBackStarts = 20 * 60;
+
+        /// <summary>Kasia's wedding: upstairs at six o'clock, the start of the evening (A1.4).</summary>
+        public const int WeddingAt = GameClock.EveningStart;
+
         public static readonly Schedule RosasTable = Schedule.Never
             .On(DaySlot.Evening, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday)
             .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Friday, DayOfWeek.Saturday);

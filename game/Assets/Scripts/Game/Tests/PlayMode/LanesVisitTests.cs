@@ -738,7 +738,7 @@ namespace Starflare.Tests
 
             public void LeavePlaceScreen(Action then) => then();
 
-            public void ShowWait(string view, string how, int price, Action then)
+            public void ShowWait(string view, string how, int price, string pool, Action then)
             {
                 State.PassTime(60);
                 then();

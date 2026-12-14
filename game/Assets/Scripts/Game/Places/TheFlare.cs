@@ -157,7 +157,7 @@ namespace Starflare.Game
             if (RaffysEnvelope.RayAtTheBar(_host.Story))
                 actions.Add(("Find Ray at the bar", () => PlayScene(StoryContract.Knots.RayReturn, ShowFloor)));
             actions.Add(("Look in on the lounge", () => PlayScene(StoryContract.Knots.FlareLounge, ShowFloor)));
-            actions.Add(("Nurse a coffee", () => _host.ShowWait(view, "Nurse a coffee", 0, ShowFloor)));
+            actions.Add(("Nurse a coffee", () => _host.ShowWait(view, "Nurse a coffee", 0, StoryContract.WaitPools.Flare, ShowFloor)));
             actions.Add(("Step outside", ShowFront));
             _host.ShowPlace(view, actions.ToArray());
         }

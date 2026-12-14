@@ -23,6 +23,18 @@ namespace Starflare.Game
         public const string Sky = "sky";
         public const string Temperature = "temperature";
 
+        /// <summary>
+        /// The next daytime's weather, as the TV gives it: today's if it's before 6:00 a.m., else
+        /// tomorrow's (<c>Forecast.Outlook</c>), so a wait piece's forecast comes true.
+        /// </summary>
+        public const string ForecastSky = "forecast_sky", ForecastHigh = "forecast_high";
+
+        /// <summary>
+        /// The wait pieces you've had lately (newest last) and the once-only ones you've heard,
+        /// each a space-separated list of knots kept by <c>WaitPieces</c> (Mike, 2026-12-13).
+        /// </summary>
+        public const string WaitRecent = "wait_recent", WaitHeard = "wait_heard";
+
         // Set by the venue before a scene at its machine.
         public const string Broke = "broke";
         public const string SittingNet = "sitting_net";
@@ -170,7 +182,7 @@ namespace Starflare.Game
 
         public static readonly string[] Variables =
         {
-            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, RegisterBox, Sky, Temperature, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
             TaughtWaiting, NextOpen,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
@@ -221,6 +233,18 @@ namespace Starflare.Game
         }
 
         /// <summary>Knots the code starts, by the event they play.</summary>
+        /// <summary>
+        /// The ways of waiting, each with its own pool of pieces in waiting.ink (Mike, 2026-12-13):
+        /// a piece's <c># wait:</c> tag names one of these.
+        /// </summary>
+        public static class WaitPools
+        {
+            public const string Tv = "tv", Internet = "internet", Kasias = "kasias", Lanes = "lanes",
+                Bridgehead = "bridgehead", Flare = "flare";
+
+            public static readonly string[] All = { Tv, Internet, Kasias, Lanes, Bridgehead, Flare };
+        }
+
         public static class Knots
         {
             // Slack Water Motel (A1.1)
