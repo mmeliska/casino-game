@@ -23,6 +23,13 @@ namespace Starflare.Bowling
         public PracticeFrame Practice;
 
         /// <summary>
+        /// Someone you've just met who wants a friendly game, for nothing (Raffy, the first night you
+        /// bowl with him; Mike, 2026-12-14): it's your first game, after a coached frame if there is
+        /// one, and his name never comes up as a challenger again tonight. Null for none.
+        /// </summary>
+        public Bowler Friendly;
+
+        /// <summary>
         /// The advice button's label, naming whoever you ask ("Ask Juan for advice"), or null for
         /// no button. Asking raises <see cref="BowlingLane.AdviceAsked"/>.
         /// </summary>

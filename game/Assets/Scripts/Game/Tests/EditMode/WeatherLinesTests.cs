@@ -75,6 +75,42 @@ namespace Starflare.Tests
             Assert.That(Continue(story), Does.Contain(line));
         }
 
+        /// <summary>
+        /// Kasia's goodnight weather talk comes true: storms coming only when tomorrow rains or
+        /// storms, and never snow in May (Mike, 2026-12-14).
+        /// </summary>
+        [TestCase("storm", "big storms")]
+        [TestCase("rain", "big storms")]
+        [TestCase("clear", "lake wind", "stool", "curb")]
+        [TestCase("cloudy", "lake wind", "stool", "curb")]
+        public void KasiasGoodnight_FollowsTheForecast(string forecast, params string[] oneOf)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                var story = Story("clear", 60);
+                story.Set(StoryContract.ForecastSky, forecast);
+                story.Ink.ChoosePathString(StoryContract.Knots.KasiaGoodbye);
+                string said = Continue(story);
+                Assert.That(System.Array.Exists(oneOf, said.Contains), Is.True, $"forecast {forecast}: {said}");
+                Assert.That(said, Does.Not.Contain("snow"));
+            }
+        }
+
+        /// <summary>On night one, whatever the playthrough's weather, Kasia says storms are coming, and the next day rains.</summary>
+        [Test]
+        public void NightOne_KasiaSaysRainIsComing_AndItComes()
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                var state = new PlayerState();
+                state.PassTime(2 * 60 + 30);
+                var story = new StoryBridge(_json, null, state);
+                story.Sync(state);
+                story.Ink.ChoosePathString(StoryContract.Knots.KasiaGoodbye);
+                Assert.That(Continue(story), Does.Contain("big storms"), $"seed {state.Clock.WeatherSeed}");
+            }
+        }
+
         static string Greet(string knot, string sky, int temperature)
         {
             var story = Story(sky, temperature);

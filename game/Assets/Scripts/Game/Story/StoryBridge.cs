@@ -40,7 +40,7 @@ namespace Starflare.Game
             Ink.BindExternalFunction(StoryContract.Externals.Earn, (int amount) => state.Earn(amount), false);
             Ink.BindExternalFunction(StoryContract.Externals.Borrow, (int amount) => state.Borrow(amount), false);
             Ink.BindExternalFunction(StoryContract.Externals.Repay, (int amount) => state.Repay(amount), false);
-            Ink.BindExternalFunction(StoryContract.Externals.Sleep, () => state.Sleep(), false);
+            Ink.BindExternalFunction(StoryContract.Externals.Sleep, () => state.ToNextMorning(), false);
             Ink.BindExternalFunction(StoryContract.Externals.Work, (int pay, int hours) => state.WorkShift(pay, hours), false);
             Ink.BindExternalFunction(StoryContract.Externals.Lean, (string pole) => state.Lean(pole), false);
             Ink.BindExternalFunction(StoryContract.Externals.OweRay, (int amount) => state.OweRay(amount), false);
@@ -136,6 +136,8 @@ namespace Starflare.Game
             Set(StoryContract.NextSaturday, state.Clock.NextSaturday);
             Set(StoryContract.Hour, state.Clock.MinuteOfDay / 60);
             Set(StoryContract.Slot, GameClock.IdOf(state.Clock.Slot));
+            Set(StoryContract.HoursAwake, state.HoursAwake);
+            Set(StoryContract.Tired, state.Tired);
             Set(StoryContract.RegisterBox, BoxName(state.Box));
             var weather = state.Clock.Weather;
             Set(StoryContract.Sky, SkyName(weather.Sky));

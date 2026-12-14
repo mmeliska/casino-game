@@ -17,10 +17,14 @@ namespace Starflare.State
     /// <see cref="SnowAtOrBelow"/> or colder; anything wetter and warmer is rain, and rain never
     /// shows a temperature that cold, so the icon, the number and the plate always agree.
     /// Thunder needs a warm day. The arrival (day 1, A1.1) is always fair, so the game's first
-    /// look at the rocket sign is a clear night.
+    /// look at the rocket sign is a clear night. The day after (<see cref="RainyDay"/>) always
+    /// rains in the daytime, as Kasia's regulars say it will on night one (Mike, 2026-12-14).
     /// </summary>
     public static class Forecast
     {
+        /// <summary>Day 2, the morning after night one: always a wet day, its rain starting at 9:00 a.m. or noon, so it's raining at noon.</summary>
+        public const int RainyDay = 2;
+
         /// <summary>How long the sky holds before it can change.</summary>
         public const int SpellMinutes = 3 * 60;
 
@@ -134,7 +138,10 @@ namespace Starflare.State
                 case Kind.Wet:
                 {
                     // Six to twelve hours of it, starting any time of day; the day's end cuts it short.
-                    int start = (int)(Roll(seed, day, StartRoll) * SpellsPerDay);
+                    // The rainy day's starts in daylight, so the regulars are right while you're up.
+                    int start = day == RainyDay
+                        ? 3 + (int)(Roll(seed, day, StartRoll) * 2)
+                        : (int)(Roll(seed, day, StartRoll) * SpellsPerDay);
                     int length = 2 + (int)(Roll(seed, day, LengthRoll) * 3);
                     return spell >= start && spell < start + length ? Sky.Rain : Sky.Cloudy;
                 }
@@ -155,6 +162,7 @@ namespace Starflare.State
         static Kind KindOf(int seed, int day)
         {
             if (day == 1) return Kind.Fair;
+            if (day == RainyDay) return Kind.Wet;
             int month = Month(day);
             float roll = Roll(seed, day, KindRoll);
             if ((roll -= StormyOdds[month]) < 0) return Kind.Stormy;

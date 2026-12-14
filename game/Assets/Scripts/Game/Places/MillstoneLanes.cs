@@ -82,6 +82,12 @@ namespace Starflare.Game
         /// <summary>The lane the clerk put you on this visit, 1 to 20; 0 until you've asked for one.</summary>
         int _laneNumber;
 
+        /// <summary>You said yes to Raffy's friendly game: the next sit-down is on his lane, for nothing.</summary>
+        bool _withRaffy;
+
+        /// <summary>Raffy's average: a big hook he's proud of, and not much else yet (to tune).</summary>
+        public const int RaffysAverage = 150;
+
         public string Id => PlaceId;
         public string Name => "Millstone Lanes";
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.22f, 0.44f);
@@ -121,6 +127,7 @@ namespace Starflare.Game
         public void Arrive()
         {
             _juanCameOver = false;
+            _withRaffy = false;
             _laneNumber = 0;
             _greeted.Clear();
             ShowOutside();
@@ -301,12 +308,27 @@ namespace Starflare.Game
         /// </summary>
         bool JuanFirst(Action then) => StoryFirst(then) || JuanComesOver(then);
 
-        /// <summary>Raffy's scenes, or the league's ask: they come first even on your way to a lane.</summary>
+        /// <summary>
+        /// Raffy's scenes, or the league's ask: they come first even on your way to a lane. Meeting
+        /// Raffy (your first time out on the lanes after the coupons; Mike, 2026-12-14) ends on his
+        /// friendly game if you take it, on his lane, before anything else.
+        /// </summary>
         bool StoryFirst(Action then)
         {
             var clock = _host.State.Clock;
+            if (RaffysEnvelope.MeetsRaffyToday(_host.Story, clock))
+            {
+                _juanCameOver = true;
+                _host.PlayScene(StoryContract.Knots.RaffyMeets, () =>
+                {
+                    if (_host.Story.Flag(StoryContract.RaffyBowls)) BowlWithRaffy();
+                    else then();
+                });
+                return true;
+            }
             string knot =
-                RaffysEnvelope.RaffyHidingToday(_host.Story) ? StoryContract.Knots.RaffyHiding
+                RaffysEnvelope.HandsOffToday(_host.Story, clock.Day) ? StoryContract.Knots.RaffyHandsOff
+                : RaffysEnvelope.RaffyHidingToday(_host.Story) ? StoryContract.Knots.RaffyHiding
                 : RaffysEnvelope.RaffyPaysToday(_host.Story, clock.Day) ? StoryContract.Knots.RaffyPays
                 : SubAskDue(_host.Story, clock)
                     ? StoryContract.Knots.LeagueSubAsk
@@ -581,6 +603,17 @@ namespace Starflare.Game
 
         void Bowl() => _host.LeavePlaceScreen(SitDownNow);
 
+        /// <summary>Onto Raffy's lane for his friendly game: he's paid for it, so there's no desk and no fee.</summary>
+        void BowlWithRaffy()
+        {
+            _host.Story.Set(StoryContract.RaffyBowls, false);
+            _withRaffy = true;
+            Bowl();
+        }
+
+        /// <summary>Raffy, for his friendly game.</summary>
+        public static Bowler Raffy() => Bowler.WithAverage("Raffy", "", RaffysAverage);
+
         /// <summary>
         /// Onto the lane, with Juan to ask for advice while he's not out back running the late
         /// game. Your first game ever, he walks you through a shot first; a sub night goes
@@ -596,6 +629,8 @@ namespace Starflare.Game
             setup.Ball = OwnedBall;
             setup.OwnShoes = _host.Story.Flag(StoryContract.OwnsShoes);
             setup.Advice = MillstoneBackLot.GameOn(_host.State.Clock) ? null : AskJuan;
+            if (_withRaffy && !subbing) setup.Friendly = Raffy();
+            _withRaffy = false;
             bool first = FirstTimeBowling;
             if (first)
             {

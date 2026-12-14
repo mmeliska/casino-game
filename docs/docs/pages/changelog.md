@@ -1,5 +1,25 @@
 ## 14 Dec 2026
 
+### Raffy at the Lanes, and Kasia lets you play
+
+Raffy no longer hands a stranger his envelope on night one (Mike). You meet him your first time out on the lanes after the coupons: he's on the next lane, proud of his hook, and asks you to bowl a game with him, just for fun, no money. A couple of days later he finds you at the Lanes again, rattled, because you're new and nobody knows you, and leaves you the envelope and fifty. Ray starts asking two weeks after that. The beat moves from A1.2 to A1.3. Kasia no longer says something every time you get up from the poker machine: she greets you, talks when you take a stool (her book is offered there now), and says a word about the weather as you leave.
+
+### Sleep for as long as you choose, and staying up shows
+
+Sleep in your room now asks how long: 1, 2, 4, 6 or 8 hours (Mike). The hours buy back time awake: six hours or more takes two hours off for each hour slept, so eight hours clears sixteen, and a nap takes one off an hour. The 6:00 a.m. floor and the longer sleep when exhausted are dropped: you sleep what you pick. Everything you do counts as time awake: play, trips, jobs and waiting. You pull in on night one moderately tired, good till about 2:00 a.m. From about 18 hours awake a gold "tired" shows after the time on the top bar, and Kasia and Dot remark on it. Tiredness never touches the cards, the dice or the odds. Docked pay comes with the steady job, and robbery, money slips and dropping from exhaustion come later as written scenes. Every number is on the debug panel to tune. See "Time and pacing" in the [GDD](#gdd).
+
+### A stool at Kasia's bar
+
+Whenever Kasia's open you can take a stool at the bar, and she comes over to talk (Mike). As at Dot's desk, she has questions you haven't asked yet: how the Tap got started, and, once you're through the back door, the old sign on it and Rosa. Juan comes up once you've met him, and your page in her book while you owe her. A question goes away once asked. "Ask what the regulars are saying" is always there. Talking moves no time. See [Kasia](#kasia).
+
+### More to ask Dot at her desk
+
+Dot's desk now lists the questions you haven't asked yet, along with what's new (Mike). Once you ask a question it leaves the list, and it comes back only when she has something new to say. She no longer brings up the bar on night one: once you've lain awake, "Ask about the bar up the block" is one of her questions. The rocket across the river is there too if you didn't ask about it at check-in, so tipping her no longer loses that question. Other questions appear as you come across things: Kasia's Tap once you've met Kasia (and again once you owe her), Kasia's wedding until it's over, Millstone Lanes once you've met Juan, and the Long Bridge once you've met Mitch. She still warns sideways and never talks about Gus. See [Dot](#dot).
+
+### Rain the day after you arrive
+
+Kasia no longer says the regulars expect snow by the weekend, which made no sense in May (Mike). On a quiet night her regulars now say big storms are coming tomorrow, but only when the forecast says rain or storms, so it always comes true. The day after you arrive now always rains, starting at 9:00 a.m. or noon, so on night one she always says it. See "Weather" in the [GDD](#gdd).
+
 ### Waits end on a piece; the phone gets a home screen and a Calendar
 
 Every wait now ends on a short piece from its own pool before you're back at the place: the TV and the internet in your room, a beer at Kasia's, watching the lanes, a coffee at Bridgehead or the Flare (Mike). Most pieces are flavour, overheard talk, the weather, a ballgame; some are tips (Rosa's nights, the Lanes' hours, league night), and the TV's forecast for the next day always comes true. A tip plays once; a flavour piece doesn't come round again while it's one of the last two from that pool. The starter pools are a draft for Mike to cut or rewrite, and the weights and cooldown are starting values. The phone button now opens a home screen, with the Map and a Calendar for now. The Calendar looks a week ahead: your own bookings in gold first (the bar-back shift, Kasia's wedding), then what's on that someone has told you about (league night, Rosa's nights, Juan's game), then the hours of the places on your map. It's for planning only, with no skip. See "Time and pacing" and "Jobs, the phone and inventory" in the [GDD](#gdd).

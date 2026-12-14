@@ -71,6 +71,39 @@ namespace Starflare.Tests
             Assert.That(state.Clock.WeatherSeed, Is.EqualTo(0));
         }
 
+        /// <summary>
+        /// A version 6 save has no waking time: up since 6:00 that morning, at most 12 hours, so
+        /// nobody loads in tired. 2:00 p.m. is 8 hours; 11:00 p.m. and 2:00 a.m. are 12.
+        /// </summary>
+        [TestCase(14 * 60, 8)]
+        [TestCase(23 * 60, 12)]
+        [TestCase(2 * 60, 12)]
+        public void VersionSix_MigratesForward_WokeThisMorning(int minuteOfDay, int hoursAwake)
+        {
+            string versionSix = @"{
+                ""Version"": 6,
+                ""BankrollNow"": 300,
+                ""Clock"": { ""WeatherSeed"": 7, ""Day"": 6, ""MinuteOfDay"": " + minuteOfDay + @" }
+            }";
+            var state = SaveStore.Parse(versionSix);
+            Assert.That(state.Version, Is.EqualTo(PlayerState.CurrentVersion));
+            Assert.That(state.BankrollNow, Is.EqualTo(300));
+            Assert.That(state.Clock.WeatherSeed, Is.EqualTo(7));
+            Assert.That(state.HoursAwake, Is.EqualTo(hoursAwake));
+            Assert.That(state.Tired, Is.False);
+        }
+
+        [Test]
+        public void HoursAwake_RoundTrip()
+        {
+            var state = new PlayerState();
+            state.SetHoursAwake(19);
+            _store.Save(state);
+            var loaded = _store.Load();
+            Assert.That(loaded.HoursAwake, Is.EqualTo(19));
+            Assert.That(loaded.Tired, Is.True);
+        }
+
         [Test]
         public void StorySavesBesideTheState()
         {

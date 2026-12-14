@@ -142,31 +142,29 @@ namespace Starflare.Tests
         }
 
         /// <summary>
-        /// Getting up broke the first time (A1.2): Raffy leaves the envelope and fifty, so Kasia
-        /// doesn't offer her book; the next time up, he's gone and she does.
+        /// Broke at the Tap (A1.2): getting up from the machine says nothing now (Mike, 2026-12-14);
+        /// a stool at the bar offers Kasia's book, and once you've money again, settling up.
         /// </summary>
         [Test]
-        public void GetUp_FirstTimeBroke_RaffysFiftyComesBeforeKasiasBook()
+        public void Broke_TheStoolOffersKasiasBook_ThenSettlingUp()
         {
             var (state, bridge) = WeddingStory(RegisterBox.Mr, day: 1, hour: 21);
             state.Spend(state.BankrollNow);
             bridge.Sync(state);
             bridge.Set(StoryContract.Broke, true);
-            string text = Play(bridge, StoryContract.Knots.GetUp);
-
-            Assert.That(text, Does.Contain("Hold this till Friday?"));
-            Assert.That(text, Does.Not.Contain("on the book"));
-            Assert.That(bridge.Ink.currentChoices, Is.Empty);
-            Assert.That(bridge.Met(StoryContract.People.Raffy), Is.True);
-            Assert.That(bridge.Flag(StoryContract.HasEnvelope), Is.True);
+            Play(bridge, StoryContract.Knots.Stool);
+            Assert.That(Choose(bridge, "Ask her to put you on the book."), Does.Contain("I'll put you on the book for $50."));
+            Choose(bridge, "Put it on the book. (+$50, owed)");
             Assert.That(state.BankrollNow, Is.EqualTo(50));
+            Assert.That(Choices(bridge), Has.None.Contains("on the book"), "once it's on the book");
 
-            state.Spend(state.BankrollNow);
+            state.Earn(100);
             bridge.Sync(state);
-            bridge.Set(StoryContract.Broke, true);
-            string again = Play(bridge, StoryContract.Knots.GetUp);
-            Assert.That(again, Does.Not.Contain("RAFFY"));
-            Assert.That(again, Does.Contain("I'll put you on the book for $50."));
+            bridge.Set(StoryContract.Broke, false);
+            Play(bridge, StoryContract.Knots.Stool);
+            Assert.That(Choose(bridge, "Settle your page in the book."), Does.Contain("Your page in the book is still open"));
+            Choose(bridge, "Count out what you owe. (-$50)");
+            Assert.That(state.BankrollNow, Is.EqualTo(100));
         }
 
         /// <summary>
@@ -233,14 +231,33 @@ namespace Starflare.Tests
             Assert.That(Play(bridge, StoryContract.Knots.BowlGetUp), Does.Not.Contain("takes your"));
         }
 
-        /// <summary>Leaving the bar without playing: the standalone scene leaves the envelope too.</summary>
+        /// <summary>
+        /// Raffy at the Lanes (A1.3, moved from night one; Mike, 2026-12-14): meeting him offers his friendly game;
+        /// a couple of days on, he leaves you the envelope and fifty, and Ray's count starts then.
+        /// </summary>
         [Test]
-        public void Raffy_OnTheWayOut_LeavesTheEnvelopeAndFifty()
+        public void Raffy_MeetsYouOnTheLanes_ThenLeavesTheEnvelopeAndFifty()
         {
-            var (state, bridge) = WeddingStory(RegisterBox.Ms, day: 1, hour: 21);
-            Assert.That(Play(bridge, StoryContract.Knots.Raffy), Does.Contain("Cool? Cool."));
+            var (state, bridge) = WeddingStory(RegisterBox.Ms, day: 3, hour: 20);
+            string met = Play(bridge, StoryContract.Knots.RaffyMeets);
+            Assert.That(met, Does.Contain("Just for fun, no money."));
+            Choose(bridge, "Bowl a game with him.");
+            Assert.That(bridge.Flag(StoryContract.RaffyBowls), Is.True);
+            Assert.That(bridge.Met(StoryContract.People.Raffy), Is.True);
+            Assert.That(bridge.Int(StoryContract.MetRaffyDay), Is.EqualTo(3));
+            Assert.That(bridge.Flag(StoryContract.HasEnvelope), Is.False);
+
+            Assert.That(RaffysEnvelope.HandsOffToday(bridge, 4), Is.False, "not the next day");
+            Assert.That(RaffysEnvelope.HandsOffToday(bridge, 5), Is.True);
+            state.PassTime(2 * GameClock.MinutesPerDay);
+            bridge.Sync(state);
+            int cash = state.BankrollNow;
+            Assert.That(Play(bridge, StoryContract.Knots.RaffyHandsOff), Does.Contain("Cool? Cool."));
             Assert.That(bridge.Flag(StoryContract.HasEnvelope), Is.True);
-            Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll + 50));
+            Assert.That(bridge.Int(StoryContract.EnvelopeDay), Is.EqualTo(5));
+            Assert.That(state.BankrollNow, Is.EqualTo(cash + 50));
+            Assert.That(RaffysEnvelope.HandsOffToday(bridge, 9), Is.False, "once");
+            Assert.That(RaffysEnvelope.DueDay(bridge), Is.EqualTo(5 + RaffysEnvelope.DaysTillRayAsks));
         }
 
         /// <summary>Opening the envelope shows what's in it and moves no money: that's for A1.5.</summary>
@@ -261,8 +278,10 @@ namespace Starflare.Tests
         }
 
         /// <summary>
-        /// Night one (A1.2): lying awake in your room sends you to Dot, and Dot sends you to the
-        /// phone's map; once you've met Kasia, the office is the usual desk again.
+        /// Night one (A1.2): lying awake in your room sends you to Dot. She doesn't bring the bar up
+        /// herself: asking about it is one of her desk's questions, with the rocket if you didn't ask
+        /// about it at check-in (Mike, 2026-12-14). She sends you to the phone's map, and the question
+        /// leaves the list once asked.
         /// </summary>
         [Test]
         public void NightOne_TheRoomSendsYouToDot_AndDotToThePhone()
@@ -270,28 +289,45 @@ namespace Starflare.Tests
             var (_, bridge) = WeddingStory(RegisterBox.Mr, day: 1, hour: 19);
             string office = Play(bridge, StoryContract.Knots.Office);
             Assert.That(office, Does.Not.Contain("Kasia's Tap"), "before you've lain awake, Dot's just at the desk");
-            Assert.That(bridge.Ink.currentChoices.Count, Is.EqualTo(2));
+            Assert.That(Choices(bridge), Is.EqualTo(new[]
+                { "Ask about the neon rocket across the river.", "Lean on the desk and ask what's new.", "Head back out to the lot." }));
 
             string room = Play(bridge, StoryContract.Knots.TurnIn);
             Assert.That(room, Does.Contain("You can't sleep."));
             Assert.That(room, Does.Contain("Maybe you should go ask Dot about the bar."));
             Assert.That(bridge.Flag(StoryContract.CantSleep), Is.True);
 
-            string dot = Play(bridge, StoryContract.Knots.Office);
+            office = Play(bridge, StoryContract.Knots.Office);
+            Assert.That(office, Does.Not.Contain("Kasia's Tap"), "she waits to be asked");
+            Assert.That(Choices(bridge)[0], Is.EqualTo("Ask about the bar up the block."));
+            Assert.That(Choices(bridge), Has.Member("Ask about the neon rocket across the river."));
+
+            string dot = Choose(bridge, "Ask about the bar up the block.");
             Assert.That(dot, Does.Contain("Kasia's Tap"));
             Assert.That(dot, Does.Contain("Check your phone, hon."));
-            Assert.That(bridge.Ink.currentChoices, Is.Empty);
             Assert.That(bridge.Flag(StoryContract.AskedDotAboutTheBar), Is.True);
+            Assert.That(Choices(bridge), Has.No.Member("Ask about the bar up the block."), "asked, so it's gone");
+            Assert.That(Choices(bridge), Has.Member("Ask about the neon rocket across the river."), "still there to ask");
 
             Assert.That(Play(bridge, StoryContract.Knots.TurnIn), Does.Contain("on your phone's map"));
-            Assert.That(Play(bridge, StoryContract.Knots.Office), Does.Contain("on your phone's map"));
+            Play(bridge, StoryContract.Knots.Office);
+            Assert.That(Choices(bridge), Has.No.Member("Ask about the bar up the block."));
 
             bridge.SetMet(StoryContract.People.Kasia);
             Assert.That(Play(bridge, StoryContract.Knots.Office), Does.Not.Contain("Kasia's Tap"));
-            Assert.That(bridge.Ink.currentChoices.Count, Is.EqualTo(2));
+            Assert.That(Choices(bridge), Has.Member("Ask about Kasia's Tap."), "the usual desk, where you can ask about her now");
         }
 
-        /// <summary>Kasia's nod toward the back door asks about the wedding: yes books the next Saturday (A1.4).</summary>
+        static string[] Choices(StoryBridge bridge) => bridge.Ink.currentChoices.ConvertAll(c => c.text).ToArray();
+
+        static string Choose(StoryBridge bridge, string choice)
+        {
+            int i = bridge.Ink.currentChoices.FindIndex(c => c.text == choice);
+            Assert.That(i, Is.GreaterThanOrEqualTo(0), $"No choice '{choice}'");
+            bridge.Ink.ChooseChoiceIndex(i);
+            return Play(bridge);
+        }
+
         [Test]
         public void BackRoomInvite_SayingYes_BooksTheNextSaturday()
         {

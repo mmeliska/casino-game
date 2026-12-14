@@ -89,6 +89,10 @@ Licensed video machines along the bar, pull tabs under the counter, and a back-r
 
 **Her credit: "put it on the book"** (Mike, 2026-10-28). When your cash is short at the Tap, Kasia covers you for pull tabs and, once you're invited in, the back-room game, up to a limit that starts around $50. No interest and no due date, unlike Ray's loans; she just remembers. Paying it back within about a week counts toward reliable. Leaving it longer, or borrowing again with a balance open, counts toward flaky. The limit grows when you're reliable and shrinks or closes when you're flaky. The Wallet shows the balance as "Kasia's ledger," and it's subtracted from best bankroll.
 
+**A stool at the bar** (Mike, 2026-12-14). Whenever she's open, "Take a stool at the bar" brings her over to talk, and it moves no time. Like Dot's desk, it lists the questions you haven't asked yet, each gone once asked and back when she has something new to say: how the Tap got started (her dad, the van, the mill gate, her mother's pierogi); once you're through the back door, the old local sign ("Backwater voted no on table games back there. I was fifteen.") and Rosa (union, so she pays her properly); Juan once you've met him (her settled coupon line); and your page while you owe her ("The book never forgets. Neither do I."). "Ask what the regulars are saying" is always there, with a shuffle of bar talk. Her book is offered here too: broke with nothing on it, "Ask her to put you on the book"; flush with a page open, "Settle your page in the book." The lines are drafts (Claude, 2026-12-14).
+
+**When she talks** (Mike, 2026-12-14). She greets you as you walk in, talks when you take a stool, and says something as you step back outside (the regulars' weather talk, which follows the forecast: on night one, "big storms are coming tomorrow"). Getting up from the poker machine, she says nothing: you're just back at the bar.
+
 ## Arc
 
 Want: to keep her dad's bar open and Backwater the way he voted it. Need: to admit she's a casino. The contradiction is the back-room door: the local voted no on casinos in that room, and it's a card game now (Mike, 2026-10-28).
@@ -124,7 +128,7 @@ The two jobs that earn her back-room invite (Mike, 2026-10-23): a bar-back shift
 
 ## Related
 
-Rosa (deals her back room), Raffy (drops envelopes at her bar; his mom calls the Tap looking for him if he disappears), Juan (the coupons), the wedding party, Ray (asks around her bar for Raffy), Ed (stage 2), Gus (her mirror across the river; they have never met).
+Rosa (deals her back room), Raffy (a Lanes kid she knows by sight; his mom calls the Tap looking for him if he disappears), Juan (the coupons), the wedding party, Ray (asks around her bar for Raffy), Ed (stage 2), Gus (her mirror across the river; they have never met).
 
 ## Planning record
 

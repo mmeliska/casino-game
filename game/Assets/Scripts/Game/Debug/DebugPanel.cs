@@ -36,6 +36,16 @@ namespace Starflare.Game
         static readonly int[] Rates = { 15, 30, 60, 120 };
         static readonly int[] Caps = { 4, 8, 12 };
 
+        // Sleep and tiredness (Rest): every number a setting, the ones that matter here (Mike, 2026-12-13).
+        const string FullFromKey = "debug.rest.fullfrom";
+        const string FullRateKey = "debug.rest.fullrate";
+        const string TiredKey = "debug.rest.tired";
+        const string ExhaustedKey = "debug.rest.exhausted";
+        static readonly int[] FullFromChoices = { 4, 6, 8 };
+        static readonly int[] FullRateChoices = { 1, 2, 3 };
+        static readonly int[] TiredChoices = { 14, 16, 18, 20 };
+        static readonly int[] ExhaustedChoices = { 20, 24, 28, 36 };
+
         IDebugHost _host;
         GameObject _root;
         RectTransform _canvas;
@@ -53,6 +63,11 @@ namespace Starflare.Game
             _host = host;
             _host.Pace.StoryMinutesPerRealMinute = PlayerPrefs.GetInt(RateKey, ClockPace.DefaultStoryMinutesPerRealMinute);
             _host.Pace.MaxHoursPerSitting = PlayerPrefs.GetInt(CapKey, ClockPace.DefaultMaxHoursPerSitting);
+            var rest = _host.State.Rest;
+            rest.FullSleepFrom = PlayerPrefs.GetInt(FullFromKey, Rest.DefaultFullSleepFrom);
+            rest.FullSleepRate = PlayerPrefs.GetInt(FullRateKey, Rest.DefaultFullSleepRate);
+            rest.TiredAt = PlayerPrefs.GetInt(TiredKey, Rest.DefaultTiredAt);
+            rest.ExhaustedAt = PlayerPrefs.GetInt(ExhaustedKey, Rest.DefaultExhaustedAt);
             _host.State.Changed += Redraw;
             Build();
         }
@@ -132,7 +147,22 @@ namespace Starflare.Game
             Heading("Clock");
             Buttons(("+1 hour", () => state.PassTime(60)),
                     ("Until " + (clock.NextSlot == DaySlot.LateNight ? "midnight" : GameClock.NameOf(clock.NextSlot)), () => state.PassTime(clock.MinutesToNextSlot)),
-                    ("Sleep till morning", state.Sleep));
+                    ("Sleep till morning", state.ToNextMorning));
+
+            var rest = state.Rest;
+            Heading($"Hours awake: {state.HoursAwake}{(state.Exhausted ? " (exhausted)" : state.Tired ? " (tired)" : "")}");
+            Buttons(("Just woke", () => state.SetHoursAwake(0)),
+                    ("Make me tired", () => state.SetHoursAwake(rest.TiredAt)),
+                    ("Exhausted", () => state.SetHoursAwake(rest.ExhaustedAt)));
+            Heading("Rest (a real sleep from; hours off per hour of it; tired at; exhausted at; this device keeps it)");
+            Buttons(Array.ConvertAll(FullFromChoices, h => PaceButton($"Real from {h} h", h == rest.FullSleepFrom,
+                () => rest.FullSleepFrom = h, FullFromKey, h)));
+            Buttons(Array.ConvertAll(FullRateChoices, r => PaceButton($"{r} for 1", r == rest.FullSleepRate,
+                () => rest.FullSleepRate = r, FullRateKey, r)));
+            Buttons(Array.ConvertAll(TiredChoices, h => PaceButton($"Tired {h}", h == rest.TiredAt,
+                () => rest.TiredAt = h, TiredKey, h)));
+            Buttons(Array.ConvertAll(ExhaustedChoices, h => PaceButton($"Exh. {h}", h == rest.ExhaustedAt,
+                () => rest.ExhaustedAt = h, ExhaustedKey, h)));
 
             // The plates change with the sky, so the game boots again on close to redraw them.
             Heading($"Weather: {clock.Weather} (the game boots again when you close)");

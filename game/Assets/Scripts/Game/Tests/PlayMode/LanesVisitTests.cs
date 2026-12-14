@@ -305,6 +305,100 @@ namespace Starflare.Tests
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.House));
         }
 
+        /// <summary>
+        /// Raffy (A1.3, moved from night one; Mike, 2026-12-14): your first time out on the lanes after
+        /// the coupons, he's on the next lane; say yes to his friendly game and you're on his lane,
+        /// Juan's frame first if you've never bowled, for nothing.
+        /// </summary>
+        [Test]
+        public void FirstTimeOnTheLanes_RaffyMeetsYou_AndHisFriendlyGameCostsNothing()
+        {
+            var host = NoRaffyYet();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.OnScene = knot =>
+            {
+                if (knot != StoryContract.Knots.RaffyMeets) return;
+                host.Story.SetMet(StoryContract.People.Raffy);
+                host.Story.Set(StoryContract.MetRaffyDay, host.State.Clock.Day);
+                host.Story.Set(StoryContract.RaffyBowls, true);
+            };
+            int cash = host.State.BankrollNow;
+            var (_, lane) = Make(host);
+            Assert.That(host.Scenes, Has.Member(StoryContract.Knots.RaffyMeets));
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan), "Raffy's scene is Juan's for the visit.");
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.JuanFirstFrame));
+            Assert.That(lane.Practicing, Is.True);
+            Assert.That(host.Story.Flag(StoryContract.RaffyBowls), Is.False);
+            Assert.That(host.State.BankrollNow, Is.EqualTo(cash), "No lane fee: it's his lane.");
+        }
+
+        /// <summary>Tell him another time: you're left watching, and he doesn't ask again.</summary>
+        [Test]
+        public void RaffyMeetsYou_AnotherTime_LeavesYouWatching()
+        {
+            var host = NoRaffyYet();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.OnScene = knot =>
+            {
+                if (knot != StoryContract.Knots.RaffyMeets) return;
+                host.Story.SetMet(StoryContract.People.Raffy);
+                host.Story.Set(StoryContract.MetRaffyDay, host.State.Clock.Day);
+            };
+            Make(host);
+            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.RaffyMeets), Is.EqualTo(1));
+            Assert.That(host.View, Is.EqualTo(MillstoneLanes.LanesView(host.State.Clock)));
+            host.Press("Go to the counter");
+            host.Press(GetLane);
+            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.RaffyMeets), Is.EqualTo(1));
+        }
+
+        /// <summary>Not the night you brought the coupons, and not while the league has the lanes.</summary>
+        [Test]
+        public void Raffy_NotOnTheCouponsNight_NorLeagueNight()
+        {
+            var host = NoRaffyYet();
+            At(host, DayOfWeek.Tuesday, 20 * 60);
+            host.Story.SetMet(StoryContract.People.Juan);
+            Assert.That(RaffysEnvelope.MeetsRaffyToday(host.Story, host.State.Clock), Is.False, "league night");
+            host.State.PassTime(GameClock.MinutesPerDay);
+            Assert.That(RaffysEnvelope.MeetsRaffyToday(host.Story, host.State.Clock), Is.True);
+            host.Story.Set(StoryContract.CouponsDay, host.State.Clock.Day);
+            Assert.That(RaffysEnvelope.MeetsRaffyToday(host.Story, host.State.Clock), Is.False, "coupons night");
+        }
+
+        /// <summary>A couple of days after you met, going inside, he's back with the envelope.</summary>
+        [Test]
+        public void TwoDaysOn_RaffyLeavesYouTheEnvelope()
+        {
+            var host = NoRaffyYet();
+            host.Story.SetMet(StoryContract.People.Raffy);
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.Story.Set(StoryContract.MetRaffyDay, host.State.Clock.Day - 1);
+            host.Story.Set(StoryContract.BowledAtLanes, true);
+            host.OnScene = knot =>
+            {
+                if (knot != StoryContract.Knots.RaffyHandsOff) return;
+                host.Story.Set(StoryContract.HasEnvelope, true);
+                host.Story.Set(StoryContract.EnvelopeDay, host.State.Clock.Day);
+            };
+            Make(host);
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.RaffyHandsOff), "one day on");
+
+            host.State.PassTime(GameClock.MinutesPerDay);
+            host.Press("Step back outside");
+            host.Press("Go inside");
+            host.Press(ToLanes);
+            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.RaffyHandsOff), Is.EqualTo(1));
+        }
+
+        static FakeHost NoRaffyYet()
+        {
+            var host = new FakeHost();
+            host.Story.SetMet(StoryContract.People.Raffy, false);
+            host.Story.Set(StoryContract.EnvelopeDay, 0);
+            return host;
+        }
+
         /// <summary>After that, no walkthrough: the clerk just gives you your lane.</summary>
         [Test]
         public void AfterYourFirstGame_NoWalkthrough()
@@ -673,6 +767,10 @@ namespace Starflare.Tests
             {
                 State = new PlayerState();
                 Story = StoryBridge.Load(null, State);
+                // Raffy's met and his envelope handed over, so his scenes stay out of the way
+                // unless a test brings them back (the fake plays no Ink, so nothing would set them).
+                Story.SetMet(StoryContract.People.Raffy);
+                Story.Set(StoryContract.EnvelopeDay, 1);
             }
 
             public PlayerState State { get; }

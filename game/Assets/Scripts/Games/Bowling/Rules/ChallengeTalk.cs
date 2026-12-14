@@ -15,6 +15,10 @@ namespace Starflare.Bowling
         static readonly string[] YouLost = { "Good game. I'll take that.", "Close. Not that close.", "Next time, maybe." };
         static readonly string[] Pushed = { "Dead even. Call it a wash.", "Nobody wins. Fine by me." };
 
+        // A friendly game, for nothing: no money in the words.
+        static readonly string[] FriendlyWon = { "Okay, you got me. Good game.", "You've bowled before. Good game." };
+        static readonly string[] FriendlyLost = { "Good game. Don't feel bad about it.", "Close one. We'll go again sometime." };
+
         /// <summary>He names the stake, in words.</summary>
         public static string Ask(int stake, int pick) => string.Format(Of(Asks, pick), Words(stake));
 
@@ -37,6 +41,10 @@ namespace Starflare.Bowling
             }
         }
 
+        /// <summary>His word after a friendly game, by your result: no stake, so nothing changes hands.</summary>
+        public static string FriendlySettled(Outcome yours, int pick) =>
+            yours == Outcome.Won ? Of(FriendlyWon, pick) : yours == Outcome.Lost ? Of(FriendlyLost, pick) : Of(Pushed, pick);
+
         /// <summary>Every line he can say, for the writing rules' checks.</summary>
         public static string[] All()
         {
@@ -48,6 +56,8 @@ namespace Starflare.Bowling
             all.AddRange(YouWon);
             all.AddRange(YouLost);
             all.AddRange(Pushed);
+            all.AddRange(FriendlyWon);
+            all.AddRange(FriendlyLost);
             all.Add(Settled(Outcome.Won, true, "Chuy", 0));
             all.Add(Settled(Outcome.Won, true, null, 0));
             return all.ToArray();

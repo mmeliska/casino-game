@@ -259,6 +259,43 @@ namespace Starflare.Tests
             Assert.That(view.Hit.HasValue, Is.False, "At rest again after the hit.");
         }
 
+        /// <summary>
+        /// A friendly game (Raffy, the night you meet; Mike, 2026-12-14): your first game, him and
+        /// you, for nothing, after Juan's frame if it's your first time.
+        /// </summary>
+        [Test]
+        public void AFriendlyGame_IsTheFirstGame_ForNothing()
+        {
+            var raffy = Bowler.WithAverage("Raffy", "raffy", 150);
+            var lane = MakeLane(new PlayerState(), new LaneSetup { Seed = 3, Friendly = raffy });
+            Assert.That(lane.Game.Kind, Is.EqualTo(GameKind.Challenge));
+            Assert.That(lane.Game.Stake, Is.EqualTo(0));
+            Assert.That(lane.Game.Seats[1].Bowler, Is.SameAs(raffy));
+            Assert.That(Message(lane), Does.Contain("A friendly game with Raffy"));
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand), "You're up first.");
+        }
+
+        [Test]
+        public void AFriendlyGame_AfterJuansFrame()
+        {
+            var state = new PlayerState();
+            var raffy = Bowler.WithAverage("Raffy", "raffy", 150);
+            var lane = MakeLane(state, new LaneSetup { Seed = 3, Practice = PracticeFrame.Juans(), Friendly = raffy });
+            Assert.That(lane.Practicing, Is.True, "Juan's frame comes first");
+            for (int ball = 0; ball < 2; ball++)
+            {
+                Click(lane, "Aim Button");
+                Click(lane, "Aim Button");
+                Click(lane, "Hook Button");
+                Click(lane, "Speed Button");
+                Skip(lane);
+            }
+            Assert.That(lane.Practicing, Is.False);
+            Assert.That(lane.Game.Kind, Is.EqualTo(GameKind.Challenge));
+            Assert.That(lane.Game.Stake, Is.EqualTo(0));
+            Assert.That(Message(lane), Does.Contain("Your game now"));
+        }
+
         [Test]
         public void JuansFrame_LocksAndUnlocksTheRightControls_AndCountsForNothing()
         {

@@ -253,7 +253,14 @@ namespace Starflare.Bowling
             _root.SetActive(true);
 
             if (_practice != null) BeginPracticeBall();
-            else if (_match != null) NextLeagueGame();
+            else FirstGame();
+        }
+
+        /// <summary>A sub night's first game, a friendly game if someone's asked for one, or an open game.</summary>
+        void FirstGame()
+        {
+            if (_match != null) NextLeagueGame();
+            else if (_setup.Friendly != null) StartChallenge(new Offer(_setup.Friendly, 0));
             else StartOpenGame();
         }
 
@@ -352,7 +359,8 @@ namespace Starflare.Bowling
         {
             _callout.Clear();
             _game = BowlingGame.Challenge(offer.Bowler, offer.Stake);
-            _message = $"{offer.Bowler.Name} for {Money(offer.Stake)}. You're up first.";
+            _message = offer.Stake == 0 ? $"A friendly game with {offer.Bowler.Name}. You're up first."
+                : $"{offer.Bowler.Name} for {Money(offer.Stake)}. You're up first.";
             _lane.Rack();
             Continue();
         }
@@ -408,14 +416,21 @@ namespace Starflare.Bowling
                 case GameKind.Challenge:
                     var him = _game.Seats[1];
                     var result = _game.Result;
-                    _challenges.Settled(him.Bowler, result);
-                    if (result == Outcome.Won) ChallengesWon++;
-                    else if (result == Outcome.Lost) ChallengesLost++;
-                    _message = $"You {score}, {him.Name} {him.Sheet.Score}. " + (result == Outcome.Won ? $"He pays {Money(_game.Stake)}."
+                    bool friendly = _game.Stake == 0;
+                    // A friendly game is for nothing, so it's no challenge won or lost (Juan's standing counts those).
+                    if (!friendly)
+                    {
+                        _challenges.Settled(him.Bowler, result);
+                        if (result == Outcome.Won) ChallengesWon++;
+                        else if (result == Outcome.Lost) ChallengesLost++;
+                    }
+                    _message = $"You {score}, {him.Name} {him.Sheet.Score}. " + (friendly ? "Just for fun."
+                        : result == Outcome.Won ? $"He pays {Money(_game.Stake)}."
                         : result == Outcome.Lost ? $"You pay {Money(_game.Stake)}." : "A push.");
-                    bool done = _challenges.IsDone(him.Bowler);
+                    bool done = !friendly && _challenges.IsDone(him.Bowler);
                     if (done) _message += $" {him.Name}'s done for the night.";
-                    Say(him.Bowler, ChallengeTalk.Settled(result, done, SendTo(him.Bowler), GamesBowled));
+                    Say(him.Bowler, friendly ? ChallengeTalk.FriendlySettled(result, GamesBowled)
+                        : ChallengeTalk.Settled(result, done, SendTo(him.Bowler), GamesBowled));
                     _offer = _challenges.AfterGame(_setup.Regulars, _state.BankrollNow);
                     if (_offer != null) Say(_offer.Bowler, ChallengeTalk.Ask(_offer.Stake, GamesBowled));
                     _settled = _offer == null;
@@ -806,8 +821,7 @@ namespace Starflare.Bowling
             _practice = null;
             ShowBall(_setup.Ball);
             string said = _message;
-            if (_match != null) NextLeagueGame();
-            else StartOpenGame();
+            FirstGame();
             _message = said + " Your game now.";
             Refresh();
         }

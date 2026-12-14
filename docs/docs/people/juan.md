@@ -55,7 +55,7 @@ Friendly with league bowlers, indifferent to everyone else, and annoyed by casua
 
 ## Story
 
-You meet him when Kasia sends you over with the Tuesday league's free-drink coupons, and he's the one who tells you about the Starflare across the river (A1.3). Raffy hides out with him. Millstone Lanes refuses Revaris cameras, for the late game and his regulars (Mike, 2026-10-30), so it's one of the few places where people say what they mean: Ed talks straight there. What happens inside reaches Wren only through her people, the Umbra crew included.
+You meet him when Kasia sends you over with the Tuesday league's free-drink coupons, and he's the one who tells you about the Starflare across the river (A1.3). Raffy bowls at the Lanes between deliveries, and it's there you first meet him, your next time out on the lanes (Mike, 2026-12-14); later Raffy hides out with him. Millstone Lanes refuses Revaris cameras, for the late game and his regulars (Mike, 2026-10-30), so it's one of the few places where people say what they mean: Ed talks straight there. What happens inside reaches Wren only through her people, the Umbra crew included.
 
 **The mirror, said once** (Mike, 2026-10-29). The first time you come back to the Lanes after meeting Gus, out in the back lot after the last frame, he says the one thing he's never said to anyone. He knows of Gus, not Gus himself: "Gus runs a casino that wishes it was a supper club. I run a bowling alley that's a dice game. Same thing."
 

@@ -342,7 +342,7 @@ A regular orders a coffee instead of a beer and rubs his eyes.
 # plate: kasia_bar
 A man at the end of the bar asks if there's any pierogi left.
 # pose: kasia_neutral
-KASIA: The kitchen closes at ten, but there's pierogi left if you're not fussy.
+KASIA: Kitchen closed at ten. I've got pretzels, if you're not fussy.
 -> END
 
 === wait_kasias_weather ===

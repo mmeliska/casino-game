@@ -150,6 +150,20 @@ namespace Starflare.Tests
                     Assert.That(Forecast.At(seed, 1, minute).Sky, Is.EqualTo(Sky.Clear).Or.EqualTo(Sky.PartlyCloudy));
         }
 
+        /// <summary>
+        /// The day after the arrival rains in daylight, as Kasia's regulars say on night one: the
+        /// TV's outlook says rain, and it's raining at noon. (Mike, 2026-12-14).
+        /// </summary>
+        [Test]
+        public void TheDayAfterTheArrival_Rains()
+        {
+            for (int seed = 0; seed < 200; seed++)
+            {
+                Assert.That(Forecast.Outlook(seed, Forecast.RainyDay).sky, Is.EqualTo(Sky.Rain), $"seed {seed}");
+                Assert.That(Forecast.At(seed, Forecast.RainyDay, 12 * 60).Sky, Is.EqualTo(Sky.Rain), $"seed {seed}");
+            }
+        }
+
         [TestCase(Sky.Rain)]
         [TestCase(Sky.Snow)]
         [TestCase(Sky.Clear)]

@@ -2,7 +2,8 @@
 // file: Ray at Kasia's Tap, Dot's warning at the Slack Water (slack_water.ink), Raffy hiding at
 // Millstone Lanes, your room, and Ray's spot at the Flare's bar. Included by northlight.ink.
 //
-// The envelope held $2,500 of Ray's; Raffy took $450 for his mom's rent and tipped you $50, so
+// The envelope held $2,500 of Ray's; Raffy took $450 for his mom's rent and tipped you $50 when
+// he left it with you at the Lanes (raffy_hands_off), so
 // you hold $2,000 and Ray is $500 short whatever you do. Four ends (Mike, 2026-10-29): return
 // it to Ray, keep it, cover the missing $500 for Raffy, or keep it and tell Raffy it's settled.
 // The thumb drive stays with you whatever you pick. Ray only ever says "the envelope".
@@ -10,6 +11,13 @@
 // The lie, found out: the $2,000 plus Ray's interest, which goes on what you owe him
 // (proposed: ten percent; Mike, 2026-11-25 scoped it as its own debt until loans are built).
 CONST ENVELOPE_DEBT = 2200
+
+// Raffy at Millstone Lanes (Mike, 2026-12-14): you meet him on the lanes, where he asks you to
+// bowl a friendly game (raffy_bowls, read by the code to seat you with him), and a couple of
+// days later he's back, rattled, with the envelope. envelope_day starts Ray's count (A1.5).
+VAR met_raffy_day = 0
+VAR raffy_bowls = false
+VAR envelope_day = 0
 
 // Ray has been asking (the day he first did).
 VAR ray_asking = false
@@ -51,6 +59,56 @@ VAR drive_phoned_home = false
 ~ return envelope_settled != "kept" && envelope_settled != "lied" && not gave_up_raffy
 
 
+// Meeting Raffy: your first time out on the lanes after the coupons. He's on the next lane, he's
+// proud of his hook, and he wants a friendly game. Nothing about envelopes yet.
+=== raffy_meets ===
+~ met += raffy
+~ met_raffy_day = day
+~ raffy_bowls = false
+# plate: lanes_lanes
+# pose: none
+On the next lane, a skinny kid in a grey hoodie throws a big hook.
+It curls in late, and every pin goes down. He spins around grinning.
+# pose: raffy_nervous_laugh
+RAFFY: You see that? That's a hook. It took me all last summer.
+RAFFY: I'm Raffy. You're new, right? I know everybody here, and I don't know you.
+# pose: raffy_neutral
+RAFFY: I do deliveries on the bike, so I bowl here between runs.
+RAFFY: My mom works doubles at the hospital. Somebody's gotta make rent.
+RAFFY: Want to bowl one? Just for fun, no money. I'll go easy. Probably.
+* [Bowl a game with him.]
+    ~ raffy_bowls = true
+    # pose: raffy_nervous_laugh
+    RAFFY: Cool. Cool. You're up first. Don't watch my hook, it gets in your head.
+* [Tell him another time.]
+    # pose: raffy_neutral
+    RAFFY: Sure, no problem. I'm here most nights between deliveries. Ask Juan.
+- -> END
+
+
+// A couple of days after you met (A1.3, moved from night one; Mike, 2026-12-14): he's back, jittery,
+// because you're new and nobody knows you. He slides you the envelope, tips you fifty out of it,
+// and doesn't come back.
+=== raffy_hands_off ===
+~ has_envelope = true
+~ envelope_day = day
+# plate: lanes_lanes
+# pose: none
+Raffy's by the ball return, helmet still on. He comes straight over.
+# pose: raffy_nervous_laugh
+RAFFY: Hey! Hey. You're here. Good. That's good.
+RAFFY: You're new, right? Nobody knows you yet. That's perfect, actually.
+# pose: raffy_neutral
+RAFFY: Hold this till Friday? Don't open it. Don't lose it.
+# insert: raffy_envelope
+A fat manila envelope, sealed, slides across the scorer's table.
+~ earn(50)
+RAFFY: Fifty bucks. Cool? Cool.
+# pose: none
+He tucks a fifty under the flap, and he's gone before the pins reset.
+-> END
+
+
 // Ray, first on screen: at Kasia's Tap, asking about "the envelope". Kasia gives nothing, then
 // tells you where a kid in a hood has been sweeping.
 === ray_asks ===
@@ -80,7 +138,7 @@ RAY: A friend who finds my envelope never pays full price again. Ask anybody.
     -> ray_takes_it
 - # pose: kasia_neutral
 After he goes, Kasia wipes the same spot on the bar for a while.
-KASIA: Juan's had a new kid sweeping lanes this week.
+KASIA: Juan's got that delivery kid sweeping lanes this week.
 KASIA: He keeps his hood up, and he's there every hour they're open.
 KASIA: It's not my business. Maybe it isn't yours either.
 -> END
@@ -273,7 +331,7 @@ Raffy stands at the end of lane six, hood down. He waits till you're close.
     ~ earn(raffy_owes + 50)
 }
 ~ raffy_owes = 0
-RAFFY: The one I gave you that first night was Ray's. This one's mine.
+RAFFY: The one I gave you with the envelope was Ray's. This one's mine.
 -> END
 
 

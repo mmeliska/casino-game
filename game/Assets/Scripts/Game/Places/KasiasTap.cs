@@ -12,8 +12,8 @@ namespace Starflare.Game
     /// Kasia's Tap, the first playable venue. You arrive on the sidewalk across from the mill
     /// gate; inside, night one's scene (A1.2), one of her two jobs (A1.3), her nod toward the
     /// back door once both are done, or her hello plays as you walk in, then you're at the bar,
-    /// where you can sit down at the video poker machine or, once she's let you in, go through
-    /// to Rosa's table (<see cref="KasiasBackRoom"/>). On the Saturday night she's booked you for,
+    /// where you can sit down at the video poker machine, take a stool and talk with her (any
+    /// time she's open; Mike, 2026-12-14), or, once she's let you in, go through to Rosa's table (<see cref="KasiasBackRoom"/>). On the Saturday night she's booked you for,
     /// the bar has a way up to the wedding in the hall (A1.4). Getting up from the machine is a break
     /// point, where Kasia's scene for the moment plays (her book when you're broke, settling up
     /// when you're flush), and then you're back at the bar. The machine never sees the story.
@@ -81,17 +81,14 @@ namespace Starflare.Game
             if (WeddingTonight) actions.Add(("Go up to the hall", () => PlayScene(StoryContract.Knots.Wedding, ShowOutside)));
             if (_host.Story.Flag(StoryContract.BackRoomOpen) && Hours.RosasTable.IsOn(_host.State.Clock))
                 actions.Add(("Go through the back door", _backRoom.Enter));
+            actions.Add(("Take a stool at the bar", () => PlayScene(StoryContract.Knots.Stool, ShowBar)));
             actions.Add(NurseABeer);
             actions.Add(("Step back outside", StepOutside));
             _host.ShowPlace("kasia_bar", actions.ToArray());
         }
 
-        /// <summary>Leaving the bar before Raffy's found you: he catches you on the way out (A1.2).</summary>
-        void StepOutside()
-        {
-            if (_host.Story.Met(StoryContract.People.Raffy)) ShowOutside();
-            else PlayScene(StoryContract.Knots.Raffy, ShowOutside);
-        }
+        /// <summary>Kasia sees you out with a line about the weather (Mike, 2026-12-14).</summary>
+        void StepOutside() => PlayScene(StoryContract.Knots.KasiaGoodbye, ShowOutside);
 
         /// <summary>
         /// Walking in before the bar-back shift's done (A1.3): the night you were booked for came
@@ -153,9 +150,7 @@ namespace Starflare.Game
         const int BeerPrice = 3;
 
         /// <summary>
-        /// Walking in. Night one plays the first time. Raffy usually finds you when you first get
-        /// up from the machine (the Ink's <c>get_up</c>); if you left without meeting him, he
-        /// comes in as you do, before Kasia's jobs. After that night, until you meet Juan,
+        /// Walking in. Night one plays the first time. After that night, until you meet Juan,
         /// Kasia has his coupons for you; once he has them, the bar-back shift, booked for a night
         /// (<see cref="BarBackKnot"/>; the shift itself is "Tie on the apron" at the bar); once both jobs
         /// are done, she nods you toward the back door (A1.3) and asks you to work the wedding
@@ -167,7 +162,6 @@ namespace Starflare.Game
         {
             var story = _host.Story;
             if (!story.Met(StoryContract.People.Kasia)) PlayScene(StoryContract.Knots.NightOne, ShowBar);
-            else if (!story.Met(StoryContract.People.Raffy)) PlayScene(StoryContract.Knots.Raffy, ShowBar);
             else if (_host.State.Clock.Day > 1 && !story.Flag(StoryContract.CarryingCoupons) && !story.Met(StoryContract.People.Juan))
                 PlayScene(StoryContract.Knots.CouponJob, ShowBar);
             else if (story.Met(StoryContract.People.Juan) && !story.Flag(StoryContract.DidBarBack))
@@ -192,7 +186,7 @@ namespace Starflare.Game
 
         void SitDown() => _machine.SitDown(_host.State, _host.Pace);
 
-        /// <summary>Getting up: Kasia's line for the moment, then the bar and what to do next.</summary>
-        void OnBreakPoint(BreakPoint point) => PlayScene(StoryContract.Knots.GetUp, ShowBar);
+        /// <summary>Getting up from the machine: straight back to the bar; Kasia talks when you take a stool or leave (Mike, 2026-12-14).</summary>
+        void OnBreakPoint(BreakPoint point) => ShowBar();
     }
 }

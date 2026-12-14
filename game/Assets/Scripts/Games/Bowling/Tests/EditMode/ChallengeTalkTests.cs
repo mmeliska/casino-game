@@ -46,5 +46,17 @@ namespace Starflare.Tests
             }
             Assert.That(ChallengeTalk.All().Distinct().Count(), Is.GreaterThan(10));
         }
+
+        /// <summary>A friendly game is for nothing, so his word after it never mentions money.</summary>
+        [Test]
+        public void AFriendlyGame_SettlesWithoutMoney()
+        {
+            foreach (var result in new[] { Outcome.Won, Outcome.Lost, Outcome.Push })
+                for (int pick = 0; pick < 4; pick++)
+                {
+                    string said = ChallengeTalk.FriendlySettled(result, pick);
+                    Assert.That(said, Does.Not.Contain("money").And.Not.Contain("$").And.Not.Contain("pay"), said);
+                }
+        }
     }
 }

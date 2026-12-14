@@ -17,7 +17,7 @@ namespace Starflare.State
     public sealed class PlayerState
     {
         /// <summary>The save schema this code writes. Bump it with a migration step in the save store.</summary>
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         /// <summary>You drive in with about $200 and a car (A1.1).</summary>
         public const int StartingBankroll = 200;
@@ -56,6 +56,28 @@ namespace Starflare.State
         /// <summary>You arrive in the evening (A1.1), under weather of this playthrough's own.</summary>
         public GameClock Clock = new GameClock { MinuteOfDay = ArrivesAt, WeatherSeed = NewWeatherSeed() };
 
+        /// <summary>You've been on the road since 8:00 a.m. on day 1, so night one ends at Kasia's before the tired mark.</summary>
+        public const int UpSinceOnArrival = 8 * 60;
+
+        /// <summary>
+        /// Where your hours awake count from, as a <see cref="GameClock.Stamp"/>: when you last woke
+        /// fully rested, or as if you had, after a short sleep (<see cref="Sleep"/>). Everything
+        /// after it counts as time awake: play, trips, jobs and waiting alike (§5, §7).
+        /// </summary>
+        public int AwakeSince = GameClock.MinutesPerDay + UpSinceOnArrival;
+
+        [NonSerialized] Rest _rest;
+
+        /// <summary>
+        /// The sleep and tiredness numbers (<see cref="Rest"/>). Not saved: the playthrough's debug
+        /// panel sets them from what this device keeps.
+        /// </summary>
+        public Rest Rest
+        {
+            get => _rest ??= new Rest();
+            set => _rest = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
         /// <summary>The four hidden scales, nudged by choices in scenes and jobs.</summary>
         public Scales Scales = new Scales();
 
@@ -74,6 +96,17 @@ namespace Starflare.State
         public bool HasSigned => !string.IsNullOrEmpty(Name);
 
         public HeatStep HeatStep => Heat.Step;
+
+        public int MinutesAwake => Clock.Stamp - AwakeSince;
+
+        /// <summary>Whole hours awake, less what sleep has bought back.</summary>
+        public int HoursAwake => MinutesAwake / 60;
+
+        /// <summary>The tired mark by the clock, and people remarking (§7, about 18 hours).</summary>
+        public bool Tired => HoursAwake >= Rest.TiredAt;
+
+        /// <summary>Where the heavier costs start (§7, about 24 hours): step 7's written scenes.</summary>
+        public bool Exhausted => HoursAwake >= Rest.ExhaustedAt;
 
         /// <summary>Signing the register: set once, used from then on.</summary>
         public void SignRegister(string name, RegisterBox box)
@@ -188,11 +221,38 @@ namespace Starflare.State
             Changed?.Invoke();
         }
 
-        /// <summary>Your room, or a night anywhere: the clock moves to the next 6:00 a.m.</summary>
-        public void Sleep()
+        /// <summary>
+        /// Your room's Sleep, for the hours you pick (Mike, 2026-12-14): the clock moves on that long,
+        /// and each hour buys back hours awake, two an hour for a real sleep and one for a nap
+        /// (<see cref="Rest.MinutesRested"/>), down to none. Never forced; staying up costs instead.
+        /// </summary>
+        public void Sleep(int hours)
         {
-            Clock.Sleep();
+            if (hours <= 0) throw new ArgumentOutOfRangeException(nameof(hours));
+            int awake = Math.Max(0, MinutesAwake - Rest.MinutesRested(hours));
+            Clock.Advance(hours * 60);
+            AwakeSince = Clock.Stamp - awake;
             ClockMoved();
+            Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// A night's sleep that lands on the next 6:00 a.m. however late it is, fully rested: a
+        /// scene's <c>sleep()</c>, and the checkpoints and debug panel counting days forward.
+        /// </summary>
+        public void ToNextMorning()
+        {
+            Clock.ToNextMorning();
+            AwakeSince = Clock.Stamp;
+            ClockMoved();
+            Changed?.Invoke();
+        }
+
+        /// <summary>The debug panel's switch for testing the tired mark. Play never calls it.</summary>
+        public void SetHoursAwake(int hours)
+        {
+            if (hours < 0) throw new ArgumentOutOfRangeException(nameof(hours));
+            AwakeSince = Clock.Stamp - hours * 60;
             Changed?.Invoke();
         }
 

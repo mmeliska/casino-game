@@ -122,15 +122,20 @@ namespace Starflare.Tests
             Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll + 50 + 60 + 120));
         }
 
-        /// <summary>Raffy finds you on night one (A1.2): from the next day you hold his envelope, unopened.</summary>
+        /// <summary>Raffy's not on night one any more (Mike, 2026-12-14): he's on the lanes, and the envelope comes two days on.</summary>
         [Test]
-        public void NightOneDone_HoldsRaffysEnvelope()
+        public void Raffy_MeetsYouOnTheLanes_AndTheEnvelopeComesTwoDaysOn()
         {
-            var (state, story) = Apply(Checkpoints.NightOneDone);
-            Assert.That(story.Met(StoryContract.People.Raffy), Is.True);
-            Assert.That(story.Flag(StoryContract.HasEnvelope), Is.True);
-            Assert.That(story.Flag(StoryContract.OpenedEnvelope), Is.False);
-            Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll + 50));
+            var (_, night) = Apply(Checkpoints.NightOneDone);
+            Assert.That(night.Met(StoryContract.People.Raffy), Is.False);
+            Assert.That(night.Flag(StoryContract.HasEnvelope), Is.False);
+
+            var (state, story) = Apply(Checkpoints.RaffyOnTheLanes);
+            Assert.That(RaffysEnvelope.MeetsRaffyToday(story, state.Clock), Is.True);
+
+            (state, story) = Apply(Checkpoints.RaffysEnvelopeDay);
+            Assert.That(RaffysEnvelope.MeetsRaffyToday(story, state.Clock), Is.False);
+            Assert.That(RaffysEnvelope.HandsOffToday(story, state.Clock.Day), Is.True);
         }
 
         /// <summary>Kasia's Tap isn't on the map until Dot sends you there, or you've been (KasiasTap.OnMap).</summary>

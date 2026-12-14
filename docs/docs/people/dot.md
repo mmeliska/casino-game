@@ -50,6 +50,18 @@ The flood (she let everyone sleep upstairs free and the dockworkers brought food
 
 She says "Alice" freely once she trusts you. She doesn't talk about Gus: once a season she asks you how he is and changes the subject before you answer, and she says "he," never his name, until she speaks to him at her lot. If you ask about the car in her lot before dawn: "Some man. Couple of years now, most Tuesdays. Never gets out. I don't ask, hon." (It's Bennett's; she doesn't know that.)
 
+## At the desk
+
+Her desk lists the questions you haven't asked yet, plus what's new (Mike, 2026-12-14). A question leaves the list once asked and comes back only when she has something new to say. She never brings a topic up herself, not even the bar on night one. The lines are drafts (Claude, 2026-12-14):
+
+- **The bar up the block**, on night one once you've lain awake: Kasia's Tap, and check your phone's map. Then you're back at the desk with the other questions.
+
+- **The neon rocket across the river**, if you didn't ask at check-in (tipping no longer loses the question). She warns sideways: "That's over the water, hon." It comes back once you've been to the Flare, and then she won't talk about it: "You've been over there, then. I haven't crossed that bridge in years."
+- **Kasia's Tap**, once you've met Kasia: "Kasia's good people. She runs that bar the way my dad ran his crew." Back once you owe Kasia: "She'll carry you a while, hon. Just don't make her ask twice."
+- **Kasia's wedding**, from when Kasia sets the date until it's over.
+- **Millstone Lanes**, once you've met Juan: her dad bowled Tuesdays there, and a sideways warning about the lot out back.
+- **The Long Bridge**, once you've met Mitch: her bridge warning. It comes back after you keep Raffy's money or give him up, and then she has nothing to say about it.
+
 ## Her warnings
 
 Ray's loans, the dice behind Millstone Lanes when the vice squad is sweeping, the Cinder Room, and carrying winnings over the Long Bridge before dawn. The Cinder Room warning is personal, and the only one she gives twice: "I'd stay out from under the Stacks, hon. Nothing good ever came up out of there." If you keep Raffy's $2,000 or give him up to Ray, she stops warning you about the bridge.

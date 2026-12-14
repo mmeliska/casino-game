@@ -16,6 +16,12 @@ namespace Starflare.Game
         public const string NextSaturday = "next_saturday";
         public const string Hour = "hour";
         public const string Slot = "slot";
+
+        /// <summary>
+        /// Hours since you last woke, and the tired mark (time-and-day-slots §7): people remark on
+        /// it at break points, never mid-hand.
+        /// </summary>
+        public const string HoursAwake = "hours_awake", Tired = "tired";
         public const string RegisterBox = "register_box";
 
         // The weather right now (Forecast), for lines that notice it: the sky as
@@ -64,7 +70,7 @@ namespace Starflare.Game
         public const string DancedWith = "danced_with";
         public const string DanceKeen = "dance_keen";
 
-        // Raffy's envelope (A1.2): holding the envelope (until A1.5 settles it), and
+        // Raffy's envelope (A1.3, at the Lanes): holding the envelope (until A1.5 settles it), and
         // whether you've looked inside.
         public const string HasEnvelope = "has_envelope";
         public const string OpenedEnvelope = "opened_envelope";
@@ -101,6 +107,9 @@ namespace Starflare.Game
         // Dot's warning, finding Raffy, how it was settled ("returned", "kept", "helped", "lied")
         // and the day, giving Raffy up, his payments, the lie found out, Kasia's word about his
         // mother, and the drive.
+        // Raffy at the Lanes (Mike, 2026-12-14): the day you met, whether you said yes to his friendly
+        // game (the Lanes seat you with him), and the day he left you the envelope, which starts Ray's count.
+        public const string MetRaffyDay = "met_raffy_day", RaffyBowls = "raffy_bowls", EnvelopeDay = "envelope_day";
         public const string RayAsking = "ray_asking";
         public const string RayAskingDay = "ray_asking_day";
         public const string DotWarnedEnvelope = "dot_warned_envelope";
@@ -182,7 +191,7 @@ namespace Starflare.Game
 
         public static readonly string[] Variables =
         {
-            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
             TaughtWaiting, NextOpen,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
@@ -193,7 +202,7 @@ namespace Starflare.Game
             MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPeteDay,
             MetJalenDay, SawNotice, SawNoticeDay, KeptGusSecret, ToldPete, PeteSaidName,
             GusAskedAfterDot, DotAskedAfterGus, GusTrust,
-            RayAsking, RayAskingDay, DotWarnedEnvelope, FoundRaffy, EnvelopeSettled, EnvelopeSettledDay, GaveUpRaffy,
+            MetRaffyDay, RaffyBowls, EnvelopeDay, RayAsking, RayAskingDay, DotWarnedEnvelope, FoundRaffy, EnvelopeSettled, EnvelopeSettledDay, GaveUpRaffy,
             RaffyOwes, RaffyPaidDay, RaffyStoppedPaying, RaffyPaidOff, RayNamedYou, KasiaMomCalled, HasDrive, DrivePluggedIn,
             DrivePhonedHome,
         };
@@ -258,13 +267,17 @@ namespace Starflare.Game
             // Kasia's Tap (A1.2, A1.3)
             public const string NightOne = "night_one";
             public const string WalkIn = "walk_in";
-            public const string GetUp = "get_up";
+
+            /// <summary>A stool at Kasia's bar, any time she's open: she comes over and talks (Mike, 2026-12-14).</summary>
+            public const string Stool = "stool";
+
+            /// <summary>Her word as you step back outside (Mike, 2026-12-14): she no longer talks when you get up from the machine.</summary>
+            public const string KasiaGoodbye = "kasia_goodbye";
             public const string CouponJob = "coupon_job";
             public const string BarBackJob = "bar_back_job";
             public const string BarBackShift = "bar_back_shift";
             public const string BarBackMissed = "bar_back_missed";
             public const string BackRoomInvite = "back_room_invite";
-            public const string Raffy = "raffys_envelope";
             public const string KasiaCloses = "kasia_closes";
 
             // Kasia's back room (A1.3)
@@ -333,6 +346,12 @@ namespace Starflare.Game
             // Raffy's envelope comes due (A1.5)
             public const string RayAsks = "ray_asks";
             public const string RaffyHiding = "raffy_hiding";
+
+            /// <summary>
+            /// Raffy at Millstone Lanes (Mike, 2026-12-14): meeting him on the lanes, with a friendly
+            /// game, and a couple of days later the envelope (A1.2's drop, moved from Kasia's night one).
+            /// </summary>
+            public const string RaffyMeets = "raffy_meets", RaffyHandsOff = "raffy_hands_off";
             public const string KeepEnvelope = "keep_envelope";
             public const string RayReturn = "ray_return";
             public const string RayNamesYou = "ray_names_you";
@@ -342,15 +361,15 @@ namespace Starflare.Game
 
             public static readonly string[] All =
             {
-                Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NothingOpen, NightOne, WalkIn, GetUp, CouponJob, BarBackJob, BarBackShift, BarBackMissed,
-                BackRoomInvite, Raffy, KasiaCloses, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi, LanesClosesJeff, LanesClosesKristi,
+                Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NothingOpen, NightOne, WalkIn, Stool, KasiaGoodbye, CouponJob, BarBackJob, BarBackShift, BarBackMissed,
+                BackRoomInvite, KasiaCloses, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi, LanesClosesJeff, LanesClosesKristi,
                 DeskBowlingJeff, DeskBowlingKristi, DeskGamesJeff, DeskGamesKristi, DeskGossipJeff, DeskGossipKristi, LanesMachineGetUp,
                 LaneCostJeff, LaneCostKristi, YourLaneJeff, YourLaneKristi,
                 BackLot, BackLotEmpty, BackLotPractice, BackLotGetUp,
                 JuanFirstFrame, JuanAdvice, BowlGetUp, LeagueSubAsk, LeagueSubDone, BowlShirts,
                 BridgeheadFirst, Mitch, Trucker, BridgeheadGetUp, BridgeheadSlotsGetUp, BridgeheadScratchersGetUp,
                 FlareFirst, Spaceman, PeteFirst, JalenFirst, FlareDecline, PeteName, FlareGetUp, FlareMachineGetUp, FlareLounge, FlareGreet,
-                RayAsks, RaffyHiding, KeepEnvelope, RayReturn, RayNamesYou, RaffysMother, RaffyPays, PlugInDrive,
+                RayAsks, RaffyMeets, RaffyHandsOff, RaffyHiding, KeepEnvelope, RayReturn, RayNamesYou, RaffysMother, RaffyPays, PlugInDrive,
             };
         }
     }

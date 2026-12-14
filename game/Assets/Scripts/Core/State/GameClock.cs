@@ -202,8 +202,17 @@ namespace Starflare.State
             MinuteOfDay = total % MinutesPerDay;
         }
 
-        /// <summary>To the next 6:00 a.m.: the same date if you turn in before dawn.</summary>
-        public void Sleep()
+        /// <summary>
+        /// Minutes since midnight before day 0: one number for any moment, so how long between two
+        /// is a subtraction (hours awake).
+        /// </summary>
+        public int Stamp => Day * MinutesPerDay + MinuteOfDay;
+
+        /// <summary>
+        /// To the next 6:00 a.m., however long that is: the same date if it's before dawn. For
+        /// counting days forward (checkpoints, the debug panel, a scene's <c>sleep()</c>), not the room.
+        /// </summary>
+        public void ToNextMorning()
         {
             if (MinuteOfDay >= MorningStart) Day++;
             MinuteOfDay = MorningStart;

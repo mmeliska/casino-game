@@ -1,4 +1,4 @@
-// KASIA'S TAP: Backwater, night. Night one (A1.2), Kasia at each break point, her two jobs
+// KASIA'S TAP: Backwater, night. Night one (A1.2), her stool and her goodbye, her two jobs
 // and the back room (A1.3), and the wedding upstairs (A1.4). Included by northlight.ink, which holds the externals and the
 // variables the game sets.
 // Tags: #plate (background), #pose (portrait swap), #insert (close-up), #black (text on black)
@@ -6,6 +6,12 @@
 // Her credit starts around $50 (kasia.md); it grows or shrinks with the reliable scale later.
 VAR book_limit = 50
 VAR tipped_kasia = false
+// The stool's questions (Mike, 2026-12-14): which answer to each you've last heard.
+VAR kasia_heard_tap = 0
+VAR kasia_heard_sign = 0
+VAR kasia_heard_rosa = 0
+VAR kasia_heard_juan = 0
+VAR kasia_heard_book = 0
 VAR turned_down_book = false
 VAR offered_coupons = false
 VAR carrying_coupons = false
@@ -34,7 +40,8 @@ VAR wedding_over = false
 VAR wedding_role = ""
 VAR danced_with = ""
 VAR dance_keen = false
-// Raffy's envelope (A1.2, the first seed): he leaves it with you on night one, and you hold it
+// Raffy's envelope (A1.3, the first seed): he leaves it with you at the Lanes, a couple of days
+// after you meet him there (Mike, 2026-12-14), and you hold it
 // until Ray comes asking (A1.5). opened_envelope is whether you've looked inside (your room at
 // the Slack Water); Raffy made you promise not to.
 VAR has_envelope = false
@@ -51,7 +58,7 @@ KASIA: Come in or stay out, but shut the door behind you.
 KASIA: That wind's coming straight off the lake.
 KASIA: I'm Kasia, and this is the Tap.
 KASIA: It was my dad's place before it was mine.
-KASIA: Kitchen closes at ten, but there's pierogi left if you're not fussy.
+KASIA: Kitchen's open till ten. My mother's pierogi, if you're hungry.
 * [Take a stool at the bar.]
     KASIA: I saw your plates when you pulled into the motel. You're from away.
     KASIA: Most people only see Backwater through a windshield on the way to somewhere else.
@@ -96,6 +103,9 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
     KASIA: On Fridays and Saturdays I stay open till two.
     KASIA: I open again at noon. Go home and get some sleep.
 }
+{forecast_sky == "storm" || forecast_sky == "rain":
+    KASIA: Storms tomorrow, the regulars keep telling me. Bring a coat.
+}
 -> END
 
 
@@ -114,6 +124,8 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
     KASIA: Your shift's tonight at eight. The apron's on the hook when you're ready.
 - book > 0:
     KASIA: {slot == "afternoon":Afternoon|Evening}. Your page in the book is still open, but there's no rush.
+- tired:
+    KASIA: {~You look like you haven't slept. I'll put some coffee on.|When did you last sleep? Your eyes are half shut.}
 - sky == "storm":
     KASIA: {~The lights have flickered twice already. The machines don't seem to care.|Shut that door before it takes the sign with it.}
 - raining():
@@ -130,22 +142,11 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 -> END
 
 
-// Getting up from the machine: a break point.
-=== get_up ===
-# plate: kasia_bar_night
-// The first time you get up (night one, for nearly everyone), Raffy comes in first. His fifty
-// means you're not broke any more, whatever the machine left you.
-{met !? raffy:
-    -> raffys_envelope.raffy_drop ->
-    ~ broke = false
-}
-{
-- broke && book == 0: -> credit
-- broke: -> tapped_out
-- book > 0 && bankroll >= book + 20: -> settle_up
-- sitting_net >= 50: -> up_on_the_night
-- else: -> quiet_night
-}
+// Kasia's book (Mike, 2026-10-28): from the stool, not the machine (Mike, 2026-12-14: she only
+// talks when you walk in, sit with her, or leave). Broke with nothing owed, she offers her
+// credit; up enough to cover your page, you can square it. Both go back to the talk.
+=== kasias_book ===
+-> END
 
 = credit
 {turned_down_book: -> credit_again}
@@ -164,74 +165,46 @@ KASIA: My offer's still good. I can put ${book_limit} on the book for you.
 = credit_choice
 + [Put it on the book. (+${book_limit}, owed)]
     ~ borrow(book_limit)
+    // Back on the stool in the same scene: keep its choices true to the book now.
+    ~ book = book_limit
+    ~ broke = false
     # insert: kasia_ledger
     KASIA: Your tab's in the book. The book never forgets. Neither do I.
-    -> END
-+ [Shake your head and push the stool in.]
+    -> stool.talk
++ [Shake your head.]
     ~ turned_down_book = true
-    KASIA: Suit yourself. The door's open again tomorrow.
-    -> END
-
-= tapped_out
-# pose: kasia_stern
-KASIA: Your page in the book is still open, and I don't start a second one.
-KASIA: Go get some sleep. The machines will still be here tomorrow.
--> END
+    KASIA: Suit yourself. The offer stands.
+    -> stool.talk
 
 = settle_up
 # pose: kasia_neutral
-KASIA: You're up tonight. Your page in the book is still open, though.
+KASIA: You're flush. Your page in the book is still open, though.
 + [Count out what you owe. (-${book})]
     ~ repay(book)
+    ~ book = 0
     # insert: kasia_ledger
     KASIA: That squares us.
     KASIA: I'll draw a line under your page once I know you're staying.
-    -> END
+    -> stool.talk
 + [Tell her you'll square it tomorrow.]
     # pose: kasia_joke
     KASIA: Tomorrow. That's everybody's favorite day of the week.
-    -> END
+    -> stool.talk
 
-= up_on_the_night
-# pose: kasia_joke
-KASIA: Look at you, up on the night.
-KASIA: Don't tell the regulars, or they'll all want your stool.
--> END
 
-= quiet_night
+// Stepping back outside (Mike, 2026-12-14): her word as you go. The regulars' weather talk
+// follows the forecast, which comes true. Night one always has rain coming, since the day
+// after the arrival always rains (Forecast.RainyDay; Mike, 2026-12-14).
+=== kasia_goodbye ===
+# plate: kasia_bar
 # pose: kasia_neutral
-KASIA: {~The lake wind's coming up. Walk back quick.|The regulars say snow by the weekend. They're always wrong.|Your stool will be here tomorrow. It's not going anywhere.}
+{
+- forecast_sky == "storm" || forecast_sky == "rain":
+    KASIA: The regulars say big storms are coming tomorrow. For once, I believe them.
+- else:
+    KASIA: {~The lake wind's coming up. Walk back quick.|Your stool will be here tomorrow. It's not going anywhere.|See you. Mind the curb out front, it's higher than it looks.}
+}
 -> END
-
-
-// Raffy's envelope (A1.2): a courier kid leaves you a sealed envelope to hold till Friday,
-// tips you fifty and never comes back. Plays when you first get up from the machine, or, if
-// you leave the bar without playing, on your way out or the next time you walk in.
-=== raffys_envelope ===
-# plate: kasia_bar_night
--> raffy_drop ->
--> END
-
-= raffy_drop
-~ met += raffy
-~ has_envelope = true
-# pose: none
-The door bangs open. A skinny kid in a grey hoodie, one earbud in.
-He looks the bar over once and comes straight to you.
-# pose: raffy_nervous_laugh
-RAFFY: Hey. You're new, right? Not from here? Perfect. That's perfect.
-RAFFY: I'm Raffy. I do deliveries, on the bike mostly.
-RAFFY: My mom works doubles, so.
-# pose: raffy_neutral
-RAFFY: Hold this till Friday? Don't open it. Don't lose it.
-# insert: raffy_envelope
-A fat manila envelope slides along the bar. Sealed.
-~ earn(50)
-RAFFY: Fifty bucks. Cool? Cool.
-# pose: none
-He tucks a fifty under the flap, and he's out the door.
-The stool beside you is still turning.
-->->
 
 
 // The coupons (A1.3), one of her two jobs: offered when you walk in after night one.
@@ -637,3 +610,123 @@ ROSA: Place your bet.
 - else: ROSA: {~The game will be here next time.|Push your chair in on your way out.|The rules will be the same next time.}
 }
 -> END
+
+
+// A stool at the bar, any time she's open (Mike, 2026-12-14): Kasia comes over and talks. Like
+// Dot's desk, the questions you haven't asked yet, each gone once asked and back when she has
+// something new to say (kasia_*_news below), and what's new with the regulars. Talking moves no time.
+=== stool ===
+# plate: kasia_bar
+# pose: kasia_neutral
+KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a minute.|You look like you want to talk. I've got a minute.}
+-> talk
+
+= talk
++ {kasia_tap_news() > kasia_heard_tap} [Ask how the Tap got started.]
+    -> ask_tap
++ {kasia_sign_news() > kasia_heard_sign} [Ask about the old sign on the back door.]
+    -> ask_sign
++ {kasia_rosa_news() > kasia_heard_rosa} [Ask about Rosa.]
+    -> ask_rosa
++ {kasia_juan_news() > kasia_heard_juan} [Ask about Juan.]
+    -> ask_juan
++ {kasia_book_news() > kasia_heard_book} [Ask about your page in the book.]
+    -> ask_book
++ {broke && book == 0} [Ask her to put you on the book.]
+    -> kasias_book.credit
++ {book > 0 && bankroll >= book} [Settle your page in the book.]
+    -> kasias_book.settle_up
++ [Ask what the regulars are saying.]
+    -> regulars
++ [Get up from the stool.]
+    # pose: kasia_neutral
+    KASIA: {~Holler if you need me.|I'll be at the taps.|Your stool will keep.}
+    -> END
+
+= ask_tap
+~ kasia_heard_tap = kasia_tap_news()
+# pose: kasia_neutral
+KASIA: My dad sold restaurant supply out of a van. He watched that mill gate.
+KASIA: Three shifts a day walked past a block with no bar on it.
+KASIA: So he bought this corner on credit and called it the Tap.
+# pose: kasia_neutral
+KASIA: My mother ran the kitchen and the books. The pierogi are hers.
+-> talk
+
+// Once you're through the back door: the vote was counted in that room.
+= ask_sign
+~ kasia_heard_sign = kasia_sign_news()
+# pose: kasia_neutral
+KASIA: That's the mill local's sign. My dad rented them the room for meetings.
+KASIA: Backwater voted no on table games back there. I was fifteen.
+# pose: kasia_joke
+KASIA: It's a card game now. Don't make anything of that.
+-> talk
+
+= ask_rosa
+~ kasia_heard_rosa = kasia_rosa_news()
+# pose: kasia_neutral
+KASIA: Rosa deals Wednesday to Sunday. She's union, and that room was the local's.
+KASIA: So I pay her properly. My dad would've wanted it that way.
+-> talk
+
+// Her settled line (kasia.md): a joke, and a message all the same.
+= ask_juan
+~ kasia_heard_juan = kasia_juan_news()
+# pose: kasia_joke
+KASIA: Tell Juan his Tuesday crowd owes me for the coupons.
+KASIA: He'll know it's a joke. Tell him anyway.
+-> talk
+
+= ask_book
+~ kasia_heard_book = kasia_book_news()
+# pose: kasia_neutral
+KASIA: Your tab's in the book. The book never forgets. Neither do I.
+KASIA: There's no interest and no due date. I just remember.
+{broke:
+    # pose: kasia_stern
+    KASIA: Your page is still open, and I don't start a second one.
+}
+-> talk
+
+= regulars
+# pose: kasia_neutral
+{shuffle:
+- KASIA: They're arguing about the ballgame again. Nobody's ever won that argument.
+- KASIA: The stacks still smoke, but it's a handful of men over there now.
+- KASIA: That man's nursed the same beer since noon. He calls it pacing himself.
+- KASIA: The cheese pierogi are going fast tonight. The potato ones never do.
+}
+-> talk
+
+// What Kasia has to say about each thing, as a number that goes up when it changes: 0 is
+// nothing yet. Asking hears the current one (kasia_heard_*); the question is back when it's higher.
+=== function kasia_tap_news() ===
+~ return 1
+
+// The sign, once she's let you through the back door; she doesn't talk about that room before.
+=== function kasia_sign_news() ===
+{back_room_open:
+    ~ return 1
+}
+~ return 0
+
+=== function kasia_rosa_news() ===
+{back_room_open:
+    ~ return 1
+}
+~ return 0
+
+=== function kasia_juan_news() ===
+{met ? juan:
+    ~ return 1
+}
+~ return 0
+
+// Your page, while you owe her.
+=== function kasia_book_news() ===
+{book > 0:
+    ~ return 1
+}
+~ return 0
+

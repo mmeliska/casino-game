@@ -20,7 +20,7 @@ namespace Starflare.Tests
         {
             var (state, story) = At(Checkpoints.EnvelopeDue);
             Assert.That(RaffysEnvelope.RayAsksToday(story, state.Clock.Day), Is.True);
-            Assert.That(RaffysEnvelope.RayAsksToday(story, RaffysEnvelope.DueDay - 1), Is.False);
+            Assert.That(RaffysEnvelope.RayAsksToday(story, RaffysEnvelope.DueDay(story) - 1), Is.False);
 
             story.SetMet(StoryContract.People.Mitch, false);
             Assert.That(RaffysEnvelope.RayAsksToday(story, state.Clock.Day), Is.False);
@@ -37,7 +37,7 @@ namespace Starflare.Tests
             string text = Play(story, StoryContract.Knots.RayAsks);
             Assert.That(text, Does.Contain("RAY: Buddy!"));
             text = Choose(story, 1); // a beer
-            Assert.That(text, Does.Contain("Juan's had a new kid sweeping lanes"));
+            Assert.That(text, Does.Contain("Juan's got that delivery kid sweeping lanes"));
             Assert.That(story.Flag(StoryContract.RayAsking), Is.True);
             Assert.That(RaffysEnvelope.RaffyHidingToday(story), Is.True);
             Assert.That(RaffysEnvelope.RayAtTheBar(story), Is.True);

@@ -39,6 +39,10 @@ VAR day = 1
 VAR next_saturday = 6
 VAR hour = 20
 VAR slot = "evening"
+// Kept by the game: hours since you last woke, and whether the tired mark is showing (about 18
+// hours). People can remark on it; it never changes the cards, the dice or the odds.
+VAR hours_awake = 12
+VAR tired = false
 // The box on Dot's register (A1.1): "mr", "ms" or "none".
 VAR register_box = "none"
 // The weather right now: the sky ("clear", "partly_cloudy", "cloudy", "rain", "storm" or

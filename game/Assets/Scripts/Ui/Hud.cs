@@ -29,7 +29,7 @@ namespace Starflare.Ui
         CanvasGroup _infoGroup;
         Tween _infoAlpha = new Tween(1);
         bool _buttons, _looking;
-        (int cash, int owed, int day, int minutes, int weather) _shown;
+        (int cash, int owed, int day, int minutes, int weather, bool tired) _shown;
 
         public void Init(PlayerState state, UnityAction openPhone, UnityAction look, UnityAction stopLooking)
         {
@@ -56,6 +56,15 @@ namespace Starflare.Ui
         }
 
         public void Hide() => _root.SetActive(false);
+
+        /// <summary>
+        /// The tired mark by the clock (time-and-day-slots §7): from about 18 hours awake until you
+        /// sleep, a word in gold after the time.
+        /// </summary>
+        public static readonly string TiredMark = $"  •  <color=#{ColorUtility.ToHtmlStringRGB(Gold)}>tired</color>";
+
+        /// <summary>Whether the bar is showing the tired mark now.</summary>
+        public bool ShowsTired => _clock.TimeText.EndsWith(TiredMark);
 
         /// <summary>
         /// Eases the place name, date, time and weather to <paramref name="opacity"/> (1 is full),
@@ -115,10 +124,10 @@ namespace Starflare.Ui
         {
             if (!_root.activeSelf) return;
             var clock = _state.Clock;
-            var now = (_state.BankrollNow, _state.Debts, clock.Day, clock.MinuteOfDay, clock.WeatherSeed);
+            var now = (_state.BankrollNow, _state.Debts, clock.Day, clock.MinuteOfDay, clock.WeatherSeed, _state.Tired);
             if (now == _shown) return;
             _shown = now;
-            _clock.Show(clock);
+            _clock.Show(clock, _state.Tired ? TiredMark : "");
             _cash.text = Money(_state.BankrollNow);
             _owed.text = "Owed " + Money(_state.Debts);
             _owed.gameObject.SetActive(_state.Debts > 0);

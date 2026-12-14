@@ -148,7 +148,33 @@ namespace Starflare.Game
             json => json,
             // 5 -> 6: the weather seed (Mike, 2026-11-25).
             WeatherSeedZero,
+            // 6 -> 7: where hours awake count from, for the tired mark (time redesign, step 4).
+            WokeThisMorning,
         };
+
+        /// <summary>The most an old save counts you as awake, so nobody loads in with the tired mark.</summary>
+        const int MostHoursAwakeOnMigrating = 12;
+
+        /// <summary>
+        /// Saves from before hours awake have you up since 6:00 that morning (the late night's
+        /// morning before it), but never more than <see cref="MostHoursAwakeOnMigrating"/> hours.
+        /// </summary>
+        static string WokeThisMorning(string json)
+        {
+            var clock = JsonUtility.FromJson<ClockProbe>(json).Clock ?? new GameClock();
+            int now = clock.Stamp;
+            int morning = clock.Night * GameClock.MinutesPerDay + GameClock.MorningStart;
+            int wokeAt = Math.Max(morning, now - MostHoursAwakeOnMigrating * 60);
+            int open = json.IndexOf('{');
+            if (open < 0) return json;
+            return json.Substring(0, open + 1) + $" \"AwakeSince\": {wokeAt}," + json.Substring(open + 1);
+        }
+
+        [Serializable]
+        sealed class ClockProbe
+        {
+            public GameClock Clock;
+        }
 
         static readonly Regex ClockObject = new Regex("\"Clock\"\\s*:\\s*\\{[^}]*\\}");
 

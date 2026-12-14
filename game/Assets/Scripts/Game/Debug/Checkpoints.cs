@@ -19,19 +19,16 @@ namespace Starflare.Game
                 story.SetMet(StoryContract.People.Dot);
             });
 
-        /// <summary>A1.2: met Kasia on night one, Raffy left you his envelope (unopened) and fifty, and you slept; the next day at noon, as the Tap opens.</summary>
+        /// <summary>A1.2: met Kasia on night one and slept; the next day at noon, as the Tap opens.</summary>
         public static readonly Checkpoint NightOneDone = new Checkpoint("A1.2 Night one done", CheckedIn, KasiasTap.PlaceId,
             (state, story) =>
             {
                 story.SetMet(StoryContract.People.Kasia);
-                story.SetMet(StoryContract.People.Raffy);
-                story.Set(StoryContract.HasEnvelope, true);
-                state.Earn(RaffysFifty);
-                state.Sleep();
+                state.ToNextMorning();
                 Noon(state);
             });
 
-        /// <summary>A1.2: tapped out at the machine with nothing on Kasia's book, so getting up offers it.</summary>
+        /// <summary>A1.2: tapped out with nothing on Kasia's book, so taking a stool offers it.</summary>
         public static readonly Checkpoint Broke = new Checkpoint("A1.2 Broke at the Tap", NightOneDone, KasiasTap.PlaceId,
             (state, story) => state.Spend(state.BankrollNow));
 
@@ -58,6 +55,7 @@ namespace Starflare.Game
         public static readonly Checkpoint LateGame = new Checkpoint("A1.3 Late game out back", JuanHasTheBox, MillstoneLanes.PlaceId,
             (state, story) =>
             {
+                RaffyLeftTheEnvelope(state, story);
                 var clock = state.Clock;
                 int target = Hours.DiceFrom + 30;
                 state.PassTime(((target - clock.MinuteOfDay) % GameClock.MinutesPerDay + GameClock.MinutesPerDay) % GameClock.MinutesPerDay);
@@ -68,7 +66,30 @@ namespace Starflare.Game
         /// Juan's coached frame over the lane, then your first open game.
         /// </summary>
         public static readonly Checkpoint OnTheLanes = new Checkpoint("A1.3 On the lanes", JuanHasTheBox, MillstoneLanes.PlaceId,
+            (state, story) =>
+            {
+                RaffyLeftTheEnvelope(state, story);
+                GoTo(state, DayOfWeek.Wednesday, 20 * 60);
+            });
+
+        /// <summary>
+        /// A1.3 (moved from night one; Mike, 2026-12-14): Juan has his box; Wednesday 8 p.m. at
+        /// Millstone Lanes, never bowled. Going inside, Raffy's on the next lane, and "Bowl a game
+        /// with him" plays Juan's coached frame, then Raffy's friendly game.
+        /// </summary>
+        public static readonly Checkpoint RaffyOnTheLanes = new Checkpoint("A1.3 Raffy on the lanes", JuanHasTheBox, MillstoneLanes.PlaceId,
             (state, story) => GoTo(state, DayOfWeek.Wednesday, 20 * 60));
+
+        /// <summary>A1.3: met Raffy and bowled with him two days ago; 8 p.m. at the Lanes, where going inside has him hand you the envelope.</summary>
+        public static readonly Checkpoint RaffysEnvelopeDay = new Checkpoint("A1.3 Raffy's envelope", RaffyOnTheLanes, MillstoneLanes.PlaceId,
+            (state, story) =>
+            {
+                story.SetMet(StoryContract.People.Raffy);
+                story.Set(StoryContract.MetRaffyDay, state.Clock.Day);
+                story.Set(StoryContract.BowledAtLanes, true);
+                for (int i = 0; i < RaffysEnvelope.DaysTillHandOff; i++) state.ToNextMorning();
+                NightOf(state);
+            });
 
         /// <summary>
         /// A1.3: you've bowled here before; 6:45 p.m. on a Tuesday a team's short, so going
@@ -120,6 +141,7 @@ namespace Starflare.Game
         public static readonly Checkpoint BarBackDone = new Checkpoint("A1.3 Bar-back done", JuanHasTheBox, KasiasTap.PlaceId,
             (state, story) =>
             {
+                RaffyLeftTheEnvelope(state, story);
                 story.Set(StoryContract.OfferedBarBack, true);
                 story.Set(StoryContract.BarBackDay, state.Clock.Day);
                 state.Lean("straight");
@@ -166,7 +188,7 @@ namespace Starflare.Game
                 state.WorkShift(120, 7);
                 story.Set(StoryContract.WorkedWedding, true);
                 story.Set(StoryContract.WeddingOver, true);
-                state.Sleep();
+                state.ToNextMorning();
                 Noon(state);
             });
 
@@ -180,7 +202,7 @@ namespace Starflare.Game
             {
                 story.SetMet(StoryContract.People.Mitch);
                 story.Set(StoryContract.MetMitchDay, state.Clock.Day);
-                state.Sleep();
+                state.ToNextMorning();
                 var clock = state.Clock;
                 state.PassTime(GameClock.EveningStart + 4 * 60 - clock.MinuteOfDay);
             });
@@ -263,7 +285,7 @@ namespace Starflare.Game
         public static readonly Checkpoint EnvelopeDue = new Checkpoint("A1.5 Envelope due", AtTheFlare, KasiasTap.PlaceId,
             (state, story) =>
             {
-                while (state.Clock.Day < RaffysEnvelope.DueDay) state.Sleep();
+                while (state.Clock.Day < RaffysEnvelope.DueDay(story)) state.ToNextMorning();
                 NightOf(state);
             });
 
@@ -290,7 +312,7 @@ namespace Starflare.Game
                 state.Lean("crooked");
                 story.Set(StoryContract.RaffyOwes, RaffysShort);
                 story.Set(StoryContract.RaffyPaidDay, state.Clock.Day);
-                for (int i = 0; i < RaffysEnvelope.DaysTillRayFindsRaffy; i++) state.Sleep();
+                for (int i = 0; i < RaffysEnvelope.DaysTillRayFindsRaffy; i++) state.ToNextMorning();
                 NightOf(state);
             });
 
@@ -331,7 +353,7 @@ namespace Starflare.Game
         /// <summary>Sleeps, then on to 8:00 p.m. that day.</summary>
         static void NextNight(PlayerState state)
         {
-            state.Sleep();
+            state.ToNextMorning();
             NightOf(state);
         }
 
@@ -349,12 +371,26 @@ namespace Starflare.Game
             if (minutes > 0) state.PassTime(minutes);
         }
 
-        /// <summary>Raffy's tip on night one, out of the envelope's cash (raffy.md).</summary>
+        /// <summary>Raffy's tip when he leaves you the envelope, out of its cash (raffy.md).</summary>
         const int RaffysFifty = 50;
+
+        /// <summary>
+        /// Met Raffy on the lanes and he's left you the envelope today, so the checkpoints past the
+        /// Lanes don't stop for his scenes, and Ray comes asking two weeks on.
+        /// </summary>
+        static void RaffyLeftTheEnvelope(PlayerState state, StoryBridge story)
+        {
+            story.SetMet(StoryContract.People.Raffy);
+            story.Set(StoryContract.MetRaffyDay, state.Clock.Day);
+            story.Set(StoryContract.HasEnvelope, true);
+            story.Set(StoryContract.EnvelopeDay, state.Clock.Day);
+            state.Earn(RaffysFifty);
+        }
 
         public static readonly Checkpoint[] All =
         {
-            CheckedIn, NightOneDone, Broke, CarryingCoupons, JuanHasTheBox, LateGame, OnTheLanes, ShortABowler, LeagueToJuan,
+            CheckedIn, NightOneDone, Broke, CarryingCoupons, JuanHasTheBox, RaffyOnTheLanes, RaffysEnvelopeDay,
+            LateGame, OnTheLanes, ShortABowler, LeagueToJuan,
             BarBackBooked, BarBackDone, BackRoomOpen, SatWithRosa,
             WeddingNight, WorkedTheWedding, OverTheBridge, TruckerAtThePumps,
             AtTheFlare, MetGus, MetPete, MetJalen, KeptGusSecret, ARegular,

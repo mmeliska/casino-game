@@ -19,8 +19,8 @@ namespace Starflare.Tests
         [TestCase(StoryContract.Knots.LaneCostJeff)]
         [TestCase(StoryContract.Knots.LaneCostKristi)]
         [TestCase(StoryContract.Knots.LeagueSubAsk)]
-        [TestCase("get_up.credit_choice")]
-        [TestCase("get_up.settle_up")]
+        [TestCase("kasias_book.credit_choice")]
+        [TestCase("kasias_book.settle_up")]
         public void ARepeatingScene_OffersBothAnswersEveryTime(string knot)
         {
             var state = new PlayerState();

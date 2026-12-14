@@ -11,6 +11,13 @@ VAR told_dot = ""
 // told you it's Kasia's Tap and sent you to your phone's map, which glows until you open it.
 VAR cant_sleep = false
 VAR asked_dot_about_bar = false
+// Dot's desk questions (Mike, 2026-12-14): which answer to each you've last heard. A question
+// leaves the list once asked, and comes back only when she has something new to say.
+VAR dot_heard_rocket = 0
+VAR dot_heard_kasia = 0
+VAR dot_heard_wedding = 0
+VAR dot_heard_lanes = 0
+VAR dot_heard_bridge = 0
 // The first daytime you're in your room with nothing on your map open (usually the morning
 // after night one), the room teaches waiting: the TV or the internet runs "until" the next
 // place opens. next_open is set by the code as it plays, e.g. "Kasia's Tap opens at 12:00 PM".
@@ -68,11 +75,12 @@ DOT: So, what brings you to Northlight?
 // Back in the office: a regular moment. Her stories, and the warnings that matter, come later.
 === office ===
 # plate: motel_office
-{cant_sleep && met !? kasia: -> the_bar}
 {ray_asking && has_envelope && not dot_warned_envelope: -> dot_envelope_warning}
 {met ? pete && not dot_asked_after_gus: -> asks_after_him}
 # pose: dot_neutral
 {
+- tired:
+    DOT: {~You look done in, hon. Your room's not going anywhere.|Have you slept at all? Your bed's made. I checked.}
 - sky == "storm":
     DOT: {~Get in, hon, before you blow away.|The power's held so far. There are candles under the desk if it goes.}
 - raining():
@@ -102,7 +110,22 @@ DOT: Never mind me. The ice machine's working again.
 DOT: You just have to kick it low.
 -> desk
 
+// What you can ask her (Mike, 2026-12-14): the questions you haven't asked yet, each leaving the
+// list once asked and coming back when she has something new to say (dot_*_news below). Night
+// one, once you've lain awake, the bar up the block is one of them.
 = desk
++ {cant_sleep && met !? kasia && not asked_dot_about_bar} [Ask about the bar up the block.]
+    -> the_bar
++ {dot_rocket_news() > dot_rocket_heard()} [Ask about the neon rocket across the river.]
+    -> ask_rocket
++ {dot_kasia_news() > dot_heard_kasia} [Ask about Kasia's Tap.]
+    -> ask_kasia
++ {dot_wedding_news() > dot_heard_wedding} [Ask about Kasia's wedding.]
+    -> ask_wedding
++ {dot_lanes_news() > dot_heard_lanes} [Ask about Millstone Lanes.]
+    -> ask_lanes
++ {dot_bridge_news() > dot_heard_bridge} [Ask about the Long Bridge.]
+    -> ask_bridge
 + [Lean on the desk and ask what's new.]
     -> news
 + [Head back out to the lot.]
@@ -119,9 +142,67 @@ DOT: You just have to kick it low.
     }
     -> END
 
-// Night one, sleepless: she points you at the bar down the block, and at your phone.
+// She warns sideways, as at check-in. Once you've been over, she won't talk about it: that's his side.
+= ask_rocket
+~ dot_heard_rocket = dot_rocket_news()
+{
+- flare_visits > 0:
+    # pose: dot_neutral
+    DOT: You've been over there, then. I haven't crossed that bridge in years.
+    DOT: Ask somebody who has, hon. I just see the sign from the lot.
+- else:
+    # pose: dot_warning
+    DOT: That's over the water, hon. It's been lit as long as I can remember.
+    DOT: I'd stay on this side of the river after dark. No reason.
+}
+-> desk
+
+= ask_kasia
+~ dot_heard_kasia = dot_kasia_news()
+# pose: dot_story
+DOT: Kasia's good people. She runs that bar the way my dad ran his crew.
+{
+- book > 0:
+    # pose: dot_neutral
+    DOT: She'll carry you a while, hon. Just don't make her ask twice.
+- else:
+    # pose: dot_neutral
+    DOT: Eat the pierogi, pay your tab, and she'll look out for you.
+}
+-> desk
+
+= ask_wedding
+~ dot_heard_wedding = dot_wedding_news()
+# pose: dot_story
+DOT: Kasia's getting married? Good. That woman's fed half of Backwater on credit.
+# pose: dot_neutral
+DOT: Wear something nice, hon, and eat before you go.
+-> desk
+
+= ask_lanes
+~ dot_heard_lanes = dot_lanes_news()
+# pose: dot_story
+DOT: My dad bowled Tuesdays at that alley, back before it was Millstone.
+DOT: League night's still Tuesday. Some things in Backwater don't change.
+# pose: dot_warning
+DOT: That lot out back gets busy late. I wouldn't linger there, hon.
+-> desk
+
+// She stops warning you about the bridge if you kept Raffy's money or gave him up (dot.md).
+= ask_bridge
+~ dot_heard_bridge = dot_bridge_news()
+{
+- dot_warns_bridge():
+    # pose: dot_warning
+    DOT: Don't carry your winnings over the Long Bridge before dawn, hon. No reason.
+- else:
+    # pose: dot_neutral
+    DOT: The Long Bridge gets you over the water. That's all I know about it.
+}
+-> desk
+
+// Night one, sleepless, you ask about the bar you passed: she points you at it, and at your phone.
 = the_bar
-{asked_dot_about_bar: -> the_bar_again}
 ~ asked_dot_about_bar = true
 # pose: dot_neutral
 DOT: You can't sleep? That radiator's louder than it is warm.
@@ -131,12 +212,7 @@ DOT: It's open till midnight, and later on weekends.
 DOT: It's cold beer and hot pierogi, and nobody asks your business.
 # pose: dot_neutral
 DOT: Check your phone, hon. The map will show you the way.
--> END
-
-= the_bar_again
-# pose: dot_neutral
-DOT: That's Kasia's Tap, hon. You'll find it on your phone's map. Go on.
--> END
+-> desk
 
 = news
 {shuffle:
@@ -147,7 +223,7 @@ DOT: That's Kasia's Tap, hon. You'll find it on your phone's map. Go on.
     DOT: Don't carry your winnings over the Long Bridge before dawn, hon. No reason.
   - else:
     # pose: dot_neutral
-    DOT: They say it'll rain tonight, or maybe tomorrow. They never know.
+    DOT: The TV says {wait_sky_phrase(forecast_sky)} tomorrow. They're right lately, hon.
   }
 - # pose: dot_neutral
   DOT: Coffee's on at six. It isn't good, but it's hot and it's free.
@@ -195,7 +271,7 @@ Maybe you should go ask Dot about the bar.
 -> END
 
 
-// Opening Raffy's envelope (A1.2), from your room, any time after he leaves it with you. The
+// Opening Raffy's envelope (A1.3), from your room, any time after he leaves it with you. The
 // cash stays in the envelope: what happens to it is settled when Ray comes asking (A1.5).
 // The drive is just a drive until then.
 === open_envelope ===
@@ -207,9 +283,63 @@ A couple hundreds, fifties and some twenties, under a rubber band.
 You count twice. Two thousand even.
 Under the cash, a small black thumb drive. No label.
 # black
-{day > 5:
+// "Till Friday": the first Friday on or after the day he left it (day % 7 is the weekday, 5 a Friday).
+{day > envelope_day + (12 - envelope_day % 7) % 7:
     It's past Friday. Nobody's come for it.
 - else:
     Hold this till Friday, he said. Don't open it.
 }
 -> END
+
+
+// What Dot has to say about each thing, as a number that goes up when it changes: 0 is nothing
+// yet. Asking hears the current one (dot_heard_*); the question is back when it's higher.
+
+// The rocket: the warning, or, once you've been to the Flare, that she won't talk about it.
+// Asking about it at check-in counts as hearing the warning.
+=== function dot_rocket_news() ===
+{flare_visits > 0:
+    ~ return 2
+}
+~ return 1
+
+=== function dot_rocket_heard() ===
+{told_dot == "rocket" && dot_heard_rocket < 1:
+    ~ return 1
+}
+~ return dot_heard_rocket
+
+// Kasia's Tap once you've met her; again once you owe her.
+=== function dot_kasia_news() ===
+{
+- met !? kasia:
+    ~ return 0
+- book > 0:
+    ~ return 2
+}
+~ return 1
+
+// The wedding, from when Kasia sets the date until it's over.
+=== function dot_wedding_news() ===
+{wedding_day > 0 && not wedding_over:
+    ~ return 1
+}
+~ return 0
+
+// The Lanes, once you've met Juan.
+=== function dot_lanes_news() ===
+{met ? juan:
+    ~ return 1
+}
+~ return 0
+
+// The bridge, once you've met Mitch: her warning, and again when she stops giving it (you kept
+// Raffy's money or gave him up).
+=== function dot_bridge_news() ===
+{
+- met !? mitch:
+    ~ return 0
+- not dot_warns_bridge():
+    ~ return 2
+}
+~ return 1

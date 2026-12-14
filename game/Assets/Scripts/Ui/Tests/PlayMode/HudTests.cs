@@ -23,6 +23,21 @@ namespace Starflare.Tests
             if (_go != null) Object.Destroy(_go);
         }
 
+        /// <summary>The tired mark by the clock: on from about 18 hours awake, gone once you've slept (time-and-day-slots §7).</summary>
+        [Test]
+        public void TheTiredMark_ShowsWhileYoureTired()
+        {
+            var hud = Make();
+            hud.Show("Slack Water Motel", buttons: true);
+            Assert.That(hud.ShowsTired, Is.False, "twelve hours awake as you pull in");
+
+            _state.SetHoursAwake(_state.Rest.TiredAt);
+            Assert.That(hud.ShowsTired, Is.True);
+
+            _state.Sleep(8);
+            Assert.That(hud.ShowsTired, Is.False);
+        }
+
         [Test]
         public void PointingAtThePhone_GlowsWhileThePhoneShows()
         {

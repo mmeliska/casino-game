@@ -33,7 +33,7 @@ namespace Starflare.Tests
         public void Rounds_RunTheClockOnIntoTheNextPart()
         {
             var state = new PlayerState();
-            state.Sleep();
+            state.ToNextMorning();
             state.PassTime(GameClock.AfternoonStart - GameClock.MorningStart + 5 * 60);
             for (int i = 0; i < 12; i++) state.ApplyRoundResult(0, 10);
 
@@ -162,11 +162,11 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void Sleep_StartsANewDay()
+        public void ToNextMorning_StartsANewDay()
         {
             var clock = new GameClock();
             clock.Advance(100);
-            clock.Sleep();
+            clock.ToNextMorning();
 
             Assert.That(clock.Day, Is.EqualTo(2));
             Assert.That(clock.Slot, Is.EqualTo(DaySlot.Morning));
@@ -175,10 +175,10 @@ namespace Starflare.Tests
 
         /// <summary>Turning in at 2 a.m. after Saturday night: the date's already Sunday, so you wake Sunday.</summary>
         [Test]
-        public void Sleep_BeforeDawn_WakesTheSameDate()
+        public void ToNextMorning_BeforeDawn_WakesTheSameDate()
         {
             var clock = new GameClock { Day = 5, MinuteOfDay = 2 * 60 };
-            clock.Sleep();
+            clock.ToNextMorning();
             Assert.That(clock.Day, Is.EqualTo(5));
             Assert.That(clock.TimeLabel, Is.EqualTo("6:00 AM"));
         }
@@ -239,7 +239,7 @@ namespace Starflare.Tests
         {
             var state = new PlayerState();
             state.ApplyRoundResult(250, 24);
-            state.Sleep();
+            state.ToNextMorning();
 
             var loaded = JsonUtility.FromJson<PlayerState>(JsonUtility.ToJson(state));
             Assert.That(loaded.BankrollNow, Is.EqualTo(450));
@@ -350,7 +350,7 @@ namespace Starflare.Tests
             state.Earn(5);
             state.Borrow(20);
             state.Repay(20);
-            state.Sleep();
+            state.Sleep(8);
             state.MoveTo("kasias-tap");
             state.WorkShift(60, 4);
             state.Lean("straight");

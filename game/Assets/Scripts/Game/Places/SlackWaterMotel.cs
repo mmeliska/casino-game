@@ -9,8 +9,10 @@ namespace Starflare.Game
     /// The Slack Water Motel, where you live: the lot, with Dot's office and your room off it.
     /// A new game opens here on the arrival and check-in (A1.1): the arrival scene, Dot's
     /// register, then her question; a save from after the register picks up at the question.
-    /// Your room is where you pass time: sleep for the hours you pick (Mike, 2026-11-05), or the TV
-    /// or the internet, which wait like any place's: an hour, or until the next slot or opening. Night one you can't sleep, which is how you end up at Kasia's (A1.2).
+    /// Your room is where you pass time: sleep for the hours you pick, which buy back hours awake,
+    /// two an hour for six hours or more and one for a nap (Mike, 2026-12-14; <see cref="Rest"/>), or
+    /// the TV or the internet, which wait like any place's: an hour, or until the next slot or opening.
+    /// Night one you can't sleep, which is how you end up at Kasia's (A1.2).
     /// On night one, once you've lain awake, Dot tells you about Kasia's Tap and sends you to
     /// your phone, which glows on the lot and in your room until you open it or you've met Kasia.
     /// While you hold Raffy's envelope and haven't looked, the room is where you can open it; once
@@ -21,8 +23,6 @@ namespace Starflare.Game
     {
         /// <summary>Also the default <c>PlayerState.Place</c>, since you start here.</summary>
         public const string PlaceId = "slack-water";
-
-        static readonly int[] SleepHours = { 1, 2, 4, 8 };
 
         readonly IPlaceHost _host;
         readonly RegisterCard _register;
@@ -88,7 +88,7 @@ namespace Starflare.Game
             _host.PointAtPhone(SentToTheTap);
             var actions = new List<(string, UnityAction)>
             {
-                ("Sleep", () => ChooseHours("Sleep", SleepHours)),
+                ("Sleep", ChooseHours),
                 ("Watch TV", () => _host.ShowWait("motel_room", "Watch TV", 0, StoryContract.WaitPools.Tv, ShowRoom)),
                 ("Browse the internet", () => _host.ShowWait("motel_room", "Browse the internet", 0, StoryContract.WaitPools.Internet, ShowRoom)),
             };
@@ -118,15 +118,16 @@ namespace Starflare.Game
         }
 
         /// <summary>How long you sleep: the clock moves on that many hours, and you're back in the room at the new time.</summary>
-        void ChooseHours(string what, int[] hours)
+        void ChooseHours()
         {
+            var hours = _host.State.Rest.SleepChoices;
             var actions = new (string, UnityAction)[hours.Length + 1];
             for (int i = 0; i < hours.Length; i++)
             {
                 int h = hours[i];
-                actions[i] = ($"{what}, {h} {(h == 1 ? "hour" : "hours")}", () =>
+                actions[i] = ($"Sleep, {h} {(h == 1 ? "hour" : "hours")}", () =>
                 {
-                    _host.State.PassTime(h * 60);
+                    _host.State.Sleep(h);
                     ShowRoom();
                 });
             }

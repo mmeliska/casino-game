@@ -2,7 +2,7 @@
 
 Discovery notes from a brainstorm between Mike and Claude, 2026-12-12.
 
-**Status: proposed, with Mike's answers to the open questions recorded (2026-12-13).** Nothing here is in the GDD or the code yet. Where Mike stated a position it is marked "(Mike)"; everything else is Claude's proposal and open to change. The open questions are collected at the end.
+**Status: proposed, with Mike's answers to the open questions recorded (2026-12-13).** Steps 1 to 4 of the build order are written into the GDD and built (2026-12-14); steps 5 to 7 are still to come. Where Mike stated a position it is marked "(Mike)"; everything else is Claude's proposal and open to change. The open questions are collected at the end.
 
 ## The problem
 
@@ -135,18 +135,9 @@ The phone's Calendar app stays, for planning only: your shifts, appointments you
 
 ### 6. Sleep
 
-- **Sleep lasts 8 hours (Mike).** Staying out late costs you part of the next day, and that is the point: stay out until 5:59 a.m. and you get up at 1:59 p.m.
-- **Floor:** you never wake before 6:00 a.m., so turning in early still works as "end my day".
-
-| You go to bed | You wake |
-| --- | --- |
-| 10:00 p.m. | 6:00 a.m. |
-| midnight | 8:00 a.m. |
-| 3:00 a.m. | 11:00 a.m. |
-| 5:59 a.m. | 1:59 p.m. |
-| 2:00 p.m. | 10:00 p.m. |
-
-- Going to bed in the day wakes you in the evening, so the room needs one action, **Sleep**, and no separate nap.
+- **Sleep asks how long: 1, 2, 4, 6 or 8 hours (Mike, 2026-12-14).** The hours slept buy back hours awake: a real sleep, 6 hours or more, takes 2 hours off for each hour slept, so 8 hours clears 16 awake; a nap takes 1 off an hour. Hours awake never go below none. *Replaces* one Sleep of 8 hours with a 6:00 a.m. floor and longer sleep when exhausted (Mike, 2026-12-13): you sleep what you pick, whatever the hour.
+- Staying out late still costs part of the next day: to bed at 3:00 a.m. for 8 hours is up at 11:00.
+- You arrive on night one moderately tired, 12 hours awake, with enough in you to last till about 2:00 a.m. (Mike, 2026-12-14). Night one you still can't sleep, which is how you end up at Kasia's.
 
 ### 7. Staying up too long
 
@@ -155,7 +146,7 @@ Sleep is never forced. The cost of skipping it rises instead (Mike's ideas: misp
 | Hours awake | What happens |
 | --- | --- |
 | About 18 | A tired mark by the clock. People remark on it. Jobs turn you away or dock you. |
-| About 24 | Small slips with money. A chance of being robbed in rough places late at night. Sleep runs 10 to 12 hours. |
+| About 24 | Small slips with money. A chance of being robbed in rough places late at night. (Sleep running 10 to 12 hours was dropped with the hour picker, Mike, 2026-12-14.) |
 | About 36 | You drop. You wake in your room having lost a day, and Dot has something to say. |
 
 - **Relationship trouble is the strongest.** It comes through people, is never random, and warns before it costs.
@@ -192,7 +183,7 @@ Steps 2 to 5 are code with tests and need no new art. Both test suites run after
 | 1 | Write the design into the GDD ("Time and pacing", "Jobs"), the place pages and the changelog | `docs/docs/pages/gdd.md`, `docs/docs/places/*.md`, `docs/docs/pages/changelog.md` |
 | 2 | The four slots and a schedule type (weekday and slot cells; "is it on now", "when is it next on"). Move the dice, league night and the desk shifts onto it. Ink gets a `slot` variable beside `hour`. | `Core/State/GameClock.cs`, new `Core/State/Schedule.cs`, `Game/Places/MillstoneLanes.cs`, `MillstoneBackLot.cs`, `Game/Story/StoryBridge.cs` |
 | 3 | Place hours and the closed arrival. Waits end on a piece from their pool; "until" offers the next slot or opening. The phone's home screen and Calendar app. | `Game/Places/IPlace.cs`, `IPlaceHost.cs`, each place, `Game/City/City.cs`, `Phone` |
-| 4 | Sleep for 8 hours with the 6:00 floor; hours awake; the tired mark; oversleeping | `Core/State/GameClock.cs`, `PlayerState.cs`, `Game/Places/SlackWaterMotel.cs`, `Game/Save/SaveStore.cs` |
+| 4 | Sleep for the hours you pick, buying back hours awake; the tired mark | `Core/State/GameClock.cs`, `PlayerState.cs`, `Game/Places/SlackWaterMotel.cs`, `Game/Save/SaveStore.cs` |
 | 5 | The steady job at Kasia's: scheduled days, pay, missed days, docked pay; shifts on the Jobs tab | `Core/State/PlayerState.cs`, `Game/Places/KasiasTap.cs`, `Resources/Story/kasias_tap.ink`, `Phone` |
 | 6 | People's rosters | `Game/Places`, `Game/Story` |
 | 7 | Written scenes, as story work: robbery, money slips, the 36-hour drop | `Resources/Story/*.ink` |
