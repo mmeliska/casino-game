@@ -45,6 +45,9 @@ namespace Starflare.Game
         public const string Broke = "broke";
         public const string SittingNet = "sitting_net";
 
+        /// <summary>The top prizes cashed out of Kasia's pull tabs, every box together: she crosses them off the card.</summary>
+        public const string TabsTopCashed = "tabs_top_cashed";
+
         // Story flags the city and venues read to pick a scene or open a place.
         public const string CheckedIn = "checked_in";
         public const string CantSleep = "cant_sleep";
@@ -191,7 +194,7 @@ namespace Starflare.Game
 
         public static readonly string[] Variables =
         {
-            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, CheckedIn, CantSleep, AskedDotAboutTheBar,
             TaughtWaiting, NextOpen,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,

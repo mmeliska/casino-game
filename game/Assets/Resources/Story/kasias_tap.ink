@@ -12,6 +12,7 @@ VAR kasia_heard_sign = 0
 VAR kasia_heard_rosa = 0
 VAR kasia_heard_juan = 0
 VAR kasia_heard_book = 0
+VAR kasia_heard_tabs = 0
 VAR turned_down_book = false
 VAR offered_coupons = false
 VAR carrying_coupons = false
@@ -83,6 +84,8 @@ KASIA: Kitchen's open till ten. My mother's pierogi, if you're hungry.
   }
 KASIA: They run honest. I check them myself every morning before I open.
 KASIA: If anybody tells you different, you send them to me.
+// Pull tabs from night one (Mike, 2026-12-14): illegal, but too small for anyone to mind.
+KASIA: I keep pull tabs under the counter too. A dollar a ticket, if you ask.
 KASIA: Go on and try one if you like. I'll be down at the taps.
 -> END
 
@@ -624,6 +627,8 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
 = talk
 + {kasia_tap_news() > kasia_heard_tap} [Ask how the Tap got started.]
     -> ask_tap
++ {kasia_tabs_news() > kasia_heard_tabs} [Ask about the pull tabs.]
+    -> ask_tabs
 + {kasia_sign_news() > kasia_heard_sign} [Ask about the old sign on the back door.]
     -> ask_sign
 + {kasia_rosa_news() > kasia_heard_rosa} [Ask about Rosa.]
@@ -651,6 +656,25 @@ KASIA: Three shifts a day walked past a block with no bar on it.
 KASIA: So he bought this corner on credit and called it the Tap.
 # pose: kasia_neutral
 KASIA: My mother ran the kitchen and the books. The pierogi are hers.
+-> talk
+
+// Her pull tabs: how a box works the first time, and after that, each time a hundred is
+// cashed and she's crossed it off the card (tabs_top_cashed, set by the Tap).
+= ask_tabs
+{kasia_heard_tabs == 0:
+    ~ kasia_heard_tabs = kasia_tabs_news()
+    # pose: kasia_neutral
+    KASIA: Every box comes sealed, with the winners already printed inside.
+    KASIA: The prize card's on the mirror. I cross off the big ones when they go.
+    KASIA: When the hundred's still up there and the box is light, people line up.
+    # pose: kasia_joke
+    KASIA: Strictly speaking, they're not legal. Nobody's ever minded a dollar ticket.
+- else:
+    ~ kasia_heard_tabs = kasia_tabs_news()
+    # pose: kasia_neutral
+    KASIA: The hundred came out of the box. I crossed it off the card myself.
+    KASIA: When a box runs out, I open a new one with a new hundred.
+}
 -> talk
 
 // Once you're through the back door: the vote was counted in that room.
@@ -703,6 +727,10 @@ KASIA: There's no interest and no due date. I just remember.
 // nothing yet. Asking hears the current one (kasia_heard_*); the question is back when it's higher.
 === function kasia_tap_news() ===
 ~ return 1
+
+// Her pull tabs: there from night one, and news again each time a hundred is cashed.
+=== function kasia_tabs_news() ===
+~ return 1 + tabs_top_cashed
 
 // The sign, once she's let you through the back door; she doesn't talk about that room before.
 === function kasia_sign_news() ===

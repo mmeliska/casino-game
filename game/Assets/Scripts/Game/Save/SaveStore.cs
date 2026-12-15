@@ -150,6 +150,8 @@ namespace Starflare.Game
             WeatherSeedZero,
             // 6 -> 7: where hours awake count from, for the tired mark (time redesign, step 4).
             WokeThisMorning,
+            // 7 -> 8: boxes of pull tabs (Kasia's Tap). A save without them has none open yet.
+            json => json,
         };
 
         /// <summary>The most an old save counts you as awake, so nobody loads in with the tired mark.</summary>

@@ -51,7 +51,7 @@ namespace Starflare.Tests
         {
             var story = OnTheStool();
             Assert.That(Choices(story), Is.EqualTo(new[]
-                { "Ask how the Tap got started.", "Ask what the regulars are saying.", "Get up from the stool." }));
+                { "Ask how the Tap got started.", "Ask about the pull tabs.", "Ask what the regulars are saying.", "Get up from the stool." }));
         }
 
         [Test]
@@ -92,6 +92,27 @@ namespace Starflare.Tests
             string said = Ask(story, "Ask about your page");
             Assert.That(said, Does.Contain("The book never forgets"));
             Assert.That(said, Does.Not.Contain("vig"));
+        }
+
+        /// <summary>
+        /// Her pull tabs: how a box works the first time; then the question's back each time a
+        /// hundred's been cashed, and she's crossed it off the card.
+        /// </summary>
+        [Test]
+        public void ThePullTabs_AndEachHundredCrossedOff()
+        {
+            var story = OnTheStool();
+            string said = Ask(story, "Ask about the pull tabs");
+            Assert.That(said, Does.Contain("prize card"));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the pull tabs"));
+
+            story = OnTheStool(s =>
+            {
+                s.Set(StoryContract.TabsTopCashed, 1);
+                s.Ink.variablesState["kasia_heard_tabs"] = 1;
+            });
+            Assert.That(Ask(story, "Ask about the pull tabs"), Does.Contain("crossed it off"));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the pull tabs"));
         }
 
         [Test]

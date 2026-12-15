@@ -248,6 +248,39 @@ namespace Starflare.Tests
             Assert.That(loaded.Heat.Points, Is.EqualTo(5), "The same place, the same night, counts once.");
         }
 
+        /// <summary>A version 7 save had no pull tab boxes: none open yet, the rest as it was.</summary>
+        [Test]
+        public void VersionSeven_MigratesForward_WithNoBoxes()
+        {
+            const string versionSeven = @"{
+                ""Version"": 7,
+                ""BankrollNow"": 140,
+                ""AwakeSince"": 2400,
+                ""Place"": ""kasias-tap"",
+                ""Clock"": { ""WeatherSeed"": 3, ""Day"": 2, ""MinuteOfDay"": 1260 }
+            }";
+            var state = SaveStore.Parse(versionSeven);
+            Assert.That(state.Version, Is.EqualTo(PlayerState.CurrentVersion));
+            Assert.That(state.BankrollNow, Is.EqualTo(140));
+            Assert.That(state.AwakeSince, Is.EqualTo(2400));
+            Assert.That(state.Boxes, Is.Not.Null.And.Empty);
+            Assert.That(state.BoxAt("kasias-tap"), Is.Null);
+        }
+
+        /// <summary>Kasia's box of pull tabs, what's left in it, survives a save and a load.</summary>
+        [Test]
+        public void TicketBoxes_RoundTrip()
+        {
+            var state = new PlayerState();
+            state.ApplyBoxSale(new TicketBox { Id = "kasias-tap", Number = 3, TicketsLeft = 41, WinnersLeft = new[] { 1, 0, 2, 9 } }, -5, 2);
+            _store.Save(state);
+
+            var box = _store.Load().BoxAt("kasias-tap");
+            Assert.That(box.Number, Is.EqualTo(3));
+            Assert.That(box.TicketsLeft, Is.EqualTo(41));
+            Assert.That(box.WinnersLeft, Is.EqualTo(new[] { 1, 0, 2, 9 }));
+        }
+
         [Test]
         public void ANewerSave_IsRefused()
         {

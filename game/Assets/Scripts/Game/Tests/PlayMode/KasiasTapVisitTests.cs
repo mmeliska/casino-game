@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Starflare.Game;
+using Starflare.PullTabs;
 using Starflare.State;
 using Starflare.Ui;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Starflare.Tests
@@ -75,6 +77,34 @@ namespace Starflare.Tests
             var host = AtTheBar(14 * 60);
             Assert.That(host.Labels, Has.Member(Stool));
         }
+
+        /// <summary>
+        /// Her pull tabs are at the bar from night one: buying is a sitting at the counter, and
+        /// getting up is straight back to the bar with no word from her (Mike, 2026-12-14).
+        /// </summary>
+        [Test]
+        public void PullTabs_AreAtTheBar_AndGettingUpIsBackToItQuietly()
+        {
+            var host = AtTheBar(21 * 60);
+            Assert.That(host.Labels, Has.Member("Buy pull tabs"));
+            var counter = _made.Last().GetComponent<PullTabCounter>();
+
+            host.Press("Buy pull tabs");
+            Assert.That(counter.Deal, Is.Not.Null, "stepped up to the counter");
+            Button("1 for $1 Button", counter).onClick.Invoke();
+            Button("Open the rest Button", counter).onClick.Invoke();
+            Assert.That(host.State.BoxAt(KasiasTap.PlaceId).TicketsLeft, Is.EqualTo(PullTabGame.LastCall().BoxSize - 1));
+
+            int scenes = host.Scenes.Count;
+            host.View = null;
+            Button("Leave game Button", counter).onClick.Invoke();
+            Assert.That(host.View, Is.EqualTo("kasia_bar"));
+            Assert.That(host.Scenes.Count, Is.EqualTo(scenes), "she doesn't talk on get-up");
+        }
+
+        /// <summary>A button on the counter's own screen: the machine shares Kasia's object, and has a Leave button too.</summary>
+        static Button Button(string name, Component on) =>
+            on.transform.Find("Pull Tab Canvas").GetComponentsInChildren<Button>(true).First(b => b.name == name);
 
         /// <summary>The city, stood in for: scenes are only noted (and end at once), and the place screen keeps its actions to press.</summary>
         sealed class FakeHost : IPlaceHost

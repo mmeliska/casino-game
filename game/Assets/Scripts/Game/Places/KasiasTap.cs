@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Starflare.Phone;
+using Starflare.PullTabs;
 using Starflare.State;
 using Starflare.VideoPoker;
 using UnityEngine;
@@ -26,6 +27,7 @@ namespace Starflare.Game
 
         IPlaceHost _host;
         VideoPokerMachine _machine;
+        PullTabCounter _tabs;
         KasiasBackRoom _backRoom;
 
         public void Init(IPlaceHost host)
@@ -34,6 +36,10 @@ namespace Starflare.Game
             _machine = gameObject.AddComponent<VideoPokerMachine>();
             _machine.Init(Art.Plate("kasia_bar_night"), Art.Focus("kasia_bar_night"), look: Art.WithArt("kasia", VideoPokerLook.Classic));
             _machine.BreakPointReached += OnBreakPoint;
+            _tabs = gameObject.AddComponent<PullTabCounter>();
+            var tabs = PullTabGame.LastCall();
+            _tabs.Init(tabs, PlaceId, Art.Plate("kasia_bar_night"), Art.Focus("kasia_bar_night"), Art.WithArt(tabs, PullTabLook.LastCall()));
+            _tabs.BreakPointReached += OnBreakPoint;
             _backRoom = gameObject.AddComponent<KasiasBackRoom>();
             _backRoom.Init(host, ShowBar);
         }
@@ -76,7 +82,11 @@ namespace Starflare.Game
                 PlayScene(StoryContract.Knots.KasiaCloses, ShowOutside);
                 return;
             }
-            var actions = new List<(string, UnityAction)> { ("Sit down at the machine", () => _host.LeavePlaceScreen(SitDown)) };
+            var actions = new List<(string, UnityAction)>
+            {
+                ("Sit down at the machine", () => _host.LeavePlaceScreen(SitDown)),
+                ("Buy pull tabs", () => _host.LeavePlaceScreen(BuyTabs)),
+            };
             if (ShiftTonight(_host.Story, _host.State.Clock)) actions.Insert(0, ("Tie on the apron", StartTheShift));
             if (WeddingTonight) actions.Add(("Go up to the hall", () => PlayScene(StoryContract.Knots.Wedding, ShowOutside)));
             if (_host.Story.Flag(StoryContract.BackRoomOpen) && Hours.RosasTable.IsOn(_host.State.Clock))
@@ -179,6 +189,7 @@ namespace Starflare.Game
         {
             _host.Story.Set(StoryContract.Broke, _host.State.BankrollNow < _machine.Rules.CreditValue);
             _host.Story.Set(StoryContract.SittingNet, _machine.SittingNet);
+            _host.Story.Set(StoryContract.TabsTopCashed, _tabs.TopPrizesCashed(_host.State));
             // "Tomorrow night", as she books it: at 1:00 a.m. that's tonight's evening.
             _host.Story.Set(StoryContract.ShiftDay, _host.State.Clock.Night + 1);
             _host.PlayScene(knot, then);
@@ -186,7 +197,13 @@ namespace Starflare.Game
 
         void SitDown() => _machine.SitDown(_host.State, _host.Pace);
 
-        /// <summary>Getting up from the machine: straight back to the bar; Kasia talks when you take a stool or leave (Mike, 2026-12-14).</summary>
+        /// <summary>
+        /// Her pull tabs, from under the counter, any time she's open: illegal, but too small for Ed
+        /// to care about, so no heat (gdd.md, "Heat"). Her box carries over in the save.
+        /// </summary>
+        void BuyTabs() => _tabs.SitDown(_host.State, _host.Pace);
+
+        /// <summary>Getting up from the machine or the pull tabs: straight back to the bar; Kasia talks when you take a stool or leave (Mike, 2026-12-14).</summary>
         void OnBreakPoint(BreakPoint point) => ShowBar();
     }
 }

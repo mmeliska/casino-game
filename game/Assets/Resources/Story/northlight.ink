@@ -31,6 +31,8 @@ VAR bankroll = 200
 VAR book = 0
 VAR broke = false
 VAR sitting_net = 0
+// The top prizes cashed out of Kasia's pull tabs, every box together (she crosses them off the card).
+VAR tabs_top_cashed = 0
 // The calendar: today's day number, the day number of the next Saturday after today (day 1 is
 // a Monday), the hour, 0 to 23, and the slot of the day: "morning" (6:00 a.m. to noon),
 // "afternoon" (to 6:00 p.m.), "evening" (to midnight) or "late_night" (to 6:00 a.m.), which

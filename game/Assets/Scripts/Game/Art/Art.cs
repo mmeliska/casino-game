@@ -153,6 +153,25 @@ namespace Starflare.Game
         public static Sprite Scratcher(string id) => Find($"Scratchers/{id}");
 
         /// <summary>
+        /// A pull tab picture, Resources/PullTabs/{tag}, or null: the ticket's face ({game id},
+        /// <c>lastcall</c>), a tab's cover (<c>lastcall_tab</c>), the prize card behind the bar
+        /// (<c>lastcall_card</c>) and the symbols (<c>Symbols/lastcall_bell</c>). Quiet when it's
+        /// missing: the counter prints the ticket and the card itself until the art exists.
+        /// </summary>
+        public static Sprite PullTab(string tag) => Find($"PullTabs/{tag}");
+
+        /// <summary>A pull tab's look with whatever pictures of it have been drawn (<see cref="PullTab"/>).</summary>
+        public static PullTabs.PullTabLook WithArt(PullTabs.PullTabGame game, PullTabs.PullTabLook look)
+        {
+            look.Front = PullTab(game.Id) ?? look.Front;
+            look.Tab = PullTab($"{game.Id}_tab") ?? look.Tab;
+            look.Card = PullTab($"{game.Id}_card") ?? look.Card;
+            foreach (string symbol in game.Symbols)
+                if (PullTab($"Symbols/{game.Id}_{symbol.ToLowerInvariant()}") is Sprite drawn) look.Symbols[symbol] = drawn;
+            return look;
+        }
+
+        /// <summary>
         /// A texture the bowling lane is drawn with, Resources/Bowling/{tag} (<c>lane_boards</c>
         /// and so on; tools/import_bowling.py), or null. Quiet when it's missing: the lane
         /// makes a plain one until the picture exists.

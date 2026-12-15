@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Starflare.State
 {
@@ -17,7 +18,7 @@ namespace Starflare.State
     public sealed class PlayerState
     {
         /// <summary>The save schema this code writes. Bump it with a migration step in the save store.</summary>
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 8;
 
         /// <summary>You drive in with about $200 and a car (A1.1).</summary>
         public const int StartingBankroll = 200;
@@ -84,6 +85,13 @@ namespace Starflare.State
         /// <summary>What the police know about your illegal play (GDD, "Heat").</summary>
         public Heat Heat = new Heat();
 
+        /// <summary>
+        /// The boxes of break-open tickets in play at the venues, one per venue (Kasia's pull
+        /// tabs): what's left in each carries over from night to night. Read them through
+        /// <see cref="BoxAt"/>; a sale changes them through <see cref="ApplyBoxSale"/>.
+        /// </summary>
+        public List<TicketBox> Boxes = new List<TicketBox>();
+
         /// <summary>Raised after every settled change, once per change. Never mid-round.</summary>
         [field: NonSerialized]
         public event Action Changed;
@@ -142,6 +150,24 @@ namespace Starflare.State
             RaiseBestBankroll();
             Changed?.Invoke();
         }
+
+        /// <summary>
+        /// Tickets sold from a venue's box, settled as one round: the cash and minutes as
+        /// <see cref="ApplyRoundResult"/>, and the box as it stands after the sale (a new one, if
+        /// the old one sold out), kept in the same change so the save never has one without the other.
+        /// </summary>
+        public void ApplyBoxSale(TicketBox box, int net, int minutes)
+        {
+            if (box == null) throw new ArgumentNullException(nameof(box));
+            if (string.IsNullOrEmpty(box.Id)) throw new ArgumentException("A box needs its venue's id.", nameof(box));
+            int at = Boxes.FindIndex(b => b.Id == box.Id);
+            if (at >= 0) Boxes[at] = box.Copy();
+            else Boxes.Add(box.Copy());
+            ApplyRoundResult(net, minutes);
+        }
+
+        /// <summary>A copy of the venue's box as it stands, or null before its first sale.</summary>
+        public TicketBox BoxAt(string id) => Boxes.Find(b => b.Id == id)?.Copy();
 
         /// <summary>Cash in hand changes outside a game: a tip, a drink, a job's pay.</summary>
         public void Spend(int amount)

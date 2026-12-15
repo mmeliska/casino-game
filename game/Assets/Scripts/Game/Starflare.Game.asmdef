@@ -17,6 +17,8 @@
         "Starflare.Slots",
         "Starflare.Scratchers.Rules",
         "Starflare.Scratchers",
+        "Starflare.PullTabs.Rules",
+        "Starflare.PullTabs",
         "Starflare.Bowling.Rules",
         "Starflare.Bowling",
         "UnityEngine.UI",

@@ -12,6 +12,8 @@ Kasia's dad's old tavern at the mill gate (he was a businessman, not a mill man)
 
 **The steady job** (Mike, 2026-12-13). After her two jobs (A1.3), Kasia offers regular mornings as bar-back, a different job from the A1.3 shift on purpose (Mike, 2026-12-13): that one stays a busy evening behind the bar until close, her tryout; this is the quiet stocking before the doors open, and her offer says so ("I can handle the nights myself. Mornings, I need another pair of hands.", line proposed, Claude, 2026-12-13). The mornings: stocking the bar before she opens, about 8:00 to noon (proposed, Claude, 2026-12-13, to tune), so you finish as she opens and can stay. You choose up to three mornings a week and can change them by asking her. $60 a shift, $40 if you turn up tired. Miss a shift and you lose that day's pay; she remarks after the first and the second, and after three in a row the mornings go to someone else until you ask for them back. Details in "Jobs, the phone and inventory" in the [GDD](#gdd).
 
+**Her pull tabs** (Mike, 2026-12-14). Paper break-open tickets sold over the bar, from under the counter, any time she's open and from night one: "Buy pull tabs" sits next to the poker machine. They're illegal in Backwater but too small for Ed to care about, so they raise no heat. A ticket is $1 with three tabs; pull a tab and it shows a row of three symbols, and three alike wins that line's prize. You buy 1, 5 or 10 at a time; each handful is settled the moment you buy it, and opening the tickets only shows it. The handful is a row of tickets you swipe through, the one in front as big as the screen allows and its neighbours peeking in at the sides. Drag a tab up and it tears off (a tap tears it too); the winning row lights up and its prize rises off the ticket into your cash. An opened ticket stays in front till you move on: swipe, or tap it to bring round the next sealed one. A marker for each ticket under the row shows it sealed, lost or won with its prize (tap one to go to it). "Open the rest" opens the lot (Mike, 2026-12-14). The game is LAST CALL: a sealed box of 300 tickets with one $100 (three bells), two $20s (mugs), eight $5s (darts) and forty $1s (caps), so a whole box pays $220 on $300 (73 cents on the dollar, about one ticket in six a winner). These numbers are proposed, to tune in playtests (Claude, 2026-12-14). Unlike scratchers, the box is drawn without replacement: every winner is already in it, so the odds move as it empties. The prize card behind the bar (the flare) shows what's left, one plain line a prize in big type: what it pays, its symbol (three of it wins), and how many are still in the box ("$100  BELL ×3  still in", "$5  DART ×3  7 of 8 left"); tap the card and it comes up full screen, bigger still; a prize with none left is struck through in marker, and the tickets left are at the foot. A line flashes as its prize comes out of your hand, and the card never crosses a prize off before its tab is pulled (Mike, 2026-12-14). A nearly empty box with the hundred still in it is worth more than it costs; that's the smart buy, and the odds are true. The box carries over in the save from night to night, and when it sells out Kasia opens the next one. Getting up is a break point, straight back to the bar, and she doesn't talk. At her stool, "Ask about the pull tabs" explains the box, and comes back each time a hundred is cashed ("The hundred came out of the box. I crossed it off the card myself."). The lines are drafts (Claude, 2026-12-14).
+
 ## Look and mood
 
 Bar neon and warm wood. By day it's pierogi and regulars; by night the back room is lit by one lamp over the card table. Props carry the history: the local's old meeting sign is still on the back-room door, and Kasia grew up on the stool at the end of the bar. The bar TV is where the city's news arrives (A2.8, the mayor's race in R6, the ground-breaking in A3.5).
@@ -34,7 +36,7 @@ Background plate, no people. A small old corner tavern on a Backwater street: a 
 
 ### The bar at night
 
-Night one (A1.2): pull tabs and video poker, Raffy's envelope. Most nights at the Tap.
+Night one (A1.2): pull tabs and video poker. Most nights at the Tap.
 
 **Drawn by how busy it is, not by the weather (Mike, 2026-12-12).** The bar was redrawn with no windows, the long bar and its machines down the left and the tables to the right, in six pictures from quiet to packed, saved as `Images/Locations/kasias_tap/inside_1.png` to `inside_6.png`, and with people in them, unlike the prompts below. By day it's 1 or 2 (`kasia_bar_day`, `kasia_bar_day_2`), on weeknights 2, 3 or 4 (`kasia_bar_night`, `_2`, `_3`), and on Friday and Saturday nights, small hours included, 5 or 6 (`kasia_bar_night_weekend`, `_2`). Each set's pictures take turns day by day, so the room isn't the same every visit. There are no rain or snow versions, and the bar is lamplit by day too. `tools/import_plates.py` maps them to their tags.
 
@@ -69,6 +71,30 @@ Style: match the attached picture's drawing exactly: bold black ink outlines, fl
 ```
 Now the same scene as a landscape 3:2 picture. Keep the machine exactly as in the picture you just made: the same design, the same empty magenta screen, perfectly straight on, centred, its screen's top edge about a quarter of the way down and its bottom edge a little below the middle. Extend the bar sideways: the dark wood bar top and its brass rail running to both edges, the edge of the next bar-top machine cut off at the left, a half-full beer glass on a coaster at the right, and more of the lit back bar behind. The screen is one flat patch of solid magenta (#FF00FF) with nothing in it; the only magenta anywhere is the screen. No people, no text other than the words "VIDEO POKER".
 ```
+
+### The pull tabs
+
+LAST CALL's pictures (proposed, Claude, 2026-12-14): the ticket's face, one tab's cover, the prize card, and the four symbols. Until they exist the game prints the ticket in tavern red and orange on cream, and the symbols as words. Make them in ChatGPT, each in its own chat with `Images/Locations/kasias_tap/inside_1.png` attached as the style reference, and save them in `Images/PullTabs/` under their tags (the symbols in `Images/PullTabs/Symbols/`), and run `python3 tools/import_pulltabs.py`: it cuts each picture off its backdrop and copies it into the game. The ticket, the tab and the card are in (Mike, 2026-12-14); the symbols aren't drawn yet. The game prints the name, the rows and the prize lines over the pictures, so the pictures carry no words.
+
+`lastcall` (the ticket's face, portrait 3:5)
+
+```
+A paper pull-tab gambling ticket, the cheap break-open kind sold in Great Lakes bars, seen flat and straight on, filling the whole picture, portrait 3:5. Cream card stock with a thin printed border in dark red. Across the top sixth, a solid dark red band, kept empty. The middle two thirds of the ticket a plain cream area, kept completely empty. A narrow plain cream strip along the bottom. Small tavern motifs printed faintly in the corners only: a brass bell, a beer mug, a dart. Cheap two-ink print look, slightly off-register, a little worn. No text, no letters, no numbers, no logos.
+```
+
+`lastcall_tab` (one tab's cover, landscape 5:2)
+
+```
+One perforated tear-off tab from a paper pull-tab ticket, seen flat and straight on, filling the whole picture, landscape 5:2. Solid burnt orange card with a row of small round perforations along its top edge and a faint tear line, a little thumb notch at the right end. Cheap two-ink print look, slightly worn. No text, no letters, no numbers, no logos.
+```
+
+`lastcall_card` (the prize card behind the bar, portrait 4:5)
+
+```
+A hand-taped prize card for a box of pull tabs, the kind propped against the back-bar mirror, seen flat and straight on, filling the whole picture, portrait 4:5. Off-white card with a dark red printed border, a strip of yellowed tape across each top corner, a faint ring from a beer glass in one corner. The whole middle of the card plain and empty. Cheap print look, a little curled and worn. No text, no letters, no numbers, no logos.
+```
+
+The symbols, each its own picture on a transparent background, square, the motif filling most of the frame, in the cheap two-ink print style of the ticket, no text: `Symbols/lastcall_bell` (a brass last-call bell), `Symbols/lastcall_mug` (a beer mug with a head of foam), `Symbols/lastcall_dart` (a dart), `Symbols/lastcall_cap` (a bottle cap), `Symbols/lastcall_lime` (a lime wedge).
 
 ### The bar by day
 

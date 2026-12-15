@@ -19,6 +19,33 @@ namespace Starflare.Tests
             Assert.That(state.BestBankroll, Is.EqualTo(300));
         }
 
+        /// <summary>A sale from a venue's box settles the cash and keeps the box, in one change.</summary>
+        [Test]
+        public void ABoxSale_KeepsTheBox_AndSettlesLikeARound()
+        {
+            var state = new PlayerState();
+            int changes = 0;
+            state.Changed += () => changes++;
+            var box = new TicketBox { Id = "kasias-tap", Number = 1, TicketsLeft = 290, WinnersLeft = new[] { 1, 2, 7, 38 } };
+
+            state.ApplyBoxSale(box, 4, 3);
+
+            Assert.That(changes, Is.EqualTo(1));
+            Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll + 4));
+            Assert.That(state.RoundsPlayed, Is.EqualTo(1));
+            Assert.That(state.BoxAt("kasias-tap").TicketsLeft, Is.EqualTo(290));
+            Assert.That(state.BoxAt("bridgehead"), Is.Null);
+
+            box.TicketsLeft = 280;
+            Assert.That(state.BoxAt("kasias-tap").TicketsLeft, Is.EqualTo(290), "the state kept its own copy");
+            state.BoxAt("kasias-tap").WinnersLeft[0] = 0;
+            Assert.That(state.BoxAt("kasias-tap").WinnersLeft[0], Is.EqualTo(1), "and hands out copies");
+
+            state.ApplyBoxSale(new TicketBox { Id = "kasias-tap", Number = 2, TicketsLeft = 300, WinnersLeft = new[] { 1, 2, 8, 40 } }, -10, 0);
+            Assert.That(state.Boxes.Count, Is.EqualTo(1), "one box per venue");
+            Assert.That(state.BoxAt("kasias-tap").Number, Is.EqualTo(2));
+        }
+
         [Test]
         public void BestBankroll_CountsOnlyYourOwnMoney()
         {

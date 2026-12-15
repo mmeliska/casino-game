@@ -14,6 +14,8 @@
         "Starflare.Slots",
         "Starflare.Craps.Rules",
         "Starflare.Craps",
+        "Starflare.PullTabs.Rules",
+        "Starflare.PullTabs",
         "Starflare.Bowling.Rules",
         "Starflare.Bowling",
         "Starflare.Game",
