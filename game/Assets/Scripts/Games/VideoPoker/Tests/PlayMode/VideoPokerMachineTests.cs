@@ -68,6 +68,52 @@ namespace Starflare.Tests
             Assert.That(machine.Round.Cards[0], Is.EqualTo(first));
         }
 
+        /// <summary>
+        /// The hand's end is plain on the glass: a win blinks gold edges round the cards that
+        /// make it and says WIN with the pay; a loss greys every card and says NO WIN.
+        /// </summary>
+        [Test]
+        public void ASettledHand_LightsTheWinningCards_OrSaysNoWin()
+        {
+            var machine = MakeMachine(new PlayerState { BankrollNow = 10000 });
+            var edges = machine.GetComponentsInChildren<Image>(true).Where(i => i.name.StartsWith("Win Edge")).OrderBy(i => i.name).ToArray();
+            var result = machine.GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == "Result");
+            var faces = Enumerable.Range(1, 5).Select(n => Find(machine, $"Card {n}").GetComponent<Image>()).ToArray();
+            Assert.That(edges, Has.Length.EqualTo(5));
+
+            bool sawWin = false, sawLoss = false;
+            for (int hand = 0; hand < 300 && !(sawWin && sawLoss); hand++)
+            {
+                Click(machine, "Deal Button");
+                Assert.That(result.enabled, Is.False, "nothing said while you're holding");
+                Assert.That(edges.Any(e => e.enabled), Is.False);
+                Click(machine, "Deal Button");
+
+                var round = machine.Round;
+                Assert.That(result.enabled, Is.True);
+                if (round.Rank == PokerHandRank.Nothing)
+                {
+                    sawLoss = true;
+                    Assert.That(result.text, Is.EqualTo("NO WIN"));
+                    Assert.That(edges.Any(e => e.enabled), Is.False);
+                    Assert.That(faces.All(f => f.color.r < 0.8f), Is.True, "every card greys out");
+                    Assert.That(Text(machine, "Status"), Is.EqualTo("No win. Deal again"));
+                }
+                else
+                {
+                    sawWin = true;
+                    Assert.That(result.text, Is.EqualTo($"WIN {UiKit.Money(round.Payout)}"));
+                    Assert.That(machine.WinShowing, Is.True, "lit as the hand settles");
+                    for (int i = 0; i < 5; i++)
+                    {
+                        Assert.That(edges[i].enabled, Is.EqualTo(round.Scores(i)), $"card {i + 1}'s edge");
+                        Assert.That(faces[i].color.r < 0.8f, Is.EqualTo(!round.Scores(i)), $"card {i + 1}'s grey");
+                    }
+                }
+            }
+            Assert.That(sawWin && sawLoss, Is.True, "the seeded deck dealt both a win and a loss");
+        }
+
         [Test]
         public void TheBet_StepsWithMinusAndPlus_AndMaxSetsTheTopBetWithoutDealing()
         {

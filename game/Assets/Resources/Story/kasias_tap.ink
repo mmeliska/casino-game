@@ -210,33 +210,43 @@ KASIA: You're flush. Your page in the book is still open, though.
 -> END
 
 
-// The coupons (A1.3), one of her two jobs: offered when you walk in after night one.
+// The coupons (A1.3), one of her two jobs: offered once, when you walk in after night one.
+// Say no and it waits for you on her stool, "Ask about the errand" (Mike, 2026-12-15).
 // Taking the box opens Millstone Lanes; it's yours to carry until you meet Juan.
 === coupon_job ===
 # plate: kasia_bar_night
-{offered_coupons: -> again}
 ~ offered_coupons = true
 # pose: kasia_asks
-KASIA: You've got two good legs and nowhere to be. Do me a favor?
+KASIA: Looking to get to know the town?
+KASIA: I have an errand I need someone to run. Interested?
+-> choose
+
+// From the stool, once you've said no.
+= again
+# pose: kasia_neutral
+KASIA: The errand? It's still yours if you want it.
+-> choose
+
+= choose
++ [Ask what the errand is.]
+    -> the_box
++ [Tell her you came to play.]
+    # pose: kasia_joke
+    KASIA: The machines it is. Ask me at the bar if you change your mind.
+    -> END
+
+= the_box
 # pose: kasia_neutral
 KASIA: I've got a box of drink coupons for Juan's Tuesday league.
 KASIA: They're good here, and the drinks are on me.
 KASIA: Take them to Millstone Lanes, up the block. Follow the big bowling pin.
--> take_it
-
-= again
-# pose: kasia_neutral
-KASIA: Juan's box is still behind the bar.
--> take_it
-
-= take_it
-* [Tuck the box under your arm.]
++ [Tuck the box under your arm.]
     ~ carrying_coupons = true
     # pose: kasia_joke
     KASIA: Don't let the regulars see that, or they'll want a league of their own.
     -> END
-* [Tell her you came to play.]
-    KASIA: The box will keep. Go play the machines first, then.
++ [Tell her you came to play.]
+    KASIA: The box will keep. Ask me about it when you're ready.
     -> END
 
 
@@ -348,12 +358,13 @@ KASIA: She deals Wednesday to Sunday nights. Mind her.
 === wedding_ask ===
 # plate: kasia_bar_night
 # pose: kasia_asks
-KASIA: Another mill wedding's booked the hall. I'm still short a pair of hands.
+KASIA: Another wedding's booked the hall. I'm still short a pair of hands.
 -> ask
 
 = first
 # pose: kasia_neutral
-KASIA: There's a mill wedding upstairs on Saturday, and I'm short a pair of hands.
+KASIA: The mill foreman's daughter is getting married upstairs on Saturday.
+KASIA: I'm short a pair of hands.
 -> ask
 
 = ask
@@ -393,7 +404,7 @@ KASIA: Saturday came, and so did the wedding. You didn't.
     -> END
 }
 # pose: kasia_neutral
-KASIA: Another mill family's booked the hall, so I'll give you one more try.
+KASIA: Another family's booked the hall, so I'll give you one more try.
 -> wedding_ask.ask
 
 
@@ -419,6 +430,8 @@ KASIA: Plates tip better, but the bus tub hears more.
     # pose: none
     Plates, bones, napkins. The tub fills faster than the floor clears.
     At table six, two mill uncles, louder than they think.
+    UNCLE: He kept his job when the line went automatic.
+    OTHER UNCLE: Must be nice. Some of us got a handshake and a ham.
     UNCLE: Took Marge to the Starflare for our twenty-fifth. The owner poured the coffee himself.
     OTHER UNCLE: It's half empty on a Saturday now, but he still pours it.
     By the window, somebody's grandpa squints toward the Bridges.
@@ -641,6 +654,8 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
     -> kasias_book.credit
 + {book > 0 && bankroll >= book} [Settle your page in the book.]
     -> kasias_book.settle_up
++ {offered_coupons && not carrying_coupons && not (met ? juan)} [Ask about the errand.]
+    -> coupon_job.again
 + [Ask what the regulars are saying.]
     -> regulars
 + [Get up from the stool.]

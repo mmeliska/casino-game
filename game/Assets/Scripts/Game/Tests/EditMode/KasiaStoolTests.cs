@@ -64,6 +64,47 @@ namespace Starflare.Tests
             Assert.That(Choices(story), Has.Some.StartsWith("Ask what the regulars"), "the regulars always have something");
         }
 
+        /// <summary>
+        /// The coupons (A1.3; Mike, 2026-12-15): she asks once as you walk in. Say no and the
+        /// errand is on her stool until you take the box; once you've met Juan it's gone.
+        /// </summary>
+        [Test]
+        public void TheErrand_SayNo_AndItWaitsOnTheStool()
+        {
+            var state = new PlayerState();
+            var story = new StoryBridge(_json, null, state);
+            Checkpoints.NightOneDone.Apply(state, story);
+            Assert.That(KasiasTap.OffersTheCoupons(story, state.Clock), Is.True, "the day after night one");
+            story.Ink.ChoosePathString(StoryContract.Knots.CouponJob);
+            Assert.That(Continue(story), Does.Contain("get to know the town"));
+            Ask(story, "Tell her you came to play");
+            Assert.That(story.Flag(StoryContract.CarryingCoupons), Is.False);
+            Assert.That(KasiasTap.OffersTheCoupons(story, state.Clock), Is.False, "she asks only once");
+
+            story.Ink.ChoosePathString(StoryContract.Knots.Stool);
+            Continue(story);
+            Assert.That(Ask(story, "Ask about the errand"), Does.Contain("still yours"));
+            Assert.That(Ask(story, "Ask what the errand is"), Does.Contain("Millstone Lanes"));
+            Ask(story, "Tuck the box under your arm");
+            Assert.That(story.Flag(StoryContract.CarryingCoupons), Is.True);
+
+            story.Ink.ChoosePathString(StoryContract.Knots.Stool);
+            Continue(story);
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the errand"), "you've got the box");
+        }
+
+        [Test]
+        public void TheErrand_NotOnTheStool_BeforeSheAsks_OrOnceYouveMetJuan()
+        {
+            Assert.That(Choices(OnTheStool()), Has.None.StartsWith("Ask about the errand"));
+            var story = OnTheStool(s =>
+            {
+                s.Set(StoryContract.OfferedCoupons, true);
+                s.SetMet(StoryContract.People.Juan);
+            });
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the errand"));
+        }
+
         /// <summary>She never discusses the back room before she's let you through (kasia.md).</summary>
         [Test]
         public void TheBackRoom_SignAndRosa_OnlyOnceItsOpen()

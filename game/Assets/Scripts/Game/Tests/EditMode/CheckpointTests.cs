@@ -73,12 +73,12 @@ namespace Starflare.Tests
             Assert.That(state.Place, Is.EqualTo(KasiasTap.PlaceId));
         }
 
-        /// <summary>Bridgehead opens after Juan's word and the wedding (Bridgehead.OnMap); the first stop is still to come.</summary>
+        /// <summary>Bridgehead opens after the wedding and Juan's word (Bridgehead.OnMap); the first stop is still to come.</summary>
         [Test]
         public void OverTheBridge_OpensBridgehead_BeforeMeetingMitch()
         {
             var (state, story) = Apply(Checkpoints.OverTheBridge);
-            Assert.That(story.Met(StoryContract.People.Juan) && story.Flag(StoryContract.WeddingOver), Is.True);
+            Assert.That(Bridgehead.OnMapFor(story), Is.True);
             Assert.That(story.Met(StoryContract.People.Mitch), Is.False);
             Assert.That(state.Place, Is.EqualTo(Bridgehead.PlaceId));
         }

@@ -41,6 +41,9 @@ namespace Starflare.VideoPoker
         public int Payout => Phase == VideoPokerPhase.Settled ? _rules.PayoutCredits(Rank, Credits) * _rules.CreditValue : 0;
         public int Net => Phase == VideoPokerPhase.Settled ? Payout - Bet : 0;
 
+        /// <summary>The card at this place is part of the paying hand; false until the hand settles.</summary>
+        public bool Scores(int index) => Phase == VideoPokerPhase.Settled && PokerHand.Scoring(_cards)[index];
+
         public void ToggleHold(int index)
         {
             if (Phase != VideoPokerPhase.Holding) throw new InvalidOperationException("The hand is over.");

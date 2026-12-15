@@ -1,4 +1,30 @@
+## 15 Dec 2026
+
+### Kasia's errand: asked once, then on her stool
+
+Kasia asks about the coupons only once now, the first time you walk in after night one (Mike). She opens with "Looking to get to know the town? I have an errand I need someone to run. Interested?" Ask what the errand is and she tells you about Juan's box. Say no and she doesn't ask again as you walk in; "Ask about the errand" waits on her stool until you take the box. Juan's rain lines are fixed too: wet soles stick when they should slide, so it's dry bowling shoes, or you go face first. See [Kasia](#kasia).
+
+### Whose wedding it is
+
+The Saturday wedding upstairs at Kasia's is the mill foreman's daughter's, not Kasia's own (Mike). Dot no longer says "Kasia's getting married?": her question is "Ask about the wedding at Kasia's", and she says "The mill foreman's daughter, up at Kasia's? Good. That hall's seen a lot of weddings." Kasia asks you to work it with "The mill foreman's daughter is getting married upstairs on Saturday", and the phone's Calendar lists "The mill foreman's daughter's wedding, upstairs at Kasia's". If you miss it or say no and she asks once more, that's just another family's wedding. As the busser you also hear the mill uncles at table six on the father of the bride, who kept his job when the line went automatic: "Must be nice. Some of us got a handshake and a ham." See [Kasia's Tap](#kasias-tap).
+
+### Dot gives hints
+
+Dot is the game's hint person (Mike). Once you've met Kasia, her desk always has "Ask what's worth doing around here", and she points at the next step of the story, in her own sideways way: Kasia's errand, the box for the Lanes, Kasia asking after you, your shift, the wedding, and after the wedding, "You haven't been by the Lanes in a while. Juan hears everything first." After the wedding is a breather with nothing on a clock, so you can find your own way to the Lanes, and Dot is there if you're stuck. See [Dot](#dot).
+
+### Juan points you back to Kasia
+
+When Juan takes the coupons, he no longer tells you about the Starflare, which you can't reach yet (Mike). He knows what's through Kasia's back door and won't say it: ask him where a person plays cards and he says "Go back and talk to Kasia. She'll point you in the right direction." Either way he sends you back to her: "Tell her the box made it. Help her out when she asks. She looks after people who do." The Starflare comes the first time he comes over after Kasia's wedding, when you're free to go, and Bridgehead goes on your map with it, not the moment the wedding ends. See [Juan](#juan).
+
+### Time can't make you miss the story
+
+A rule for time and the story (Mike). Story beats wait for your progress, not the clock: they fire the next time you're where they happen, so playing all afternoon can delay one but never skip it. Only a time you agreed to with someone comes and gets you, like Kasia's shift or the wedding: at the next break point a scene says it's time, and you go or keep playing, which is missing it on purpose. League night is never one of those, since nobody's expecting a stranger to come and watch; it's just on, on Tuesdays, and people mention it. Juan mentions it when he takes the coupons, on any day: "On Tuesday nights we have a big league going on. Come on by if you want to meet some of the bowlers." The call to a booking isn't built yet. See "Time and pacing" in the [GDD](#gdd).
+
 ## 14 Dec 2026
+
+### Video poker: the end of a hand is plain
+
+When the draw settles a hand, the machine's glass says how it went (Mike). On a win, gold edges blink round the cards that make the hand (the pair, both pairs, the three or four of a kind, or all five for a straight and up), the other cards grey out, the paytable row blinks with them, and the line over the cards reads WIN with the pay. On a loss every card greys out, the glass reads NO WIN, and the caption says "No win. Deal again". If the phone asks for less motion, the edges stay lit and don't blink. See [the GDD](#gdd).
 
 ### Pull tabs, a row you swipe through
 

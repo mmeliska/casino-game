@@ -58,9 +58,11 @@ Her desk lists the questions you haven't asked yet, plus what's new (Mike, 2026-
 
 - **The neon rocket across the river**, if you didn't ask at check-in (tipping no longer loses the question). She warns sideways: "That's over the water, hon." It comes back once you've been to the Flare, and then she won't talk about it: "You've been over there, then. I haven't crossed that bridge in years."
 - **Kasia's Tap**, once you've met Kasia: "Kasia's good people. She runs that bar the way my dad ran his crew." Back once you owe Kasia: "She'll carry you a while, hon. Just don't make her ask twice."
-- **Kasia's wedding**, from when Kasia sets the date until it's over.
+- **The wedding at Kasia's**, from when Kasia sets the date until it's over: "The mill foreman's daughter, up at Kasia's? Good. That hall's seen a lot of weddings." (It's the mill foreman's daughter's wedding in the hall upstairs, not Kasia's own; Mike, 2026-12-15.)
 - **Millstone Lanes**, once you've met Juan: her dad bowled Tuesdays there, and a sideways warning about the lot out back.
 - **The Long Bridge**, once you've met Mitch: her bridge warning. It comes back after you keep Raffy's money or give him up, and then she has nothing to say about it.
+
+**She's the hint person** (Mike, 2026-12-15). Once you've met Kasia, "Ask what's worth doing around here" is always on her desk, and she points at the next step of the story you're on, as motel gossip in her own sideways way: Kasia's short a pair of hands; Kasia had an errand for you (said no to it); that box won't walk itself to the Lanes; Kasia's been asking after you (once Juan has the box, and until the back room); your shift at eight; the wedding on Saturday; you haven't been by the Lanes in a while, Juan hears everything first (after the wedding, until Juan tells you about the Starflare); and, if you're set on crossing, stop at Bridgehead first. With nothing pressing she says you'll find your way. She never names the back room. After the wedding is a breather with no clock on it (Mike, 2026-12-15): the game lets you work out for yourself that the Lanes are next, and Dot is there if you get stuck. Lines are drafts (Claude, 2026-12-15).
 
 ## Her warnings
 

@@ -97,8 +97,48 @@ namespace Starflare.Tests
             Assert.That(Ask(story, "Ask about Millstone Lanes"), Does.Contain("bowled Tuesdays"));
             Assert.That(Ask(story, "Ask about the Long Bridge"), Does.Contain("before dawn"));
             Assert.That(Ask(story, "Ask about the neon rocket"), Does.Contain("over the water"));
-            Assert.That(Choices(story), Is.EqualTo(new[] { "Lean on the desk and ask what's new.", "Head back out to the lot." }),
+            Assert.That(Choices(story), Is.EqualTo(new[]
+                    { "Ask what's worth doing around here.", "Lean on the desk and ask what's new.", "Head back out to the lot." }),
                 "everything asked");
+        }
+
+        /// <summary>
+        /// Dot is the hint person (Mike, 2026-12-15): asking what's worth doing points at the next
+        /// step of the story, and the question's always there once you've met Kasia.
+        /// </summary>
+        [TestCase("night one done", "always short a pair of hands")]
+        [TestCase("said no to the errand", "had an errand for you")]
+        [TestCase("carrying the coupons", "walk itself to the Lanes")]
+        [TestCase("Juan has the box", "asking after you")]
+        [TestCase("shift booked", "shift at Kasia's")]
+        [TestCase("wedding booked", "working the wedding")]
+        [TestCase("wedding over", "by the Lanes")]
+        [TestCase("Juan told you of the Flare", "stop at Bridgehead")]
+        [TestCase("met Mitch", "hon")]
+        public void WhatsWorthDoing_PointsAtTheNextStep(string where, string hint)
+        {
+            var story = AtTheDesk(s =>
+            {
+                s.SetMet(StoryContract.People.Kasia);
+                int step = System.Array.IndexOf(new[] { "night one done", "said no to the errand", "carrying the coupons", "Juan has the box",
+                    "shift booked", "wedding booked", "wedding over", "Juan told you of the Flare", "met Mitch" }, where);
+                if (step == 1) s.Set(StoryContract.OfferedCoupons, true);
+                if (step == 2) s.Set(StoryContract.CarryingCoupons, true);
+                if (step >= 3) s.SetMet(StoryContract.People.Juan);
+                if (step == 4) s.Set(StoryContract.BarBackDay, 3);
+                if (step >= 5) { s.Set(StoryContract.DidBarBack, true); s.Set(StoryContract.BackRoomOpen, true); s.Set(StoryContract.WeddingDay, 6); }
+                if (step >= 6) s.Set(StoryContract.WeddingOver, true);
+                if (step >= 7) s.Set(StoryContract.JuanToldFlare, true);
+                if (step >= 8) s.SetMet(StoryContract.People.Mitch);
+            });
+            Assert.That(Ask(story, "Ask what's worth doing"), Does.Contain(hint));
+            Assert.That(Choices(story), Has.Some.StartsWith("Ask what's worth doing"), "it stays");
+        }
+
+        [Test]
+        public void WhatsWorthDoing_NotBeforeYouveMetKasia()
+        {
+            Assert.That(Choices(AtTheDesk()), Has.None.StartsWith("Ask what's worth doing"));
         }
 
         /// <summary>Owing Kasia is news: asked before, the question's back, and she says don't make her ask twice.</summary>
@@ -123,7 +163,7 @@ namespace Starflare.Tests
                 s.SetMet(StoryContract.People.Kasia);
                 s.Set(StoryContract.WeddingDay, 6);
             });
-            Assert.That(Ask(story, "Ask about Kasia's wedding"), Does.Contain("getting married"));
+            Assert.That(Ask(story, "Ask about the wedding at Kasia's"), Does.Contain("mill foreman's daughter"));
 
             story = AtTheDesk(s =>
             {
@@ -131,7 +171,7 @@ namespace Starflare.Tests
                 s.Set(StoryContract.WeddingDay, 6);
                 s.Set(StoryContract.WeddingOver, true);
             });
-            Assert.That(Choices(story), Has.None.StartsWith("Ask about Kasia's wedding"));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the wedding at Kasia's"));
         }
 
         /// <summary>Kept Raffy's money: she stops warning you about the bridge (dot.md), and the question's back to hear it.</summary>

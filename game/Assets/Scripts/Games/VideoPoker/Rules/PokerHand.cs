@@ -48,6 +48,23 @@ namespace Starflare.VideoPoker
             return PokerHandRank.Nothing;
         }
 
+        /// <summary>
+        /// Which of the five make the paying hand, for the machine to light: the pair, both
+        /// pairs, the three or the four of a kind, or all five for a straight, a flush, a full
+        /// house and up. None for Nothing; a kicker never counts.
+        /// </summary>
+        public static bool[] Scoring(IReadOnlyList<Card> cards)
+        {
+            var rank = Evaluate(cards);
+            var scoring = new bool[5];
+            if (rank == PokerHandRank.Nothing) return scoring;
+            bool allFive = rank is PokerHandRank.Straight or PokerHandRank.Flush or PokerHandRank.FullHouse
+                or PokerHandRank.StraightFlush or PokerHandRank.RoyalFlush;
+            for (int i = 0; i < 5; i++)
+                scoring[i] = allFive || cards.Count(c => c.Rank == cards[i].Rank) >= 2;
+            return scoring;
+        }
+
         public static string Label(PokerHandRank rank) => rank switch
         {
             PokerHandRank.RoyalFlush => "Royal Flush",

@@ -46,7 +46,7 @@ They're the worst odds in town, the way a lottery's are: the $1 tickets give bac
 
 Every ticket has art (Mike, 2026-11-23): a picture across the top and flat colour below, drawn as an upright card and a landscape one. The game prints on the flat colour and never over the picture: the name, how to play, the play area under silver latex, and the odds and a ticket number in small print at the foot, with the price in a badge in the top corner. Upright, they stack down the card. On a phone held sideways the game deals the landscape card instead, with the name, how to play and the odds on the left and the play area on the right. Turn the phone mid-ticket and it's the same ticket on the other card: spots you've read stay read, and a spot only part scratched comes back covered. On the rack each tile shows its ticket's picture with the name below it. A ticket without art is printed in its own colours. Mitch has a word when you step away; his lines are proposals.
 
-**In the game** (Mike, 2026-11-07). It opens on the map once Juan has told you about the Starflare and the wedding is behind you. The first stop is the start of A1.6; the trucker (S3) is at the pumps on a night after it. Its pin sits right by the northwest end of the Long Bridge, on the Backwater bank.
+**In the game** (Mike, 2026-11-07). It opens on the map once the wedding is behind you and Juan has told you about the Starflare, which he does the first time he comes over after it (Mike, 2026-12-15). The first stop is the start of A1.6; the trucker (S3) is at the pumps on a night after it. Its pin sits right by the northwest end of the Long Bridge, on the Backwater bank.
 
 ## Look and mood
 

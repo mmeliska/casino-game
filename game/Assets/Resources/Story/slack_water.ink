@@ -120,12 +120,14 @@ DOT: You just have to kick it low.
     -> ask_rocket
 + {dot_kasia_news() > dot_heard_kasia} [Ask about Kasia's Tap.]
     -> ask_kasia
-+ {dot_wedding_news() > dot_heard_wedding} [Ask about Kasia's wedding.]
++ {dot_wedding_news() > dot_heard_wedding} [Ask about the wedding at Kasia's.]
     -> ask_wedding
 + {dot_lanes_news() > dot_heard_lanes} [Ask about Millstone Lanes.]
     -> ask_lanes
 + {dot_bridge_news() > dot_heard_bridge} [Ask about the Long Bridge.]
     -> ask_bridge
++ {met ? kasia} [Ask what's worth doing around here.]
+    -> hint
 + [Lean on the desk and ask what's new.]
     -> news
 + [Head back out to the lot.]
@@ -174,7 +176,12 @@ DOT: Kasia's good people. She runs that bar the way my dad ran his crew.
 = ask_wedding
 ~ dot_heard_wedding = dot_wedding_news()
 # pose: dot_story
-DOT: Kasia's getting married? Good. That woman's fed half of Backwater on credit.
+{wedding_misses == 0:
+    DOT: The mill foreman's daughter, up at Kasia's? Good. That hall's seen a lot of weddings.
+- else:
+    DOT: Another wedding up at Kasia's? Good. That hall's seen a lot of them.
+}
+DOT: Kasia's fed half of Backwater on credit. They'll eat well.
 # pose: dot_neutral
 DOT: Wear something nice, hon, and eat before you go.
 -> desk
@@ -212,6 +219,35 @@ DOT: It's open till midnight, and later on weekends.
 DOT: It's cold beer and hot pierogi, and nobody asks your business.
 # pose: dot_neutral
 DOT: Check your phone, hon. The map will show you the way.
+-> desk
+
+// Dot is the hint person (Mike, 2026-12-15): whenever you ask, she points at the next step of
+// the story you're on, in her own sideways way, as motel gossip. Never a back room by name.
+= hint
+# pose: dot_neutral
+{
+- carrying_coupons:
+    DOT: That box won't walk itself to the Lanes, hon. Follow the big bowling pin.
+- met !? juan && offered_coupons:
+    DOT: Kasia says she had an errand for you. Ask her about it, hon.
+- met !? juan:
+    DOT: Kasia's always short a pair of hands. Stop in and see her.
+- bar_back_day > 0 && not did_bar_back:
+    DOT: You've got a shift at Kasia's at eight. Don't be late, hon.
+- not back_room_open:
+    DOT: Kasia's been asking after you. Go on up the block and see her.
+- wedding_day > 0 && not wedding_over:
+    DOT: You're working the wedding Saturday night. Wear something nice, hon.
+- wedding_over && not juan_told_flare:
+    # pose: dot_story
+    DOT: You haven't been by the Lanes in a while. Juan hears everything first.
+- juan_told_flare && met !? mitch:
+    # pose: dot_warning
+    DOT: If you're set on crossing, stop at Bridgehead first. Fill your tank.
+- else:
+    # pose: dot_story
+    DOT: {~You'll find your way, hon. Backwater isn't that big.|Talk to people, hon. Everybody in this town knows something.}
+}
 -> desk
 
 = news

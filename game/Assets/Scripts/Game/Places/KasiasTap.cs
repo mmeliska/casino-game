@@ -110,6 +110,14 @@ namespace Starflare.Game
             : story.Int(StoryContract.BarBackDay) == 0 ? StoryContract.Knots.BarBackJob
             : StoryContract.Knots.WalkIn;
 
+        /// <summary>
+        /// The coupons (A1.3): she asks once, the first time you walk in after night one. Say no
+        /// and she doesn't ask again; it's "Ask about the errand" on her stool (Mike, 2026-12-15).
+        /// </summary>
+        public static bool OffersTheCoupons(StoryBridge story, GameClock clock) =>
+            clock.Day > 1 && !story.Flag(StoryContract.OfferedCoupons)
+            && !story.Flag(StoryContract.CarryingCoupons) && !story.Met(StoryContract.People.Juan);
+
         /// <summary>The night she booked you for, from half past seven till nine: "Tie on the apron" at the bar.</summary>
         public static bool ShiftTonight(StoryBridge story, GameClock clock) =>
             !story.Flag(StoryContract.DidBarBack) && story.Int(StoryContract.BarBackDay) == clock.Day
@@ -160,8 +168,8 @@ namespace Starflare.Game
         const int BeerPrice = 3;
 
         /// <summary>
-        /// Walking in. Night one plays the first time. After that night, until you meet Juan,
-        /// Kasia has his coupons for you; once he has them, the bar-back shift, booked for a night
+        /// Walking in. Night one plays the first time. The first time after that night, Kasia
+        /// asks you to run an errand, Juan's coupons (<see cref="OffersTheCoupons"/>); once he has them, the bar-back shift, booked for a night
         /// (<see cref="BarBackKnot"/>; the shift itself is "Tie on the apron" at the bar); once both jobs
         /// are done, she nods you toward the back door (A1.3) and asks you to work the wedding
         /// (A1.4). If you missed the Saturday, or said no, she has a word about it once. Weeks on,
@@ -172,7 +180,7 @@ namespace Starflare.Game
         {
             var story = _host.Story;
             if (!story.Met(StoryContract.People.Kasia)) PlayScene(StoryContract.Knots.NightOne, ShowBar);
-            else if (_host.State.Clock.Day > 1 && !story.Flag(StoryContract.CarryingCoupons) && !story.Met(StoryContract.People.Juan))
+            else if (OffersTheCoupons(story, _host.State.Clock))
                 PlayScene(StoryContract.Knots.CouponJob, ShowBar);
             else if (story.Met(StoryContract.People.Juan) && !story.Flag(StoryContract.DidBarBack))
                 PlayScene(BarBackKnot(story, _host.State.Clock), ShowBar);

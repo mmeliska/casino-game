@@ -41,6 +41,9 @@ VAR league_has_lanes = false
 VAR desk_lane = 0
 // Juan's told you his name: the first time he comes over, watching or mid-game (Mike, 2026-12-02).
 VAR juan_introduced = false
+// Juan's told you about the Starflare: the first time he comes over after Kasia's wedding,
+// when you can go (Mike, 2026-12-15; it was on the coupons night). Bridgehead opens with it.
+VAR juan_told_flare = false
 // Your first game ever: the clerk fetches Juan to walk you through a shot (Mike, 2026-12-02).
 VAR first_frame_with_juan = false
 
@@ -48,7 +51,8 @@ VAR first_frame_with_juan = false
 ~ return 2 * sub_nights + challenges_won
 
 
-// Kasia's box of coupons: how you meet Juan, and how you hear about the Starflare.
+// Kasia's box of coupons: how you meet Juan. He knows what's through her back door and won't
+// say it, so he points you back to her (Mike, 2026-12-15). The Starflare waits for the wedding.
 // The clerk at the desk has sent you out to him (Mike, 2026-12-03), so he's on the lanes.
 === coupons ===
 ~ met += juan
@@ -63,14 +67,17 @@ JUAN: Is that box from Kasia's?
     JUAN: Those are the coupons. Good. The league drinks better on her dime.
 * [Say Kasia sent you.]
     JUAN: Then that's my box. I'll take it.
-- JUAN: Tell her thanks, and tell her Tuesday.
+- JUAN: Tell her thanks.
+JUAN: Just a heads up... On Tuesday nights we have a big league going on.
+JUAN: Come on by if you want to meet some of the bowlers.
 * [Ask where a person plays cards around here.]
     JUAN: Kasia's got machines. You've seen those.
+    JUAN: Go back and talk to Kasia. She'll point you in the right direction.
 * [Watch the bowler on lane six.]
     JUAN: He's a league guy, practising. Don't stand behind him.
-- JUAN: If you want real tables, there's the Starflare, across the river. # pose: juan_shrug
-JUAN: Look for the little rocket. It's been lit since before I was clearing pins.
-# pose: juan_flat
+- # pose: juan_flat
+JUAN: Tell her the box made it.
+JUAN: Help her out when she asks. She looks after people who do.
 JUAN: Shoes go back on the counter. Not the ball return.
 -> END
 
@@ -409,6 +416,9 @@ Juan comes up from the far lanes, wiping his hands.
 {not juan_introduced:
     -> juan_intro ->
 }
+{wedding_over && not juan_told_flare:
+    -> juan_flare ->
+}
 {
 - juan_standing() >= 6: -> easy
 - juan_standing() >= 2: -> warmer
@@ -417,8 +427,8 @@ Juan comes up from the far lanes, wiping his hands.
 # pose: juan_flat
 {
 - raining():
-    JUAN: {~Wet shoes stay off my approaches. Wipe them on the mat first.|Rain fills the lanes on a weeknight. Grab one while you can.}
-    JUAN: Wet soles slide. I've seen grown men land on their backs.
+    JUAN: {~Wet shoes stay off my approaches.|Rain fills the lanes on a weeknight. Grab one while you can.}
+    JUAN: Wet soles stick when they should slide. Dry bowling shoes, or you go face first.
 - snowing():
     JUAN: {~Salt on your shoes eats my approaches. Knock it off first.|On snow nights the league still shows up. Nobody else does.}
     JUAN: The rentals sit by the heater, at least, so the shoes are warm.
@@ -554,6 +564,20 @@ JUAN: And the late game's out back after the last frame.
 # pose: juan_neutral
 JUAN: We never did names. I'm Juan. This is my place.
 JUAN: I'm glad you came back.
+->->
+
+
+// After Kasia's wedding: Juan tells you about the Starflare across the river (A1.6), now that
+// you're free to go. Kasia never would; she wants you at her own tables.
+=== juan_flare ===
+~ juan_told_flare = true
+# pose: juan_neutral
+{worked_wedding:
+    JUAN: You worked that wedding at Kasia's. Word gets around the lanes.
+}
+JUAN: If you want real tables, there's the Starflare, across the river.
+# pose: juan_shrug
+JUAN: Look for the little rocket. It's been lit since before I was clearing pins.
 ->->
 
 

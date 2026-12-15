@@ -52,7 +52,8 @@ namespace Starflare.Game
                 if (story.Int(StoryContract.BarBackDay) == day && !story.Flag(StoryContract.DidBarBack))
                     Add(true, Hours.BarBackStarts, GameClock.TimeLabelAt(Hours.BarBackStarts), "Bar-back shift at Kasia's Tap");
                 if (story.Int(StoryContract.WeddingDay) == day && !story.Flag(StoryContract.WeddingOver))
-                    Add(true, Hours.WeddingAt, GameClock.TimeLabelAt(Hours.WeddingAt), "Kasia's wedding, upstairs at the Tap");
+                    Add(true, Hours.WeddingAt, GameClock.TimeLabelAt(Hours.WeddingAt), story.Int(StoryContract.WeddingMisses) == 0
+                        ? "The mill foreman's daughter's wedding, upstairs at Kasia's" : "A wedding, upstairs at Kasia's");
 
                 // On around town.
                 if (lanesKnown) AddWindows(Hours.League, "League night at Millstone Lanes");

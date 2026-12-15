@@ -44,6 +44,18 @@ namespace Starflare.VideoPoker
         /// <summary>The share of a card's place kept over it for HELD.</summary>
         const float HeldShare = 0.16f;
 
+        /// <summary>
+        /// A settled hand that pays blinks its cards' gold edges and its paytable row: lit this
+        /// long, then dark as long again, as a machine's glass does.
+        /// </summary>
+        const float BlinkSeconds = 0.4f;
+
+        /// <summary>How grey a card goes once the hand is over and it isn't part of a win.</summary>
+        static readonly Color SpentCard = new Color(0.62f, 0.62f, 0.62f);
+
+        /// <summary>A losing hand's word on the glass: the amber of the paytable, dimmed.</summary>
+        const float NoWinShade = 0.7f;
+
         /// <summary>How long the screen takes to come out of the cabinet or go back, and how dark the room goes behind it.</summary>
         const float ZoomSeconds = 0.3f, ZoomShade = 0.6f;
 
@@ -90,6 +102,9 @@ namespace Starflare.VideoPoker
         /// <summary>The hand on the glass: being held, or settled; null before the first deal.</summary>
         public VideoPokerRound Round => _round;
 
+        /// <summary>The settled hand's gold edges are lit now: steady if the phone asks for less motion, else blinking.</summary>
+        public bool WinShowing => Won && (!_blinking || BlinkLit);
+
         /// <summary>The screen is zoomed: out of the cabinet and as big as fits between the header and the bar.</summary>
         public bool Zoomed => _zoomed;
 
@@ -114,6 +129,10 @@ namespace Starflare.VideoPoker
         Image[] _paytableRows, _paytableColumns;
         Image[] _cardFaces;
         TMP_Text[] _cardRanks, _cardSuits, _heldLabels;
+        Image[] _winEdges;
+        TMP_Text _resultText;
+        bool _blinking;
+        float _blinkAge;
         GameObject[] _cardBacks;
         Button[] _cardButtons;
         RectTransform _screen, _paytable, _paytablePane, _playPane;
@@ -186,11 +205,22 @@ namespace Starflare.VideoPoker
             float seconds = Mathf.Min(Time.unscaledDeltaTime, Sitting.MaxFrameSeconds);
             _sitting.Play(seconds);
             if (_zoom.Step(seconds)) PlaceGlass();
+            if (_blinking && Won)
+            {
+                bool wasLit = BlinkLit;
+                _blinkAge += seconds;
+                if (BlinkLit != wasLit) ShowWin();
+            }
         }
 
         bool Betting => _round == null || _round.Phase == VideoPokerPhase.Settled;
         int MaxAffordableCredits => Mathf.Min(Rules.MaxCredits, _state.BankrollNow / Rules.CreditValue);
         bool Broke => MaxAffordableCredits < 1;
+
+        /// <summary>The hand on the glass is over and paid something.</summary>
+        bool Won => _round != null && _round.Phase == VideoPokerPhase.Settled && _round.Rank != PokerHandRank.Nothing;
+
+        bool BlinkLit => Mathf.Repeat(_blinkAge, BlinkSeconds * 2) < BlinkSeconds;
 
         // ---- Play ----
 
@@ -237,6 +267,9 @@ namespace Starflare.VideoPoker
         void Draw()
         {
             _round.Draw();
+            // Asked once a hand, not every frame: on Android it's a call into the system.
+            _blinking = !ReducedMotion.Asked();
+            _blinkAge = 0;
             _state.ApplyRoundResult(_round.Net, _sitting.TakeMinutes());
             SittingRounds++;
             _credits = Mathf.Clamp(_credits, 1, Math.Max(1, MaxAffordableCredits));
@@ -320,12 +353,12 @@ namespace Starflare.VideoPoker
             bool betting = Betting;
             int column = (_round?.Credits ?? _credits) - 1;
             var showing = _round?.Rank;
-            bool won = betting && showing.HasValue && showing != PokerHandRank.Nothing;
+            bool settled = _round != null && _round.Phase == VideoPokerPhase.Settled;
+            bool won = Won;
 
             for (int r = 0; r < PaytableRows.Length; r++)
             {
                 bool lit = showing == PaytableRows[r];
-                _paytableRows[r].color = lit ? new Color(1, 1, 1, 0.16f) : Color.clear;
                 for (int c = 0; c <= Rules.MaxCredits; c++)
                     _paytableCells[r, c].color = lit ? Color.white : Look.PaytableText;
             }
@@ -347,8 +380,19 @@ namespace Starflare.VideoPoker
                 _cardRanks[i].color = ink;
                 _cardSuits[i].text = card.SuitSymbol;
                 _cardSuits[i].color = ink;
-                _cardFaces[i].color = !betting && !_round.IsHeld(i) ? new Color(0.86f, 0.86f, 0.86f) : Color.white;
+                bool spent = settled && !_round.Scores(i);
+                _cardFaces[i].color = spent ? SpentCard : !betting && !_round.IsHeld(i) ? new Color(0.86f, 0.86f, 0.86f) : Color.white;
+                _cardRanks[i].alpha = _cardSuits[i].alpha = spent ? 0.6f : 1;
             }
+
+            _resultText.enabled = settled;
+            if (settled)
+            {
+                _resultText.text = won ? $"WIN {Money(_round.Payout)}" : "NO WIN";
+                var amber = Look.PaytableText;
+                _resultText.color = won ? Gold : new Color(amber.r * NoWinShade, amber.g * NoWinShade, amber.b * NoWinShade);
+            }
+            ShowWin();
 
             _statusText.text = Caption();
             _statusText.color = won ? Gold : GlassBar.Label;
@@ -363,12 +407,31 @@ namespace Starflare.VideoPoker
             _getUpButton.interactable = betting;
         }
 
+        /// <summary>
+        /// Lights the settled win: a gold edge round each card that makes the hand, and the
+        /// paytable row it pays from, both blinking together. The row stays lit while you hold,
+        /// steady, to read what the cards make so far.
+        /// </summary>
+        void ShowWin()
+        {
+            bool won = Won, lit = WinShowing;
+            var showing = _round?.Rank;
+            for (int i = 0; i < 5; i++)
+                _winEdges[i].enabled = lit && _round.Scores(i);
+            for (int r = 0; r < PaytableRows.Length; r++)
+            {
+                bool row = showing == PaytableRows[r];
+                float glow = !row ? 0 : !won ? 0.16f : lit ? 0.3f : 0.06f;
+                _paytableRows[r].color = new Color(1, 1, 1, glow);
+            }
+        }
+
         string Caption()
         {
             if (!Betting) return _round.Rank == PokerHandRank.Nothing ? "Tap cards to hold" : PokerHand.Label(_round.Rank);
             if (Broke) return "You're broke. Get up and find another way back in.";
             if (_round == null) return "Pick a bet and deal";
-            return _round.Rank == PokerHandRank.Nothing ? "Game over" : $"{PokerHand.Label(_round.Rank)}   Win {Money(_round.Payout)}";
+            return _round.Rank == PokerHandRank.Nothing ? "No win. Deal again" : $"{PokerHand.Label(_round.Rank)}   Win {Money(_round.Payout)}";
         }
 
         /// <summary>
@@ -668,7 +731,23 @@ namespace Starflare.VideoPoker
             _cardBacks = new GameObject[5];
             _cardButtons = new Button[5];
             _heldLabels = new TMP_Text[5];
+            _winEdges = new Image[5];
             for (int i = 0; i < 5; i++) BuildCard(cards, i);
+
+            // The hand's end, said on the glass across the HELD line once the draw is in: the
+            // win in gold, or NO WIN.
+            _resultText = MakeText(cards, "", 40, TextAnchor.MiddleCenter, 0);
+            _resultText.name = "Result";
+            _resultText.fontStyle = FontStyles.Bold;
+            _resultText.characterSpacing = 6;
+            _resultText.enableAutoSizing = true;
+            _resultText.fontSizeMin = 12;
+            _resultText.fontSizeMax = 44;
+            _resultText.raycastTarget = false;
+            NoWrap(_resultText);
+            _resultText.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            Pin(_resultText.rectTransform, new Vector2(0, 1 - HeldShare), Vector2.one, Vector2.zero, Vector2.zero);
+            _resultText.enabled = false;
         }
 
         /// <summary>
@@ -842,6 +921,18 @@ namespace Starflare.VideoPoker
             NoWrap(held);
             Pin(held.rectTransform, new Vector2(0, 1.02f), new Vector2(1, 1 + HeldShare * 0.9f), Vector2.zero, Vector2.zero);
 
+            // The gold edge a paying card blinks once the hand's settled, just outside the card.
+            var edge = MakeImage(face.transform, $"Win Edge {index + 1}", Gold);
+            edge.sprite = RoundedFrame;
+            edge.type = Image.Type.Sliced;
+            edge.pixelsPerUnitMultiplier = 0.5f;
+            edge.raycastTarget = false;
+            Stretch(edge.rectTransform);
+            edge.rectTransform.offsetMin = new Vector2(-9, -9);
+            edge.rectTransform.offsetMax = new Vector2(9, 9);
+            edge.enabled = false;
+
+            _winEdges[index] = edge;
             _heldLabels[index] = held;
             _cardFaces[index] = face;
             _cardRanks[index] = rank;

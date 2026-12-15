@@ -69,6 +69,8 @@ namespace Starflare.Game
         public const string WeddingAskedDay = "wedding_asked_day";
         public const string WorkedWedding = "worked_wedding";
         public const string WeddingOver = "wedding_over";
+        /// <summary>Juan's told you about the Starflare, the first time he comes over after the wedding; Bridgehead opens with it.</summary>
+        public const string JuanToldFlare = "juan_told_flare";
         public const string WeddingRole = "wedding_role";
         public const string DancedWith = "danced_with";
         public const string DanceKeen = "dance_keen";
@@ -197,7 +199,7 @@ namespace Starflare.Game
             Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, CheckedIn, CantSleep, AskedDotAboutTheBar,
             TaughtWaiting, NextOpen,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
-            WeddingAskedDay, WorkedWedding, WeddingOver, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
+            WeddingAskedDay, WorkedWedding, WeddingOver, JuanToldFlare, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             OfferedCoupons, OfferedBarBack, BarBackDay, BarBackMisses, ShiftDay, ShiftHours, RolledWithJuan, SawLateGame,
             BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,

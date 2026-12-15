@@ -80,11 +80,15 @@ namespace Starflare.Game
         public string Name => "Bridgehead Fuel & Food";
         public PhoneMap.Place Pin => new PhoneMap.Place(PlaceId, Name, 0.355f, 0.335f, labelLeft: true);
 
-        /// <summary>After Juan's word about the Starflare (A1.3) and the wedding (A1.4).</summary>
+        /// <summary>
+        /// After the wedding (A1.4), once Juan's told you about the Starflare, the first time he comes
+        /// over after it (Mike, 2026-12-15). Met Mitch: a save from when Juan told you on the coupons night.
+        /// </summary>
         public bool OnMap => OnMapFor(_host.Story);
 
         public static bool OnMapFor(StoryBridge story) =>
-            story.Met(StoryContract.People.Juan) && story.Flag(StoryContract.WeddingOver);
+            story.Met(StoryContract.People.Mitch)
+            || (story.Flag(StoryContract.WeddingOver) && story.Flag(StoryContract.JuanToldFlare));
 
         /// <summary>Open around the clock: the late answer on the dry side (Mike, 2026-12-13).</summary>
         public Schedule OpenHours => Hours.Bridgehead;

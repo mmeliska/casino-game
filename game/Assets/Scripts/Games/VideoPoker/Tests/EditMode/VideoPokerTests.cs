@@ -29,6 +29,30 @@ namespace Starflare.Tests
         public void Evaluate_RanksTheHand(string hand, PokerHandRank expected) =>
             Assert.That(PokerHand.Evaluate(Cards(hand)), Is.EqualTo(expected));
 
+        /// <summary>The cards the machine lights when a hand pays: the made hand, never a kicker.</summary>
+        [TestCase("JC 4H JD 8S 2C", "X-X--")]
+        [TestCase("5C KD 5H KS 2C", "XXXX-")]
+        [TestCase("5C 5D 9H 5S 2C", "XX-X-")]
+        [TestCase("7C 7D 2C 7H 7S", "XX-XX")]
+        [TestCase("3C 3D 3H 9S 9C", "XXXXX")]
+        [TestCase("2H 9H JH 4H KH", "XXXXX")]
+        [TestCase("AC 2D 3H 4S 5C", "XXXXX")]
+        [TestCase("AS KS QS JS 10S", "XXXXX")]
+        [TestCase("10C 10D 4H 8S 2C", "-----")]
+        [TestCase("2C 7D 9H JS KC", "-----")]
+        public void Scoring_MarksTheCardsThatMakeThePayingHand(string hand, string expected) =>
+            Assert.That(string.Concat(PokerHand.Scoring(Cards(hand)).Select(s => s ? 'X' : '-')), Is.EqualTo(expected));
+
+        [Test]
+        public void Round_NoCardScoresUntilTheHandSettles()
+        {
+            var round = new VideoPokerRound(new VideoPokerRules(), Stack("QC QD 4H 8S 2C"), 1, 200);
+            Assert.That(round.Scores(0), Is.False, "not while you're still holding");
+            for (int i = 0; i < 5; i++) round.ToggleHold(i);
+            round.Draw();
+            Assert.That(Enumerable.Range(0, 5).Select(round.Scores), Is.EqualTo(new[] { true, true, false, false, false }));
+        }
+
         [Test]
         public void Rules_Pay96ForOne_WithTheMaxBetRoyalBonus()
         {

@@ -75,6 +75,8 @@ namespace Starflare.Tests
             Assert.That(Reachable(Checkpoints.NightOneDone), Is.EquivalentTo(new[] { "Kasia's machines" }));
             Assert.That(Reachable(Checkpoints.JuanHasTheBox), Is.EquivalentTo(new[] { "Kasia's machines", "the Lanes", "Juan's dice" }));
             Assert.That(Reachable(Checkpoints.WorkedTheWedding),
+                Is.EquivalentTo(new[] { "Kasia's machines", "Rosa's table", "the Lanes", "Juan's dice" }), "Bridgehead waits for Juan's word");
+            Assert.That(Reachable(Checkpoints.OverTheBridge),
                 Is.EquivalentTo(new[] { "Kasia's machines", "Rosa's table", "the Lanes", "Juan's dice", "Bridgehead" }));
             Assert.That(Reachable(Checkpoints.AtTheFlare), Does.Contain("the Flare"));
         }
