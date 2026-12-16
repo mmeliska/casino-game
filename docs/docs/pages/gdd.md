@@ -206,7 +206,7 @@ How it got here: Mike's first mockup (2026-12-15, `Images/Phone/home_mockup.png`
 
 **App icons** (Mike's second and third mockups, 2026-12-16). Each app's tile shows an object drawn in the story art's inked style: a folded city map with a red pin (Map), a ring-bound tear-off calendar with a day circled in red (Calendar), a cream and a red speech bubble (Messages), a brown leather wallet with bills (Wallet), a brass-cornered red chest with a spade on its lid (Items), a clipboard checklist with red ticks (Jobs), a ring-bound address book with a person on its cover (Contacts) and a steel gear with a red ring in its hole (Settings). A tile with no icon shows its app's initial.
 
-The icons in the game for now are cut from the third mockup itself (`game/Assets/Resources/PhoneApps/app_<id>.png`, about 240 pixels each, doubled), so they're a little soft on a big phone. The prompts below redraw them as clean cut-outs. Run both in one new ChatGPT chat with `Images/Phone/home_mockup_3.png` attached to the first message, and save them as `Images/Phone/apps_1.png` and `apps_2.png`. Slice each with `tools/slice_sheet.py` (it needs SciPy; without it, put `uv run --no-project --with pillow --with numpy --with scipy python` in place of `python3`), listing the tags left to right; the slices replace the cut-outs under the same names.
+The icons in the game (`game/Assets/Resources/PhoneApps/app_<id>.png`, about 600 pixels each) were drawn with the prompts below (Mike, 2026-12-16), replacing soft ones cut from the mockup itself; the sheets are `Images/Phone/apps_1.png` and `apps_2.png`. To redraw them, run both in one new ChatGPT chat with `Images/Phone/home_mockup_3.png` attached to the first message, and save them as `Images/Phone/apps_1.png` and `apps_2.png`. Slice each with `tools/slice_sheet.py` (it needs SciPy; without it, put `uv run --no-project --with pillow --with numpy --with scipy python` in place of `python3`), listing the tags left to right; the slices replace the cut-outs under the same names.
 
 ```sh
 python3 tools/slice_sheet.py Images/Phone/apps_1.png app_map app_calendar app_messages app_wallet --out game/Assets/Resources/PhoneApps
@@ -234,12 +234,12 @@ From left to right:
 Sheet 2: `app_items`, `app_jobs`, `app_contacts`, `app_settings`. Send it in the same chat; it restates the format, because ChatGPT drifts over a long chat.
 
 ```
-Same style, angle and size as the last sheet, redrawn from the same mockup. Make a second sheet of four app icons, side by side in one row, evenly spaced with wide gaps of plain background between them, nothing touching or overlapping, on a flat plain light-grey background, wide landscape, at least 2000 pixels wide, each icon about 450 pixels across. Each is its object alone, a cut-out with no tile, frame, label or background, with a dark outline all the way round. Bold shapes. No text, letters or numbers anywhere; no people, no hands, no frames, no borders, no rounded-square app tiles.
+Same style, angle and size as the last sheet, redrawn from the same mockup. Make a second sheet of four app icons, side by side in one row, evenly spaced with wide gaps of plain background between them, nothing touching or overlapping, on a flat plain light-grey background, wide landscape, at least 2000 pixels wide, each icon about 450 pixels across. Each is its object alone, a cut-out with no tile, frame, label or background, with a dark outline all the way round. Bold shapes. No text, letters or numbers anywhere; no people (the Contacts silhouette is only a flat symbol), no hands, no frames, no borders, no rounded-square app tiles.
 
 From left to right:
 1. Items: a small dark-red leather chest with brass corners and a brass clasp, a cream spade on its lid.
 2. Jobs: a brown clipboard with a brass clip, its cream sheet a checklist of three boxes, the top two ticked in red, with dark lines for the jobs.
-3. Contacts: a ring-bound address book in dark-red leather with brass rings down its left side and coloured index tabs down its right, a simple cream head-and-shoulders shape on its cover.
+3. Contacts: a ring-bound address book in brown leather with brass rings down its left side and coloured index tabs down its right, a plain cream head-and-shoulders silhouette on its cover (a flat symbol, not a drawn person).
 4. Settings: a steel gear with eight teeth and a round hole in its middle ringed in red, brushed metal with a dark outline.
 ```
 
