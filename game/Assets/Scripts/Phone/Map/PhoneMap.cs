@@ -48,7 +48,7 @@ namespace Starflare.Phone
 
         GameObject _phone, _close, _back, _skip;
         Action _backTo;
-        TMP_Text _tripClock;
+        TMP_Text _tripClock, _clock;
         RectTransform _marker, _trail;
         RectTransform _viewport, _content;
         ScrollRect _scroll;
@@ -76,6 +76,7 @@ namespace Starflare.Phone
             _go = go;
             _backTo = back;
             _leftAt = now.MinuteOfDay;
+            _clock.text = PhoneFrame.ClockLabel(now);
             _tripMinutes = tripMinutes;
             ClearChildren(_content);
             _focusMin = Vector2.one;
@@ -306,6 +307,7 @@ namespace Starflare.Phone
             _close = frame.Close;
             _back = frame.Back;
             _viewport = frame.App;
+            _clock = frame.Clock;
 
             var map = MakeImage(frame.App, "Map", Color.white);
             map.sprite = Resources.Load<Sprite>(MapResource);

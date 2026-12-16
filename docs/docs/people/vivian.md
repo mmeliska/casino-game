@@ -39,7 +39,7 @@ For ChatGPT. An insert is a square close-up panel. Portraits keep their hands em
 
 ### The jeweler's receipt
 
-The driving job: keep quiet about the jeweler on the Mile and her receipt goes in your story-key row. What it says is in the Pockets dialog, not the art. Her hand is in frame; use the hand avoid list.
+The driving job: keep quiet about the jeweler on the Mile and her receipt goes in your story-key row. What it says is in the Items dialog, not the art. Her hand is in frame; use the hand avoid list.
 
 `vivian_receipt` (insert, square 1:1)
 

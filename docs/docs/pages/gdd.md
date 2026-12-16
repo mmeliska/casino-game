@@ -72,7 +72,7 @@ The bankroll alone doesn't decide what's open. These variables do, in combinatio
 | Hidden scales (4) | Generous/tight, reliable/flaky, ruthless/soft, straight/crooked | Choices in scenes, jobs and table events | NPC reactions, which events and jobs appear, epilogue picks |
 | NPC state | Per key NPC: standing with you, fortune (broke, getting by, flush), arc stage | Your choices, plus authored drift on schedule | Their help or betrayal, arc beats, who speaks for you at the hearing |
 | Flags | One-time facts: seeds planted (with the day set), mystery clues found, choices made, beats reached | Scenes and events | Reveals, mystery progress, beat variants |
-| Pockets | 12 item slots, plus a separate row of story keys | Buying, finding, gifts, pawning | Doors (a suit for the Obsidian), gifts, scenes |
+| Items | 12 item slots, plus a separate row of story keys | Buying, finding, gifts, pawning | Doors (a suit for the Obsidian), gifts, scenes |
 | Clock | Day, slot, season, hours awake, days since key beats | Play, sleeping, travel, jobs, waiting | Minimum-time act gates, seasons, the Field timer, reveal delays; place hours and schedules; tiredness |
 
 Notes for the build:
@@ -136,7 +136,7 @@ Each game is a self-contained module that plays continuously, round after round,
 | Craps | ~20 s | Millstone back lot (street rules) and every casino | One set of rules with two screens: the street game in the chalk circle, the felt table from the Flare up. See Street craps below |
 | Roulette | ~20 s | The Flare and up | The bet board needs careful touch layout |
 | Poker | 1–2 min | Kasia's back room and up; private games | Needs opponent AI; the vehicle for named characters (the rival, Vivian); Jalen deals only the last night's no-money game |
-| Bowling | ~3 min a game | Millstone Lanes only | A game of skill, not a casino game: open bowling for a lane fee ($2 a game, $2 rental shoes until you buy your own), now and then a league regular challenges you to a game for $5 to $20 between games, and some Tuesdays a short league team asks you to sub for three games (four-person teams, a $5 side pot a game); otherwise the league's nights are watch only. The front desk sells balls and shoes, which go in Pockets; Jeff or Kristi is on it, whoever's shift it is (Mike, 2026-12-02). Four timed taps a throw (stand, aim, hook, speed), 90s console style, no swipes (Mike, 2026-11-23). The lane carries a real oil pattern and the ball skids, hooks and rolls on it, so a throw can go straight, snap at the break point or arc the whole way down. Full spec on [Bowling](#bowling); proposed (Claude, 2026-11-23). Built in the prototype (2026-11-23); the lane is geometry with textures, and the deck, balls and pins are drawn (Mike, 2026-11-24). The look pass gives it the mock-up's look: a dark, warm room with glowing decks, lamps and a mural, the camera 20 ft back, teal chevrons for the aim, a dark score sheet, the game's glass panels, and in landscape one control bar along the bottom (Mike, 2026-12-06) |
+| Bowling | ~3 min a game | Millstone Lanes only | A game of skill, not a casino game: open bowling for a lane fee ($2 a game, $2 rental shoes until you buy your own), now and then a league regular challenges you to a game for $5 to $20 between games, and some Tuesdays a short league team asks you to sub for three games (four-person teams, a $5 side pot a game); otherwise the league's nights are watch only. The front desk sells balls and shoes, which go in Items; Jeff or Kristi is on it, whoever's shift it is (Mike, 2026-12-02). Four timed taps a throw (stand, aim, hook, speed), 90s console style, no swipes (Mike, 2026-11-23). The lane carries a real oil pattern and the ball skids, hooks and rolls on it, so a throw can go straight, snap at the break point or arc the whole way down. Full spec on [Bowling](#bowling); proposed (Claude, 2026-11-23). Built in the prototype (2026-11-23); the lane is geometry with textures, and the deck, balls and pins are drawn (Mike, 2026-11-24). The look pass gives it the mock-up's look: a dark, warm room with glowing decks, lamps and a mural, the camera 20 ft back, teal chevrons for the aim, a dark score sheet, the game's glass panels, and in landscape one control bar along the bottom (Mike, 2026-12-06) |
 | Extras | Varies | Per venue | Keno, pull tabs, scratchers, the Rocket Wheel, baccarat, casino war. Scratchers are one engine for any ticket: a price, a prize pool and one of four plays (match three, lucky numbers, find the symbol, beat their number); each ticket is printed from its pool before it's sold. First built: Bridgehead's roll of ten (Mike, 2026-11-23). Pull tabs are a finite deal instead: a sealed box with a fixed set of winners, drawn without replacement, so the odds move as it empties and the prize card behind the bar (the flare) shows what's left; the box carries over in the save. First built: Kasia's LAST CALL, $1, three tabs, 300 to a box, about 73% back (Mike, 2026-12-14; numbers proposed, to tune) |
 
 - **Core five:** slots, blackjack, craps, roulette, poker.
@@ -187,16 +187,61 @@ Heat has four steps: none, low (they know you), medium (warnings and sweeps) and
 
 ## Jobs, the phone and inventory
 
-The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since online betting is illegal in-state. The phone button opens its home screen, a tile for each app built so far (the Map and the Calendar, 2026-12-14); the others join it as they're built.
+The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since online betting is illegal in-state. The phone button opens its home screen, a tile for each of its eight apps; the Map and the Calendar are built (2026-12-14), and the others do nothing yet (Mike, 2026-12-16). How it looks is under "The phone's look" below.
 
 | Tab | Holds |
 | --- | --- |
 | Wallet | Cash, Ray's loan and due date, Kasia's ledger, Flare markers (your own debts at the Flare's cage), what Jalen owes you |
 | Jobs | Every job available right now; refreshes daily. Your steady job's shifts show here too |
 | Messages | Texts from people you've met, and shady jobs from unknown numbers |
-| Pockets | 12 item slots plus a separate story-key row |
+| Items | 12 item slots plus a separate story-key row (named Items, not Pockets: Mike, 2026-12-15) |
 | Map | Northlight's map with every place open to you; tap one to go there (Mike, 2026-11-02) |
 | Calendar | For planning only: your shifts, appointments you've been told about, and what's on in each slot that you know about. It has no skip (Mike, 2026-12-13). Built (2026-12-14): a week ahead from today, your bookings first in gold, then what's on that someone has told you about, then the hours of the places on your map that keep hours; a late night is listed under the day before |
+| Contacts | The people you've met: their face, name, where you met them and where they're usually found. It shows no hidden standing, so it gives nothing away (Mike, 2026-12-16) |
+| Settings | Sound, text speed and the like (Mike, 2026-12-16) |
+
+**The phone's look** (Mike's third mockup, 2026-12-16; `Images/Phone/home_mockup_3.png`). Every app shows on the same phone: a dark navy body with a thin cream edge, and across the top a status bar with signal and wifi at the left behind a slanted red rule, the day and time in the middle ("Tue 10:03 PM") and the battery at the right, in cream over a pale teal rule. An app has its own bar under that, with Back, its name and Close. The home screen has no app bar. Its background is navy with faint diagonal bands and a sweep of dark red across the bottom-right corner, and a red spade between two pale teal rules that step down toward it. Under that are the apps, two to a row (four in landscape), the tiles shrinking to fit a shorter phone: each is dark glass with a pale teal edge and a small dark-red corner at its foot, its inked icon filling it above its name (the icon may stand a little over the tile's top edge), and the name in cream at the foot. A close button between two teal rules sits at the foot, where the mockup has page dots. Built (2026-12-16). The apps run Map, Calendar, Messages, Wallet, Items, Jobs, Contacts, Settings (Contacts and Settings added, Mike, 2026-12-16). Only Map and Calendar are built; a tap on another does nothing for now.
+
+How it got here: Mike's first mockup (2026-12-15, `Images/Phone/home_mockup.png`) had dark glass tiles with teal edges and slanted name tabs on a neon street with palm trees (not Northlight). The picture was dropped for a plain screen, then the inked icons were swapped for flat line icons, first teal on outlined tiles, then cream on solid teal squares; with every line the same teal, nothing stood out, and the line icons looked generic (Mike, 2026-12-16). The second mockup (`home_mockup_2.png`) brought back the inked icons on maroon leather tiles with cream lines; the third went back to dark glass tiles with teal edges, keeping the inked icons and adding the red corners.
+
+**App icons** (Mike's second and third mockups, 2026-12-16). Each app's tile shows an object drawn in the story art's inked style: a folded city map with a red pin (Map), a ring-bound tear-off calendar with a day circled in red (Calendar), a cream and a red speech bubble (Messages), a brown leather wallet with bills (Wallet), a brass-cornered red chest with a spade on its lid (Items), a clipboard checklist with red ticks (Jobs), a ring-bound address book with a person on its cover (Contacts) and a steel gear with a red ring in its hole (Settings). A tile with no icon shows its app's initial.
+
+The icons in the game for now are cut from the third mockup itself (`game/Assets/Resources/PhoneApps/app_<id>.png`, about 240 pixels each, doubled), so they're a little soft on a big phone. The prompts below redraw them as clean cut-outs. Run both in one new ChatGPT chat with `Images/Phone/home_mockup_3.png` attached to the first message, and save them as `Images/Phone/apps_1.png` and `apps_2.png`. Slice each with `tools/slice_sheet.py` (it needs SciPy; without it, put `uv run --no-project --with pillow --with numpy --with scipy python` in place of `python3`), listing the tags left to right; the slices replace the cut-outs under the same names.
+
+```sh
+python3 tools/slice_sheet.py Images/Phone/apps_1.png app_map app_calendar app_messages app_wallet --out game/Assets/Resources/PhoneApps
+python3 tools/slice_sheet.py Images/Phone/apps_2.png app_items app_jobs app_contacts app_settings --out game/Assets/Resources/PhoneApps
+```
+
+Sheet 1: `app_map`, `app_calendar`, `app_messages`, `app_wallet`
+
+```
+I'm attaching a mockup of my game's phone home screen. Redraw four of its app icons exactly as they are, the same objects, colours, art style and angle, as clean cut-outs: a sheet of four side by side in one row, evenly spaced with wide gaps of plain background between them, nothing touching or overlapping, on a flat plain light-grey background. Make the image wide landscape, at least 2000 pixels wide, each icon about 450 pixels across.
+
+Each icon is its object alone, with no tile, frame, label or dark background behind it, so it sits on the grey like a cut-out. All four are the same size, each filling a square, seen from the same slightly-raised angle as in the mockup.
+
+Style: the mockup's icons: bold dark outlines, clean cel shading, a little worn texture, warm reds, cream paper, brown leather and brass. Keep the shapes bold so each icon still reads when shown small on a phone, and keep a dark outline all the way round each one so it stands out on a dark navy tile.
+
+No text, letters or numbers anywhere, and no people or hands. No drop shadows on the background, no frames, no borders, no rounded-square app tiles.
+
+From left to right:
+1. Map: a folded paper city map, its streets in a grid and a blue river curving through, with a big red location pin standing on it. The map has no names.
+2. Calendar: a tear-off desk calendar with two brass rings at the top, a red header band, a blank grid of days and one day circled in red. The page is blank above the grid.
+3. Messages: two speech bubbles, a cream one in front with three dark dots in it and a red one behind it to the right.
+4. Wallet: a brown leather wallet with stitched edges and a brass snap on its strap, a few green banknotes sticking out of the top. The notes show no numbers or faces.
+```
+
+Sheet 2: `app_items`, `app_jobs`, `app_contacts`, `app_settings`. Send it in the same chat; it restates the format, because ChatGPT drifts over a long chat.
+
+```
+Same style, angle and size as the last sheet, redrawn from the same mockup. Make a second sheet of four app icons, side by side in one row, evenly spaced with wide gaps of plain background between them, nothing touching or overlapping, on a flat plain light-grey background, wide landscape, at least 2000 pixels wide, each icon about 450 pixels across. Each is its object alone, a cut-out with no tile, frame, label or background, with a dark outline all the way round. Bold shapes. No text, letters or numbers anywhere; no people, no hands, no frames, no borders, no rounded-square app tiles.
+
+From left to right:
+1. Items: a small dark-red leather chest with brass corners and a brass clasp, a cream spade on its lid.
+2. Jobs: a brown clipboard with a brass clip, its cream sheet a checklist of three boxes, the top two ticked in red, with dark lines for the jobs.
+3. Contacts: a ring-bound address book in dark-red leather with brass rings down its left side and coloured index tabs down its right, a simple cream head-and-shoulders shape on its cover.
+4. Settings: a steel gear with eight teeth and a round hole in its middle ringed in red, brushed metal with a dark outline.
+```
 
 **Jobs** earn less than a good night at the tables, so gambling stays the way up.
 
@@ -215,7 +260,7 @@ The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since onli
 - **Miss a scheduled shift and you lose that day's pay.** Missed shifts feed the reliable/flaky scale, and she remarks after the first and the second. **Miss three in a row and the mornings go to someone else** until you ask her for them back.
 - **Watch the wage:** going broke opens content (Ray's loans, the car under the Bridges, staking), so a steady wage must rebuild a stake slowly enough not to close those doors. A second steady job at the Lanes can follow; later, daytime activities and side quests give the day more to manage (Mike).
 
-**Pockets.** Every item is meaningful: a suit for the Obsidian door, a gift to patch up Dot and Gus, Gus's lucky chip (a last-night keepsake: at A3.3 he presses one of the Flare's own chips into your hand; it can't be cashed after the closing, and Troy buys it for almost nothing; Mike, 2026-10-30). Story keys sit outside the 12 slots and can't be pawned unless a scene offers it. The row is what people gave you: Raffy's envelope and the drive in it (Revaris's old encrypted key ledger), Gus's IOU, Pete's pin, the Cinder Room password, and Vivian's jeweler's receipt. No room 9 key: Richard keeps it all game (Mike, 2026-10-30). Tapping a key opens a small dialog (no portraits) with what it is and who gave it to you, and where; options that spend one name the giver ("Hand Wren the drive Raffy gave you"), and the record card ends with what you still hold, each with its giver's name, names only and no counts (Mike, 2026-10-28). Richard gives no item. Troy at Bridgehead Loan & Pawn buys items for a fraction and holds them a few days so you can buy them back.
+**Items.** Every item is meaningful: a suit for the Obsidian door, a gift to patch up Dot and Gus, Gus's lucky chip (a last-night keepsake: at A3.3 he presses one of the Flare's own chips into your hand; it can't be cashed after the closing, and Troy buys it for almost nothing; Mike, 2026-10-30). Story keys sit outside the 12 slots and can't be pawned unless a scene offers it. The row is what people gave you: Raffy's envelope and the drive in it (Revaris's old encrypted key ledger), Gus's IOU, Pete's pin, the Cinder Room password, and Vivian's jeweler's receipt. No room 9 key: Richard keeps it all game (Mike, 2026-10-30). Tapping a key opens a small dialog (no portraits) with what it is and who gave it to you, and where; options that spend one name the giver ("Hand Wren the drive Raffy gave you"), and the record card ends with what you still hold, each with its giver's name, names only and no counts (Mike, 2026-10-28). Richard gives no item. Troy at Bridgehead Loan & Pawn buys items for a fraction and holds them a few days so you can buy them back.
 
 ## Clue puzzles
 
@@ -372,11 +417,11 @@ Ship on iOS and Android first; consider a Switch 2 port if the game succeeds. Th
 | Module | Owns |
 | --- | --- |
 | Game modules | One per casino game: rules, odds, round flow; they report results and break points |
-| State model | Bankrolls, debts, heat, scales, NPC state, flags with timestamps, Pockets |
+| State model | Bankrolls, debts, heat, scales, NPC state, flags with timestamps, Items |
 | Clock | Parts of the day, days, seasons, the Field timer; advances only by the rules above |
 | Event director | The table-event counter and break-point selection over the event files |
 | Ink runtime | Scenes; reads and writes state through a narrow variable bridge |
-| Phone | Wallet, Jobs, Messages, Pockets, Map, Calendar; the job list |
+| Phone | Wallet, Jobs, Messages, Items, Map, Calendar; the job list |
 | City | Map, travel, housing, venue entry checks |
 | Puzzle components | Slide, spot the difference, tile rotate or jigsaw; take an image and a difficulty; the phone's puzzle shelf |
 | Epilogue builder | Picks and orders panels from state |

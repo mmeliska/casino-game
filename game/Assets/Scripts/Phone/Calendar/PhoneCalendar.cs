@@ -64,9 +64,13 @@ namespace Starflare.Phone
 
         void Awake() => Build();
 
-        /// <summary>Opens on these days; Back goes to <paramref name="back"/>, the home screen.</summary>
-        public void Show(IReadOnlyList<Day> days, Action back)
+        /// <summary>
+        /// Opens on these days; Back goes to <paramref name="back"/>, the home screen. The status
+        /// bar shows <paramref name="clock"/>, the day and time (PhoneFrame.ClockLabel).
+        /// </summary>
+        public void Show(IReadOnlyList<Day> days, Action back, string clock = "")
         {
+            _frame.Clock.text = clock;
             _back = back;
             ClearChildren(_list);
             // ClearChildren destroys at the end of the frame; take the old rows out of the layout now.

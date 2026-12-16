@@ -1,4 +1,18 @@
+## 16 Dec 2026
+
+### The phone, from Mike's second mockup
+
+The phone has eight apps now: Map, Calendar, Messages, Wallet, Items, Jobs, Contacts and Settings (Mike). Contacts lists the people you've met and where to find them, with no hidden standing; Settings holds sound, text speed and the like. Only Map and Calendar open yet; a tap on another does nothing for now. The phone follows Mike's third mockup now: a navy body with a cream edge, a red spade between notched teal rules, faint diagonal bands and a sweep of dark red across the home screen's corner, and each app a dark glass tile with a pale teal edge and a red corner, its inked icon over its name. Flat line icons (teal, then cream on teal squares) and maroon leather tiles were tried along the way and dropped. The icons in the game are cut from the mockup for now; the GDD has ChatGPT prompts to redraw them cleanly. See "Jobs, the phone and inventory" in the [GDD](#gdd).
+
 ## 15 Dec 2026
+
+### Pockets is now Items
+
+The phone tab for what you carry is called Items, not Pockets (Mike). See "Jobs, the phone and inventory" in the [GDD](#gdd).
+
+### The phone, from Mike's mockup
+
+The phone looks like Mike's mockup now. Every app shows a status bar across the top, with signal and wifi, the day and time ("Tue 10:03 PM") and the battery, and the phone has a teal edge. The home screen has a plain dark background with a faint teal glow at the top (simpler than the mockup's picture), a coral spade between teal rules, and dark glass tiles with a teal edge, each with its app's icon over its name on a slanted tab. A close button sits at the foot. The icons are a folded map with a red pin, a ring-bound calendar, two speech bubbles, a leather wallet, a brass-cornered chest with a spade, and a clipboard; they were redrawn with ChatGPT as clean cut-outs (the prompts are in the GDD). See "Jobs, the phone and inventory" in the [GDD](#gdd).
 
 ### Kasia's ledger, redrawn
 

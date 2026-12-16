@@ -8,7 +8,7 @@ namespace Starflare.State
 
     /// <summary>
     /// The slice of the GDD's player state model the prototype needs. NPC state, flags and
-    /// Pockets join it as their systems are built.
+    /// Items join it as their systems are built.
     ///
     /// Every change goes through a method here and raises <see cref="Changed"/>, so the owner
     /// can save and the screens can redraw without polling. The fields stay public for the

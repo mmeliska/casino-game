@@ -82,7 +82,7 @@ Close-up insert panel. The same small notepad sheet torn in two, the halves lyin
 
 ### The lucky chip
 
-The Flare's last night (A3.3): he presses one of the Flare's own chips into your hand. His hand is in frame; use the hand avoid list. Afterwards it's a Pockets item: Troy buys it for almost nothing, and it's first on the rival's list (A4.8).
+The Flare's last night (A3.3): he presses one of the Flare's own chips into your hand. His hand is in frame; use the hand avoid list. Afterwards it sits in Items: Troy buys it for almost nothing, and it's first on the rival's list (A4.8).
 
 `gus_lucky_chip` (insert, square 1:1)
 

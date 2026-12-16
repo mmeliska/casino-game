@@ -536,7 +536,7 @@ namespace Starflare.Game
         /// <summary>
         /// The balls and shoes for sale, each gone once bought (Mike, 2026-11-23), sold by Jeff
         /// or Kristi, not Juan (Mike, 2026-12-02). Only what you can pay for is on offer. Until
-        /// Pockets is built, what you buy is a flag on the save that Pockets adopts when it lands.
+        /// Items is built, what you buy is a flag on the save that Items adopts when it lands.
         /// </summary>
         List<(string, UnityAction)> ForSale()
         {

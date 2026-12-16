@@ -92,11 +92,11 @@ A1.5 settles the cash and Raffy. The drive stays in your pocket whatever you pic
 - **Keep the cash.**
 - **The lie.** Keep the $2,000 and tell Raffy, "It's settled. You owe me $500."
 
-**What he owes you** (help path). He can't pay in one go, so he chips away at it: small amounts of cash left for you, and the delivery-bike helmet in Pockets ("in case"). The last payment is one scene at the Lanes, slowly, without talking fast: "That's all of it. The fifty too. The one I gave you with the envelope was Ray's. This one's mine." If you tell him to stop paying, he does, but the last scene still comes, with just the fifty. His epilogue panel is him on the bike, debt-free.
+**What he owes you** (help path). He can't pay in one go, so he chips away at it: small amounts of cash left for you, and the delivery-bike helmet in Items ("in case"). The last payment is one scene at the Lanes, slowly, without talking fast: "That's all of it. The fifty too. The one I gave you with the envelope was Ray's. This one's mine." If you tell him to stop paying, he does, but the last scene still comes, with just the fifty. His epilogue panel is him on the bike, debt-free.
 
 **The lie.** Raffy believes he's clear, so he stops hiding. Ray finds him within days, so you collect a payment or two at most. Raffy tells Ray, "They said they paid you." Ray comes to your table: "Buddy. We need to talk about an envelope." The $2,000 plus interest goes on your debt to Ray (the debt screen shows it as "the envelope"), and Ray never trusts you again. Raffy disappears. His mom calls Kasia's looking for him, Kasia tells you she said you were the last one he talked to, and Dot stops warning you about the bridge.
 
-**In the prototype** (Mike, 2026-11-25; numbers proposed): Raffy comes back with the envelope two days after you meet, and Ray starts asking two weeks after that (was day 15; Mike, 2026-12-14); the lie's debt is $2,200 ($2,000 plus $200 interest), Ray's own debt beside Kasia's book; Ray finds Raffy three days after the lie; Raffy pays $100 at a time through Juan, then the last $100 and the fifty in person. The helmet in Pockets waits for Pockets.
+**In the prototype** (Mike, 2026-11-25; numbers proposed): Raffy comes back with the envelope two days after you meet, and Ray starts asking two weeks after that (was day 15; Mike, 2026-12-14); the lie's debt is $2,200 ($2,000 plus $200 interest), Ray's own debt beside Kasia's book; Ray finds Raffy three days after the lie; Raffy pays $100 at a time through Juan, then the last $100 and the fifty in person. The helmet in Items waits for Items.
 
 **Badly:** if you keep the $2,000 without lying, or tell Ray where he's hiding, Kasia tells you his mother called the bar looking for him, and that she told her you were the last one he talked to. Dot stops warning you about the bridge.
 
@@ -114,7 +114,7 @@ From act 2 on you choose its fate (Mike, 2026-10-29):
 - **Wren** (A4.5). O8. She never knows whether it was read.
 - **Keep it.** If you read it, or Ray opens it for you, the payers' names are a dirty route.
 
-In Pockets it is a story key: "Raffy gave you this at the Lanes. He made you promise not to look." Spending it names him: "Hand Wren the drive Raffy gave you."
+In Items it is a story key: "Raffy gave you this at the Lanes. He made you promise not to look." Spending it names him: "Hand Wren the drive Raffy gave you."
 
 ## Voice
 

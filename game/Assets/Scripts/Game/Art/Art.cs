@@ -81,6 +81,12 @@ namespace Starflare.Game
         public static Sprite Symbol(string tag) => Find($"Symbols/{tag}");
 
         /// <summary>
+        /// A phone app's icon, <c>app_{id}</c> under Resources/PhoneApps, or null. Quiet when it's
+        /// missing: the home screen shows the app's initial until the icon is drawn.
+        /// </summary>
+        public static Sprite PhoneApp(string id) => Find($"PhoneApps/app_{id}");
+
+        /// <summary>
         /// A slot machine's look with its pictures, where they've been drawn: each symbol's
         /// (<c>triplebar_seven</c>) and the cabinet's (<see cref="Cabinet"/>). The machine
         /// draws whatever isn't.

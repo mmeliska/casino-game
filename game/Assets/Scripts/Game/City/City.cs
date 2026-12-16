@@ -143,7 +143,10 @@ namespace Starflare.Game
         public void PointAtPhone(bool on) => _hud.PointAtPhone(on);
 
         /// <summary>The home screen's apps, by id.</summary>
-        public const string MapApp = "map", CalendarApp = "calendar";
+        public const string MapApp = "map", CalendarApp = "calendar",
+            MessagesApp = "messages", ContactsApp = "contacts", WalletApp = "wallet", ItemsApp = "items",
+            JobsApp = "jobs", SettingsApp = "settings";
+
 
         /// <summary>The phone, home screen and all, for tests.</summary>
         public PhoneHome Home => _home;
@@ -151,15 +154,23 @@ namespace Starflare.Game
 
         /// <summary>
         /// The phone button: the home screen, with the day and time on top. While someone has
-        /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too.
+        /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too. All
+        /// eight of the GDD's apps show; only Map and Calendar open yet.
         /// </summary>
         public void OpenPhone()
         {
             _home.Show(new[]
             {
-                new PhoneHome.App(MapApp, "Map", () => { _home.Hide(); OpenMap(); }),
-                new PhoneHome.App(CalendarApp, "Calendar", () => { _home.Hide(); OpenCalendar(); }),
-            }, $"{State.Clock.Weekday} {State.Clock.TimeLabel}", _hud.PointingAtPhone ? MapApp : null);
+                new PhoneHome.App(MapApp, "Map", () => { _home.Hide(); OpenMap(); }, Art.PhoneApp(MapApp)),
+                new PhoneHome.App(CalendarApp, "Calendar", () => { _home.Hide(); OpenCalendar(); }, Art.PhoneApp(CalendarApp)),
+                // Not built yet: they show, and a tap does nothing (Mike, 2026-12-16). In his second mockup's order.
+                new PhoneHome.App(MessagesApp, "Messages", icon: Art.PhoneApp(MessagesApp)),
+                new PhoneHome.App(WalletApp, "Wallet", icon: Art.PhoneApp(WalletApp)),
+                new PhoneHome.App(ItemsApp, "Items", icon: Art.PhoneApp(ItemsApp)),
+                new PhoneHome.App(JobsApp, "Jobs", icon: Art.PhoneApp(JobsApp)),
+                new PhoneHome.App(ContactsApp, "Contacts", icon: Art.PhoneApp(ContactsApp)),
+                new PhoneHome.App(SettingsApp, "Settings", icon: Art.PhoneApp(SettingsApp)),
+            }, PhoneFrame.ClockLabel(State.Clock), _hud.PointingAtPhone ? MapApp : null);
         }
 
         public void OpenMap()
@@ -180,7 +191,7 @@ namespace Starflare.Game
             var known = new List<CalendarBook.Known>();
             foreach (var place in _places)
                 if (place.OnMap) known.Add(new CalendarBook.Known(place.Id, place.Name, place.OpenHours));
-            _calendar.Show(CalendarBook.Build(State, Story, known), OpenPhone);
+            _calendar.Show(CalendarBook.Build(State, Story, known), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
         }
 
         /// <summary>The slow dip: the phone goes away in the dark and you arrive at the new time.</summary>

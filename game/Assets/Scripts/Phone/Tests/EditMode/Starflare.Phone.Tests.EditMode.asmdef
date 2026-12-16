@@ -2,6 +2,7 @@
     "name": "Starflare.Phone.Tests.EditMode",
     "rootNamespace": "Starflare.Tests",
     "references": [
+        "Starflare.Core",
         "Starflare.Phone",
         "UnityEngine.UI",
         "Unity.TextMeshPro",

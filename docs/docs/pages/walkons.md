@@ -34,7 +34,7 @@ Two walk-on props, prompted like a character's inserts; the how-to is on [Plate 
 
 ### The lucky spaceman
 
-S12: the bobblehead you can buy (Gus laughs at it). Afterwards it's a Pockets item, third on the rival's list (A4.8). The scene can be anywhere; this one is lit for the Levee.
+S12: the bobblehead you can buy (Gus laughs at it). Afterwards it sits in Items, third on the rival's list (A4.8). The scene can be anywhere; this one is lit for the Levee.
 
 `spaceman_bobblehead` (insert, square 1:1)
 

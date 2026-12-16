@@ -132,7 +132,7 @@ namespace Starflare.Game
         public const string DrivePluggedIn = "drive_plugged_in";
         public const string DrivePhonedHome = "drive_phoned_home";
 
-        // Millstone Lanes' bowling (bowling spec). Until Pockets is built, what you buy at Juan's
+        // Millstone Lanes' bowling (bowling spec). Until Items is built, what you buy at Juan's
         // counter is here: owns_ball is the ball's id ("urethane", "reactive"), empty for none.
         public const string BowledAtLanes = "bowled_at_lanes";
         public const string SubNights = "sub_nights";

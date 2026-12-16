@@ -1,8 +1,11 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Starflare.Phone;
 using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Starflare.Tests
 {
@@ -13,6 +16,10 @@ namespace Starflare.Tests
     public class PhoneHomeAndCalendarTests
     {
         GameObject _go;
+
+        /// <summary>A named piece of an app's tile, wherever it sits in it, or null.</summary>
+        static Transform Part(Button tile, string name) =>
+            tile.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
 
         [TearDown]
         public void CleanUp()
@@ -26,19 +33,66 @@ namespace Starflare.Tests
             _go = new GameObject("Phone");
             var home = _go.AddComponent<PhoneHome>();
             string opened = null;
+            var texture = new Texture2D(8, 8);
+            var mapIcon = Sprite.Create(texture, new Rect(0, 0, 8, 8), Vector2.one / 2);
             home.Show(new[]
             {
-                new PhoneHome.App("map", "Map", () => opened = "map"),
+                new PhoneHome.App("map", "Map", () => opened = "map", mapIcon),
                 new PhoneHome.App("calendar", "Calendar", () => opened = "calendar"),
-            }, "Wednesday 9:00 PM", pointAt: "map");
+            }, "Wed 9:00 PM", pointAt: "map");
 
             Assert.That(home.Showing, Is.True);
+            Assert.That(home.Clock, Is.EqualTo("Wed 9:00 PM"), "the day and time are in the status bar");
             Assert.That(home.Tiles.Keys, Is.EquivalentTo(new[] { "map", "calendar" }));
-            Assert.That(home.Tiles["map"].transform.parent.Find("Glow"), Is.Not.Null, "the map pulses while someone's pointing at the phone");
-            Assert.That(home.Tiles["calendar"].transform.parent.Find("Glow"), Is.Null);
+            Assert.That(Part(home.Tiles["map"], "Glow"), Is.Not.Null, "the map pulses while someone's pointing at the phone");
+            Assert.That(Part(home.Tiles["calendar"], "Glow"), Is.Null);
+            Assert.That(Part(home.Tiles["map"], "Icon").GetComponent<UnityEngine.UI.Image>().sprite, Is.SameAs(mapIcon), "a drawn icon shows on its tile");
+            Assert.That(Part(home.Tiles["calendar"], "Initial"), Is.Not.Null, "an app with no icon yet shows its initial");
+            Assert.That(home.Tiles["map"].GetComponentsInChildren<TMPro.TMP_Text>().Select(t => t.text), Does.Contain("Map"), "every tile is named");
 
             home.Tiles["calendar"].onClick.Invoke();
             Assert.That(opened, Is.EqualTo("calendar"));
+            Object.Destroy(texture);
+        }
+
+        [Test]
+        public void AnAppNotBuiltYet_ShowsItsTile_AndATapDoesNothing()
+        {
+            _go = new GameObject("Phone");
+            var home = _go.AddComponent<PhoneHome>();
+            home.Show(new[] { new PhoneHome.App("map", "Map", () => { }), new PhoneHome.App("jobs", "Jobs") }, "Wed 9:00 PM");
+
+            Assert.That(home.Tiles.Keys, Is.EquivalentTo(new[] { "map", "jobs" }));
+            Assert.DoesNotThrow(() => home.Tiles["jobs"].onClick.Invoke());
+            Assert.That(home.Showing, Is.True, "the phone stays on the home screen");
+        }
+
+        [UnityTest]
+        public IEnumerator EightApps_FitBetweenTheSpadeAndTheCloseButton()
+        {
+            _go = new GameObject("Phone");
+            var home = _go.AddComponent<PhoneHome>();
+            home.Show(Enumerable.Range(0, 8).Select(i => new PhoneHome.App($"app{i}", $"App {i}")), "Wed 9:00 PM");
+            yield return null;
+
+            var grid = _go.GetComponentInChildren<GridLayoutGroup>();
+            var rect = (RectTransform)grid.transform;
+            int rows = Mathf.CeilToInt(8f / grid.constraintCount);
+            float tall = grid.padding.vertical + rows * grid.cellSize.y + (rows - 1) * grid.spacing.y;
+            Assert.That(tall, Is.LessThanOrEqualTo(rect.rect.height + 0.5f), "every row is on the screen");
+            Assert.That(grid.cellSize.y, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void TheHomeScreensCloseButton_PutsThePhoneAway()
+        {
+            _go = new GameObject("Phone");
+            var home = _go.AddComponent<PhoneHome>();
+            home.Show(new[] { new PhoneHome.App("map", "Map", () => { }) }, "Wed 9:00 PM");
+
+            var close = _go.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(b => b.name == "Close Button");
+            close.onClick.Invoke();
+            Assert.That(home.Showing, Is.False);
         }
 
         [Test]

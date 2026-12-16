@@ -66,6 +66,42 @@ namespace Starflare.Ui
         /// <summary>A small chevron pointing right: a nudge on.</summary>
         public static Sprite ChevronRight => _on ??= Draw(64, (x, y) => Fill(Chevron(64 - x, y) - 5f));
 
+        static Sprite _signal, _wifi, _battery;
+
+        /// <summary>Four bars rising left to right: the phone's signal, full.</summary>
+        public static Sprite Signal => _signal ??= Draw(128, (x, y) =>
+        {
+            float coverage = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                float height = 26 + 22 * i;
+                coverage = Mathf.Max(coverage, Fill(Box(x, y, 22 + 28 * i, 16 + height / 2, 9, height / 2, 3)));
+            }
+            return coverage;
+        });
+
+        /// <summary>Three arcs over a dot, fanning up: the phone's wifi, full.</summary>
+        public static Sprite Wifi => _wifi ??= Draw(128, (x, y) =>
+        {
+            float dx = x - 64, dy = y - 22, r = Mathf.Sqrt(dx * dx + dy * dy);
+            // Only the wedge within 45 degrees of straight up.
+            float wedge = Fill(Mathf.Abs(dx) - dy);
+            float arcs = 0;
+            foreach (float radius in new[] { 40f, 68f, 96f })
+                arcs = Mathf.Max(arcs, Stroke(r - radius, 12));
+            return Mathf.Max(arcs * wedge, Fill(r - 11));
+        });
+
+        /// <summary>A battery on its side, full, its cap on the right.</summary>
+        public static Sprite Battery => _battery ??= Draw(128, (x, y) =>
+        {
+            float body = Box(x, y, 58, 64, 50, 28, 8);
+            float cap = Fill(Box(x, y, 116, 64, 6, 12, 3));
+            float charge = 0;
+            for (int i = 0; i < 4; i++) charge = Mathf.Max(charge, Fill(Box(x, y, 24 + 23 * i, 64, 8, 18, 2)));
+            return Mathf.Max(Mathf.Max(Stroke(body, 7), cap), charge);
+        });
+
         static float Chevron(float x, float y) => Mathf.Min(Segment(x, y, 40, 12, 22, 32), Segment(x, y, 22, 32, 40, 52));
 
         /// <summary>A point turned about a centre by some degrees, to draw a shape tipped.</summary>
