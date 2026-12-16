@@ -189,5 +189,68 @@ namespace Starflare.Tests
             Assert.That(said, Does.Not.Contain("before dawn"));
             Assert.That(said, Does.Contain("over the water"));
         }
+
+        /// <summary>The flood (Mike, 2026-12-16): tip her at check-in and it's "a story for another night", yours to ask for from the next day.</summary>
+        [Test]
+        public void TheFlood_IfYouTipped_IsThereToAskTheNextDay_ThenGone()
+        {
+            var nightOne = AtTheDesk(s => s.Set("told_dot", "twenty"));
+            Assert.That(Choices(nightOne), Has.None.StartsWith("Ask about the flood"), "another night, she said");
+
+            var story = AtTheDesk(s => { s.Set("told_dot", "twenty"); s.Set("day", 2); });
+            string said = Ask(story, "Ask about the flood");
+            Assert.That(said, Does.Contain("Not till you"));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the flood"));
+        }
+
+        /// <summary>Otherwise the flood comes up through Rosa: the union is why Dot has a soft spot for her.</summary>
+        [Test]
+        public void TheFlood_IfYouDidntTip_ComesUpOnceYouveMetRosa()
+        {
+            var before = AtTheDesk(s => { s.Set("told_dot", "shrug"); s.Set("day", 5); });
+            Assert.That(Choices(before), Has.None.StartsWith("Ask about the flood"));
+            Assert.That(Choices(before), Has.None.StartsWith("Ask if she knows Rosa"));
+
+            var story = AtTheDesk(s => { s.Set("told_dot", "shrug"); s.SetMet(StoryContract.People.Rosa); });
+            string said = Ask(story, "Ask if she knows Rosa");
+            Assert.That(said, Does.Contain("dockworkers"));
+            Assert.That(said, Does.Not.Contain("Not till you"));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask if she knows Rosa"));
+        }
+
+        /// <summary>The coffee can (Mike, 2026-12-16): walk in without a twenty to your name and she hands yours back. Once.</summary>
+        [Test]
+        public void TheCoffeeCan_GivesYourTwentyBack_TheFirstTimeYoureShort_Once()
+        {
+            var state = new PlayerState();
+            state.Spend(state.BankrollNow - 5);
+            var story = new StoryBridge(_json, null, state);
+            story.Sync(state);
+            story.Set(StoryContract.CheckedIn, true);
+            story.Set("told_dot", "twenty");
+            story.Ink.ChoosePathString(StoryContract.Knots.Office);
+            Assert.That(Continue(story), Does.Contain("coffee can"));
+            Assert.That(state.BankrollNow, Is.EqualTo(25));
+
+            state.Spend(state.BankrollNow - 5);
+            story.Sync(state);
+            story.Ink.ChoosePathString(StoryContract.Knots.Office);
+            Assert.That(Continue(story), Does.Not.Contain("coffee can"));
+            Assert.That(state.BankrollNow, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void TheCoffeeCan_IsOnlyForTippers()
+        {
+            var state = new PlayerState();
+            state.Spend(state.BankrollNow);
+            var story = new StoryBridge(_json, null, state);
+            story.Sync(state);
+            story.Set(StoryContract.CheckedIn, true);
+            story.Set("told_dot", "private");
+            story.Ink.ChoosePathString(StoryContract.Knots.Office);
+            Assert.That(Continue(story), Does.Not.Contain("coffee can"));
+            Assert.That(state.BankrollNow, Is.EqualTo(0));
+        }
     }
 }

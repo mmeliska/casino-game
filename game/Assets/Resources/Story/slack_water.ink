@@ -18,6 +18,14 @@ VAR dot_heard_kasia = 0
 VAR dot_heard_wedding = 0
 VAR dot_heard_lanes = 0
 VAR dot_heard_bridge = 0
+// The flood (dot.md), Dot's first story. If you tipped her at check-in she promised it "for another
+// night", so it's yours to ask for from the next day; otherwise it comes up once you've met Rosa,
+// the union being why Dot has a soft spot for her (Mike, 2026-12-16).
+VAR dot_told_flood = false
+// The coffee can (Mike, 2026-12-16): if you tipped her at check-in, the first time you walk into
+// her office without a twenty to your name, she hands yours back out of the can. Once.
+VAR dot_paid_can = false
+CONST DOT_CAN_BELOW = 20
 // The first daytime you're in your room with nothing on your map open (usually the morning
 // after night one), the room teaches waiting: the TV or the internet runs "until" the next
 // place opens. next_open is set by the code as it plays, e.g. "Kasia's Tap opens at 12:00 PM".
@@ -37,7 +45,8 @@ DOT: I saw your headlights pull in. Come in out of that wind.
 DOT: The weekly rate's cheaper than nightly, and you look like a weekly to me.
 DOT: I just need your name in the book, hon. Then you can tell me everything.
 # insert: motel_register
-Dot turns the register around. The pen's on a chain.
+Dot turns the register around.
+DOT: I have a pen right here for you.
 -> END
 
 
@@ -52,6 +61,7 @@ DOT: So, what brings you to Northlight?
 * {bankroll >= 20} [Slide a twenty across the desk. (-$20)]
     ~ spend(20)
     ~ told_dot = "twenty"
+    ~ lean("generous")
     # pose: dot_story
     DOT: Nobody's tipped this desk since the flood. That's a story for another night.
     # pose: dot_neutral
@@ -77,6 +87,7 @@ DOT: So, what brings you to Northlight?
 # plate: motel_office
 {ray_asking && has_envelope && not dot_warned_envelope: -> dot_envelope_warning}
 {met ? pete && not dot_asked_after_gus: -> asks_after_him}
+{told_dot == "twenty" && bankroll < DOT_CAN_BELOW && not dot_paid_can: -> coffee_can}
 # pose: dot_neutral
 {
 - tired:
@@ -126,6 +137,10 @@ DOT: You just have to kick it low.
     -> ask_lanes
 + {dot_bridge_news() > dot_heard_bridge} [Ask about the Long Bridge.]
     -> ask_bridge
++ {not dot_told_flood && told_dot == "twenty" && day > 1} [Ask about the flood.]
+    -> the_flood
++ {not dot_told_flood && told_dot != "twenty" && met ? rosa} [Ask if she knows Rosa.]
+    -> the_flood
 + {met ? kasia} [Ask what's worth doing around here.]
     -> hint
 + [Lean on the desk and ask what's new.]
@@ -143,6 +158,36 @@ DOT: You just have to kick it low.
         DOT: Night, hon. Lock your door.
     }
     -> END
+
+// Your twenty comes back out of the coffee can, the one she put it in at check-in.
+= coffee_can
+~ dot_paid_can = true
+# pose: dot_neutral
+DOT: Hold on, hon. Before you say anything.
+Dot pulls a coffee can out from under the desk.
+DOT: Your twenty's still in here. Nobody else ever put one in.
+DOT: Take it back. You'll put it in again when you can.
+~ earn(20)
+-> desk
+
+// The flood: she let everyone sleep upstairs free, and the dockworkers brought the food.
+= the_flood
+~ dot_told_flood = true
+# pose: dot_story
+{told_dot != "twenty":
+    DOT: Rosa? Union people. I've got a soft spot for every one of them.
+}
+DOT: The spring the river came over the wall, the whole first floor went under.
+DOT: I put everybody upstairs, three to a room. Nobody paid a dime.
+DOT: The dockworkers rowed over with a pot of chili. Fed us for a week.
+DOT: When the water went down, one of them left a twenty on this desk.
+# pose: dot_neutral
+{told_dot == "twenty":
+    DOT: Nobody else did, hon. Not till you.
+- else:
+    DOT: That's why their people never pay full rate here. Don't tell them.
+}
+-> desk
 
 // She warns sideways, as at check-in. Once you've been over, she won't talk about it: that's his side.
 = ask_rocket
@@ -212,7 +257,6 @@ DOT: That lot out back gets busy late. I wouldn't linger there, hon.
 = the_bar
 ~ asked_dot_about_bar = true
 # pose: dot_neutral
-DOT: You can't sleep? That radiator's louder than it is warm.
 DOT: The bar up the block? That's Kasia's Tap.
 DOT: It's open till midnight, and later on weekends.
 # pose: dot_story

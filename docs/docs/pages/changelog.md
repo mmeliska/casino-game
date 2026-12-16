@@ -1,5 +1,9 @@
 ## 16 Dec 2026
 
+### The twenty on Dot's desk pays off
+
+Sliding [dot|Dot] a twenty at check-in ({A1.1}) now leans you generous, like the trucker's twenty at Bridgehead, and both things she says to it come back (Mike, 2026-12-16). "That's a story for another night": from the next day you can ask her about the flood (everyone slept upstairs free, the dockworkers rowed over with chili, and one of them left a twenty on her desk; nobody else did, "not till you"). If you didn't tip, the flood comes up once you've met [rosa|Rosa], the union being why Dot has a soft spot for her. "It goes in the coffee can": the first time you walk into her office with less than twenty dollars, she hands your twenty back out of the can, once. The lines are proposals; the twenty-dollar mark is a tuning number.
+
 ### Dot's register, in the phone's look
 
 The register card at check-in is redrawn in the phone's look, warmed by the book's own picture (Mike). The picture of the open register stays behind it; the card is navy with brass edges and rules from the lamplight, the name line is a strip of the ledger's paper written in ink, each box has a paper square you tick, and Sign turns red once you've filled it in. It sets the rule for every screen: one frame everywhere, with each place lending its light as the accent colour. See "Art and audio direction" in the [GDD](#gdd).

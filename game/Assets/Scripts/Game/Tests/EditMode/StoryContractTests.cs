@@ -577,6 +577,22 @@ namespace Starflare.Tests
             Assert.That(bridge.Met(StoryContract.People.Dot), Is.True);
         }
 
+        /// <summary>A1.1: sliding Dot a twenty when she asks what brings you leans you generous, like the trucker's twenty.</summary>
+        [Test]
+        public void TheTwentyAcrossDotsDesk_LeansGenerous()
+        {
+            var state = new PlayerState();
+            var bridge = new StoryBridge(_json, null, state);
+            bridge.Sync(state);
+            bridge.Ink.ChoosePathString(StoryContract.Knots.CheckingIn);
+            while (bridge.Ink.canContinue) bridge.Ink.Continue();
+            int twenty = bridge.Ink.currentChoices.FindIndex(c => c.text.StartsWith("Slide a twenty"));
+            bridge.Ink.ChooseChoiceIndex(twenty);
+            while (bridge.Ink.canContinue) bridge.Ink.Continue();
+            Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll - 20));
+            Assert.That(state.Scales.Generous, Is.EqualTo(1));
+        }
+
         [Test]
         public void ASaveFromBeforeTheMetList_KeepsWhoYouveMet()
         {
