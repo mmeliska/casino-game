@@ -59,6 +59,14 @@ namespace Starflare.Game
         CoverFit _plateFit;
         LookAround _look;
         RectTransform _actions;
+        (string, UnityAction)[] _shownActions;
+        bool _noticeShown;
+        BackButton _back;
+        /// <summary>The actions' inset from the screen's sides.</summary>
+        const int ActionsInset = 60;
+        /// <summary>The place's back button, while its actions have a way out; for tests.</summary>
+        public BackButton Back => _back;
+        GameObject _notice;
         Reveal _actionsReveal;
         SceneStage _stage;
         string _view, _shownPlate, _figure;
@@ -226,12 +234,15 @@ namespace Starflare.Game
             {
                 // On the choices' dark glass, so it reads over any plate; no stripe, as it isn't one.
                 var panel = MakePanel(_actions, "Notice", ChoiceFill);
+                _notice = panel.gameObject;
                 var layout = panel.gameObject.AddComponent<LayoutElement>();
                 layout.preferredHeight = NoticeHeight;
                 layout.flexibleWidth = 1;
                 Stretch(MakeText(panel.transform, notice, NoticeSize, TextAnchor.MiddleCenter, 0).rectTransform);
             }
-            foreach (var (label, action) in actions) MakeChoiceButton(_actions, label, action);
+            _shownActions = actions;
+            _noticeShown = notice != null;
+            LayActions();
             _actionsReveal.Play(ActionsFadeSeconds, _arriving ? ArrivalHoldSeconds : 0f);
             _hud.Show(_current.Name, buttons: true);
             _placeScreen.SetActive(true);
@@ -252,7 +263,7 @@ namespace Starflare.Game
             ShowPlace(view,
                 ($"{how}{cost}, an hour", () => Wait(price, 60, pool, then)),
                 ($"{how}{cost}, until {until}", () => Wait(price, minutes, pool, then)),
-                ("Never mind", () => then()));
+                (WayOut("Never mind"), () => then()));
         }
 
         /// <summary>
@@ -343,6 +354,7 @@ namespace Starflare.Game
         /// </summary>
         void Look(bool on)
         {
+            bool wasOn = _look.On;
             if (_look.On && !on)
             {
                 Art.KeepLook(_view, _plateFit.KeepLook());
@@ -352,6 +364,8 @@ namespace Starflare.Game
             if (!_look.On && on) _stage.Clear();
             _look.On = on;
             _actions.gameObject.SetActive(!on);
+            if (on) _back.Hide();
+            else if (wasOn && _placeScreen.activeSelf) LayActions();
             _hud.Looking(on);
         }
 
@@ -384,7 +398,8 @@ namespace Starflare.Game
 
             var actionsGo = new GameObject("Actions", typeof(RectTransform));
             actionsGo.transform.SetParent(safe.transform, false);
-            _actions = AddVertical(actionsGo, 20, new RectOffset(60, 60, 0, 0));
+            _actions = AddVertical(actionsGo, 20, new RectOffset(ActionsInset, ActionsInset, 0, 0));
+            _back = new BackButton(safe.transform);
             _actionsReveal = actionsGo.AddComponent<Reveal>();
             _actions.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
 
@@ -392,6 +407,7 @@ namespace Starflare.Game
             {
                 Look(false);
                 LayOutActions(landscape);
+                if (_placeScreen.activeSelf) LayActions();
             });
             _placeScreen.SetActive(false);
         }
@@ -413,6 +429,26 @@ namespace Starflare.Game
         /// the bottom; landscape puts them down the right half, so the plate shows beside, or with
         /// someone standing there, in the column a scene's dialogue takes beside them.
         /// </summary>
+        /// <summary>
+        /// The place's actions in the room under the top bar, scrolling when they don't all fit,
+        /// the way out pinned under them (<see cref="ChoiceList"/>; Mike, 2026-12-15).
+        /// </summary>
+        void LayActions()
+        {
+            for (int i = _actions.childCount - 1; i >= 0; i--)
+            {
+                var child = _actions.GetChild(i).gameObject;
+                if (_noticeShown && child == _notice) continue;
+                child.SetActive(false);
+                Destroy(child);
+            }
+            if (_shownActions == null) return;
+            float spacing = _actions.GetComponent<VerticalLayoutGroup>().spacing;
+            float room = _actions.rect.height - (_noticeShown ? NoticeHeight + spacing : 0);
+            var list = new List<(string, UnityAction)>(_shownActions);
+            ChoiceList.Show(_actions, list, room, spacing, _back, ActionsInset);
+        }
+
         void LayOutActions(bool landscape)
         {
             if (!landscape)

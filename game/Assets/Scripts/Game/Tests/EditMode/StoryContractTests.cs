@@ -153,7 +153,7 @@ namespace Starflare.Tests
             bridge.Sync(state);
             bridge.Set(StoryContract.Broke, true);
             Play(bridge, StoryContract.Knots.Stool);
-            Assert.That(Choose(bridge, "Ask her to put you on the book."), Does.Contain("I'll put you on the book for $50."));
+            Assert.That(Choose(bridge, "Ask about the book."), Does.Contain("I'll put you on the book for $50."));
             Choose(bridge, "Put it on the book. (+$50, owed)");
             Assert.That(state.BankrollNow, Is.EqualTo(50));
             Assert.That(Choices(bridge), Has.None.Contains("on the book"), "once it's on the book");
@@ -162,8 +162,8 @@ namespace Starflare.Tests
             bridge.Sync(state);
             bridge.Set(StoryContract.Broke, false);
             Play(bridge, StoryContract.Knots.Stool);
-            Assert.That(Choose(bridge, "Settle your page in the book."), Does.Contain("Your page in the book is still open"));
-            Choose(bridge, "Count out what you owe. (-$50)");
+            Assert.That(Choose(bridge, "Ask about your page in the book."), Does.Contain("Your page in the book is still open"));
+            Choose(bridge, "Settle your debt. (-$50)");
             Assert.That(state.BankrollNow, Is.EqualTo(100));
         }
 

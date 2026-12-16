@@ -130,7 +130,7 @@ DOT: You just have to kick it low.
     -> hint
 + [Lean on the desk and ask what's new.]
     -> news
-+ [Head back out to the lot.]
++ [Head back out to the lot. #back]
     # pose: dot_neutral
     {
     - raining():

@@ -74,7 +74,7 @@ MITCH: You going over? Everybody's going over.
 + [Ask about pump two.]
     MITCH: {~Pump two's temperamental. Has been since I started.|Squeeze it twice, then once more.|It works when it wants to, like everybody.}
     -> END
-+ [Leave him to the register.]
++ [Leave him to the register. #back]
     -> END
 
 

@@ -401,7 +401,7 @@ namespace Starflare.Game
             string view = LanesView(clock);
             actions.Add(("Watch the lanes", () => _host.ShowWait(view, "Watch the lanes", 0, StoryContract.WaitPools.Lanes, ShowInside)));
             actions.Add(("Step out back", _backLot.StepOut));
-            actions.Add(("Step back outside", ShowOutside));
+            actions.Add((UiKit.WayOut("Step back outside"), ShowOutside));
             _host.ShowPlace(view, actions.ToArray());
         }
 
@@ -434,7 +434,7 @@ namespace Starflare.Game
             actions.Add((UiKit.OpensMenu("I'd like to play the betting games"), ShowMachines));
             if (ForSale().Count > 0) actions.Add((UiKit.OpensMenu("I'd like to buy some equipment"), ShowEquipment));
             actions.Add(("I'm just here to watch the lanes", ShowInside));
-            actions.Add(("Nothing, I'm heading back outside", ShowOutside));
+            actions.Add((UiKit.WayOut("Nothing, I'm heading back outside"), ShowOutside));
             AtTheDesk(actions);
         }
 
@@ -443,7 +443,7 @@ namespace Starflare.Game
         {
             ("I'll play the poker machine", () => _host.LeavePlaceScreen(SitAtPoker)),
             ("I'll play the slots", () => _host.LeavePlaceScreen(SitAtSlots)),
-            ("Never mind", ShowCounter),
+            (UiKit.WayOut("Never mind"), ShowCounter),
         });
 
         /// <summary>Asking whoever's on: bowling, the machines, or the gossip, as long as you like.</summary>
@@ -455,7 +455,7 @@ namespace Starflare.Game
                 ("Tell me about bowling", () => Talk(DeskTalk.Bowling)),
                 ("Tell me about the betting games", () => Talk(DeskTalk.Games)),
                 ("Heard any good gossip?", () => Talk(DeskTalk.Gossip)),
-                ("That's all, thanks", ShowCounter),
+                (UiKit.WayOut("That's all, thanks"), ShowCounter),
             });
         }
 
@@ -555,7 +555,7 @@ namespace Starflare.Game
         void ShowEquipment()
         {
             var actions = ForSale();
-            actions.Add(("That's all, thanks", ShowCounter));
+            actions.Add((UiKit.WayOut("That's all, thanks"), ShowCounter));
             AtTheDesk(actions);
         }
 

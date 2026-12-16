@@ -201,12 +201,29 @@ namespace Starflare.Ui
         /// <summary>A choice's label with the <see cref="MenuMark"/>: it opens another menu.</summary>
         public static string OpensMenu(string label) => label + " " + MenuMark;
 
+        /// <summary>The mark on the choice that's a menu's way out; never shown (<see cref="BackButton"/>).</summary>
+        public const string WayOutMark = "\u2039 ";
+
+        /// <summary>
+        /// A choice's label marked as the menu's way out ("Step back outside", "Never mind"): the
+        /// list lifts it out into the back button (Mike, 2026-12-15).
+        /// </summary>
+        public static string WayOut(string label) => WayOutMark + label;
+
+        public static bool IsWayOut(string label) => label.StartsWith(WayOutMark, System.StringComparison.Ordinal);
+
+        /// <summary>A label without its way-out mark.</summary>
+        public static string Unmarked(string label) => IsWayOut(label) ? label.Substring(WayOutMark.Length) : label;
+
+        /// <summary>A choice button's height; <see cref="ChoiceList"/> counts how many fit by it.</summary>
+        public const float ChoiceHeight = 112;
+
         public static Button MakeChoiceButton(Transform parent, string label, UnityAction onClick)
         {
             bool opensMenu = label.EndsWith(" " + MenuMark, System.StringComparison.Ordinal);
             var image = MakePanel(parent, label + " Button", ChoiceFill);
             var layout = image.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = 112;
+            layout.preferredHeight = ChoiceHeight;
             layout.flexibleWidth = 1;
 
             var glow = MakeImage(image.transform, "Glow", ChoiceGlow);

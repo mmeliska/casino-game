@@ -4,6 +4,7 @@ using Starflare.Phone;
 using Starflare.PullTabs;
 using Starflare.State;
 using Starflare.VideoPoker;
+using Starflare.Ui;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -93,7 +94,7 @@ namespace Starflare.Game
                 actions.Add(("Go through the back door", _backRoom.Enter));
             actions.Add(("Take a stool at the bar", () => PlayScene(StoryContract.Knots.Stool, ShowBar)));
             actions.Add(NurseABeer);
-            actions.Add(("Step back outside", StepOutside));
+            actions.Add((UiKit.WayOut("Step back outside"), StepOutside));
             _host.ShowPlace("kasia_bar", actions.ToArray());
         }
 

@@ -782,9 +782,9 @@ namespace Starflare.Tests
             public ICoachable Coached;
             (string label, UnityAction action)[] _actions = new (string, UnityAction)[0];
 
-            public IEnumerable<string> Labels => _actions.Select(a => a.label);
+            public IEnumerable<string> Labels => _actions.Select(a => Starflare.Ui.UiKit.Unmarked(a.label));
 
-            public void Press(string label) => _actions.First(a => a.label == label).action();
+            public void Press(string label) => _actions.First(a => Starflare.Ui.UiKit.Unmarked(a.label) == label).action();
 
             /// <summary>How you answer the clerk's lane price: "Sounds good." unless a test backs out.</summary>
             public bool TakeTheLane = true;

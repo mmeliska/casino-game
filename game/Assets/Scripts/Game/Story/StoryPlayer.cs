@@ -5,6 +5,7 @@ using Ink.Runtime;
 using Starflare.Ui;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using static Starflare.Ui.UiKit;
 
@@ -55,6 +56,10 @@ namespace Starflare.Game
         // The dialogue column in landscape: its bottom and top edges inside the safe area, under the top bar.
         const float ColumnBottom = 32f;
         const float ColumnTop = 170f;
+        /// <summary>The choices' inset from the column's sides.</summary>
+        const int ChoicesInset = 28;
+        /// <summary>The Ink tag on a menu's way out: <c>+ [Get up from the stool. #back]</c>.</summary>
+        public const string BackTag = "back";
 
         static readonly Regex SpeakerLine = new Regex(@"^([A-Z][A-Z .'\-]*):\s*(.*)$");
 
@@ -64,6 +69,7 @@ namespace Starflare.Game
 
         GameObject _root;
         RectTransform _insertArea;
+        GameObject _insertEdges, _insertBottomEdge;
         AspectRatioFitter _insertFit;
         Image _backdrop, _plate, _lastPlate, _boxImage, _insert, _insertPicture, _black, _rule, _glow, _faceFrame, _face;
         Button _help;
@@ -82,6 +88,10 @@ namespace Starflare.Game
         float _shown;
         float _plateFade = 1f;
         bool _playing, _waitingOnChoice;
+        BackButton _back;
+        /// <summary>The back button, while a menu with a way out is up; for tests.</summary>
+        public BackButton Back => _back;
+        readonly List<(string, UnityAction)> _choiceList = new List<(string, UnityAction)>();
         Vector2 _columnSize;
 
         // Playing over a game: what's coached, the control the line just read points at, the
@@ -321,6 +331,7 @@ namespace Starflare.Game
         {
             _waitingOnChoice = false;
             ClearChildren(_choices);
+            _back?.Hide();
             _choices.gameObject.SetActive(false);
 
             string speaker = "";
@@ -362,7 +373,8 @@ namespace Starflare.Game
             _boxImage.color = new Color(Panel.r, Panel.g, Panel.b, _stage.Look.PanelOpacity);
             if (showing && !_box.gameObject.activeSelf) _panelReveal.Play(_stage.Look.Timing.Panel);
             _box.gameObject.SetActive(showing);
-            PlaceColumn();
+            if (_waitingOnChoice) LayChoices();
+            else PlaceColumn();
         }
 
         /// <summary>
@@ -491,6 +503,7 @@ namespace Starflare.Game
             HideGlow();
             _help.gameObject.SetActive(false);
             ClearChildren(_choices);
+            _back?.Hide();
             _choices.gameObject.SetActive(false);
             _root.SetActive(false);
         }
@@ -526,19 +539,40 @@ namespace Starflare.Game
             _backdrop.enabled = on;
             _stageArea.gameObject.SetActive(on && _game == null);
             _bottom.gameObject.SetActive(on);
-            if (!on) _insert.gameObject.SetActive(false);
+            if (!on)
+            {
+                _insert.gameObject.SetActive(false);
+                _back?.Hide();
+            }
         }
 
         void ShowChoices()
         {
             _waitingOnChoice = true;
-            ClearChildren(_choices);
+            _choiceList.Clear();
             foreach (var choice in _story.currentChoices)
             {
                 int index = choice.index;
-                MakeChoiceButton(_choices, choice.text.Trim(), () => Choose(index));
+                // A choice tagged "back" in the Ink is the menu's way out: the back button (Mike, 2026-12-15).
+                string label = choice.text.Trim();
+                if (choice.tags != null && choice.tags.Contains(BackTag)) label = WayOut(label);
+                _choiceList.Add((label, () => Choose(index)));
             }
+            LayChoices();
+        }
+
+        /// <summary>
+        /// The choices in the room the column has under the box, scrolling when they don't all
+        /// fit, so the box is never squashed (<see cref="ChoiceList"/>).
+        /// </summary>
+        void LayChoices()
+        {
+            ClearChildren(_choices);
             _choices.gameObject.SetActive(true);
+            var group = _bottom.GetComponent<VerticalLayoutGroup>();
+            float box = _box.gameObject.activeSelf ? _boxLayout.preferredHeight + group.spacing : 0;
+            float room = _bottom.rect.height - group.padding.bottom - box;
+            ChoiceList.Show(_choices, _choiceList, room, _choices.GetComponent<VerticalLayoutGroup>().spacing, _back, ChoicesInset);
             PlaceColumn();
         }
 
@@ -546,6 +580,7 @@ namespace Starflare.Game
         {
             _waitingOnChoice = false;
             ClearChildren(_choices);
+            _back.Hide();
             _choices.gameObject.SetActive(false);
             _story.ChooseChoiceIndex(index);
             Advance();
@@ -598,7 +633,8 @@ namespace Starflare.Game
 
             var choicesGo = new GameObject("Choices", typeof(RectTransform));
             choicesGo.transform.SetParent(_bottom, false);
-            _choices = AddVertical(choicesGo, 20, new RectOffset(28, 28, 0, 0));
+            _choices = AddVertical(choicesGo, 20, new RectOffset(ChoicesInset, ChoicesInset, 0, 0));
+            _back = new BackButton(safe.transform);
 
             _black = MakeImage(canvas.transform, "Black Panel", Color.black);
             Stretch(_black.rectTransform);
@@ -652,6 +688,8 @@ namespace Starflare.Game
         /// </summary>
         void Rearrange(bool landscape)
         {
+            foreach (Transform edge in _insertEdges.transform)
+                edge.gameObject.SetActive(landscape || edge.gameObject == _insertBottomEdge);
             if (_game != null)
             {
                 if (landscape)
@@ -728,12 +766,48 @@ namespace Starflare.Game
             Stretch(_insertPicture.rectTransform);
             _insertPicture.rectTransform.offsetMin = new Vector2(InsertBorder, InsertBorder);
             _insertPicture.rectTransform.offsetMax = new Vector2(-InsertBorder, -InsertBorder);
+            _insertEdges = BuildInsertEdges(_insertPicture.transform);
             _insert.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Black fading a short way into the close-up on every side, so in landscape the picture
+        /// sinks into the dark around it rather than ending on a hard edge. Portrait fades only the
+        /// bottom, into the dialogue below (Mike, 2026-12-15).
+        /// </summary>
+        GameObject BuildInsertEdges(Transform picture)
+        {
+            var edges = new GameObject("Insert Edges", typeof(RectTransform));
+            edges.transform.SetParent(picture, false);
+            Stretch((RectTransform)edges.transform);
+            Edge(edges.transform, "Left", SideFade, new Vector2(0, 0), new Vector2(0, 1), new Vector2(InsertEdge / 2, 0), new Vector2(InsertEdge, 0), Vector2.one);
+            Edge(edges.transform, "Right", SideFade, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-InsertEdge / 2, 0), new Vector2(InsertEdge, 0), new Vector2(-1, 1));
+            Edge(edges.transform, "Top", Fade, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -InsertEdge / 2), new Vector2(0, InsertEdge), Vector2.one);
+            _insertBottomEdge = Edge(edges.transform, "Bottom", Fade, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, InsertEdge / 2), new Vector2(0, InsertEdge), new Vector2(1, -1));
+            return edges;
+        }
+
+        static GameObject Edge(Transform parent, string name, Sprite fade, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 position, Vector2 size, Vector2 flip)
+        {
+            var edge = MakeImage(parent, name + " Edge", Color.black);
+            edge.sprite = fade;
+            edge.raycastTarget = false;
+            var rect = edge.rectTransform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            rect.localScale = new Vector3(flip.x, flip.y, 1);
+            return edge.gameObject;
         }
 
         /// <summary>How dark the scene goes behind a close-up, and the close-up's ink border.</summary>
         const float InsertDim = 0.9f;
         const float InsertBorder = 8f;
+        /// <summary>How far the landscape close-up's black edge fades into the picture.</summary>
+        const float InsertEdge = 48f;
         const float ScrimBleed = 400f;
 
         /// <summary>

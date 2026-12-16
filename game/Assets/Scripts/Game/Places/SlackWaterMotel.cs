@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Starflare.Phone;
 using Starflare.State;
+using Starflare.Ui;
 using UnityEngine.Events;
 
 namespace Starflare.Game
@@ -98,7 +99,7 @@ namespace Starflare.Game
                 actions.Add(("Keep Raffy's cash", () => _host.PlayScene(StoryContract.Knots.KeepEnvelope, ShowRoom)));
             if (RaffysEnvelope.CanPlugInTheDrive(_host.Story))
                 actions.Add(("Plug in the thumb drive", () => _host.PlayScene(StoryContract.Knots.PlugInDrive, ShowRoom)));
-            actions.Add(("Step outside", ShowLot));
+            actions.Add((UiKit.WayOut("Step outside"), ShowLot));
             _host.ShowPlace("motel_room", actions.ToArray());
         }
 
@@ -131,7 +132,7 @@ namespace Starflare.Game
                     ShowRoom();
                 });
             }
-            actions[hours.Length] = ("Never mind", ShowRoom);
+            actions[hours.Length] = (UiKit.WayOut("Never mind"), ShowRoom);
             _host.ShowPlace("motel_room", actions);
         }
     }

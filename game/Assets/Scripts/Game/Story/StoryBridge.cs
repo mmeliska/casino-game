@@ -36,10 +36,18 @@ namespace Starflare.Game
             }
 
             // These change state, so Ink must never call them during lookahead (the false).
-            Ink.BindExternalFunction(StoryContract.Externals.Spend, (int amount) => state.Spend(amount), false);
-            Ink.BindExternalFunction(StoryContract.Externals.Earn, (int amount) => state.Earn(amount), false);
-            Ink.BindExternalFunction(StoryContract.Externals.Borrow, (int amount) => state.Borrow(amount), false);
-            Ink.BindExternalFunction(StoryContract.Externals.Repay, (int amount) => state.Repay(amount), false);
+            // Money moves now, and the story's copy of it with it, so the rest of the scene (the
+            // stool's choices after borrowing or paying Kasia back) reads what you really have.
+            void Money(Action move)
+            {
+                move();
+                if (Ink.variablesState.GlobalVariableExistsWithName(StoryContract.Bankroll)) Set(StoryContract.Bankroll, state.BankrollNow);
+                if (Ink.variablesState.GlobalVariableExistsWithName(StoryContract.Book)) Set(StoryContract.Book, state.KasiasBook);
+            }
+            Ink.BindExternalFunction(StoryContract.Externals.Spend, (int amount) => Money(() => state.Spend(amount)), false);
+            Ink.BindExternalFunction(StoryContract.Externals.Earn, (int amount) => Money(() => state.Earn(amount)), false);
+            Ink.BindExternalFunction(StoryContract.Externals.Borrow, (int amount) => Money(() => state.Borrow(amount)), false);
+            Ink.BindExternalFunction(StoryContract.Externals.Repay, (int amount) => Money(() => state.Repay(amount)), false);
             Ink.BindExternalFunction(StoryContract.Externals.Sleep, () => state.ToNextMorning(), false);
             Ink.BindExternalFunction(StoryContract.Externals.Work, (int pay, int hours) => state.WorkShift(pay, hours), false);
             Ink.BindExternalFunction(StoryContract.Externals.Lean, (string pole) => state.Lean(pole), false);

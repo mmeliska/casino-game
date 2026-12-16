@@ -6,6 +6,7 @@ using Starflare.Scratchers;
 using Starflare.Slots;
 using Starflare.State;
 using Starflare.VideoPoker;
+using Starflare.Ui;
 using UnityEngine;
 
 namespace Starflare.Game
@@ -140,7 +141,7 @@ namespace Starflare.Game
                 ("Buy scratchers", () => _host.LeavePlaceScreen(StepUpToScratchers)),
                 ("Talk to Mitch", () => PlayScene(StoryContract.Knots.Mitch, ShowStore)),
                 ("Nurse a coffee", () => _host.ShowWait(Store, "Nurse a coffee", CoffeePrice, StoryContract.WaitPools.Bridgehead, ShowStore)),
-                ("Step back outside", ShowForecourt));
+                (UiKit.WayOut("Step back outside"), ShowForecourt));
         }
 
         void PlayScene(string knot, Action then)

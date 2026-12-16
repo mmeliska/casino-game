@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Starflare.Craps;
 using Starflare.State;
+using Starflare.Ui;
 using UnityEngine;
 
 namespace Starflare.Game
@@ -112,8 +113,8 @@ namespace Starflare.Game
             if (GameOn(_host.State.Clock)) actions.Add(("Step into the circle", SitDown));
             else actions.Add(("Hang out", ShowHangOut));
             // With the Lanes shut, the steel door's locked behind you: round the front, the only way out.
-            if (_cameAround || !Hours.Lanes.IsOn(_host.State.Clock)) actions.Add(("Back around front", () => _backOutFront()));
-            else actions.Add(("Back inside", () => _backInside()));
+            if (_cameAround || !Hours.Lanes.IsOn(_host.State.Clock)) actions.Add((UiKit.WayOut("Back around front"), () => _backOutFront()));
+            else actions.Add((UiKit.WayOut("Back inside"), () => _backInside()));
             _host.ShowPlace("lanes_backlot", actions.ToArray());
         }
 
@@ -126,7 +127,7 @@ namespace Starflare.Game
                     _host.State.PassTime(minutes);
                     AfterWaiting();
                 }));
-            actions.Add(("Never mind", Show));
+            actions.Add((UiKit.WayOut("Never mind"), Show));
             _host.ShowPlace("lanes_backlot", actions.ToArray());
         }
 

@@ -1,8 +1,16 @@
 ## 15 Dec 2026
 
+### Kasia's ledger, redrawn
+
+The three ledger close-ups (`kasia_ledger`, `kasia_ledger_fresh`, `kasia_ledger_torn`) are redrawn and in the game (Mike). In landscape, a close-up's edges now fade a short way into black instead of ending on a hard line; in portrait only its bottom edge fades, into the dialogue below.
+
 ### Kasia's errand: asked once, then on her stool
 
 Kasia asks about the coupons only once now, the first time you walk in after night one (Mike). She opens with "Looking to get to know the town? I have an errand I need someone to run. Interested?" Ask what the errand is and she tells you about Juan's box. Say no and she doesn't ask again as you walk in; "Ask about the errand" waits on her stool until you take the box. Juan's rain lines are fixed too: wet soles stick when they should slide, so it's dry bowling shoes, or you go face first. See [Kasia](#kasia).
+
+### A back button, and Kasia's book is one question
+
+Leaving a menu no longer takes a row (Mike). A round "‹" button in the bottom-left corner, the same spot on every screen, is the way out: "Get up from the stool", "Head back out to the lot", "Thanks, Juan", "Step back outside", "Never mind", "That's all, thanks". It plays the same line as before ("Holler if you need me."). In a scene where you have to choose, there's no back button. The list moves in to clear it. If a list still doesn't fit, it scrolls, with a thin teal bar at the side; it never squashes the dialogue box. Scenes and place screens work the same way. Paging with "More options", and a scrolling list with the way out pinned under it, were both tried first and dropped. Kasia's book lines are plainer: "You've got cash again. Your page in the book is still open, though." (was "You're flush"), "Settle your debt" (was "Count out what you owe"), "Tell her you'll pay it tomorrow", and "That makes us even. I'll keep your page, in case you ever need it again." The stool's choices follow your money the moment it moves: right after you borrow, your page is there to pay straight back ("Changed your mind already? You can pay it back now, no harm done."), and right after you pay her back you can borrow again ("Need it again already? Your page is still here."). Related questions are grouped too: Kasia's book is one choice, "Ask about the book" when you're not on it (how it works, the first time, or her offer when you're broke) and "Ask about your page in the book" while you owe her, with settling up inside. See [Writing rules](#writing) and [Kasia](#kasia).
 
 ### Whose wedding it is
 

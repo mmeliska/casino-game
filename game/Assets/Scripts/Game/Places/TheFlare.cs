@@ -4,6 +4,7 @@ using Starflare.Blackjack;
 using Starflare.Phone;
 using Starflare.State;
 using Starflare.VideoPoker;
+using Starflare.Ui;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -158,7 +159,7 @@ namespace Starflare.Game
                 actions.Add(("Find Ray at the bar", () => PlayScene(StoryContract.Knots.RayReturn, ShowFloor)));
             actions.Add(("Look in on the lounge", () => PlayScene(StoryContract.Knots.FlareLounge, ShowFloor)));
             actions.Add(("Nurse a coffee", () => _host.ShowWait(view, "Nurse a coffee", 0, StoryContract.WaitPools.Flare, ShowFloor)));
-            actions.Add(("Step outside", ShowFront));
+            actions.Add((UiKit.WayOut("Step outside"), ShowFront));
             _host.ShowPlace(view, actions.ToArray());
         }
 

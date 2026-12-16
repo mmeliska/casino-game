@@ -306,7 +306,7 @@ KRISTI: Don't ask me how to win.
 + [Sounds good.]
     ~ took_lane = true
     JEFF: Head on out. I'll show you your lane.
-+ [Actually, never mind.]
++ [Actually, never mind. #back]
     JEFF: No problem. I'm right here.
 - -> END
 
@@ -332,7 +332,7 @@ KRISTI: Don't ask me how to win.
 + [Sounds good.]
     ~ took_lane = true
     KRISTI: Follow me.
-+ [Actually, never mind.]
++ [Actually, never mind. #back]
     KRISTI: Okay.
 - -> END
 
@@ -519,7 +519,7 @@ JUAN: And the late game's out back after the last frame.
     # pose: juan_shrug
     JUAN: Couldn't tell you.
     -> juan_questions(on_lane)
-+ [Thanks, Juan.]
++ [Thanks, Juan. #back]
     # pose: juan_neutral
     {
     - on_lane: JUAN: Go on. Your lane's waiting.
@@ -554,7 +554,7 @@ JUAN: And the late game's out back after the last frame.
     JUAN: Sixteen's about right. A faster ball skids longer and hooks less.
     JUAN: A slower one grabs early. Too slow and it hooks right past the pocket.
     -> juan_controls(on_lane)
-+ [Got it.]
++ [Got it. #back]
     -> juan_questions(on_lane)
 
 

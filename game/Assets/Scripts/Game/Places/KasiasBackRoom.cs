@@ -3,6 +3,7 @@ using Starflare.Blackjack;
 using Starflare.Cards;
 using Starflare.Cards.View;
 using Starflare.State;
+using Starflare.Ui;
 using UnityEngine;
 
 namespace Starflare.Game
@@ -140,7 +141,7 @@ namespace Starflare.Game
             }
             _host.ShowPlace(Room,
                 ("Sit down at Rosa's table", SitDown),
-                ("Back out to the bar", () => _backToBar()));
+                (UiKit.WayOut("Back out to the bar"), () => _backToBar()));
         }
 
         /// <summary>Sitting down. The first time, Rosa deals you a practice hand and coaches it.</summary>

@@ -14,6 +14,11 @@ VAR kasia_heard_juan = 0
 VAR kasia_heard_book = 0
 VAR kasia_heard_tabs = 0
 VAR turned_down_book = false
+// You borrowed from her book on this stool: your page is there to pay straight back (Mike,
+// 2026-12-15), and she words it for a change of heart, not "cash again".
+VAR just_borrowed = false
+// You paid her back on this stool: the book's there to borrow from again straight away.
+VAR just_paid = false
 VAR offered_coupons = false
 VAR carrying_coupons = false
 VAR offered_bar_back = false
@@ -152,12 +157,21 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 -> END
 
 = credit
+{just_paid: -> credit_after_paying}
 {turned_down_book: -> credit_again}
 # pose: kasia_stern
 KASIA: Did the machine clean you out? It happens to the regulars too.
 # pose: kasia_neutral
 KASIA: I'll put you on the book for ${book_limit}.
 KASIA: There's no interest and no due date. Pay me back when you can.
+-> credit_choice
+
+// Just paid her back on this stool, and you want it again (Mike, 2026-12-15).
+= credit_after_paying
+# pose: kasia_joke
+KASIA: Need it again already? Your page is still here.
+# pose: kasia_neutral
+KASIA: I'll put you on the book for ${book_limit}, same as before.
 -> credit_choice
 
 = credit_again
@@ -168,9 +182,12 @@ KASIA: My offer's still good. I can put ${book_limit} on the book for you.
 = credit_choice
 + [Put it on the book. (+${book_limit}, owed)]
     ~ borrow(book_limit)
-    // Back on the stool in the same scene: keep its choices true to the book now.
-    ~ book = book_limit
+    // Back on the stool in the same scene: keep its choices true to the book now (the code
+    // brings bankroll and book up to date).
     ~ broke = false
+    ~ kasia_heard_book = 1
+    ~ just_borrowed = true
+    ~ just_paid = false
     # insert: kasia_ledger
     KASIA: Your tab's in the book. The book never forgets. Neither do I.
     -> stool.talk
@@ -181,15 +198,20 @@ KASIA: My offer's still good. I can put ${book_limit} on the book for you.
 
 = settle_up
 # pose: kasia_neutral
-KASIA: You're flush. Your page in the book is still open, though.
-+ [Count out what you owe. (-${book})]
+{just_borrowed:
+    KASIA: Changed your mind already? You can pay it back now, no harm done.
+- else:
+    KASIA: You've got cash again. Your page in the book is still open, though.
+}
++ [Settle your debt. (-${book})]
     ~ repay(book)
-    ~ book = 0
+    ~ just_paid = true
+    ~ just_borrowed = false
     # insert: kasia_ledger
-    KASIA: That squares us.
-    KASIA: I'll draw a line under your page once I know you're staying.
+    KASIA: That makes us even.
+    KASIA: I'll keep your page, in case you ever need it again.
     -> stool.talk
-+ [Tell her you'll square it tomorrow.]
++ [Tell her you'll pay it tomorrow.]
     # pose: kasia_joke
     KASIA: Tomorrow. That's everybody's favorite day of the week.
     -> stool.talk
@@ -632,6 +654,8 @@ ROSA: Place your bet.
 // Dot's desk, the questions you haven't asked yet, each gone once asked and back when she has
 // something new to say (kasia_*_news below), and what's new with the regulars. Talking moves no time.
 === stool ===
+~ just_borrowed = false
+~ just_paid = false
 # plate: kasia_bar
 # pose: kasia_neutral
 KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a minute.|You look like you want to talk. I've got a minute.}
@@ -648,17 +672,18 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
     -> ask_rosa
 + {kasia_juan_news() > kasia_heard_juan} [Ask about Juan.]
     -> ask_juan
-+ {kasia_book_news() > kasia_heard_book} [Ask about your page in the book.]
+// Her book is one question (Mike, 2026-12-15): off it, ask about it (broke, she offers to put
+// you on it; otherwise she says how it works, once); on it, ask about your page, and settle
+// up there when you can.
++ {book == 0 && (broke || just_paid || kasia_heard_book == 0)} [Ask about the book.]
     -> ask_book
-+ {broke && book == 0} [Ask her to put you on the book.]
-    -> kasias_book.credit
-+ {book > 0 && bankroll >= book} [Settle your page in the book.]
-    -> kasias_book.settle_up
++ {book > 0} [Ask about your page in the book.]
+    -> ask_book
 + {offered_coupons && not carrying_coupons && not (met ? juan)} [Ask about the errand.]
     -> coupon_job.again
 + [Ask what the regulars are saying.]
     -> regulars
-+ [Get up from the stool.]
++ [Get up from the stool. #back]
     # pose: kasia_neutral
     KASIA: {~Holler if you need me.|I'll be at the taps.|Your stool will keep.}
     -> END
@@ -718,13 +743,25 @@ KASIA: He'll know it's a joke. Tell him anyway.
 -> talk
 
 = ask_book
-~ kasia_heard_book = kasia_book_news()
-# pose: kasia_neutral
-KASIA: Your tab's in the book. The book never forgets. Neither do I.
-KASIA: There's no interest and no due date. I just remember.
-{broke:
-    # pose: kasia_stern
-    KASIA: Your page is still open, and I don't start a second one.
+{
+- book > 0 && bankroll >= book:
+    -> kasias_book.settle_up
+- book > 0:
+    # pose: kasia_neutral
+    KASIA: Your tab's in the book. The book never forgets. Neither do I.
+    KASIA: There's no interest and no due date. I just remember.
+    {broke:
+        # pose: kasia_stern
+        KASIA: Your page is still open, and I don't start a second one.
+    }
+- broke || just_paid:
+    -> kasias_book.credit
+- else:
+    ~ kasia_heard_book = 1
+    # pose: kasia_neutral
+    KASIA: The book's where I keep the regulars' tabs. Every page is somebody.
+    KASIA: If the machine ever cleans you out, I'll put you on it.
+    KASIA: There's no interest and no due date. I just remember.
 }
 -> talk
 
@@ -767,9 +804,3 @@ KASIA: There's no interest and no due date. I just remember.
 ~ return 0
 
 // Your page, while you owe her.
-=== function kasia_book_news() ===
-{book > 0:
-    ~ return 1
-}
-~ return 0
-

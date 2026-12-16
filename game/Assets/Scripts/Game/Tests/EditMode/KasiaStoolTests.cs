@@ -51,7 +51,18 @@ namespace Starflare.Tests
         {
             var story = OnTheStool();
             Assert.That(Choices(story), Is.EqualTo(new[]
-                { "Ask how the Tap got started.", "Ask about the pull tabs.", "Ask what the regulars are saying.", "Get up from the stool." }));
+                { "Ask how the Tap got started.", "Ask about the pull tabs.", "Ask about the book.", "Ask what the regulars are saying.", "Get up from the stool." }));
+        }
+
+        /// <summary>Getting up is the stool's way out: tagged for the back button (Mike, 2026-12-15).</summary>
+        [Test]
+        public void GettingUp_IsTaggedAsTheWayOut()
+        {
+            var story = OnTheStool();
+            var getUp = story.Ink.currentChoices.Find(c => c.text == "Get up from the stool.");
+            Assert.That(getUp, Is.Not.Null);
+            Assert.That(getUp.tags, Does.Contain(StoryPlayer.BackTag));
+            Assert.That(story.Ink.currentChoices.FindAll(c => c.tags != null && c.tags.Contains(StoryPlayer.BackTag)).Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -125,14 +136,90 @@ namespace Starflare.Tests
             Assert.That(Ask(story, "Ask about Juan"), Does.Contain("owes me for the coupons"));
         }
 
+        /// <summary>
+        /// Her book is one question (Mike, 2026-12-15): off it, "Ask about the book" says how it
+        /// works once (or, broke, offers to put you on it); on it, "Ask about your page", which
+        /// settles up when you've the cash.
+        /// </summary>
         [Test]
-        public void YourPage_WhileYouOweHer()
+        public void TheBook_OffIt_SheSaysHowItWorks_Once()
         {
-            Assert.That(Choices(OnTheStool()), Has.None.StartsWith("Ask about your page"));
-            var story = OnTheStool(s => s.Set(StoryContract.Book, 30));
+            var story = OnTheStool();
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about your page"));
+            Assert.That(Ask(story, "Ask about the book"), Does.Contain("cleans you out"));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the book"), "heard it");
+        }
+
+        [Test]
+        public void TheBook_Broke_SheOffersToPutYouOnIt()
+        {
+            var story = OnTheStool(s => { s.Set(StoryContract.Broke, true); s.Set("kasia_heard_book", 1); });
+            Assert.That(Ask(story, "Ask about the book"), Does.Contain("put you on the book"));
+        }
+
+        /// <summary>
+        /// Just borrowed or just paid back (Mike, 2026-12-15): the stool's choices follow the money
+        /// at once. Just borrowed, your page is there to pay straight back; just paid, the book's
+        /// there to borrow from again.
+        /// </summary>
+        [Test]
+        public void JustBorrowed_ThenJustPaidBack_TheChoicesFollowTheMoney()
+        {
+            var state = new PlayerState();
+            var story = new StoryBridge(_json, null, state);
+            state.Spend(state.BankrollNow);
+            story.Sync(state);
+            story.SetMet(StoryContract.People.Kasia);
+            story.Set(StoryContract.Broke, true);
+            story.Ink.ChoosePathString(StoryContract.Knots.Stool);
+            Continue(story);
+
+            Assert.That(Ask(story, "Ask about the book"), Does.Contain("put you on the book"));
+            Ask(story, "Put it on the book");
+            Assert.That((story.Int(StoryContract.Bankroll), story.Int(StoryContract.Book)), Is.EqualTo((50, 50)), "the story's copy follows");
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the book"));
+            // Changed your mind: the page is there, and you can pay it straight back.
+            Assert.That(Ask(story, "Ask about your page"), Does.Contain("Changed your mind"));
+            Assert.That(Choices(story), Has.Some.StartsWith("Settle your debt"));
+            Ask(story, "Tell her you'll pay it tomorrow");
+
+            // Next time you sit down, with the cash still on you: your page, and paying it off.
+            story.Set(StoryContract.Broke, false);
+            story.Ink.ChoosePathString(StoryContract.Knots.Stool);
+            Continue(story);
+            Assert.That(Ask(story, "Ask about your page"), Does.Contain("You've got cash again"));
+            Assert.That(Ask(story, "Settle your debt"), Does.Contain("even"));
+            Assert.That(state.KasiasBook, Is.EqualTo(0));
+            Assert.That((story.Int(StoryContract.Bankroll), story.Int(StoryContract.Book)), Is.EqualTo((0, 0)));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about your page"), "paid off");
+
+            // Changed your mind again: the book's there to borrow from straight away.
+            Assert.That(Ask(story, "Ask about the book"), Does.Contain("Need it again already"));
+            Ask(story, "Put it on the book");
+            Assert.That((story.Int(StoryContract.Bankroll), story.Int(StoryContract.Book)), Is.EqualTo((50, 50)));
+
+            // Another day, flush with nothing owed: no book question.
+            state.Repay(50);
+            state.Earn(100);
+            story.Sync(state);
+            story.Ink.ChoosePathString(StoryContract.Knots.Stool);
+            Continue(story);
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the book"), "she's told you how it works");
+        }
+
+        [Test]
+        public void YourPage_WhileYouOweHer_AndSettlingItThereWhenYouCan()
+        {
+            var story = OnTheStool(s => s.Set(StoryContract.Book, 5000));
+            Assert.That(Choices(story), Has.None.StartsWith("Ask about the book"));
             string said = Ask(story, "Ask about your page");
             Assert.That(said, Does.Contain("The book never forgets"));
             Assert.That(said, Does.Not.Contain("vig"));
+            Assert.That(Choices(story), Has.Some.StartsWith("Ask about your page"), "it stays while you owe her");
+
+            story = OnTheStool(s => s.Set(StoryContract.Book, 30));
+            Assert.That(Ask(story, "Ask about your page"), Does.Contain("You've got cash again"));
+            Assert.That(Choices(story), Has.Some.StartsWith("Settle your debt"));
         }
 
         /// <summary>
