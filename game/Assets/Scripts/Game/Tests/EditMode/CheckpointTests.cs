@@ -48,6 +48,15 @@ namespace Starflare.Tests
             Assert.That(hours.IsOn(state.Clock), Is.True, $"{state.Place} at {state.Clock.DateLabel} {state.Clock.TimeLabel}");
         }
 
+        /// <summary>Checkpoints skip days by passing time; you still load just woken, not tired.</summary>
+        [TestCaseSource(nameof(All))]
+        public void EveryCheckpoint_LoadsYouRested(Checkpoint checkpoint)
+        {
+            var (state, _) = Apply(checkpoint);
+            Assert.That(state.HoursAwake, Is.Zero);
+            Assert.That(state.Tired, Is.False);
+        }
+
         [Test]
         public void CheckpointNames_AreUnique()
         {

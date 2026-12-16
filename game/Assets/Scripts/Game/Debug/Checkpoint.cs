@@ -29,12 +29,17 @@ namespace Starflare.Game
         public string Name { get; }
         public string Place { get; }
 
-        /// <summary>Plays every beat up to this one onto a new game's state and story.</summary>
+        /// <summary>
+        /// Plays every beat up to this one onto a new game's state and story, and leaves you just
+        /// woken: the beats skip days by passing time, which would otherwise count as hours awake
+        /// and load you with the tired mark (Mike, 2026-12-16).
+        /// </summary>
         public void Apply(PlayerState state, StoryBridge story)
         {
             _after?.Apply(state, story);
             _beat(state, story);
             state.MoveTo(Place);
+            state.SetHoursAwake(0);
         }
 
         public override string ToString() => Name;

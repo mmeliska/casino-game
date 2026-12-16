@@ -274,7 +274,7 @@ namespace Starflare.State
             Changed?.Invoke();
         }
 
-        /// <summary>The debug panel's switch for testing the tired mark. Play never calls it.</summary>
+        /// <summary>The debug panel's switch for testing the tired mark, and checkpoints loading you rested. Play never calls it.</summary>
         public void SetHoursAwake(int hours)
         {
             if (hours < 0) throw new ArgumentOutOfRangeException(nameof(hours));
