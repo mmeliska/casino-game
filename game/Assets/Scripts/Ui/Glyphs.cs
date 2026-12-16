@@ -66,6 +66,12 @@ namespace Starflare.Ui
         /// <summary>A small chevron pointing right: a nudge on.</summary>
         public static Sprite ChevronRight => _on ??= Draw(64, (x, y) => Fill(Chevron(64 - x, y) - 5f));
 
+        static Sprite _tick;
+
+        /// <summary>A tick, short stroke then long: the box you ticked on Dot's register.</summary>
+        public static Sprite Tick => _tick ??= Draw(64, (x, y) =>
+            Fill(Mathf.Min(Segment(x, y, 12, 32, 26, 18), Segment(x, y, 26, 18, 52, 46)) - 4.5f));
+
         static Sprite _signal, _wifi, _battery;
 
         /// <summary>Four bars rising left to right: the phone's signal, full.</summary>

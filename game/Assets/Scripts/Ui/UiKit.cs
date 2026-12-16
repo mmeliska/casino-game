@@ -185,6 +185,8 @@ namespace Starflare.Ui
             edge.type = Image.Type.Sliced;
             edge.raycastTarget = false;
             Stretch(edge.rectTransform);
+            // A panel that lays out its own children mustn't count its edge as one of them.
+            edge.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             return image;
         }
 

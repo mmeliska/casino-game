@@ -1,5 +1,9 @@
 ## 16 Dec 2026
 
+### Dot's register, in the phone's look
+
+The register card at check-in is redrawn in the phone's look, warmed by the book's own picture (Mike). The picture of the open register stays behind it; the card is navy with brass edges and rules from the lamplight, the name line is a strip of the ledger's paper written in ink, each box has a paper square you tick, and Sign turns red once you've filled it in. It sets the rule for every screen: one frame everywhere, with each place lending its light as the accent colour. See "Art and audio direction" in the [GDD](#gdd).
+
 ### The phone, from Mike's second mockup
 
 The phone has eight apps now: Map, Calendar, Messages, Wallet, Items, Jobs, Contacts and Settings (Mike). Contacts lists the people you've met and where to find them, with no hidden standing; Settings holds sound, text speed and the like. Only Map and Calendar open yet; a tap on another does nothing for now. The phone follows Mike's third mockup now: a navy body with a cream edge, a red spade between notched teal rules, faint diagonal bands and a sweep of dark red across the home screen's corner, and each app a dark glass tile with a pale teal edge and a red corner, its inked icon over its name. Flat line icons (teal, then cream on teal squares) and maroon leather tiles were tried along the way and dropped. The icons are drawn with ChatGPT from the mockup, clean and sharp; the prompts are in the GDD. See "Jobs, the phone and inventory" in the [GDD](#gdd).
