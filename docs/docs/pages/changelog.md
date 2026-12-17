@@ -1,5 +1,9 @@
 ## 16 Dec 2026
 
+### Kasia's stool: the machines, the pull tabs and the book are always there
+
+At Kasia's stool you can always ask about the poker machines, the pull tabs and the book, however often you've asked (Mike). "Ask about the poker machines" is new: she goes over the video poker again (licensed by the state, a dollar a hand, jacks or better gets your dollar back, bet all five if you're chasing a royal). The pull tabs explain the box, or, when a hundred's been cashed since you last asked, tell you that. Explaining the pull tabs, she adds "Besides, they're for charity. The Keep the Lights On charity." The lines are drafts.
+
 ### The twenty on Dot's desk pays off
 
 Sliding [dot|Dot] a twenty at check-in ({A1.1}) now leans you generous, like the trucker's twenty at Bridgehead, and both things she says to it come back (Mike, 2026-12-16). "That's a story for another night": from the next day you can ask her about the flood (everyone slept upstairs free, the dockworkers rowed over with chili, and one of them left a twenty on her desk; nobody else did, "not till you"). If you didn't tip, the flood comes up once you've met [rosa|Rosa], the union being why Dot has a soft spot for her. "It goes in the coffee can": the first time you walk into her office with less than twenty dollars, she hands your twenty back out of the can, once. The lines are proposals; the twenty-dollar mark is a tuning number.

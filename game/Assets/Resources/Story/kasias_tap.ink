@@ -664,7 +664,10 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
 = talk
 + {kasia_tap_news() > kasia_heard_tap} [Ask how the Tap got started.]
     -> ask_tap
-+ {kasia_tabs_news() > kasia_heard_tabs} [Ask about the pull tabs.]
+// The machines, the pull tabs and the book are always there to ask about (Mike, 2026-12-16).
++ [Ask about the poker machines.]
+    -> ask_machines
++ [Ask about the pull tabs.]
     -> ask_tabs
 + {kasia_sign_news() > kasia_heard_sign} [Ask about the old sign on the back door.]
     -> ask_sign
@@ -673,9 +676,9 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
 + {kasia_juan_news() > kasia_heard_juan} [Ask about Juan.]
     -> ask_juan
 // Her book is one question (Mike, 2026-12-15): off it, ask about it (broke, she offers to put
-// you on it; otherwise she says how it works, once); on it, ask about your page, and settle
-// up there when you can.
-+ {book == 0 && (broke || just_paid || kasia_heard_book == 0)} [Ask about the book.]
+// you on it; otherwise she says how it works); on it, ask about your page, and settle up
+// there when you can.
++ {book == 0} [Ask about the book.]
     -> ask_book
 + {book > 0} [Ask about your page in the book.]
     -> ask_book
@@ -698,10 +701,21 @@ KASIA: So he bought this corner on credit and called it the Tap.
 KASIA: My mother ran the kitchen and the books. The pierogi are hers.
 -> talk
 
-// Her pull tabs: how a box works the first time, and after that, each time a hundred is
-// cashed and she's crossed it off the card (tabs_top_cashed, set by the Tap).
+// The video poker along the bar: what night one told you, for whenever you want it again.
+= ask_machines
+# pose: kasia_joke
+KASIA: That's video poker, licensed by the state. The sticker's right on the side.
+# pose: kasia_neutral
+KASIA: It's a dollar a hand. Keep the cards you like and draw the rest.
+KASIA: A pair of jacks or better gets your dollar back.
+KASIA: Bet all five if you're chasing a royal. It pays a lot more that way.
+KASIA: They run honest. I check them myself every morning before I open.
+-> talk
+
+// Her pull tabs: how a box works, or, when a hundred's been cashed since you last asked and
+// she's crossed it off the card (tabs_top_cashed, set by the Tap), that news.
 = ask_tabs
-{kasia_heard_tabs == 0:
+{kasia_heard_tabs == 0 || kasia_tabs_news() <= kasia_heard_tabs:
     ~ kasia_heard_tabs = kasia_tabs_news()
     # pose: kasia_neutral
     KASIA: Every box comes sealed, with the winners already printed inside.
@@ -709,6 +723,7 @@ KASIA: My mother ran the kitchen and the books. The pierogi are hers.
     KASIA: When the hundred's still up there and the box is light, people line up.
     # pose: kasia_joke
     KASIA: Strictly speaking, they're not legal. Nobody's ever minded a dollar ticket.
+    KASIA: Besides, they're for charity. The Keep the Lights On charity.
 - else:
     ~ kasia_heard_tabs = kasia_tabs_news()
     # pose: kasia_neutral

@@ -8,7 +8,8 @@ namespace Starflare.Tests
     /// <summary>
     /// A stool at Kasia's bar (Mike, 2026-12-14): she comes over and talks. Like Dot's desk, the
     /// questions you haven't asked yet, each gone once asked and back when she has something new;
-    /// what the regulars are saying, and getting up, are always there.
+    /// the poker machines, the pull tabs, the book, what the regulars are saying, and getting up
+    /// are always there (Mike, 2026-12-16).
     /// </summary>
     public class KasiaStoolTests
     {
@@ -51,7 +52,7 @@ namespace Starflare.Tests
         {
             var story = OnTheStool();
             Assert.That(Choices(story), Is.EqualTo(new[]
-                { "Ask how the Tap got started.", "Ask about the pull tabs.", "Ask about the book.", "Ask what the regulars are saying.", "Get up from the stool." }));
+                { "Ask how the Tap got started.", "Ask about the poker machines.", "Ask about the pull tabs.", "Ask about the book.", "Ask what the regulars are saying.", "Get up from the stool." }));
         }
 
         /// <summary>Getting up is the stool's way out: tagged for the back button (Mike, 2026-12-15).</summary>
@@ -138,16 +139,41 @@ namespace Starflare.Tests
 
         /// <summary>
         /// Her book is one question (Mike, 2026-12-15): off it, "Ask about the book" says how it
-        /// works once (or, broke, offers to put you on it); on it, "Ask about your page", which
-        /// settles up when you've the cash.
+        /// works, as often as you ask (or, broke, offers to put you on it); on it, "Ask about your
+        /// page", which settles up when you've the cash.
         /// </summary>
         [Test]
-        public void TheBook_OffIt_SheSaysHowItWorks_Once()
+        public void TheBook_OffIt_SheSaysHowItWorks_EveryTimeYouAsk()
         {
             var story = OnTheStool();
             Assert.That(Choices(story), Has.None.StartsWith("Ask about your page"));
             Assert.That(Ask(story, "Ask about the book"), Does.Contain("cleans you out"));
-            Assert.That(Choices(story), Has.None.StartsWith("Ask about the book"), "heard it");
+            Assert.That(Ask(story, "Ask about the book"), Does.Contain("cleans you out"), "still there");
+        }
+
+        /// <summary>The poker machines are always there to ask about (Mike, 2026-12-16).</summary>
+        [Test]
+        public void ThePokerMachines_SheExplainsThem_EveryTimeYouAsk()
+        {
+            var story = OnTheStool();
+            Assert.That(Ask(story, "Ask about the poker machines"), Does.Contain("jacks or better"));
+            Assert.That(Ask(story, "Ask about the poker machines"), Does.Contain("jacks or better"), "still there");
+        }
+
+        /// <summary>
+        /// The pull tabs are always there (Mike, 2026-12-16): how a box works, or, once a hundred's
+        /// been cashed since you last asked, that news, then how a box works again.
+        /// </summary>
+        [Test]
+        public void ThePullTabs_AlwaysThere_WithTheHundredsNewsWhenThereIsSome()
+        {
+            var story = OnTheStool();
+            Assert.That(Ask(story, "Ask about the pull tabs"), Does.Contain("comes sealed").And.Contain("Keep the Lights On"));
+            Assert.That(Ask(story, "Ask about the pull tabs"), Does.Contain("comes sealed"), "still there");
+
+            story.Set("tabs_top_cashed", 1);
+            Assert.That(Ask(story, "Ask about the pull tabs"), Does.Contain("The hundred came out"));
+            Assert.That(Ask(story, "Ask about the pull tabs"), Does.Contain("comes sealed"), "heard the news");
         }
 
         [Test]
@@ -198,13 +224,13 @@ namespace Starflare.Tests
             Ask(story, "Put it on the book");
             Assert.That((story.Int(StoryContract.Bankroll), story.Int(StoryContract.Book)), Is.EqualTo((50, 50)));
 
-            // Another day, flush with nothing owed: no book question.
+            // Another day, flush with nothing owed: the book's still there to ask about (Mike, 2026-12-16).
             state.Repay(50);
             state.Earn(100);
             story.Sync(state);
             story.Ink.ChoosePathString(StoryContract.Knots.Stool);
             Continue(story);
-            Assert.That(Choices(story), Has.None.StartsWith("Ask about the book"), "she's told you how it works");
+            Assert.That(Ask(story, "Ask about the book"), Does.Contain("cleans you out"));
         }
 
         [Test]
@@ -220,27 +246,6 @@ namespace Starflare.Tests
             story = OnTheStool(s => s.Set(StoryContract.Book, 30));
             Assert.That(Ask(story, "Ask about your page"), Does.Contain("You've got cash again"));
             Assert.That(Choices(story), Has.Some.StartsWith("Settle your debt"));
-        }
-
-        /// <summary>
-        /// Her pull tabs: how a box works the first time; then the question's back each time a
-        /// hundred's been cashed, and she's crossed it off the card.
-        /// </summary>
-        [Test]
-        public void ThePullTabs_AndEachHundredCrossedOff()
-        {
-            var story = OnTheStool();
-            string said = Ask(story, "Ask about the pull tabs");
-            Assert.That(said, Does.Contain("prize card"));
-            Assert.That(Choices(story), Has.None.StartsWith("Ask about the pull tabs"));
-
-            story = OnTheStool(s =>
-            {
-                s.Set(StoryContract.TabsTopCashed, 1);
-                s.Ink.variablesState["kasia_heard_tabs"] = 1;
-            });
-            Assert.That(Ask(story, "Ask about the pull tabs"), Does.Contain("crossed it off"));
-            Assert.That(Choices(story), Has.None.StartsWith("Ask about the pull tabs"));
         }
 
         [Test]
