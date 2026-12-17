@@ -1,3 +1,17 @@
+## 17 Dec 2026
+
+### Juan waits to be called over
+
+Out on Millstone Lanes, [juan|Juan] no longer comes over every visit. You met him over the coupons, and after that you call him over with "Find and talk to Juan" (Mike). He comes over on his own only once, after Kasia's wedding, to tell you about the Starflare ({A1.6}). Bridgehead waits on that tip, so it can't depend on you thinking to ask him. When you leave his questions with the back button, he now says "Have a good one. Holler if you need me." instead of "Anytime.", which answered a "Thanks, Juan." that's no longer shown.
+
+### Kasia's goodbye after night one
+
+[kasia|Kasia] now says the regulars expect big storms tomorrow only on night one ({A1.2}). On the second day it's already raining, so the warning came too late (Mike). From then on, when you step outside she says one of six goodbyes that don't mention storms, rain or snow: "The lake wind's coming up. Walk back quick.", "Your stool will be here tomorrow. It's not going anywhere.", "See you. Mind the curb out front, it's higher than it looks.", "Take it easy out there.", "Come back when you're bored. You know where to find me." and "Go on. The machines will miss you more than I will." The last three are new and are drafts. The lake-wind line stays, since the weather has no wind and it fits any night.
+
+### Juan gives his name when you meet him
+
+[juan|Juan] now introduces himself on the coupons night ({A1.3}), when he takes Kasia's box: "Tell her thanks. I'm Juan, by the way. This is my place." The later introduction is gone: he no longer says "We never did names" the first time he comes over, and the clerks no longer introduce him when they fetch him for your first shot (Mike). Two lines are reworded too: Kasia, handing you the box, now says "Keep that out of sight. My regulars would start a league by Friday." At the Lanes' desk, Jeff now says "We rent the shoes behind me for two dollars."
+
 ## 16 Dec 2026
 
 ### Kasia's stool: the machines, the pull tabs and the book are always there

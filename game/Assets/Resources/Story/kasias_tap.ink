@@ -217,17 +217,17 @@ KASIA: My offer's still good. I can put ${book_limit} on the book for you.
     -> stool.talk
 
 
-// Stepping back outside (Mike, 2026-12-14): her word as you go. The regulars' weather talk
-// follows the forecast, which comes true. Night one always has rain coming, since the day
-// after the arrival always rains (Forecast.RainyDay; Mike, 2026-12-14).
+// Stepping back outside (Mike, 2026-12-14): her word as you go. Night one, the regulars'
+// storm talk, which comes true: the day after the arrival always rains (Forecast.RainyDay).
+// After that, a plain goodbye that doesn't mention storms, rain or snow, since by then the storms
+// are here; the lake wind is fine, weather has no wind (Mike, 2026-12-17; lines proposed, Claude).
 === kasia_goodbye ===
 # plate: kasia_bar
 # pose: kasia_neutral
-{
-- forecast_sky == "storm" || forecast_sky == "rain":
+{day == 1:
     KASIA: The regulars say big storms are coming tomorrow. For once, I believe them.
 - else:
-    KASIA: {~The lake wind's coming up. Walk back quick.|Your stool will be here tomorrow. It's not going anywhere.|See you. Mind the curb out front, it's higher than it looks.}
+    KASIA: {~The lake wind's coming up. Walk back quick.|Your stool will be here tomorrow. It's not going anywhere.|See you. Mind the curb out front, it's higher than it looks.|Take it easy out there.|Come back when you're bored. You know where to find me.|Go on. The machines will miss you more than I will.}
 }
 -> END
 
@@ -265,7 +265,7 @@ KASIA: Take them to Millstone Lanes, up the block. Follow the big bowling pin.
 + [Tuck the box under your arm.]
     ~ carrying_coupons = true
     # pose: kasia_joke
-    KASIA: Don't let the regulars see that, or they'll want a league of their own.
+    KASIA: Keep that out of sight. My regulars would start a league by Friday.
     -> END
 + [Tell her you came to play.]
     KASIA: The box will keep. Ask me about it when you're ready.

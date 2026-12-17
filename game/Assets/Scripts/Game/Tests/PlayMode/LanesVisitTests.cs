@@ -120,10 +120,10 @@ namespace Starflare.Tests
 
         /// <summary>
         /// In the front door, the clerk on shift greets you at the counter; out on the lanes Juan
-        /// comes over, once a visit (Mike, 2026-12-02).
+        /// leaves you be, and you call him over when you want him (Mike, 2026-12-17).
         /// </summary>
         [Test]
-        public void WalkingIn_TheClerkGreetsYou_AndJuanComesOverOnTheLanesOnceAVisit()
+        public void WalkingIn_TheClerkGreetsYou_AndOnTheLanesYouCallJuanOver()
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
@@ -146,20 +146,48 @@ namespace Starflare.Tests
             Assert.That(host.Labels, Has.No.Member("Find and talk to Juan"), "Juan's not behind the counter.");
 
             host.Press(ToLanes);
-            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan));
+            Assert.That(host.Scenes, Is.EqualTo(new[] { desk }), "Juan doesn't come over on his own.");
+            Assert.That(host.Labels, Has.Member("Find and talk to Juan"));
             Assert.That(host.Labels, Has.No.Member(Bowl), "A lane comes from the desk (Mike, 2026-12-03).");
             Assert.That(host.Figure, Is.Null, "Nobody standing on the lanes screen.");
 
             host.Press("Go to the counter");
-            Assert.That(host.Scenes.Count, Is.EqualTo(2), "Back to the desk from the lanes: no second greeting.");
+            Assert.That(host.Scenes.Count, Is.EqualTo(1), "Back to the desk from the lanes: no second greeting.");
             host.Press(ToLanes);
-            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.Juan), Is.EqualTo(1), "Once a visit.");
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan), "Nor coming back out.");
 
             host.Press("Step back outside");
             lanes.Arrive();
             host.Press("Go inside");
             host.Press(ToLanes);
-            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.Juan), Is.EqualTo(2), "A new visit, and he comes over again.");
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan), "Nor on a new visit.");
+
+            host.Press("Find and talk to Juan");
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan));
+        }
+
+        /// <summary>
+        /// After Kasia's wedding Juan has news, the Starflare (A1.6), so he comes over on his own,
+        /// once; told, he leaves you be again (Mike, 2026-12-17).
+        /// </summary>
+        [Test]
+        public void AfterTheWedding_JuanComesOverWithTheStarflare_Once()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.Story.Set(StoryContract.WeddingOver, true);
+            var (lanes, _) = AtTheDesk(host);
+            Assert.That(MillstoneLanes.JuanHasNews(host.Story), Is.True);
+            host.Press(ToLanes);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan), "He comes over with it.");
+
+            host.Story.Set(StoryContract.JuanToldFlare, true);
+            host.Press("Step back outside");
+            lanes.Arrive();
+            host.Press("Go inside");
+            int before = host.Scenes.Count(s => s == StoryContract.Knots.Juan);
+            host.Press(ToLanes);
+            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.Juan), Is.EqualTo(before), "Told, he leaves you be.");
         }
 
         /// <summary>
@@ -624,9 +652,9 @@ namespace Starflare.Tests
             Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.JuanAdvice));
         }
 
-        /// <summary>Done bowling, you're watching the lanes: Juan comes over then, if he hasn't yet (Mike, 2026-12-02).</summary>
+        /// <summary>Done bowling, you're watching the lanes, and Juan leaves you be (Mike, 2026-12-17).</summary>
         [Test]
-        public void Bowling_GetUp_AndJuanComesOverWhileYouWatch()
+        public void Bowling_GetUp_AndJuanLeavesYouBe()
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
@@ -635,7 +663,9 @@ namespace Starflare.Tests
             BowlOne(lane);
             Skip(lane);
             Click(lane, "Leave game Button");
-            Assert.That(host.Scenes.Skip(host.Scenes.Count - 2), Is.EqualTo(new[] { StoryContract.Knots.BowlGetUp, StoryContract.Knots.Juan }));
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.BowlGetUp));
+            Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan));
+            Assert.That(host.Labels, Has.Member("Find and talk to Juan"));
         }
 
         /// <summary>Watching the lanes, you can always go and talk to Juan, unless he's out back running the late game (Mike, 2026-12-02).</summary>
@@ -646,7 +676,6 @@ namespace Starflare.Tests
             At(host, DayOfWeek.Wednesday, 20 * 60);
             AtTheDesk(host);
             host.Press(ToLanes);
-            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan), "He comes over right away.");
             for (int i = 0; i < 2; i++)
             {
                 host.Press("Find and talk to Juan");

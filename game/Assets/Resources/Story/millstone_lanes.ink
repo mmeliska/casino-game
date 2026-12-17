@@ -39,7 +39,7 @@ VAR took_lane = false
 // there's nothing to take (Mike, 2026-12-06).
 VAR league_has_lanes = false
 VAR desk_lane = 0
-// Juan's told you his name: the first time he comes over, watching or mid-game (Mike, 2026-12-02).
+// Juan's told you his name: on the coupons night, when you meet him (Mike, 2026-12-17).
 VAR juan_introduced = false
 // Juan's told you about the Starflare: the first time he comes over after Kasia's wedding,
 // when you can go (Mike, 2026-12-15; it was on the coupons night). Bridgehead opens with it.
@@ -56,6 +56,7 @@ VAR first_frame_with_juan = false
 // The clerk at the desk has sent you out to him (Mike, 2026-12-03), so he's on the lanes.
 === coupons ===
 ~ met += juan
+~ juan_introduced = true
 ~ carrying_coupons = false
 ~ coupons_day = day
 # plate: lanes_lanes_night
@@ -67,7 +68,7 @@ JUAN: Is that box from Kasia's?
     JUAN: Those are the coupons. Good. The league drinks better on her dime.
 * [Say Kasia sent you.]
     JUAN: Then that's my box. I'll take it.
-- JUAN: Tell her thanks.
+- JUAN: Tell her thanks. I'm Juan, by the way. This is my place.
 JUAN: Just a heads up... On Tuesday nights we have a big league going on.
 JUAN: Come on by if you want to meet some of the bowlers.
 * [Ask where a person plays cards around here.]
@@ -95,7 +96,7 @@ JUAN: Shoes go back on the counter. Not the ball return.
     # pose: jeff_neutral
     JEFF: Hi there! Welcome to Millstone. I'm Jeff.
     # pose: jeff_story
-    JEFF: Lanes are past the machines. Rentals are two dollars, shoes behind me.
+    JEFF: Lanes are past the machines. We rent the shoes behind me for two dollars.
     JEFF: I bowled here thirty years, then the knee went. Now I hand out shoes.
     -> ask
 }
@@ -345,12 +346,7 @@ JEFF: Here you go. You're on lane {desk_lane}.
 {first_frame_with_juan:
     # pose: jeff_story
     JEFF: First time bowling here? Hang on. Juan!
-    {juan_introduced:
-        JEFF: You know Juan. He'll walk you through your first shot.
-    - else:
-        JEFF: This is Juan. He owns the place.
-        JEFF: He'll walk you through your first shot. Best teacher on the lanes.
-    }
+    JEFF: You know Juan. He'll walk you through your first shot.
     -> juan_meets_you ->
     -> END
 }
@@ -367,11 +363,7 @@ JEFF: Holler if the pinsetter acts up.
 KRISTI: You're on lane {desk_lane}. Have fun.
 {first_frame_with_juan:
     KRISTI: Is this your first time? Juan! Come here a second.
-    {juan_introduced:
-        KRISTI: Juan'll walk you through your first shot.
-    - else:
-        KRISTI: This is Juan. He owns the place. He'll walk you through your first shot.
-    }
+    KRISTI: Juan'll walk you through your first shot.
     -> juan_meets_you ->
     -> END
 }
@@ -384,13 +376,7 @@ KRISTI: You're on lane {desk_lane}. Have fun.
 // Juan, fetched by the clerk to walk a first-timer through a shot.
 === juan_meets_you ===
 # pose: juan_pointing
-{juan_introduced:
-    JUAN: Yeah, I know this one. Come on, I'll show you.
-- else:
-    ~ juan_introduced = true
-    JUAN: We met over Kasia's coupons. Good to see you back.
-    JUAN: Come on. I'll show you how it works.
-}
+JUAN: Yeah, I know this one. Come on, I'll show you.
 ->->
 
 
@@ -406,16 +392,14 @@ KRISTI: You're on lane {desk_lane}. Have fun.
 -> END
 
 
-// Out on the lanes, once a visit, Juan comes over (Mike, 2026-12-02). Nicer than he was
+// Juan, out on the lanes: you call him over ("Find and talk to Juan"); he comes over on his own
+// only with the Starflare, after the wedding (Mike, 2026-12-17). Nicer than he was
 // written (Mike, 2026-12-02): polite and helpful with anyone, but league bowlers get more of
 // him: the oil, the gossip, the late game. Sub for his league, or take his regulars' money,
 // and he warms up (bowling spec). Tuesday is day % 7 == 2.
 === juan_comes_over ===
 # plate: lanes_lanes_night
 Juan comes up from the far lanes, wiping his hands.
-{not juan_introduced:
-    -> juan_intro ->
-}
 {wedding_over && not juan_told_flare:
     -> juan_flare ->
 }
@@ -524,7 +508,7 @@ JUAN: And the late game's out back after the last frame.
     {
     - on_lane: JUAN: Go on. Your lane's waiting.
     - juan_standing() >= 2: JUAN: Bowl good.
-    - else: JUAN: Anytime.
+    - else: JUAN: Have a good one. Holler if you need me.
     }
     -> END
 
@@ -556,15 +540,6 @@ JUAN: And the late game's out back after the last frame.
     -> juan_controls(on_lane)
 + [Got it. #back]
     -> juan_questions(on_lane)
-
-
-// The first time Juan comes over, he gives you his name: the coupons night was business.
-=== juan_intro ===
-~ juan_introduced = true
-# pose: juan_neutral
-JUAN: We never did names. I'm Juan. This is my place.
-JUAN: I'm glad you came back.
-->->
 
 
 // After Kasia's wedding: Juan tells you about the Starflare across the river (A1.6), now that
@@ -673,9 +648,6 @@ JUAN: That was practice. Next roll, it's your own money.
 // shot over the lane. His board, his numbers; the house ball, nothing counting, no clock; then
 // your game. Each "# point:" waits for that control (BowlingControls).
 === juan_first_frame ===
-{not juan_introduced:
-    -> juan_intro ->
-}
 # pose: juan_flat
 JUAN: This first one's with me, on the house ball. Nothing counts.
 JUAN: The ball's on the seventh board, and the second arrow's your mark.
@@ -697,9 +669,6 @@ JUAN: It's your game now. If you've got a question, come find me.
 === juan_advice ===
 # plate: lanes_lanes
 You step off the approach. Juan's by the ball returns.
-{not juan_introduced:
-    -> juan_intro ->
-}
 # pose: juan_neutral
 JUAN: {~What do you need?|Yeah? Ask away.|Are you stuck on something?}
 -> juan_questions(true)

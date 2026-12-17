@@ -70,7 +70,7 @@ namespace Starflare.Game
         /// <summary>How the machine you last got up from went, for the line after.</summary>
         Func<int> _lastNet;
 
-        /// <summary>Juan's come over this visit (or been in a scene already): he doesn't again till you come back.</summary>
+        /// <summary>Juan's been in a scene this visit: his news, if he has any, waits till you come back.</summary>
         bool _juanCameOver;
 
         /// <summary>You sat down to sub tonight: the get-up plays the league's word, not Juan's.</summary>
@@ -303,8 +303,9 @@ namespace Starflare.Game
         /// <summary>
         /// Juan's scene out on the lanes, if one's due: Raffy's scenes and, on a short Tuesday
         /// between 6:30 and 7:30, the league's ask come first; any of them has Juan in it.
-        /// Otherwise, just watching, Juan comes over right away, once a visit, unless he's out
-        /// back running the late game (Mike, 2026-12-02). False when there's nothing to play.
+        /// Otherwise Juan comes over on his own only with news: the Starflare, after Kasia's wedding
+        /// (A1.6), unless he's out back running the late game. The rest of the time you call him
+        /// over yourself (Mike, 2026-12-17). False when there's nothing to play.
         /// </summary>
         bool JuanFirst(Action then) => StoryFirst(then) || JuanComesOver(then);
 
@@ -350,12 +351,20 @@ namespace Starflare.Game
 
         bool JuanComesOver(Action then)
         {
-            if (_juanCameOver || MillstoneBackLot.GameOn(_host.State.Clock)) return false;
+            if (_juanCameOver || !JuanHasNews(_host.Story) || MillstoneBackLot.GameOn(_host.State.Clock)) return false;
             TalkToJuan(then);
             return true;
         }
 
-        /// <summary>Juan comes over (his name, the first time), or you go and find him.</summary>
+        /// <summary>
+        /// Juan comes over on his own only to tell you about the Starflare, once Kasia's wedding is
+        /// over (A1.6): Bridgehead waits on it, so it can't hang on your thinking to ask. You met him
+        /// over the coupons; otherwise "Find and talk to Juan" calls him over (Mike, 2026-12-17).
+        /// </summary>
+        public static bool JuanHasNews(StoryBridge story) =>
+            story.Flag(StoryContract.WeddingOver) && !story.Flag(StoryContract.JuanToldFlare);
+
+        /// <summary>Juan comes over with news, or you go and find him.</summary>
         void TalkToJuan(Action then)
         {
             _juanCameOver = true;
@@ -366,8 +375,8 @@ namespace Starflare.Game
         /// "Ask Juan for advice" (Mike, 2026-12-02): the game waits while you step off the lane to
         /// Juan, the lanes behind him, and ask him your questions (each step of a throw, or
         /// scoring); then back to the game as you left it. He never comes over mid-game on his
-        /// own; get up without asking and you're watching the lanes, where he comes over if he
-        /// hasn't yet.
+        /// own; get up without asking and you're watching the lanes, where he comes over only
+        /// with news.
         /// </summary>
         void JuanShowsYou()
         {

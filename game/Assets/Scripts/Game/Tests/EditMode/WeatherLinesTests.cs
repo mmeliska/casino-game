@@ -76,23 +76,26 @@ namespace Starflare.Tests
         }
 
         /// <summary>
-        /// Kasia's goodnight weather talk comes true: storms coming only when tomorrow rains or
-        /// storms, and never snow in May (Mike, 2026-12-14).
+        /// After night one Kasia's goodbye never mentions storms, rain or snow, whatever tomorrow
+        /// brings: the storms she warned of are already here. The lake wind can come up any time,
+        /// since weather has no wind (Mike, 2026-12-17).
         /// </summary>
-        [TestCase("storm", "big storms")]
-        [TestCase("rain", "big storms")]
-        [TestCase("clear", "lake wind", "stool", "curb")]
-        [TestCase("cloudy", "lake wind", "stool", "curb")]
-        public void KasiasGoodnight_FollowsTheForecast(string forecast, params string[] oneOf)
+        [TestCase("storm")]
+        [TestCase("rain")]
+        [TestCase("clear")]
+        [TestCase("cloudy")]
+        public void KasiasGoodbye_AfterNightOne_LeavesTheWeatherOut(string forecast)
         {
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 10; i++)
             {
                 var story = Story("clear", 60);
+                story.Set(StoryContract.Day, 2 + i);
                 story.Set(StoryContract.ForecastSky, forecast);
                 story.Ink.ChoosePathString(StoryContract.Knots.KasiaGoodbye);
                 string said = Continue(story);
-                Assert.That(System.Array.Exists(oneOf, said.Contains), Is.True, $"forecast {forecast}: {said}");
-                Assert.That(said, Does.Not.Contain("snow"));
+                Assert.That(said, Is.Not.Empty);
+                foreach (string weather in new[] { "storm", "rain", "snow" })
+                    Assert.That(said, Does.Not.Contain(weather), $"day {2 + i}, forecast {forecast}: {said}");
             }
         }
 
