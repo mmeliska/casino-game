@@ -161,8 +161,8 @@ namespace Starflare.Game
 
         /// <summary>The floor's games, one item on it (Mike, 2026-12-17).</summary>
         void ShowGames(string view) => GamesMenu.Show(_host, view, ShowFloor,
-            ("Blackjack", () => _host.LeavePlaceScreen(SitDown)),
-            ("Video Poker", () => _host.LeavePlaceScreen(SitAtMachine)));
+            GamesMenu.Tile("blackjack", "Blackjack", GamesMenu.BlackjackLine, () => _host.LeavePlaceScreen(SitDown)),
+            GamesMenu.Tile("video_poker", "Video Poker", GamesMenu.VideoPokerLine, () => _host.LeavePlaceScreen(SitAtMachine)));
 
         string FloorView() => _host.Story.Flag(StoryContract.SawNotice) ? FloorDecline : Floor;
 

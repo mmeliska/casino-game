@@ -60,6 +60,8 @@ namespace Starflare.Game
         LookAround _look;
         RectTransform _actions;
         (string, UnityAction)[] _shownActions;
+        /// <summary>The games on the place screen, when it's a Games menu, or null.</summary>
+        GameTile[] _shownGames;
         bool _noticeShown;
         BackButton _back;
         /// <summary>The actions' inset from the screen's sides.</summary>
@@ -220,20 +222,25 @@ namespace Starflare.Game
         public void ShowClosed(string view, Schedule hours, params (string label, UnityAction action)[] actions) =>
             ShowPlace(view, null, $"Closed. {Hours.OpensLine(hours, State.Clock)}.", actions);
 
-        void ShowPlace(string view, string pose, string notice, (string label, UnityAction action)[] actions)
+        /// <summary>The games' tiles where the actions go; their only action is the way back.</summary>
+        public void ShowGames(string view, Action back, params GameTile[] games) =>
+            ShowPlace(view, null, null, new (string, UnityAction)[] { (WayOut("Never mind"), () => back()) }, games);
+
+        void ShowPlace(string view, string pose, string notice, (string label, UnityAction action)[] actions, GameTile[] games = null)
         {
             string plate = Art.PlateAt(view, State.Clock);
-            if (_placeScreen.activeSelf && plate == _shownPlate && pose == _figure) ShowPlace(view, plate, pose, notice, actions);
-            else _fader.Cover(() => ShowPlace(view, plate, pose, notice, actions));
+            if (_placeScreen.activeSelf && plate == _shownPlate && pose == _figure) ShowPlace(view, plate, pose, notice, actions, games);
+            else _fader.Cover(() => ShowPlace(view, plate, pose, notice, actions, games));
         }
 
         /// <summary>A line over the actions, for what the plate can't say: when a shut place opens.</summary>
         const int NoticeSize = 44, NoticeHeight = 112;
 
-        void ShowPlace(string view, string plate, string pose, string notice, (string label, UnityAction action)[] actions)
+        void ShowPlace(string view, string plate, string pose, string notice, (string label, UnityAction action)[] actions, GameTile[] games)
         {
             Look(false);
             _view = view;
+            _shownGames = games;
             bool restage = plate != _shownPlate || pose != _figure;
             _shownPlate = plate;
             _figure = pose;
@@ -456,12 +463,47 @@ namespace Starflare.Game
             if (_shownActions == null) return;
             float spacing = _actions.GetComponent<VerticalLayoutGroup>().spacing;
             float room = _actions.rect.height - (_noticeShown ? NoticeHeight + spacing : 0);
+            var group = _actions.GetComponent<VerticalLayoutGroup>();
+            if (_shownGames != null)
+            {
+                // The back button keeps its corner, below the tiles, so they keep the usual inset.
+                var wayOut = Array.Find(_shownActions, a => IsWayOut(a.Item1)).Item2;
+                if (wayOut != null) _back.Show(wayOut);
+                else _back.Hide();
+                group.childAlignment = TextAnchor.UpperLeft;
+                group.padding.left = ActionsInset;
+                GameGrid.Show(_actions, _shownGames, GameColumns(OrientationLayout.IsLandscape), room, spacing);
+                return;
+            }
+            group.childAlignment = TextAnchor.LowerCenter;
             var list = new List<(string, UnityAction)>(_shownActions);
             ChoiceList.Show(_actions, list, room, spacing, _back, ActionsInset);
         }
 
+        /// <summary>
+        /// A Games menu's columns: a grid of two across the screen in landscape; one, a list, in
+        /// portrait (Mike, 2026-12-17).
+        /// </summary>
+        static int GameColumns(bool landscape) => landscape ? 2 : 1;
+
+        /// <summary>
+        /// Where a Games menu's tiles start, down from the top: under the top bar, and in portrait
+        /// under the eye too, which sits below the phone on the right.
+        /// </summary>
+        const float GamesTopLandscape = 180, GamesTopPortrait = 290;
+
+        /// <summary>Where they stop, up from the bottom: clear of the back button in its corner.</summary>
+        const float GamesBottom = BackButton.Margin + BackButton.Side + 24;
+
         void LayOutActions(bool landscape)
         {
+            if (_shownGames != null)
+            {
+                // From the top left under the top bar, the width of the screen (Mike, 2026-12-17).
+                float top = landscape ? GamesTopLandscape : GamesTopPortrait;
+                Pin(_actions, Vector2.zero, Vector2.one, new Vector2(0, GamesBottom), new Vector2(landscape ? -16 : 0, -top));
+                return;
+            }
             if (!landscape)
             {
                 Pin(_actions, Vector2.zero, Vector2.right, new Vector2(0, 40), new Vector2(0, 780));

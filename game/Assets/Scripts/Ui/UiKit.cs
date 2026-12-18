@@ -228,26 +228,7 @@ namespace Starflare.Ui
             layout.preferredHeight = ChoiceHeight;
             layout.flexibleWidth = 1;
 
-            var glow = MakeImage(image.transform, "Glow", ChoiceGlow);
-            glow.sprite = Rounded;
-            glow.type = Image.Type.Sliced;
-            glow.raycastTarget = false;
-            Stretch(glow.rectTransform);
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = glow;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            var colors = button.colors;
-            colors.normalColor = colors.selectedColor = colors.disabledColor = new Color(1, 1, 1, 0);
-            colors.highlightedColor = new Color(1, 1, 1, 0.6f);
-            colors.pressedColor = Color.white;
-            colors.colorMultiplier = 1;
-            colors.fadeDuration = 0.08f;
-            button.colors = colors;
-            button.onClick.AddListener(onClick);
-
-            var stripe = MakeImage(image.transform, "Stripe", Teal);
-            stripe.raycastTarget = false;
-            Pin(stripe.rectTransform, new Vector2(0, 0), new Vector2(0, 1), new Vector2(3, 12), new Vector2(9, -12));
+            var button = MakeChoiceGlass(image, onClick);
 
             string words = opensMenu ? label.Substring(0, label.Length - MenuMark.Length - 1) : label;
             var text = MakeText(image.transform, words, 44, TextAnchor.MiddleLeft, 0);
@@ -260,6 +241,36 @@ namespace Starflare.Ui
                 arrow.name = "Opens Menu";
                 Pin(arrow.rectTransform, new Vector2(1, 0), Vector2.one, new Vector2(-96, 0), new Vector2(-36, 0));
             }
+            return button;
+        }
+
+        /// <summary>
+        /// Makes a choice's dark glass pressable the way every choice is: a teal glow under your
+        /// finger and the teal stripe down its left edge. A game's tile on the Games menu is the
+        /// same glass (<see cref="GameGrid"/>).
+        /// </summary>
+        public static Button MakeChoiceGlass(Image panel, UnityAction onClick)
+        {
+            var glow = MakeImage(panel.transform, "Glow", ChoiceGlow);
+            glow.sprite = Rounded;
+            glow.type = Image.Type.Sliced;
+            glow.raycastTarget = false;
+            Stretch(glow.rectTransform);
+            var button = panel.gameObject.AddComponent<Button>();
+            button.targetGraphic = glow;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            var colors = button.colors;
+            colors.normalColor = colors.selectedColor = colors.disabledColor = new Color(1, 1, 1, 0);
+            colors.highlightedColor = new Color(1, 1, 1, 0.6f);
+            colors.pressedColor = Color.white;
+            colors.colorMultiplier = 1;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+            button.onClick.AddListener(onClick);
+
+            var stripe = MakeImage(panel.transform, "Stripe", Teal);
+            stripe.raycastTarget = false;
+            Pin(stripe.rectTransform, new Vector2(0, 0), new Vector2(0, 1), new Vector2(3, 12), new Vector2(9, -12));
             return button;
         }
 

@@ -144,9 +144,9 @@ namespace Starflare.Game
 
         /// <summary>The store's games, one item in it (Mike, 2026-12-17).</summary>
         void ShowGames() => GamesMenu.Show(_host, Store, ShowStore,
-            ("Video Poker", () => _host.LeavePlaceScreen(SitDown)),
-            ("Slots", () => _host.LeavePlaceScreen(SitAtSlots)),
-            ("Scratchers", () => _host.LeavePlaceScreen(StepUpToScratchers)));
+            GamesMenu.Tile("video_poker", "Video Poker", GamesMenu.VideoPokerLine, () => _host.LeavePlaceScreen(SitDown)),
+            GamesMenu.Tile("slots", "Slots", GamesMenu.TripleBarLine, () => _host.LeavePlaceScreen(SitAtSlots)),
+            GamesMenu.Tile("scratchers", "Scratchers", GamesMenu.ScratchersLine, () => _host.LeavePlaceScreen(StepUpToScratchers)));
 
         void PlayScene(string knot, Action then)
         {

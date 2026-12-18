@@ -25,9 +25,8 @@ namespace Starflare.Tests
         const string Bowl = "Bowl";
         const string Sub = "Bowl for Chuy's team";
         const string ToLanes = "I'm just here to watch the lanes";
-        const string GetLane = "I'd like a lane";
+        static readonly string Games = GamesMenu.Label;
         static readonly string Shop = UiKit.OpensMenu("I'd like to buy some equipment");
-        static readonly string Betting = UiKit.OpensMenu("I'd like to play the betting games");
         const string Leave = "Nothing, I'm heading back outside";
         static readonly string Info = UiKit.OpensMenu("I need some information");
 
@@ -61,7 +60,7 @@ namespace Starflare.Tests
         static void ToALane(FakeHost host)
         {
             host.Press("Go to the counter");
-            host.Press(GetLane);
+            AskForALane(host);
         }
 
         static void At(FakeHost host, DayOfWeek weekday, int minute, Func<int, bool> dayOk = null)
@@ -137,7 +136,7 @@ namespace Starflare.Tests
             string desk = MillstoneLanes.DeskKnot(MillstoneLanes.ClerkOn(host.State.Clock));
             Assert.That(host.Scenes, Is.EqualTo(new[] { desk }));
             Assert.That(host.View, Is.EqualTo("lanes_counter"));
-            Assert.That(host.Labels, Is.EqualTo(new[] { Info, GetLane, Betting, Shop, ToLanes, Leave }));
+            Assert.That(host.Labels, Is.EqualTo(new[] { Info, Games, Shop, ToLanes, Leave }));
             string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
             Assert.That(host.Figure, Is.EqualTo(MillstoneLanes.DeskPose(clerk)), "The clerk stays at the desk while you choose.");
             host.Press(Shop);
@@ -156,7 +155,7 @@ namespace Starflare.Tests
             host.Press(ToLanes);
             Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.Juan), "Nor coming back out.");
 
-            host.Press("Step back outside");
+            StepOutside(host);
             lanes.Arrive();
             host.Press("Go inside");
             host.Press(ToLanes);
@@ -182,7 +181,7 @@ namespace Starflare.Tests
             Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.Juan), "He comes over with it.");
 
             host.Story.Set(StoryContract.JuanToldFlare, true);
-            host.Press("Step back outside");
+            StepOutside(host);
             lanes.Arrive();
             host.Press("Go inside");
             int before = host.Scenes.Count(s => s == StoryContract.Knots.Juan);
@@ -213,7 +212,7 @@ namespace Starflare.Tests
             host.Press("Go to the counter");
             if (metBefore) Assert.That(host.Scenes.Count, Is.EqualTo(before), "Met before: straight to the desk.");
             else Assert.That(host.Scenes.Skip(before), Is.EqualTo(new[] { MillstoneLanes.DeskKnot(next) }));
-            Assert.That(host.Labels, Has.Member(GetLane));
+            Assert.That(host.Labels, Has.Member(Games));
             Assert.That(host.Figure, Is.EqualTo(MillstoneLanes.DeskPose(next)));
 
             host.Press(ToLanes);
@@ -249,7 +248,7 @@ namespace Starflare.Tests
 
             host.Press("Go to the counter");
             Assert.That(host.Scenes.Count, Is.EqualTo(2), "Already greeted tonight.");
-            Assert.That(host.Labels, Has.Member(GetLane));
+            Assert.That(host.Labels, Has.Member(Games));
         }
 
         /// <summary>
@@ -322,7 +321,7 @@ namespace Starflare.Tests
             var (_, lane) = AtTheDesk(host);
             host.Story.Set(StoryContract.BowledAtLanes, false);
             string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
-            host.Press(GetLane);
+            AskForALane(host);
             Assert.That(host.Story.Flag(StoryContract.FirstFrameWithJuan), Is.True, "The clerk's lines fetch Juan.");
             Assert.That(host.Scenes.Skip(host.Scenes.Count - 3), Is.EqualTo(new[]
             {
@@ -376,7 +375,7 @@ namespace Starflare.Tests
             Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.RaffyMeets), Is.EqualTo(1));
             Assert.That(host.View, Is.EqualTo(MillstoneLanes.LanesView(host.State.Clock)));
             host.Press("Go to the counter");
-            host.Press(GetLane);
+            AskForALane(host);
             Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.RaffyMeets), Is.EqualTo(1));
         }
 
@@ -413,7 +412,7 @@ namespace Starflare.Tests
             Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.RaffyHandsOff), "one day on");
 
             host.State.PassTime(GameClock.MinutesPerDay);
-            host.Press("Step back outside");
+            StepOutside(host);
             host.Press("Go inside");
             host.Press(ToLanes);
             Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.RaffyHandsOff), Is.EqualTo(1));
@@ -434,7 +433,7 @@ namespace Starflare.Tests
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
             var (_, lane) = AtTheDesk(host);
-            host.Press(GetLane);
+            AskForALane(host);
             Assert.That(host.Story.Flag(StoryContract.FirstFrameWithJuan), Is.False);
             Assert.That(host.Scenes, Has.No.Member(StoryContract.Knots.JuanFirstFrame));
             Assert.That(lane.Practicing, Is.False);
@@ -496,9 +495,9 @@ namespace Starflare.Tests
             Assert.That(host.Labels, Has.Member("Watch the lanes"));
 
             host.State.PassTime(2 * 60 + 5);
-            host.Press("Step back outside");
+            StepOutside(host);
             host.Press("Go inside");
-            Assert.That(host.Labels, Has.Member(GetLane), "After the last frame the lanes open again.");
+            Assert.That(host.Labels, Has.Member(Games), "After the last frame the lanes open again.");
         }
 
         [Test]
@@ -523,7 +522,7 @@ namespace Starflare.Tests
             Assert.That(host.Labels.Any(l => l.Contains("shoes")), Is.False);
 
             host.Press("That's all, thanks");
-            host.Press(GetLane);
+            AskForALane(host);
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.Urethane), "The ball you own.");
             Assert.That(lane.Game.Fee, Is.EqualTo(2), "Your own shoes: no rental.");
         }
@@ -548,7 +547,7 @@ namespace Starflare.Tests
             var (_, lane) = Make(host);
             Assert.That(host.Scenes.Skip(1), Is.EqualTo(new[] { StoryContract.Knots.LeagueSubAsk }), "The ask is Juan's: he doesn't come over as well.");
             Assert.That(host.Labels, Has.Member(Sub));
-            host.Press("Step back outside");
+            StepOutside(host);
             host.Press("Go inside");
             host.Press(ToLanes);
             Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.LeagueSubAsk), Is.EqualTo(1), "Asked once a night.");
@@ -589,12 +588,12 @@ namespace Starflare.Tests
             At(host, DayOfWeek.Wednesday, 20 * 60);
             host.Story.Set(StoryContract.BowledAtLanes, true);
             var (lanes, lane) = Make(host);
-            host.Press("Step back outside");
+            StepOutside(host);
             lanes.Arrive();
             host.Press("Go inside");
             int before = host.Scenes.Count;
             string clerk = MillstoneLanes.ClerkOn(host.State.Clock);
-            host.Press(GetLane);
+            AskForALane(host);
             Assert.That(host.Scenes.Skip(before), Is.EqualTo(new[]
             {
                 MillstoneLanes.LaneCostKnot(clerk), MillstoneLanes.YourLaneKnot(clerk),
@@ -607,14 +606,14 @@ namespace Starflare.Tests
             At(league, DayOfWeek.Tuesday, 20 * 60, d => !MillstoneLanes.ShortTuesday(d));
             var (_, leagueLane) = Make(league);
             league.Press("Go to the counter");
-            Assert.That(league.Labels, Has.Member(GetLane), "Still asked for on league night.");
+            Assert.That(league.Labels, Has.Member(Games), "Still asked for on league night.");
             int asked = league.Scenes.Count;
             string leagueClerk = MillstoneLanes.ClerkOn(league.State.Clock);
-            league.Press(GetLane);
+            AskForALane(league);
             Assert.That(league.Story.Flag(StoryContract.LeagueHasLanes), Is.True);
             Assert.That(league.Scenes.Skip(asked), Is.EqualTo(new[] { MillstoneLanes.LaneCostKnot(leagueClerk) }),
                 "The clerk says the league has them; no lane, even if the scene said yes.");
-            Assert.That(league.Labels, Has.Member(GetLane), "Back at the desk.");
+            Assert.That(league.Labels, Has.Member(Games), "Back at the desk.");
             Assert.That(league.Labels, Has.Member(ToLanes));
             Assert.That(leagueLane.Game, Is.Null, "No game started.");
         }
@@ -641,7 +640,7 @@ namespace Starflare.Tests
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
             var (_, lane) = AtTheDesk(host);
-            host.Press(GetLane);
+            AskForALane(host);
             int guard = 0;
             while (lane.Now != BowlingLane.Step.Between && guard++ < 200)
             {
@@ -659,7 +658,7 @@ namespace Starflare.Tests
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
             var (_, lane) = AtTheDesk(host);
-            host.Press(GetLane);
+            AskForALane(host);
             BowlOne(lane);
             Skip(lane);
             Click(lane, "Leave game Button");
@@ -693,10 +692,10 @@ namespace Starflare.Tests
             var (_, lane) = Make(host);
             host.Press("Go to the counter");
             int cash = host.State.BankrollNow;
-            host.Press(GetLane);
+            AskForALane(host);
             Assert.That(host.Scenes.Last(), Is.EqualTo(MillstoneLanes.LaneCostKnot(MillstoneLanes.ClerkOn(host.State.Clock))));
             Assert.That(host.View, Is.EqualTo("lanes_counter"));
-            Assert.That(host.Labels, Has.Member(GetLane), "Back at the desk.");
+            Assert.That(host.Labels, Has.Member(Games), "Back at the desk.");
             Assert.That(lane.Game, Is.Null);
             Assert.That(host.State.BankrollNow, Is.EqualTo(cash));
         }
@@ -729,28 +728,60 @@ namespace Starflare.Tests
         }
 
         /// <summary>
-        /// "I'd like to play the betting games" offers the poker machine and the slots by the counter; getting up
-        /// from one is a break point, and back to the desk (Mike, 2026-12-02).
+        /// The desk's Games (Mike, 2026-12-17), with no one standing there: Bowling, the poker
+        /// machine and the slots, each a tile with its icon. Getting up from a machine is a break
+        /// point, and back to the desk.
         /// </summary>
         [Test]
-        public void BettingGames_ThePokerMachineAndTheSlots_ThenBackToTheDesk()
+        public void TheDesksGames_BowlingAndTheMachines_ThenBackToTheDesk()
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Wednesday, 20 * 60);
             var (lanes, _) = Make(host);
             host.Press("Go to the counter");
-            host.Press(Betting);
-            Assert.That(host.Labels, Is.EqualTo(new[] { "I'll play the poker machine", "I'll play the slots", "Never mind" }));
-            host.Press("I'll play the slots");
+            host.Press(Games);
+            Assert.That(host.Games.Select(g => g.Name), Is.EqualTo(new[] { "Bowling", "Video Poker", "Slots" }));
+            Assert.That(host.Games.Select(g => g.Icon), Has.All.Not.Null, "every game has its icon");
+            Assert.That(host.Figure, Is.Null, "the clerk steps out of the picture while you choose");
+            host.Press("Slots");
             var slots = lanes.GetComponent<Starflare.Slots.SlotMachine>();
             Assert.That(slots.Rules.Id, Is.EqualTo("luckylanes"));
             var leave = slots.transform.Find("Slot Machine Canvas").GetComponentsInChildren<Button>(true).First(x => x.name == "Leave game Button");
             leave.onClick.Invoke();
             Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.LanesMachineGetUp));
-            Assert.That(host.Labels, Has.Member(Betting), "Back at the desk.");
-            host.Press(Betting);
+            Assert.That(host.Labels, Has.Member(Games), "Back at the desk.");
+            host.Press(Games);
             host.Press("Never mind");
             Assert.That(host.Labels, Has.Member(Info));
+        }
+
+        /// <summary>Out of the building from the lanes: the back button is the counter, and the desk has the way out (Mike, 2026-12-17).</summary>
+        static void StepOutside(FakeHost host)
+        {
+            host.Press("Go to the counter");
+            host.Press(Leave);
+        }
+
+        /// <summary>From the lanes the back button goes to the counter, not outside (Mike, 2026-12-17).</summary>
+        [Test]
+        public void OnTheLanes_TheWayBack_IsTheCounter()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            Make(host);
+            var wayOut = host.WayOut;
+            Assert.That(wayOut, Is.EqualTo("Go to the counter"));
+            Assert.That(host.Labels.Count(l => l == "Go to the counter"), Is.EqualTo(1), "one way to the counter: the back button");
+            host.Press(wayOut);
+            Assert.That(host.View, Is.EqualTo("lanes_counter"));
+            Assert.That(host.Labels, Has.Member(Leave), "leaving is at the desk");
+        }
+
+        /// <summary>Asking for a lane: Bowling, under the desk's Games.</summary>
+        static void AskForALane(FakeHost host)
+        {
+            host.Press(Games);
+            host.Press("Bowling");
         }
 
         /// <summary>Only the choices that open another menu carry the arrow.</summary>
@@ -762,7 +793,7 @@ namespace Starflare.Tests
             Make(host);
             host.Press("Go to the counter");
             var marked = host.Labels.Where(l => l.EndsWith(UiKit.MenuMark)).ToArray();
-            Assert.That(marked, Is.EqualTo(new[] { Info, Betting, Shop }));
+            Assert.That(marked, Is.EqualTo(new[] { Info, Games, Shop }));
         }
 
         static void BowlOne(BowlingLane lane)
@@ -815,6 +846,9 @@ namespace Starflare.Tests
 
             public void Press(string label) => _actions.First(a => Starflare.Ui.UiKit.Unmarked(a.label) == label).action();
 
+            /// <summary>The label the back button takes, or null.</summary>
+            public string WayOut => _actions.Where(a => Starflare.Ui.UiKit.IsWayOut(a.label)).Select(a => Starflare.Ui.UiKit.Unmarked(a.label)).FirstOrDefault();
+
             /// <summary>How you answer the clerk's lane price: "Sounds good." unless a test backs out.</summary>
             public bool TakeTheLane = true;
 
@@ -861,6 +895,16 @@ namespace Starflare.Tests
             {
                 ShowPlaceWith(view, null, actions);
                 Closed = true;
+            }
+
+            /// <summary>The last Games menu's tiles; pressing a game's name plays it, "Never mind" goes back.</summary>
+            public GameTile[] Games = new GameTile[0];
+
+            public void ShowGames(string view, Action back, params GameTile[] games)
+            {
+                ShowPlaceWith(view, null, games.Select(g => (g.Name, g.Play))
+                    .Append((UiKit.WayOut("Never mind"), (UnityAction)(() => back()))).ToArray());
+                Games = games;
             }
 
             public void LeavePlaceScreen(Action then) => then();

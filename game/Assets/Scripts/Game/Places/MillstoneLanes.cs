@@ -284,7 +284,7 @@ namespace Starflare.Game
         /// The coupons night (A1.3): the clerk on shift still greets you, sees Kasia's box and
         /// sends you out to Juan on the lanes, and says to come back to the counter after if
         /// you need anything (Mike, 2026-12-03). Juan takes the box out there, and you're left
-        /// watching the lanes, with "Go to the counter" to come back.
+        /// watching the lanes, with the back button to the counter.
         /// </summary>
         void WalkInWithTheBox()
         {
@@ -401,16 +401,17 @@ namespace Starflare.Game
             if (JuanFirst(ShowInside)) return;
             var clock = _host.State.Clock;
             var actions = new List<(string, UnityAction)>();
-            // A lane is the desk's to give ("I'd like a lane"; Mike, 2026-12-03), except on a sub
+            // A lane is the desk's to give (Bowling, under its Games; Mike, 2026-12-03 and 2026-12-17), except on a sub
             // night, when Chuy's team is waiting for you out here.
             if (SubbingTonight()) actions.Add(("Bowl for Chuy's team", Bowl));
             // Juan's always there to talk to while you watch, unless he's out back running the late game.
             if (!MillstoneBackLot.GameOn(clock)) actions.Add(("Find and talk to Juan", () => TalkToJuan(ShowInside)));
-            actions.Add(("Go to the counter", ShowCounter));
             string view = LanesView(clock);
             actions.Add(("Watch the lanes", () => _host.ShowWait(view, "Watch the lanes", 0, StoryContract.WaitPools.Lanes, ShowInside)));
             actions.Add(("Step out back", _backLot.StepOut));
-            actions.Add((UiKit.WayOut("Step back outside"), ShowOutside));
+            // The back button is back to the desk, the way you came in (Mike, 2026-12-17); the
+            // way out of the building is the desk's "Nothing, I'm heading back outside".
+            actions.Add((UiKit.WayOut("Go to the counter"), ShowCounter));
             _host.ShowPlace(view, actions.ToArray());
         }
 
@@ -420,10 +421,10 @@ namespace Starflare.Game
 
         /// <summary>
         /// The front desk, after "What can I do for you?" (Mike, 2026-12-02): ask for information,
-        /// get a lane, play the betting games, buy equipment, go out and watch, or leave. Every
-        /// answer is a line you say to the clerk (Mike, 2026-12-02). A choice that opens
-        /// another menu carries the arrow. "I'd like a lane" is always there: while the league
-        /// has the lanes and you're not subbing, the clerk says so (Mike, 2026-12-06). No
+        /// the games (bowling and the machines, <see cref="ShowGames"/>; Mike, 2026-12-17), buy
+        /// equipment, go out and watch, or leave. The rest are lines you say to the clerk (Mike,
+        /// 2026-12-02). A choice that opens another menu carries the arrow. Bowling is always
+        /// there: while the league has the lanes and you're not subbing, the clerk says so (Mike, 2026-12-06). No
         /// equipment once there's nothing you can pay for.
         /// </summary>
         void ShowCounter()
@@ -439,21 +440,26 @@ namespace Starflare.Game
             }
             var actions = new List<(string, UnityAction)>();
             actions.Add((UiKit.OpensMenu("I need some information"), ShowInformation));
-            actions.Add(("I'd like a lane", GetLane));
-            actions.Add((UiKit.OpensMenu("I'd like to play the betting games"), ShowMachines));
+            actions.Add(GamesMenu.Item(ShowGames));
             if (ForSale().Count > 0) actions.Add((UiKit.OpensMenu("I'd like to buy some equipment"), ShowEquipment));
             actions.Add(("I'm just here to watch the lanes", ShowInside));
             actions.Add((UiKit.WayOut("Nothing, I'm heading back outside"), ShowOutside));
             AtTheDesk(actions);
         }
 
-        /// <summary>The licensed machines by the counter: the 8/5 poker machine and the Lucky Lanes slot.</summary>
-        void ShowMachines() => AtTheDesk(new List<(string, UnityAction)>
+        /// <summary>
+        /// The desk's Games (Mike, 2026-12-17), the clerk out of the picture while you choose: Bowling, which is
+        /// asking for a lane (<see cref="GetLane"/>; the clerk tells you what it costs), and the
+        /// licensed machines by the counter, the 8/5 poker machine and the Lucky Lanes slot.
+        /// </summary>
+        void ShowGames()
         {
-            ("I'll play the poker machine", () => _host.LeavePlaceScreen(SitAtPoker)),
-            ("I'll play the slots", () => _host.LeavePlaceScreen(SitAtSlots)),
-            (UiKit.WayOut("Never mind"), ShowCounter),
-        });
+            if (ClosedOnYou()) return;
+            _host.ShowGames(Counter, ShowCounter,
+                GamesMenu.Tile("bowling", "Bowling", GamesMenu.BowlingLine, GetLane),
+                GamesMenu.Tile("video_poker", "Video Poker", GamesMenu.VideoPokerLine, () => _host.LeavePlaceScreen(SitAtPoker)),
+                GamesMenu.Tile("slots", "Slots", GamesMenu.LuckyLanesLine, () => _host.LeavePlaceScreen(SitAtSlots)));
+        }
 
         /// <summary>Asking whoever's on: bowling, the machines, or the gossip, as long as you like.</summary>
         void ShowInformation()
@@ -498,7 +504,7 @@ namespace Starflare.Game
         int LaneCost => _rules.OpenGameCost(!_host.Story.Flag(StoryContract.OwnsShoes), shoesPaid: false);
 
         /// <summary>
-        /// "I'd like a lane" (Mike, 2026-12-02): the clerk tells you what it costs, and you can
+        /// Bowling, from the desk's Games (asking for a lane; Mike, 2026-12-02): the clerk tells you what it costs, and you can
         /// take it or back out to the desk; short of the cost, or while the league has the lanes
         /// and you're not subbing (Mike, 2026-12-06), there's nothing to take.
         /// </summary>

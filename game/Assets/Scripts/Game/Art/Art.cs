@@ -87,6 +87,13 @@ namespace Starflare.Game
         public static Sprite PhoneApp(string id) => Find($"PhoneApps/app_{id}");
 
         /// <summary>
+        /// A game's icon for its tile on the Games menu, by name under Resources/GameIcons
+        /// (tools/import_icons.py), or null. Quiet when it's missing: the tile keeps the icon's
+        /// room empty until the art exists.
+        /// </summary>
+        public static Sprite GameIcon(string name) => Find($"GameIcons/{name}");
+
+        /// <summary>
         /// A slot machine's look with its pictures, where they've been drawn: each symbol's
         /// (<c>triplebar_seven</c>) and the cabinet's (<see cref="Cabinet"/>). The machine
         /// draws whatever isn't.

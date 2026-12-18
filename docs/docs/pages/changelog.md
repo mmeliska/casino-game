@@ -1,5 +1,17 @@
 ## 17 Dec 2026
 
+### The Games menu is tiles, with icons
+
+Choosing Games now shows each game as a tile: its icon on the left, its name and one line about it on the right (Mike). They start at the top left, under the top bar, and no one stands in the picture while you choose (the Lanes' clerk steps out of it). In landscape the tiles sit two across; in portrait they're a list, the same tile. The icons are Mike's, dropped in `Images/Icons/` (blackjack, bowling, dice, pull tabs, scratchers, slots and video poker); a game whose icon isn't drawn yet keeps the icon's room empty. The lines are drafts: "Jacks or Better. A dollar a credit.", "Kasia's LAST CALL box. A dollar a ticket.", "Six decks, $5 to $100 a hand.", "Ten tickets on the roll, $1 to $5.", "Triple Bar. Three reels, old school.", "Lucky Lanes, by the counter." and "Ten frames on a lane of your own."
+
+### Bowling goes under the Lanes' Games
+
+At the [Millstone Lanes](#millstone-lanes) desk, "I'd like a lane" and "I'd like to play the betting games" are now one item, Games, holding Bowling, Video Poker and Slots (Mike). Choosing Bowling is asking for a lane: the clerk still tells you what it costs, and you take it or back out to the desk. "Bowl for Chuy's team" on a sub night stays out on the lanes.
+
+### Back from the lanes is the counter
+
+Out on the lanes at [Millstone Lanes](#millstone-lanes), the back button now takes you to the counter instead of outside (Mike). It replaces the "Go to the counter" row. To leave the building, go to the counter and choose "Nothing, I'm heading back outside".
+
 ### A place's games are one item
 
 Wherever a place has more than one game, its menu now has a single "Games", and the games are the menu it opens (Mike). At Kasia's Tap the bar shows "Games" and "Take a stool at the bar"; Games opens "Video Poker" and "Pull Tabs". The Flare's floor has Blackjack and Video Poker under Games, and Bridgehead's store has Video Poker, Slots and Scratchers. "Never mind" (the back button) goes back to the place. Getting up from a game is back at the place's own menu, as before. The Lanes already keep their games at the counter, so they're unchanged. The rule is on the writing rules page.

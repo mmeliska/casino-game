@@ -99,7 +99,7 @@ namespace Starflare.Ui
         }
 
         /// <summary>A thin teal bar down the list's right edge: how far down you are, and that there's more.</summary>
-        static Scrollbar MakeBar(Transform scroll)
+        internal static Scrollbar MakeBar(Transform scroll)
         {
             var track = UiKit.MakeImage(scroll, "Scrollbar", new Color(1, 1, 1, 0.12f));
             track.sprite = UiKit.Rounded;

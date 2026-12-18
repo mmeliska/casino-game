@@ -95,8 +95,8 @@ namespace Starflare.Game
 
         /// <summary>Her games, one item at the bar (Mike, 2026-12-17).</summary>
         void ShowGames() => GamesMenu.Show(_host, "kasia_bar", ShowBar,
-            ("Video Poker", () => _host.LeavePlaceScreen(SitDown)),
-            ("Pull Tabs", () => _host.LeavePlaceScreen(BuyTabs)));
+            GamesMenu.Tile("video_poker", "Video Poker", GamesMenu.VideoPokerLine, () => _host.LeavePlaceScreen(SitDown)),
+            GamesMenu.Tile("pull_tabs", "Pull Tabs", GamesMenu.PullTabsLine, () => _host.LeavePlaceScreen(BuyTabs)));
 
         /// <summary>
         /// Her stool: she comes over and talks. "Nurse a beer" is one of its choices (Mike,

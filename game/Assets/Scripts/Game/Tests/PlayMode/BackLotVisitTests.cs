@@ -219,6 +219,9 @@ namespace Starflare.Tests
             public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions) =>
                 ShowPlace(view, actions);
 
+            public void ShowGames(string view, Action back, params GameTile[] games) =>
+                ShowPlace(view, games.Select(g => (g.Name, g.Play))
+                    .Append((Starflare.Ui.UiKit.WayOut("Never mind"), (UnityAction)(() => back()))).ToArray());
             public void LeavePlaceScreen(Action then) => then();
 
             public void ShowWait(string view, string how, int price, string pool, Action then)

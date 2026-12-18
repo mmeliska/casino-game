@@ -40,6 +40,14 @@ namespace Starflare.Game
         void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions);
 
         /// <summary>
+        /// A place's Games menu (Mike, 2026-12-17): its games as tiles, an icon with the name and
+        /// a line about each, from the top left under the top bar, in a grid in landscape and a
+        /// list in portrait, over the view's plate with no one standing there (the Lanes' clerk
+        /// steps out of it). The back button goes to <paramref name="back"/>.
+        /// </summary>
+        void ShowGames(string view, Action back, params GameTile[] games);
+
+        /// <summary>
         /// A shut place's front: the view's plate, a line saying when <paramref name="hours"/> next
         /// opens, and no way in; only these actions (round the back to the dice).
         /// </summary>
