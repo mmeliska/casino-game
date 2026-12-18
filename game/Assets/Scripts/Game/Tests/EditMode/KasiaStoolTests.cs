@@ -52,7 +52,18 @@ namespace Starflare.Tests
         {
             var story = OnTheStool();
             Assert.That(Choices(story), Is.EqualTo(new[]
-                { "Ask how the Tap got started.", "Ask about the poker machines.", "Ask about the pull tabs.", "Ask about the book.", "Ask what the regulars are saying.", "Get up from the stool." }));
+                { "Ask how the Tap got started.", "Ask about the poker machines.", "Ask about the pull tabs.", "Ask about the book.", "Ask what the regulars are saying.", "Nurse a beer.", "Get up from the stool." }));
+        }
+
+        /// <summary>"Nurse a beer" is on her stool (Mike, 2026-12-17): it ends the scene with the flag the Tap reads.</summary>
+        [Test]
+        public void NursingABeer_EndsTheScene_ForTheTapToPassTheTime()
+        {
+            var story = OnTheStool();
+            Assert.That(story.Flag(StoryContract.NursingBeer), Is.False);
+            Ask(story, "Nurse a beer");
+            Assert.That(story.Flag(StoryContract.NursingBeer), Is.True);
+            Assert.That(story.Ink.currentChoices, Is.Empty, "the scene's over");
         }
 
         /// <summary>Getting up is the stool's way out: tagged for the back button (Mike, 2026-12-15).</summary>

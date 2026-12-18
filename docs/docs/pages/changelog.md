@@ -1,5 +1,13 @@
 ## 17 Dec 2026
 
+### A place's games are one item
+
+Wherever a place has more than one game, its menu now has a single "Games", and the games are the menu it opens (Mike). At Kasia's Tap the bar shows "Games" and "Take a stool at the bar"; Games opens "Video Poker" and "Pull Tabs". The Flare's floor has Blackjack and Video Poker under Games, and Bridgehead's store has Video Poker, Slots and Scratchers. "Never mind" (the back button) goes back to the place. Getting up from a game is back at the place's own menu, as before. The Lanes already keep their games at the counter, so they're unchanged. The rule is on the writing rules page.
+
+### Nurse a beer from Kasia's stool
+
+"Nurse a beer" has moved off the bar's menu and onto [kasia|Kasia]'s stool, as one of its choices (Mike). Choosing it ends the conversation and the wait starts as before, three dollars a beer, and then you're back at the bar.
+
 ### Juan waits to be called over
 
 Out on Millstone Lanes, [juan|Juan] no longer comes over every visit. You met him over the coupons, and after that you call him over with "Find and talk to Juan" (Mike). He comes over on his own only once, after Kasia's wedding, to tell you about the Starflare ({A1.6}). Bridgehead waits on that tip, so it can't depend on you thinking to ask him. When you leave his questions with the back button, he now says "Have a good one. Holler if you need me." instead of "Anytime.", which answered a "Thanks, Juan." that's no longer shown.

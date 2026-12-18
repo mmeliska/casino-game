@@ -136,13 +136,17 @@ namespace Starflare.Game
         void ShowStore()
         {
             _host.ShowPlace(Store,
-                ("Play the poker machine", () => _host.LeavePlaceScreen(SitDown)),
-                ("Play the slots", () => _host.LeavePlaceScreen(SitAtSlots)),
-                ("Buy scratchers", () => _host.LeavePlaceScreen(StepUpToScratchers)),
+                GamesMenu.Item(ShowGames),
                 ("Talk to Mitch", () => PlayScene(StoryContract.Knots.Mitch, ShowStore)),
                 ("Nurse a coffee", () => _host.ShowWait(Store, "Nurse a coffee", CoffeePrice, StoryContract.WaitPools.Bridgehead, ShowStore)),
                 (UiKit.WayOut("Step back outside"), ShowForecourt));
         }
+
+        /// <summary>The store's games, one item in it (Mike, 2026-12-17).</summary>
+        void ShowGames() => GamesMenu.Show(_host, Store, ShowStore,
+            ("Video Poker", () => _host.LeavePlaceScreen(SitDown)),
+            ("Slots", () => _host.LeavePlaceScreen(SitAtSlots)),
+            ("Scratchers", () => _host.LeavePlaceScreen(StepUpToScratchers)));
 
         void PlayScene(string knot, Action then)
         {

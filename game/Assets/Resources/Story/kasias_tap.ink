@@ -19,6 +19,9 @@ VAR turned_down_book = false
 VAR just_borrowed = false
 // You paid her back on this stool: the book's there to borrow from again straight away.
 VAR just_paid = false
+// "Nurse a beer" on her stool (Mike, 2026-12-17): the scene ends and the Tap passes the time,
+// three dollars a beer. The code clears it before the stool and reads it after.
+VAR nursing_beer = false
 VAR offered_coupons = false
 VAR carrying_coupons = false
 VAR offered_bar_back = false
@@ -686,6 +689,9 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
     -> coupon_job.again
 + [Ask what the regulars are saying.]
     -> regulars
++ [Nurse a beer.]
+    ~ nursing_beer = true
+    -> END
 + [Get up from the stool. #back]
     # pose: kasia_neutral
     KASIA: {~Holler if you need me.|I'll be at the taps.|Your stool will keep.}

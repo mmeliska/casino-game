@@ -150,11 +150,7 @@ namespace Starflare.Game
         void ShowFloor()
         {
             string view = FloorView();
-            var actions = new List<(string, UnityAction)>
-            {
-                ("Sit down at blackjack", () => _host.LeavePlaceScreen(SitDown)),
-                ("Play the poker machines", () => _host.LeavePlaceScreen(SitAtMachine)),
-            };
+            var actions = new List<(string, UnityAction)> { GamesMenu.Item(() => ShowGames(view)) };
             if (RaffysEnvelope.RayAtTheBar(_host.Story))
                 actions.Add(("Find Ray at the bar", () => PlayScene(StoryContract.Knots.RayReturn, ShowFloor)));
             actions.Add(("Look in on the lounge", () => PlayScene(StoryContract.Knots.FlareLounge, ShowFloor)));
@@ -162,6 +158,11 @@ namespace Starflare.Game
             actions.Add((UiKit.WayOut("Step outside"), ShowFront));
             _host.ShowPlace(view, actions.ToArray());
         }
+
+        /// <summary>The floor's games, one item on it (Mike, 2026-12-17).</summary>
+        void ShowGames(string view) => GamesMenu.Show(_host, view, ShowFloor,
+            ("Blackjack", () => _host.LeavePlaceScreen(SitDown)),
+            ("Video Poker", () => _host.LeavePlaceScreen(SitAtMachine)));
 
         string FloorView() => _host.Story.Flag(StoryContract.SawNotice) ? FloorDecline : Floor;
 

@@ -45,6 +45,9 @@ namespace Starflare.Game
         public const string Broke = "broke";
         public const string SittingNet = "sitting_net";
 
+        /// <summary>"Nurse a beer" on Kasia's stool (Mike, 2026-12-17): the Tap passes the time once the scene ends.</summary>
+        public const string NursingBeer = "nursing_beer";
+
         /// <summary>The top prizes cashed out of Kasia's pull tabs, every box together: she crosses them off the card.</summary>
         public const string TabsTopCashed = "tabs_top_cashed";
 
@@ -196,7 +199,7 @@ namespace Starflare.Game
 
         public static readonly string[] Variables =
         {
-            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, NursingBeer, CheckedIn, CantSleep, AskedDotAboutTheBar,
             TaughtWaiting, NextOpen,
             CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, JuanToldFlare, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,

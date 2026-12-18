@@ -86,10 +86,10 @@ namespace Starflare.Tests
         public void PullTabs_AreAtTheBar_AndGettingUpIsBackToItQuietly()
         {
             var host = AtTheBar(21 * 60);
-            Assert.That(host.Labels, Has.Member("Buy pull tabs"));
+            host.Press(GamesMenu.Label);
             var counter = _made.Last().GetComponent<PullTabCounter>();
 
-            host.Press("Buy pull tabs");
+            host.Press("Pull Tabs");
             Assert.That(counter.Deal, Is.Not.Null, "stepped up to the counter");
             Button("1 for $1 Button", counter).onClick.Invoke();
             Button("Open the rest Button", counter).onClick.Invoke();
@@ -100,6 +100,38 @@ namespace Starflare.Tests
             Button("Leave game Button", counter).onClick.Invoke();
             Assert.That(host.View, Is.EqualTo("kasia_bar"));
             Assert.That(host.Scenes.Count, Is.EqualTo(scenes), "she doesn't talk on get-up");
+        }
+
+        /// <summary>
+        /// Her games are one item at the bar, "Games", opening Video Poker and Pull Tabs; "Nurse
+        /// a beer" has moved onto her stool (Mike, 2026-12-17).
+        /// </summary>
+        [Test]
+        public void TheGames_AreOneItem_AtTheBar()
+        {
+            var host = AtTheBar(21 * 60);
+            Assert.That(host.Labels, Is.EqualTo(new[] { GamesMenu.Label, Stool, "Step back outside" }));
+
+            host.Press(GamesMenu.Label);
+            Assert.That(host.View, Is.EqualTo("kasia_bar"));
+            Assert.That(host.Labels, Is.EqualTo(new[] { "Video Poker", "Pull Tabs", "Never mind" }));
+            host.Press("Never mind");
+            Assert.That(host.Labels, Has.Member(Stool), "back to the bar");
+        }
+
+        /// <summary>"Nurse a beer" on her stool ends the scene and passes the time, three dollars a beer (Mike, 2026-12-17).</summary>
+        [Test]
+        public void NursingABeer_FromTheStool_PassesTheTime()
+        {
+            var host = AtTheBar(21 * 60);
+            host.DuringScene = knot => { if (knot == StoryContract.Knots.Stool) host.Story.Set(StoryContract.NursingBeer, true); };
+            host.Press(Stool);
+            Assert.That(host.Waits, Is.EqualTo(new[] { ("kasia_bar", "Nurse a beer", 3, StoryContract.WaitPools.Kasias) }));
+            Assert.That(host.Labels, Has.Member(Stool), "back at the bar after");
+
+            host.DuringScene = null;
+            host.Press(Stool);
+            Assert.That(host.Waits.Count, Is.EqualTo(1), "only when you chose it: the flag's cleared for every stool");
         }
 
         /// <summary>A button on the counter's own screen: the machine shares Kasia's object, and has a Leave button too.</summary>
@@ -120,6 +152,9 @@ namespace Starflare.Tests
             public ClockPace Pace { get; } = new ClockPace();
 
             public readonly List<string> Scenes = new List<string>();
+            public readonly List<(string view, string how, int price, string pool)> Waits = new List<(string, string, int, string)>();
+            /// <summary>Stands in for the player's choices in a scene: sets what the Ink would.</summary>
+            public Action<string> DuringScene;
             public string View;
             (string label, UnityAction action)[] _actions = new (string, UnityAction)[0];
 
@@ -130,6 +165,7 @@ namespace Starflare.Tests
             public void PlayScene(string knot, Action then)
             {
                 Scenes.Add(knot);
+                DuringScene?.Invoke(knot);
                 then();
             }
 
@@ -150,7 +186,11 @@ namespace Starflare.Tests
             public void ShowPlaceWith(string view, string pose, params (string label, UnityAction action)[] actions) => ShowPlace(view, actions);
             public void ShowClosed(string view, Schedule hours, params (string label, UnityAction action)[] actions) => ShowPlace(view, actions);
             public void LeavePlaceScreen(Action then) => then();
-            public void ShowWait(string view, string how, int price, string pool, Action then) => then();
+            public void ShowWait(string view, string how, int price, string pool, Action then)
+            {
+                Waits.Add((view, how, price, pool));
+                then();
+            }
             public string NextOpening => null;
             public void OpenMap() { }
             public void PointAtPhone(bool on) { }

@@ -14,8 +14,8 @@ namespace Starflare.Game
     /// Kasia's Tap, the first playable venue. You arrive on the sidewalk across from the mill
     /// gate; inside, night one's scene (A1.2), one of her two jobs (A1.3), her nod toward the
     /// back door once both are done, or her hello plays as you walk in, then you're at the bar,
-    /// where you can sit down at the video poker machine, take a stool and talk with her (any
-    /// time she's open; Mike, 2026-12-14), or, once she's let you in, go through to Rosa's table (<see cref="KasiasBackRoom"/>). On the Saturday night she's booked you for,
+    /// where her games (video poker and pull tabs) are one item, "Games", and you can take a stool and talk with her (any
+    /// time she's open; Mike, 2026-12-14), or nurse a beer from it, or, once she's let you in, go through to Rosa's table (<see cref="KasiasBackRoom"/>). On the Saturday night she's booked you for,
     /// the bar has a way up to the wedding in the hall (A1.4). Getting up from the machine is a break
     /// point, where Kasia's scene for the moment plays (her book when you're broke, settling up
     /// when you're flush), and then you're back at the bar. The machine never sees the story.
@@ -83,19 +83,33 @@ namespace Starflare.Game
                 PlayScene(StoryContract.Knots.KasiaCloses, ShowOutside);
                 return;
             }
-            var actions = new List<(string, UnityAction)>
-            {
-                ("Sit down at the machine", () => _host.LeavePlaceScreen(SitDown)),
-                ("Buy pull tabs", () => _host.LeavePlaceScreen(BuyTabs)),
-            };
+            var actions = new List<(string, UnityAction)> { GamesMenu.Item(ShowGames) };
             if (ShiftTonight(_host.Story, _host.State.Clock)) actions.Insert(0, ("Tie on the apron", StartTheShift));
             if (WeddingTonight) actions.Add(("Go up to the hall", () => PlayScene(StoryContract.Knots.Wedding, ShowOutside)));
             if (_host.Story.Flag(StoryContract.BackRoomOpen) && Hours.RosasTable.IsOn(_host.State.Clock))
                 actions.Add(("Go through the back door", _backRoom.Enter));
-            actions.Add(("Take a stool at the bar", () => PlayScene(StoryContract.Knots.Stool, ShowBar)));
-            actions.Add(NurseABeer);
+            actions.Add(("Take a stool at the bar", TakeAStool));
             actions.Add((UiKit.WayOut("Step back outside"), StepOutside));
             _host.ShowPlace("kasia_bar", actions.ToArray());
+        }
+
+        /// <summary>Her games, one item at the bar (Mike, 2026-12-17).</summary>
+        void ShowGames() => GamesMenu.Show(_host, "kasia_bar", ShowBar,
+            ("Video Poker", () => _host.LeavePlaceScreen(SitDown)),
+            ("Pull Tabs", () => _host.LeavePlaceScreen(BuyTabs)));
+
+        /// <summary>
+        /// Her stool: she comes over and talks. "Nurse a beer" is one of its choices (Mike,
+        /// 2026-12-17): the scene ends and the Tap passes the time, then you're back at the bar.
+        /// </summary>
+        void TakeAStool()
+        {
+            _host.Story.Set(StoryContract.NursingBeer, false);
+            PlayScene(StoryContract.Knots.Stool, () =>
+            {
+                if (_host.Story.Flag(StoryContract.NursingBeer)) NurseABeer();
+                else ShowBar();
+            });
         }
 
         /// <summary>Kasia sees you out with a line about the weather (Mike, 2026-12-14).</summary>
@@ -164,7 +178,7 @@ namespace Starflare.Game
             && _host.State.Clock.Day > _host.Story.Int(StoryContract.WeddingAskedDay);
 
         /// <summary>Kasia's way to pass the time: three dollars a beer.</summary>
-        (string, UnityAction) NurseABeer => ("Nurse a beer", () => _host.ShowWait("kasia_bar", "Nurse a beer", BeerPrice, StoryContract.WaitPools.Kasias, ShowBar));
+        void NurseABeer() => _host.ShowWait("kasia_bar", "Nurse a beer", BeerPrice, StoryContract.WaitPools.Kasias, ShowBar);
 
         const int BeerPrice = 3;
 
