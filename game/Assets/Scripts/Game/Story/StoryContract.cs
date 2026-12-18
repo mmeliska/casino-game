@@ -58,7 +58,6 @@ namespace Starflare.Game
 
         /// <summary>The room has taught waiting once; the line it says, "Kasia's Tap opens at 12:00 PM".</summary>
         public const string TaughtWaiting = "taught_waiting", NextOpen = "next_open";
-        public const string CarryingCoupons = "carrying_coupons";
         public const string DidBarBack = "did_bar_back";
         public const string BackRoomOpen = "back_room_open";
         public const string SatWithRosa = "sat_with_rosa";
@@ -78,9 +77,7 @@ namespace Starflare.Game
         public const string DancedWith = "danced_with";
         public const string DanceKeen = "dance_keen";
 
-        // Raffy's envelope (A1.3, at the Lanes): holding the envelope (until A1.5 settles it), and
-        // whether you've looked inside.
-        public const string HasEnvelope = "has_envelope";
+        // Raffy's envelope (A1.3, at the Lanes): whether you've looked inside.
         public const string OpenedEnvelope = "opened_envelope";
 
         // Bridgehead (A1.6, S3): the day you met Mitch; the trucker's been at the pumps,
@@ -114,7 +111,7 @@ namespace Starflare.Game
         // Raffy's envelope comes due (A1.5, envelope.ink): Ray asking and the day he started,
         // Dot's warning, finding Raffy, how it was settled ("returned", "kept", "helped", "lied")
         // and the day, giving Raffy up, his payments, the lie found out, Kasia's word about his
-        // mother, and the drive.
+        // mother, and whether the drive's been plugged in.
         // Raffy at the Lanes (Mike, 2026-12-14): the day you met, whether you said yes to his friendly
         // game (the Lanes seat you with him), and the day he left you the envelope, which starts Ray's count.
         public const string MetRaffyDay = "met_raffy_day", RaffyBowls = "raffy_bowls", EnvelopeDay = "envelope_day";
@@ -131,17 +128,13 @@ namespace Starflare.Game
         public const string RaffyPaidOff = "raffy_paid_off";
         public const string RayNamedYou = "ray_named_you";
         public const string KasiaMomCalled = "kasia_mom_called";
-        public const string HasDrive = "has_drive";
         public const string DrivePluggedIn = "drive_plugged_in";
         public const string DrivePhonedHome = "drive_phoned_home";
 
-        // Millstone Lanes' bowling (bowling spec). Until Items is built, what you buy at Juan's
-        // counter is here: owns_ball is the ball's id ("urethane", "reactive"), empty for none.
+        // Millstone Lanes' bowling (bowling spec).
         public const string BowledAtLanes = "bowled_at_lanes";
         public const string SubNights = "sub_nights";
         public const string ChallengesWon = "challenges_won";
-        public const string OwnsBall = "owns_ball";
-        public const string OwnsShoes = "owns_shoes";
         public const string SubAskedDay = "sub_asked_day";
         public const string SubTonightDay = "sub_tonight_day";
         /// <summary>The day you brought Juan the coupons: no sub ask that night (Mike, 2026-12-03).</summary>
@@ -188,8 +181,24 @@ namespace Starflare.Game
         /// before Kasia's scenes and the hours till she closes as the shift starts.
         /// </summary>
         public const string BarBackDay = "bar_back_day", BarBackMisses = "bar_back_misses",
-            ShiftDay = "shift_day", ShiftHours = "shift_hours";
+            ShiftDay = "shift_day", ShiftHours = "shift_hours", ShiftMinutes = "shift_minutes";
         public const string SawLateGame = "saw_late_game";
+
+        /// <summary>
+        /// Kasia's steady mornings (Mike, 2026-12-13): the weekdays you picked, as one ink LIST (go
+        /// through <c>StoryBridge.HasMorning</c>), whether she's offered, the last day counted, the
+        /// ones missed in a row and (set by the code before her scenes) since she last counted,
+        /// whether she gave them away, and how many you've worked. <see cref="KasiasMornings"/> reads them.
+        /// </summary>
+        public const string Mornings = "mornings", OfferedMornings = "offered_mornings", MorningsChecked = "mornings_checked",
+            MorningsMissed = "mornings_missed", MorningsJustMissed = "mornings_just_missed", MorningsLost = "mornings_lost",
+            MorningsWorked = "mornings_worked";
+
+        /// <summary>Juan's lane shift: the last day you worked one, and how many.</summary>
+        public const string LaneShiftDay = "lane_shift_day", LaneShiftsWorked = "lane_shifts_worked";
+
+        /// <summary>The repeat jobs' pay (<see cref="Wages"/>), pushed before every scene.</summary>
+        public const string MorningPay = "morning_pay", MorningPayTired = "morning_pay_tired", LaneShiftPay = "lane_shift_pay";
 
         /// <summary>
         /// Everyone you've met, as one ink LIST (northlight.ink) of <see cref="People"/> ids
@@ -197,21 +206,29 @@ namespace Starflare.Game
         /// </summary>
         public const string Met = "met";
 
+        /// <summary>
+        /// Everything you're carrying, as one ink LIST (northlight.ink) of <see cref="Items"/> ids
+        /// (Mike, 2026-12-18). Go through <c>StoryBridge.Has</c> and <c>SetHas</c>, not this name.
+        /// </summary>
+        public const string Carrying = "items";
+
         public static readonly string[] Variables =
         {
-            Met, PlayerName,Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, NursingBeer, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            Met, Carrying, PlayerName, Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, NursingBeer, CheckedIn, CantSleep, AskedDotAboutTheBar,
             TaughtWaiting, NextOpen,
-            CarryingCoupons, DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
-            WeddingAskedDay, WorkedWedding, WeddingOver, JuanToldFlare, WeddingRole, DancedWith, DanceKeen, HasEnvelope, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
-            OfferedCoupons, OfferedBarBack, BarBackDay, BarBackMisses, ShiftDay, ShiftHours, RolledWithJuan, SawLateGame,
-            BowledAtLanes, SubNights, ChallengesWon, OwnsBall, OwnsShoes, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
+            DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
+            WeddingAskedDay, WorkedWedding, WeddingOver, JuanToldFlare, WeddingRole, DancedWith, DanceKeen, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
+            Mornings, OfferedMornings, MorningsChecked, MorningsMissed, MorningsJustMissed, MorningsLost, MorningsWorked,
+            LaneShiftDay, LaneShiftsWorked, MorningPay, MorningPayTired, LaneShiftPay,
+            OfferedCoupons, OfferedBarBack, BarBackDay, BarBackMisses, ShiftDay, ShiftHours, ShiftMinutes, RolledWithJuan, SawLateGame,
+            BowledAtLanes, SubNights, ChallengesWon, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
             LaneCost, TookLane, DeskLane, LeagueHasLanes, JuanIntroduced, FirstFrameWithJuan,
             MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPeteDay,
             MetJalenDay, SawNotice, SawNoticeDay, KeptGusSecret, ToldPete, PeteSaidName,
             GusAskedAfterDot, DotAskedAfterGus, GusTrust,
             MetRaffyDay, RaffyBowls, EnvelopeDay, RayAsking, RayAskingDay, DotWarnedEnvelope, FoundRaffy, EnvelopeSettled, EnvelopeSettledDay, GaveUpRaffy,
-            RaffyOwes, RaffyPaidDay, RaffyStoppedPaying, RaffyPaidOff, RayNamedYou, KasiaMomCalled, HasDrive, DrivePluggedIn,
+            RaffyOwes, RaffyPaidDay, RaffyStoppedPaying, RaffyPaidOff, RayNamedYou, KasiaMomCalled, DrivePluggedIn,
             DrivePhonedHome,
         };
 
@@ -235,10 +252,39 @@ namespace Starflare.Game
         }
 
         /// <summary>
-        /// The contacts.ink function that says what you know of someone and where they're found
-        /// (Mike, 2026-12-18), by their <see cref="People"/> id.
+        /// What you can carry: the items of the story's <see cref="Carrying"/> list, and
+        /// <c>StoryContractTests</c> checks the two agree. Names and pictures are <see cref="ItemCatalog"/>'s.
         /// </summary>
-        public static string AboutFunction(string person) => "about_" + person;
+        public static class Items
+        {
+            public const string CouponBox = "coupon_box", RaffyEnvelope = "raffy_envelope", RaffyDrive = "raffy_drive",
+                RaffyHelmet = "raffy_helmet", UrethaneBall = "urethane_ball", ReactiveBall = "reactive_ball",
+                BowlingShoes = "bowling_shoes";
+
+            public static readonly string[] All =
+            {
+                CouponBox, RaffyEnvelope, RaffyDrive, RaffyHelmet, UrethaneBall, ReactiveBall, BowlingShoes,
+            };
+        }
+
+        /// <summary>
+        /// The function that says what you know of someone and where they're found (contacts.ink), or
+        /// of something you carry and where it came from (items.ink), by its <see cref="People"/> or
+        /// <see cref="Items"/> id (Mike, 2026-12-18).
+        /// </summary>
+        public static string AboutFunction(string id) => "about_" + id;
+
+        /// <summary>The function that says what a job is (jobs.ink), by its <see cref="Jobs"/> id.</summary>
+        public static string JobFunction(string id) => "job_" + id;
+
+        /// <summary>The jobs the phone's Jobs can list; each has its words in jobs.ink and its entry in <see cref="JobBook"/>.</summary>
+        public static class Jobs
+        {
+            public const string Errand = "errand", BarBack = "bar_back", Wedding = "wedding", Mornings = "mornings",
+                LaneShift = "lane_shift";
+
+            public static readonly string[] All = { Errand, BarBack, Wedding, Mornings, LaneShift };
+        }
 
         /// <summary>EXTERNAL functions the story calls; the bridge binds each to the player state.</summary>
         public static class Externals
@@ -249,10 +295,11 @@ namespace Starflare.Game
             public const string Repay = "repay";
             public const string Sleep = "sleep";
             public const string Work = "work";
+            public const string WorkMinutes = "work_minutes";
             public const string Lean = "lean";
             public const string OweRay = "owe_ray";
 
-            public static readonly string[] All = { Spend, Earn, Borrow, Repay, Sleep, Work, Lean, OweRay };
+            public static readonly string[] All = { Spend, Earn, Borrow, Repay, Sleep, Work, WorkMinutes, Lean, OweRay };
         }
 
         /// <summary>Knots the code starts, by the event they play.</summary>
@@ -294,6 +341,9 @@ namespace Starflare.Game
             public const string BackRoomInvite = "back_room_invite";
             public const string KasiaCloses = "kasia_closes";
 
+            /// <summary>Her steady mornings (Mike, 2026-12-13): the offer, her word when you've missed some, and a morning's work.</summary>
+            public const string MorningsOffer = "mornings_offer", MorningsSkipped = "mornings_skipped", MorningShift = "morning_shift";
+
             // Kasia's back room (A1.3)
             public const string BackRoom = "back_room";
             public const string RosaFirstHand = "rosa_first_hand";
@@ -307,6 +357,7 @@ namespace Starflare.Game
             // Millstone Lanes (A1.3)
             public const string Coupons = "coupons";
             public const string Juan = "juan_comes_over";
+            public const string LaneShift = "lane_shift";
             public const string DeskJeff = "desk_jeff";
             public const string DeskKristi = "desk_kristi";
             public const string LanesClosesJeff = "lanes_closes_jeff";
@@ -376,7 +427,7 @@ namespace Starflare.Game
             public static readonly string[] All =
             {
                 Arrival, CheckingIn, Office, TurnIn, OpenEnvelope, NothingOpen, NightOne, WalkIn, Stool, KasiaGoodbye, CouponJob, BarBackJob, BarBackShift, BarBackMissed,
-                BackRoomInvite, KasiaCloses, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi, LanesClosesJeff, LanesClosesKristi,
+                BackRoomInvite, KasiaCloses, MorningsOffer, MorningsSkipped, MorningShift, LaneShift, BackRoom, RosaFirstHand, RosaGetUp, WeddingAsk, WeddingMissed, Wedding, Coupons, Juan, DeskJeff, DeskKristi, LanesClosesJeff, LanesClosesKristi,
                 DeskBowlingJeff, DeskBowlingKristi, DeskGamesJeff, DeskGamesKristi, DeskGossipJeff, DeskGossipKristi, LanesMachineGetUp,
                 LaneCostJeff, LaneCostKristi, YourLaneJeff, YourLaneKristi,
                 BackLot, BackLotEmpty, BackLotPractice, BackLotGetUp,

@@ -183,6 +183,7 @@ namespace Starflare.Tests
             Assert.That(Art.Focus("kasia_front_night_winter", ArtStyles.Base, none), Is.EqualTo(0.45f));
             Assert.That(Art.Focus("lanes_front_night_rain", ArtStyles.Base, none), Is.EqualTo(0.42f));
             Assert.That(Art.Focus("kasia_bar_night", ArtStyles.Base, none), Is.EqualTo(0.3f));
+            Assert.That(Art.Focus("kasia_bar_night_closed", ArtStyles.Base, none), Is.EqualTo(0.62f), "after close, on the chairs up");
         }
 
         /// <summary>The motel lot opens on Dot's office, and the arrival's river view on the same plates doesn't.</summary>

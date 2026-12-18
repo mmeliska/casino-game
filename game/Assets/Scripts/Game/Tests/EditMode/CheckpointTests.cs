@@ -30,14 +30,17 @@ namespace Starflare.Tests
 
         /// <summary>
         /// Places keep hours (time redesign): a checkpoint leaves you where the doors are open, or,
-        /// for the late game, at the Lanes shut with the dice on round the back.
+        /// for the late game, at the Lanes shut with the dice on round the back, and for the first
+        /// morning, at the shut Tap with the knock on.
         /// </summary>
         [TestCaseSource(nameof(All))]
         public void EveryCheckpoint_LandsWhereSomethingsOpen(Checkpoint checkpoint)
         {
-            var (state, _) = Apply(checkpoint);
+            var (state, story) = Apply(checkpoint);
             var hours = state.Place switch
             {
+                // Shut, with your morning's knock on (KasiasMornings.KnockNow).
+                KasiasTap.PlaceId when checkpoint == Checkpoints.FirstMorning && KasiasMornings.KnockNow(story, state.Clock) => Schedule.Always,
                 KasiasTap.PlaceId => Hours.Kasias,
                 MillstoneLanes.PlaceId when checkpoint == Checkpoints.LateGame => Hours.Dice,
                 MillstoneLanes.PlaceId => Hours.Lanes,
@@ -72,7 +75,7 @@ namespace Starflare.Tests
             Assert.That(story.Flag(StoryContract.CheckedIn), Is.True);
             Assert.That(story.Met(StoryContract.People.Kasia), Is.True);
             Assert.That(story.Met(StoryContract.People.Juan), Is.True);
-            Assert.That(story.Flag(StoryContract.CarryingCoupons), Is.False);
+            Assert.That(story.Has(StoryContract.Items.CouponBox), Is.False);
             Assert.That(story.Flag(StoryContract.DidBarBack), Is.True);
             Assert.That(story.Flag(StoryContract.BackRoomOpen), Is.True);
             Assert.That(story.Flag(StoryContract.SatWithRosa), Is.True);
@@ -137,7 +140,7 @@ namespace Starflare.Tests
         {
             var (_, night) = Apply(Checkpoints.NightOneDone);
             Assert.That(night.Met(StoryContract.People.Raffy), Is.False);
-            Assert.That(night.Flag(StoryContract.HasEnvelope), Is.False);
+            Assert.That(night.Has(StoryContract.Items.RaffyEnvelope), Is.False);
 
             var (state, story) = Apply(Checkpoints.RaffyOnTheLanes);
             Assert.That(RaffysEnvelope.MeetsRaffyToday(story, state.Clock), Is.True);
@@ -175,7 +178,7 @@ namespace Starflare.Tests
         {
             var (state, story) = Apply(Checkpoints.CarryingCoupons);
             var reloaded = new StoryBridge(_json, story.SaveJson(), state);
-            Assert.That(reloaded.Flag(StoryContract.CarryingCoupons), Is.True);
+            Assert.That(reloaded.Has(StoryContract.Items.CouponBox), Is.True);
         }
 
         static (PlayerState state, StoryBridge story) Apply(Checkpoint checkpoint)

@@ -70,6 +70,49 @@ namespace Starflare.Tests
             Assert.That(Find(coached, "Advice Button").gameObject.activeSelf, Is.False);
         }
 
+        /// <summary>With more than one ball you can switch before any throw, till the aim stops (Mike, 2026-12-18).</summary>
+        [Test]
+        public void SwitchingBalls_ThrowsTheOneInYourHand_AndNotOnceTheAimStops()
+        {
+            var lane = MakeLane(new PlayerState(), new LaneSetup
+            {
+                Seed = 3, Ball = BowlingBall.Reactive,
+                Balls = new[] { BowlingBall.House, BowlingBall.Urethane, BowlingBall.Reactive },
+            });
+            var button = Find(lane, "Ball Button").GetComponent<UnityEngine.UI.Button>();
+            Assert.That(button.gameObject.activeInHierarchy, Is.True);
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.Reactive), "The one you started with.");
+            Assert.That(lane.Picked, Is.Null);
+            Click(lane, "Ball Button");
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.House), "Round to the first.");
+            Click(lane, "Ball Button");
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.Urethane));
+            Assert.That(lane.Picked, Is.SameAs(BowlingBall.Urethane));
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Stand), "Switching doesn't stop the aim.");
+
+            Click(lane, "Lane");
+            Assert.That(lane.Now, Is.EqualTo(BowlingLane.Step.Hook));
+            Assert.That(button.interactable, Is.False);
+            Click(lane, "Ball Button");
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.Urethane), "Too late to switch.");
+            Click(lane, "Lane");
+            Click(lane, "Lane");
+            Assert.That(lane.LastDelivery.Path.Ball, Is.SameAs(BowlingBall.Urethane), "The ball that rolls.");
+        }
+
+        [Test]
+        public void NoBallButton_WithOnlyTheHouseBall_OrInJuansFrame()
+        {
+            Assert.That(Find(MakeLane(new PlayerState()), "Ball Button").gameObject.activeSelf, Is.False);
+            var coached = MakeLane(new PlayerState(), new LaneSetup
+            {
+                Seed = 3, Ball = BowlingBall.Urethane, Practice = PracticeFrame.Juans(),
+                Balls = new[] { BowlingBall.House, BowlingBall.Urethane },
+            });
+            Assert.That(Find(coached, "Ball Button").gameObject.activeSelf, Is.False);
+            Assert.That(coached.Ball, Is.SameAs(BowlingBall.House));
+        }
+
         [Test]
         public void Advice_NoButton_WithNobodyToAsk()
         {

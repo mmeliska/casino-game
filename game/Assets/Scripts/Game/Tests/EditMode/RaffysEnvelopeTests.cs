@@ -26,7 +26,7 @@ namespace Starflare.Tests
             Assert.That(RaffysEnvelope.RayAsksToday(story, state.Clock.Day), Is.False);
 
             story.SetMet(StoryContract.People.Mitch);
-            story.Set(StoryContract.HasEnvelope, false);
+            story.SetHas(StoryContract.Items.RaffyEnvelope, false);
             Assert.That(RaffysEnvelope.RayAsksToday(story, state.Clock.Day), Is.False, "no envelope, nothing to ask about");
         }
 
@@ -56,8 +56,8 @@ namespace Starflare.Tests
             Assert.That(Choose(story, 2), Does.Contain("The drive stays in your pocket."));
             Choose(story, 0); // that's all there was
             Assert.That(story.Text(StoryContract.EnvelopeSettled), Is.EqualTo("returned"));
-            Assert.That(story.Flag(StoryContract.HasEnvelope), Is.False);
-            Assert.That(story.Flag(StoryContract.HasDrive), Is.True);
+            Assert.That(story.Has(StoryContract.Items.RaffyEnvelope), Is.False);
+            Assert.That(story.Has(StoryContract.Items.RaffyDrive), Is.True);
             Assert.That(state.BankrollNow, Is.EqualTo(cash));
             Assert.That(RaffysEnvelope.KasiaHeardFromHisMother(story, state.Clock.Day + 1), Is.False);
         }
@@ -82,6 +82,7 @@ namespace Starflare.Tests
             }
             Assert.That(story.Int(StoryContract.RaffyOwes), Is.EqualTo(100));
             story.Set(StoryContract.Day, state.Clock.Day + 5);
+            Assert.That(story.Has(StoryContract.Items.RaffyHelmet), Is.True, "His helmet, with the first payment.");
             Assert.That(Play(story, StoryContract.Knots.RaffyPays), Does.Contain("This one's mine."));
             Assert.That(story.Flag(StoryContract.RaffyPaidOff), Is.True);
             Assert.That(state.BankrollNow, Is.EqualTo(cash + 50));

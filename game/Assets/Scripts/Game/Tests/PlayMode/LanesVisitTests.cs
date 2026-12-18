@@ -71,6 +71,25 @@ namespace Starflare.Tests
             host.State.PassTime((day - clock.Day) * GameClock.MinutesPerDay + minute - clock.MinuteOfDay);
         }
 
+        /// <summary>Juan takes someone on from noon till two on his days, out on the lanes.</summary>
+        [Test]
+        public void TheLaneShift_IsOutOnTheLanes_OnJuansAfternoons()
+        {
+            var host = new FakeHost();
+            Checkpoints.LaneShift.Apply(host.State, host.Story);
+            Make(host);
+            Assert.That(host.Labels, Has.Member("Work the lane shift"));
+            host.Press("Work the lane shift");
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.LaneShift));
+            Assert.That(host.Story.Int(StoryContract.ShiftHours), Is.EqualTo(Hours.LaneShiftHours));
+
+            var later = new FakeHost();
+            Checkpoints.LaneShift.Apply(later.State, later.Story);
+            later.State.PassTime(90);
+            Make(later);
+            Assert.That(later.Labels, Has.No.Member("Work the lane shift"), "two o'clock: he's managed");
+        }
+
         /// <summary>
         /// Places keep hours (time redesign): at 7:00 a.m. the Lanes are shut, so arriving shows the
         /// front, when they open, and no way in; round the back is still there, to the empty lot.
@@ -229,7 +248,7 @@ namespace Starflare.Tests
         public void TheCouponsNight_TheClerkGreetsYou_ThenJuanOnTheLanes()
         {
             var host = new FakeHost();
-            host.Story.Set(StoryContract.CarryingCoupons, true);
+            host.Story.SetHas(StoryContract.Items.CouponBox);
             host.OnScene = knot =>
             {
                 if (knot == StoryContract.Knots.Coupons) host.Story.SetMet(StoryContract.People.Juan);
@@ -260,7 +279,7 @@ namespace Starflare.Tests
         {
             var host = new FakeHost();
             At(host, DayOfWeek.Tuesday, MillstoneLanes.SubAskFrom + 15, MillstoneLanes.ShortTuesday);
-            host.Story.Set(StoryContract.CarryingCoupons, true);
+            host.Story.SetHas(StoryContract.Items.CouponBox);
             host.OnScene = knot =>
             {
                 if (knot != StoryContract.Knots.Coupons) return;
@@ -405,7 +424,7 @@ namespace Starflare.Tests
             host.OnScene = knot =>
             {
                 if (knot != StoryContract.Knots.RaffyHandsOff) return;
-                host.Story.Set(StoryContract.HasEnvelope, true);
+                host.Story.SetHas(StoryContract.Items.RaffyEnvelope);
                 host.Story.Set(StoryContract.EnvelopeDay, host.State.Clock.Day);
             };
             Make(host);
@@ -525,6 +544,36 @@ namespace Starflare.Tests
             AskForALane(host);
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.Urethane), "The ball you own.");
             Assert.That(lane.Game.Fee, Is.EqualTo(2), "Your own shoes: no rental.");
+        }
+
+        /// <summary>You keep every ball you buy, and the one you pick stays in your hand for the visit (Mike, 2026-12-18).</summary>
+        [Test]
+        public void BuyingTheSecondBall_KeepsTheFirst_AndTheLaneHasThemAll()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.Story.Set(StoryContract.BowledAtLanes, true);
+            host.State.Earn(500);
+            var (_, lane) = Make(host);
+            host.Press("Go to the counter");
+            host.Press(Shop);
+            host.Press("I'll take the reactive ball, $120");
+            Assert.That(host.Labels, Has.Member("I'll take the urethane ball, $40"), "Still for sale.");
+            host.Press("I'll take the urethane ball, $40");
+            Assert.That(host.Story.Has(StoryContract.Items.ReactiveBall), Is.True);
+            Assert.That(host.Story.Has(StoryContract.Items.UrethaneBall), Is.True);
+            host.Press("That's all, thanks");
+
+            AskForALane(host);
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.Urethane), "The one you just bought.");
+            Click(lane, "Ball Button");
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.Reactive));
+            Click(lane, "Ball Button");
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.House));
+            Click(lane, "Leave game Button");
+            host.Press("Go to the counter");
+            AskForALane(host);
+            Assert.That(lane.Ball, Is.SameAs(BowlingBall.House), "The one you last picked, this visit.");
         }
 
         [Test]

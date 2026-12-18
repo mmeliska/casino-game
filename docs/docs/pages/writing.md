@@ -25,6 +25,7 @@ Each district's light, palette, recurring image and weather now live in [Northli
 - **Noir by night, warm by day.** Northlight is a city people like. Daylight scenes are warm and busy (pierogi at Kasia's, league night at Millstone Lanes); the grit belongs to the hours after the tables close.
 - **Weather is a free mood layer.** A static rain, fog or snow overlay changes a reused background more than a new pose would. Seasons do the same.
 - **People notice the weather.** A greeting can branch on it in Ink: `sky == "storm"`, `raining()`, `snowing()`, `bitter()` (15° or colder), `sweltering()` (85° or warmer), in that order, then the usual lines. Weather lines stay small talk in the character's voice and never carry story; a scene with weather lines uses the bare view as its plate (`# plate: kasia_bar`), so the picture shows the same weather (Mike, 2026-11-25). Where a place has several staff, who greets you can go by the hour and the weather as well, as at the Flare's doors (`flare_greeter()` in `the_flare.ink`, Mike, 2026-11-26).
+- **An insert lasts one line.** To keep a close-up up while several lines describe it, repeat its tag on each (Raffy's open envelope; Mike, 2026-12-18).
 - **Show the clue, say nothing.** Clues arrive as inserts with no caption. The player who notices is rewarded; the one who doesn't hasn't been told.
 - **Props replace exposition.** City history is never a paragraph: it's the old meeting sign on Kasia's back-room door, Pete's 25-year rocket pin, the Stacks outside every Levee window, the founder's jacket straining on Gus.
 - **Let decline show.** The Flare's plate gets darker over time (more lights out, a roped-off table, the piano covered) without anyone saying so.
@@ -57,6 +58,14 @@ Each person you can meet has a few lines in the phone's Contacts saying what you
 - **The first line is who they are as you first met them**, which also covers where you met. Later facts follow in story order, each behind the flag that sets it; one that replaces an earlier line is written `{flag: new|old}`.
 - **Read, never change.** No `~` assignments and no sequences or shuffles (`{~a|b}`, `{a|b}`): the function runs every time the phone opens, and those would move the story's counters. A test checks this.
 - **A new character's first scene needs their entry**, and a name in `Cast.cs`; a test fails until both exist.
+
+## Items entries
+
+Each thing you can carry has its words in `items.ink`, a function `about_<id>` that prints what it is and why you have it and returns where it came from: "From Raffy, at Millstone Lanes" or "Bought at Millstone Lanes" (Mike, 2026-12-18). The rules are the Contacts entries': facts only, at most 15 words a line, read and never change. An item someone gave you says who and why. A new item also needs its name in the `items` list and an entry in `ItemCatalog.cs`; a test fails until all three exist.
+
+## Jobs entries
+
+Each job has its words in `jobs.ink`, a function `job_<id>` that prints what the work is (2026-12-18). The rules are the Contacts entries': facts only, at most 15 words a line, read and never change. When, where and the pay aren't written there; the game works those out. A new job also needs its id in `StoryContract.Jobs` and its entry in `JobBook.cs`; a test fails without its words.
 
 ## Tension at the table
 

@@ -85,7 +85,7 @@ DOT: So, what brings you to Northlight?
 // Back in the office: a regular moment. Her stories, and the warnings that matter, come later.
 === office ===
 # plate: motel_office
-{ray_asking && has_envelope && not dot_warned_envelope: -> dot_envelope_warning}
+{ray_asking && items ? raffy_envelope && not dot_warned_envelope: -> dot_envelope_warning}
 {met ? pete && not dot_asked_after_gus: -> asks_after_him}
 {told_dot == "twenty" && bankroll < DOT_CAN_BELOW && not dot_paid_can: -> coffee_can}
 # pose: dot_neutral
@@ -270,7 +270,7 @@ DOT: Check your phone, hon. The map will show you the way.
 = hint
 # pose: dot_neutral
 {
-- carrying_coupons:
+- items ? coupon_box:
     DOT: That box won't walk itself to the Lanes, hon. Follow the big bowling pin.
 - met !? juan && offered_coupons:
     DOT: Kasia says she had an errand for you. Ask her about it, hon.
@@ -351,16 +351,19 @@ Maybe you should go ask Dot about the bar.
 -> END
 
 
-// Opening Raffy's envelope (A1.3), from your room, any time after he leaves it with you. The
+// Opening Raffy's envelope (A1.3), from its page in the phone's Items, any time after he leaves it
+// with you (Mike, 2026-12-18; it was a row in your room). No plate: it plays wherever you are. The
 // cash stays in the envelope: what happens to it is settled when Ray comes asking (A1.5).
-// The drive is just a drive until then.
+// The drive is just a drive until then. The close-up stays up for every line about what's inside
+// (Mike, 2026-12-18); an insert lasts one line, so each has the tag.
 === open_envelope ===
 ~ opened_envelope = true
-# plate: motel_room
 The flap gives on the second try. It was never sealed very well.
 # insert: raffy_envelope_open
 A couple hundreds, fifties and some twenties, under a rubber band.
+# insert: raffy_envelope_open
 You count twice. Two thousand even.
+# insert: raffy_envelope_open
 Under the cash, a small black thumb drive. No label.
 # black
 // "Till Friday": the first Friday on or after the day he left it (day % 7 is the weekday, 5 a Friday).

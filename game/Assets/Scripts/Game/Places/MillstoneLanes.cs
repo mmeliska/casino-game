@@ -63,6 +63,9 @@ namespace Starflare.Game
         IPlaceHost _host;
         MillstoneBackLot _backLot;
         BowlingLane _lane;
+
+        /// <summary>The ball you last picked or bought this visit, or null: you start with your best.</summary>
+        BowlingBall _ballInHand;
         VideoPokerMachine _poker;
         SlotMachine _slots;
         readonly BowlingRules _rules = new BowlingRules();
@@ -96,7 +99,7 @@ namespace Starflare.Game
         public bool OnMap => OnMapFor(_host.Story);
 
         public static bool OnMapFor(StoryBridge story) =>
-            story.Flag(StoryContract.CarryingCoupons) || story.Met(StoryContract.People.Juan);
+            story.Has(StoryContract.Items.CouponBox) || story.Met(StoryContract.People.Juan);
 
         /// <summary>9:00 a.m. to midnight; the back lot, round the side, keeps the dice's hours.</summary>
         public Schedule OpenHours => Hours.Lanes;
@@ -128,6 +131,7 @@ namespace Starflare.Game
         {
             _juanCameOver = false;
             _withRaffy = false;
+            _ballInHand = null;
             _laneNumber = 0;
             _greeted.Clear();
             ShowOutside();
@@ -222,6 +226,14 @@ namespace Starflare.Game
 
         /// <summary>How warm Juan is: a sub night counts two, a challenge won one, open bowling nothing (Mike, 2026-11-23).</summary>
         public static int Standing(int subNights, int challengesWon) => 2 * subNights + challengesWon;
+
+        /// <summary>You know Juan well enough for him to take you on: any day after the coupons.</summary>
+        public static bool LaneShiftKnown(StoryBridge story, GameClock clock) =>
+            story.Met(StoryContract.People.Juan) && clock.Day > story.Int(StoryContract.CouponsDay);
+
+        /// <summary>Juan's taking someone on for the afternoon (<see cref="Hours.LaneShift"/>), and you haven't worked it today.</summary>
+        public static bool LaneShiftOn(StoryBridge story, GameClock clock) =>
+            LaneShiftKnown(story, clock) && Hours.LaneShift.IsOn(clock) && story.Int(StoryContract.LaneShiftDay) != clock.Day;
 
         // ---- Screens ----
 
@@ -371,6 +383,14 @@ namespace Starflare.Game
             _host.PlayScene(StoryContract.Knots.Juan, then);
         }
 
+        /// <summary>Juan's afternoon job: four hours on, you're back out on the lanes.</summary>
+        void WorkTheLaneShift()
+        {
+            _juanCameOver = true;
+            _host.Story.Set(StoryContract.ShiftHours, Hours.LaneShiftHours);
+            _host.PlayScene(StoryContract.Knots.LaneShift, ShowInside);
+        }
+
         /// <summary>
         /// "Ask Juan for advice" (Mike, 2026-12-02): the game waits while you step off the lane to
         /// Juan, the lanes behind him, and ask him your questions (each step of a throw, or
@@ -406,6 +426,7 @@ namespace Starflare.Game
             if (SubbingTonight()) actions.Add(("Bowl for Chuy's team", Bowl));
             // Juan's always there to talk to while you watch, unless he's out back running the late game.
             if (!MillstoneBackLot.GameOn(clock)) actions.Add(("Find and talk to Juan", () => TalkToJuan(ShowInside)));
+            if (LaneShiftOn(_host.Story, clock)) actions.Add(("Work the lane shift", WorkTheLaneShift));
             string view = LanesView(clock);
             actions.Add(("Watch the lanes", () => _host.ShowWait(view, "Watch the lanes", 0, StoryContract.WaitPools.Lanes, ShowInside)));
             actions.Add(("Step out back", _backLot.StepOut));
@@ -501,7 +522,7 @@ namespace Starflare.Game
         }
 
         /// <summary>What your first game costs: the fee, and rental shoes unless you own a pair.</summary>
-        int LaneCost => _rules.OpenGameCost(!_host.Story.Flag(StoryContract.OwnsShoes), shoesPaid: false);
+        int LaneCost => _rules.OpenGameCost(!_host.Story.Has(StoryContract.Items.BowlingShoes), shoesPaid: false);
 
         /// <summary>
         /// Bowling, from the desk's Games (asking for a lane; Mike, 2026-12-02): the clerk tells you what it costs, and you can
@@ -550,19 +571,19 @@ namespace Starflare.Game
 
         /// <summary>
         /// The balls and shoes for sale, each gone once bought (Mike, 2026-11-23), sold by Jeff
-        /// or Kristi, not Juan (Mike, 2026-12-02). Only what you can pay for is on offer. Until
-        /// Items is built, what you buy is a flag on the save that Items adopts when it lands.
+        /// or Kristi, not Juan (Mike, 2026-12-02). Only what you can pay for is on offer. What
+        /// you buy goes in Items, and you keep every ball (Mike, 2026-12-18).
         /// </summary>
         List<(string, UnityAction)> ForSale()
         {
             var items = new List<(string, UnityAction)>();
             int cash = _host.State.BankrollNow;
-            foreach (var ball in _rules.BallsForSale(OwnedBall))
+            foreach (var ball in _rules.BallsForSale(OwnedBalls))
             {
                 int price = _rules.PriceOf(ball);
                 if (price <= cash) items.Add(($"I'll take the {ball.Name.ToLowerInvariant()}, {UiKit.Money(price)}", () => BuyBall(ball, price)));
             }
-            if (!_host.Story.Flag(StoryContract.OwnsShoes) && _rules.ShoesPrice <= cash)
+            if (!_host.Story.Has(StoryContract.Items.BowlingShoes) && _rules.ShoesPrice <= cash)
                 items.Add(($"I'll take a pair of shoes, {UiKit.Money(_rules.ShoesPrice)}", BuyShoes));
             return items;
         }
@@ -598,19 +619,34 @@ namespace Starflare.Game
             _host.ShowPlaceWith(Counter, DeskPose(ClerkOn(_host.State.Clock)), actions.ToArray());
         }
 
-        BowlingBall OwnedBall => BowlingBall.ById(_host.Story.Text(StoryContract.OwnsBall));
+        /// <summary>The balls you own, the better one last.</summary>
+        List<BowlingBall> OwnedBalls
+        {
+            get
+            {
+                var owned = new List<BowlingBall>();
+                if (_host.Story.Has(StoryContract.Items.UrethaneBall)) owned.Add(BowlingBall.Urethane);
+                if (_host.Story.Has(StoryContract.Items.ReactiveBall)) owned.Add(BowlingBall.Reactive);
+                return owned;
+            }
+        }
+
+        static string ItemOf(BowlingBall ball) =>
+            ball == BowlingBall.Reactive ? StoryContract.Items.ReactiveBall : StoryContract.Items.UrethaneBall;
 
         void BuyBall(BowlingBall ball, int price)
         {
+            // In your hands before the money moves, which is what saves.
+            _host.Story.SetHas(ItemOf(ball));
+            _ballInHand = ball;
             _host.State.Spend(price);
-            _host.Story.Set(StoryContract.OwnsBall, ball.Id);
             ShowEquipment();
         }
 
         void BuyShoes()
         {
+            _host.Story.SetHas(StoryContract.Items.BowlingShoes);
             _host.State.Spend(_rules.ShoesPrice);
-            _host.Story.Set(StoryContract.OwnsShoes, true);
             ShowEquipment();
         }
 
@@ -641,8 +677,13 @@ namespace Starflare.Game
             if (!subbing && _laneNumber == 0) _laneNumber = LaneFor(_host.State.Clock);
             var setup = Tonight(_host.State.Clock, subbing, _rules, subbing ? SubLane : _laneNumber);
             _subbing = setup.Match != null;
-            setup.Ball = OwnedBall;
-            setup.OwnShoes = _host.Story.Flag(StoryContract.OwnsShoes);
+            // The house ball's always on the rack. You start with your best, or the one you last
+            // picked or bought this visit.
+            var balls = new List<BowlingBall> { BowlingBall.House };
+            balls.AddRange(OwnedBalls);
+            setup.Balls = balls;
+            setup.Ball = _ballInHand ?? balls[balls.Count - 1];
+            setup.OwnShoes = _host.Story.Has(StoryContract.Items.BowlingShoes);
             setup.Advice = MillstoneBackLot.GameOn(_host.State.Clock) ? null : AskJuan;
             if (_withRaffy && !subbing) setup.Friendly = Raffy();
             _withRaffy = false;
@@ -745,6 +786,7 @@ namespace Starflare.Game
         {
             var story = _host.Story;
             story.Set(StoryContract.Broke, _host.State.BankrollNow < _rules.LaneFee);
+            _ballInHand = _lane.Picked ?? _ballInHand;
             story.Set(StoryContract.SittingNet, _lane.SittingNet);
             story.Set(StoryContract.GamesBowled, _lane.GamesBowled);
             story.Set(StoryContract.BestGame, _lane.BestGame);

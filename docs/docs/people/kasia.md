@@ -126,7 +126,7 @@ More settled lines:
 
 ## Jobs (proposal)
 
-The two jobs that earn her back-room invite (Mike, 2026-10-23): a bar-back shift for cash (a drunk regular drops a fat wallet), which she books for the next night, eight till close, $60 (Mike, 2026-12-13; miss it and she has a word and books you again, leaning flaky, but never takes the job away, since the back room waits on it), and taking Juan a box of free-drink coupons at Kasia's Tap for his Tuesday league at Millstone Lanes, which is how you first meet him. She asks about that one once, as you walk in after night one, as an errand to get to know the town; say no and "Ask about the errand" waits on her stool until you take the box (Mike, 2026-12-15). The keg run table event (proposal).
+The two jobs that earn her back-room invite (Mike, 2026-10-23): a bar-back shift for cash (a drunk regular drops a fat wallet), which she books for the next night, eight till close, $60 (Mike, 2026-12-13; miss it and she has a word and books you again, leaning flaky, but never takes the job away, since the back room waits on it), and taking Juan a box of free-drink coupons at Kasia's Tap for his Tuesday league at Millstone Lanes, which is how you first meet him. She asks about that one once, as you walk in after night one, as an errand to get to know the town; say no and "Ask about the errand" waits on her stool until you take the box (Mike, 2026-12-15). Her steady mornings, $60 each ($40 tired), are built (2026-12-18); see "Jobs in the game" in the [GDD](#gdd). The keg run table event (proposal).
 
 ## Related
 

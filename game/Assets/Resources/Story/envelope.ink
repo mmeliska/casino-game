@@ -40,9 +40,8 @@ VAR ray_named_you = false
 VAR ray_burned = false
 // Kasia has told you Raffy's mother called the bar.
 VAR kasia_mom_called = false
-// The drive, out of the envelope and in your pocket; plugged in at the motel (online, so it
+// The drive, out of the envelope and in your pocket (items ? raffy_drive); plugged in at the motel (online, so it
 // phoned home: Wren learns a decommissioned serial is alive, not who has it).
-VAR has_drive = false
 VAR drive_plugged_in = false
 VAR drive_phoned_home = false
 
@@ -50,9 +49,9 @@ VAR drive_phoned_home = false
 === function settle(how) ===
 ~ envelope_settled = how
 ~ envelope_settled_day = day
-~ has_envelope = false
+~ items -= raffy_envelope
 ~ opened_envelope = true
-~ has_drive = true
+~ items += raffy_drive
 
 // Dot stops warning you about the bridge if you kept Raffy's cash or gave him up.
 === function dot_warns_bridge() ===
@@ -90,7 +89,7 @@ RAFFY: Want to bowl one? Just for fun, no money. I'll go easy. Probably.
 // because you're new and nobody knows you. He slides you the envelope, tips you fifty out of it,
 // and doesn't come back.
 === raffy_hands_off ===
-~ has_envelope = true
+~ items += raffy_envelope
 ~ envelope_day = day
 # plate: lanes_lanes
 # pose: none
@@ -230,6 +229,7 @@ Under the cash: a little black thumb drive. It stays with you.
 # plate: motel_room
 # insert: raffy_envelope_open
 You count it into your wallet. Two thousand, even. Nobody's coming for it but Ray.
+# insert: raffy_envelope_open
 The little black thumb drive goes in your pocket.
 -> END
 
@@ -306,6 +306,11 @@ KASIA: The beer's cold, if you're staying.
 # pose: juan_flat
 JUAN: The kid left this for you. He said you'd know what it's for.
 A small envelope from Raffy. A hundred dollars inside, in fives and tens.
+// His helmet comes with the first payment, if you covered him (raffy.md: "in case").
+{envelope_settled == "helped" && items !? raffy_helmet:
+    ~ items += raffy_helmet
+    JUAN: He left you his spare helmet, too. He said, "In case."
+}
 + [Take it.]
     ~ earn(100)
     ~ raffy_owes -= 100

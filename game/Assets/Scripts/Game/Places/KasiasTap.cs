@@ -19,7 +19,8 @@ namespace Starflare.Game
     /// the bar has a way up to the wedding in the hall (A1.4). Getting up from the machine is a break
     /// point, where Kasia's scene for the moment plays (her book when you're broke, settling up
     /// when you're flush), and then you're back at the bar. The machine never sees the story.
-    /// She keeps hours (<see cref="Hours.Kasias"/>): shut, the sidewalk says when she opens;
+    /// She keeps hours (<see cref="Hours.Kasias"/>): shut, the sidewalk says when she opens, and on
+    /// one of your mornings (<see cref="KasiasMornings"/>) you can knock;
     /// closing with you inside, she puts you out at the next break point.
     /// </summary>
     public sealed class KasiasTap : MonoBehaviour, IPlace
@@ -67,7 +68,9 @@ namespace Starflare.Game
         /// <summary>The sidewalk across from the mill gate: the door, or when she's shut, when she opens.</summary>
         void ShowOutside()
         {
-            if (!Hours.Kasias.IsOn(_host.State.Clock)) _host.ShowClosed("kasia_front", Hours.Kasias);
+            if (KasiasMornings.KnockNow(_host.Story, _host.State.Clock))
+                _host.ShowClosed("kasia_front", Hours.Kasias, ("Knock on the door", StockTheBar));
+            else if (!Hours.Kasias.IsOn(_host.State.Clock)) _host.ShowClosed("kasia_front", Hours.Kasias);
             else _host.ShowPlace("kasia_front",
                 ("Go inside", () => _host.LeavePlaceScreen(Enter)));
         }
@@ -131,7 +134,7 @@ namespace Starflare.Game
         /// </summary>
         public static bool OffersTheCoupons(StoryBridge story, GameClock clock) =>
             clock.Day > 1 && !story.Flag(StoryContract.OfferedCoupons)
-            && !story.Flag(StoryContract.CarryingCoupons) && !story.Met(StoryContract.People.Juan);
+            && !story.Has(StoryContract.Items.CouponBox) && !story.Met(StoryContract.People.Juan);
 
         /// <summary>The night she booked you for, from half past seven till nine: "Tie on the apron" at the bar.</summary>
         public static bool ShiftTonight(StoryBridge story, GameClock clock) =>
@@ -149,10 +152,18 @@ namespace Starflare.Game
         /// <summary>The shift runs till she closes, whatever that is tonight: a part hour counts whole.</summary>
         void StartTheShift()
         {
-            int minutes = Hours.Kasias.MinutesUntilOff(_host.State.Clock);
-            _host.Story.Set(StoryContract.ShiftHours, (minutes + 59) / 60);
+            _host.Story.Set(StoryContract.ShiftHours, WholeHours(Hours.Kasias.MinutesUntilOff(_host.State.Clock)));
             PlayScene(StoryContract.Knots.BarBackShift, ShowBar);
         }
+
+        /// <summary>One of your mornings: it runs till the doors open, to the minute, so you're at the bar after.</summary>
+        void StockTheBar()
+        {
+            _host.Story.Set(StoryContract.ShiftMinutes, Hours.Kasias.MinutesUntilOn(_host.State.Clock) ?? 0);
+            PlayScene(StoryContract.Knots.MorningShift, ShowBar);
+        }
+
+        static int WholeHours(int minutes) => (minutes + 59) / 60;
 
         /// <summary>The Saturday night she booked you for: the hall upstairs is open (A1.4).</summary>
         bool WeddingTonight =>
@@ -189,7 +200,8 @@ namespace Starflare.Game
         /// are done, she nods you toward the back door (A1.3) and asks you to work the wedding
         /// (A1.4). If you missed the Saturday, or said no, she has a word about it once. Weeks on,
         /// if you still hold Raffy's envelope, Ray is at the bar asking about it (A1.5), and once
-        /// Raffy's gone she tells you his mother called. Otherwise she says hello. Then you're at the bar.
+        /// Raffy's gone she tells you his mother called. Then her steady mornings: a word about the ones
+        /// you've missed, or, the first time in on a day after the back door, the offer. Otherwise she says hello. Then you're at the bar.
         /// </summary>
         void Enter()
         {
@@ -205,6 +217,8 @@ namespace Starflare.Game
             else if (AsksAboutTheWeddingAgain) PlayScene(StoryContract.Knots.WeddingAsk, ShowBar);
             else if (RaffysEnvelope.RayAsksToday(story, _host.State.Clock.Day)) PlayScene(StoryContract.Knots.RayAsks, ShowBar);
             else if (RaffysEnvelope.KasiaHeardFromHisMother(story, _host.State.Clock.Day)) PlayScene(StoryContract.Knots.RaffysMother, ShowBar);
+            else if (KasiasMornings.JustMissed(story, _host.State.Clock) > 0) PlayScene(StoryContract.Knots.MorningsSkipped, ShowBar);
+            else if (KasiasMornings.OfferedToday(story, _host.State.Clock)) PlayScene(StoryContract.Knots.MorningsOffer, ShowBar);
             else PlayScene(StoryContract.Knots.WalkIn, ShowBar);
         }
 
@@ -215,6 +229,7 @@ namespace Starflare.Game
             _host.Story.Set(StoryContract.TabsTopCashed, _tabs.TopPrizesCashed(_host.State));
             // "Tomorrow night", as she books it: at 1:00 a.m. that's tonight's evening.
             _host.Story.Set(StoryContract.ShiftDay, _host.State.Clock.Night + 1);
+            _host.Story.Set(StoryContract.MorningsJustMissed, KasiasMornings.JustMissed(_host.Story, _host.State.Clock));
             _host.PlayScene(knot, then);
         }
 

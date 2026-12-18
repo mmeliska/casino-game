@@ -6,7 +6,7 @@ namespace Starflare.EditorTools
     /// <summary>
     /// Imports scene art (Resources/Plates, Poses and Inserts, and each art style's copy of them
     /// under Resources/Styles), the crowd faces (Resources/Faces), the scratcher tickets
-    /// (Resources/Scratchers), the bowling pictures (Resources/Bowling), the blackjack felts (Resources/Tables), the slot cabinets and symbols (Resources/Slots, Resources/Symbols), the video poker cabinets (Resources/VideoPoker), the pull tabs (Resources/PullTabs; the prize card nine-sliced), the phone app icons (Resources/PhoneApps), the games' icons (Resources/GameIcons) and the city map (Resources/Map)
+    /// (Resources/Scratchers), the bowling pictures (Resources/Bowling), the blackjack felts (Resources/Tables), the slot cabinets and symbols (Resources/Slots, Resources/Symbols), the video poker cabinets (Resources/VideoPoker), the pull tabs (Resources/PullTabs; the prize card nine-sliced), the phone app icons (Resources/PhoneApps), the things you carry (Resources/Items), the games' icons (Resources/GameIcons) and the city map (Resources/Map)
     /// as UI sprites, the bowling lane's textures (Resources/Bowling/lane_*) as repeating
     /// textures, and the deck of cards (Resources/Cards) as a mipmapped atlas, so new images dropped in under their tag names work without touching the
     /// import settings.
@@ -14,7 +14,7 @@ namespace Starflare.EditorTools
     public sealed class ArtImporter : AssetPostprocessor
     {
         // Styles/ holds each other art style's Plates, Poses and Inserts (ArtStyles).
-        static readonly string[] Folders = { "Assets/Resources/Plates/", "Assets/Resources/Poses/", "Assets/Resources/Inserts/", "Assets/Resources/Faces/", "Assets/Resources/Scratchers/", "Assets/Resources/Bowling/", "Assets/Resources/Tables/", "Assets/Resources/Slots/", "Assets/Resources/Symbols/", "Assets/Resources/VideoPoker/", "Assets/Resources/PullTabs/", "Assets/Resources/PhoneApps/", IconFolder, "Assets/Resources/Styles/", MapFolder };
+        static readonly string[] Folders = { "Assets/Resources/Plates/", "Assets/Resources/Poses/", "Assets/Resources/Inserts/", "Assets/Resources/Faces/", "Assets/Resources/Scratchers/", "Assets/Resources/Bowling/", "Assets/Resources/Tables/", "Assets/Resources/Slots/", "Assets/Resources/Symbols/", "Assets/Resources/VideoPoker/", "Assets/Resources/PullTabs/", "Assets/Resources/PhoneApps/", "Assets/Resources/Items/", IconFolder, "Assets/Resources/Styles/", MapFolder };
         const string MapFolder = "Assets/Resources/Map/";
         const string IconFolder = "Assets/Resources/GameIcons/";
 

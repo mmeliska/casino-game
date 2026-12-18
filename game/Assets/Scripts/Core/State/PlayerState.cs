@@ -185,12 +185,15 @@ namespace Starflare.State
         }
 
         /// <summary>A job's shift: its pay in cash, and its hours off the clock (the bar-back shift is about 4).</summary>
-        public void WorkShift(int pay, int hours)
+        public void WorkShift(int pay, int hours) => WorkMinutes(pay, hours * 60);
+
+        /// <summary>A shift that ends at a set time whenever you turned up, as Kasia's mornings end at noon.</summary>
+        public void WorkMinutes(int pay, int minutes)
         {
             if (pay < 0) throw new ArgumentOutOfRangeException(nameof(pay));
-            if (hours < 0) throw new ArgumentOutOfRangeException(nameof(hours));
+            if (minutes < 0) throw new ArgumentOutOfRangeException(nameof(minutes));
             BankrollNow += pay;
-            Clock.Advance(hours * 60);
+            Clock.Advance(minutes);
             ClockMoved();
             RaiseBestBankroll();
             Changed?.Invoke();

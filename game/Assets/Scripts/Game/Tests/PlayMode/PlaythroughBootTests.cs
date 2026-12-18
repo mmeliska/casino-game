@@ -220,6 +220,66 @@ namespace Starflare.Tests
             Assert.That(city.Contacts.Lines.ElementAt(gus + 1), Is.EqualTo("The Starflare"), "where he's found");
         }
 
+        /// <summary>
+        /// "Open it" on the envelope's page (Mike, 2026-12-18): the phone goes away, the scene plays
+        /// over where you're standing, and you're back on the same screen with the phone to hand.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator OpeningTheEnvelope_FromItems_PlaysWhereYouAre_AndComesBack()
+        {
+            SaveAt(Checkpoints.LateGame);
+            var game = Boot();
+            var city = game.GetComponent<City>();
+            var player = game.GetComponent<StoryPlayer>();
+            for (int i = 0; i < 300 && !PlaceScreen(game).activeSelf; i++) yield return null;
+            Assert.That(PlaceScreen(game).activeSelf, Is.True, "standing at the Lanes");
+            string[] Actions() => PlaceScreen(game).GetComponentsInChildren<TMPro.TMP_Text>().Select(x => x.text).ToArray();
+            var before = Actions();
+
+            city.OpenItems();
+            int at = city.Story.Carried().ToList().IndexOf(StoryContract.Items.RaffyEnvelope);
+            city.Items.Tiles[at].onClick.Invoke();
+            city.Items.ActionButton.onClick.Invoke();
+            Assert.That(city.Items.Showing, Is.False, "the phone goes away");
+            for (int i = 0; i < 300 && !player.IsPlaying; i++) yield return null;
+            Assert.That(player.IsPlaying, Is.True);
+            Assert.That(player.GetComponentsInChildren<Image>().Any(i => i.name == "Plate" && i.enabled && i.sprite != null), Is.True,
+                "over the place you're in, not black");
+            for (int i = 0; i < 300 && player.IsPlaying; i++)
+            {
+                player.GetComponentsInChildren<Button>(true).First(b => b.name == "Backdrop").onClick.Invoke();
+                yield return null;
+            }
+            for (int i = 0; i < 300 && !PlaceScreen(game).activeSelf; i++) yield return null;
+            Assert.That(Actions(), Is.EqualTo(before), "the same screen");
+            Assert.That(city.Story.Flag(StoryContract.OpenedEnvelope), Is.True);
+
+            city.OpenItems();
+            city.Items.Tiles[at].onClick.Invoke();
+            Assert.That(city.Items.ActionButton, Is.Null, "opened once");
+        }
+
+        /// <summary>Jobs on the phone takes you to a job's place, the same trip as the Map's (Mike, 2026-12-18).</summary>
+        [UnityTest]
+        public IEnumerator AJobsPage_TakesYouToItsPlace()
+        {
+            SaveAt(Checkpoints.CarryingCoupons);
+            var city = Boot().GetComponent<City>();
+            for (int i = 0; i < 300 && !PlaceScreen(city.GetComponent<Playthrough>()).activeSelf; i++) yield return null;
+            city.Story.Set(StoryContract.OfferedBarBack, true);
+            int before = city.State.Clock.Stamp;
+
+            city.OpenJobs();
+            Assert.That(city.Jobs.Showing, Is.True);
+            Assert.That(city.Jobs.Lines, Does.Contain("Coupons for Juan").And.Contain("Bar-back shift"));
+            city.Jobs.Rows[1].onClick.Invoke();
+            city.Jobs.GoButton.onClick.Invoke();
+            for (int i = 0; i < 300 && city.State.Place != KasiasTap.PlaceId; i++) yield return null;
+            Assert.That(city.State.Place, Is.EqualTo(KasiasTap.PlaceId));
+            Assert.That(city.Jobs.Showing, Is.False, "the phone goes away");
+            Assert.That(city.State.Clock.Stamp - before, Is.EqualTo(30));
+        }
+
         /// <summary>A save at this checkpoint, the way the debug panel leaves one.</summary>
         void SaveAt(Checkpoint checkpoint)
         {

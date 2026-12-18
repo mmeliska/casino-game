@@ -62,10 +62,10 @@ namespace Starflare.Bowling
             : throw new ArgumentException("The house ball isn't for sale.", nameof(ball));
 
         /// <summary>The balls on Juan's counter you don't have yet.</summary>
-        public IEnumerable<BowlingBall> BallsForSale(BowlingBall owned)
+        public IEnumerable<BowlingBall> BallsForSale(ICollection<BowlingBall> owned)
         {
-            if (owned != BowlingBall.Urethane && owned != BowlingBall.Reactive) yield return BowlingBall.Urethane;
-            if (owned != BowlingBall.Reactive) yield return BowlingBall.Reactive;
+            if (!owned.Contains(BowlingBall.Urethane)) yield return BowlingBall.Urethane;
+            if (!owned.Contains(BowlingBall.Reactive)) yield return BowlingBall.Reactive;
         }
 
         /// <summary>

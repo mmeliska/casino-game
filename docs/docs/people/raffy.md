@@ -60,10 +60,12 @@ Close-up insert panel. A skinny young Filipino-American man's hand, the sleeve o
 
 What's inside, if you open it: $2,000 and a thumb drive (A1.5 at the latest).
 
-`raffy_envelope_open` (insert, square 1:1)
+You can open it anywhere, from its page in the phone's Items, so the picture sits on a plain dark teal ground instead of the motel bedspread (redrawn, Mike, 2026-12-18).
+
+`raffy_envelope_open` (insert, landscape 4:3)
 
 ```
-Close-up insert panel. A manila envelope torn open on a faded motel bedspread, a thick fold of plain banknotes and a small black metal thumb drive spilling out of it. Night: a deep navy sky and cool blue shadows, old yellow streetlamps and lit windows casting small warm pools, red and green bar neon. Palette: brick red, tired green, navy. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. A manila envelope torn open, a thick stack of hundred-dollar bills spilling out of it and a small black metal thumb drive beside it, on a flat, plain dark teal background with nothing else in it: no table, no bedspread, no room. Palette: manila, black, dark teal. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The locked drive
@@ -96,7 +98,7 @@ A1.5 settles the cash and Raffy. The drive stays in your pocket whatever you pic
 
 **The lie.** Raffy believes he's clear, so he stops hiding. Ray finds him within days, so you collect a payment or two at most. Raffy tells Ray, "They said they paid you." Ray comes to your table: "Buddy. We need to talk about an envelope." The $2,000 plus interest goes on your debt to Ray (the debt screen shows it as "the envelope"), and Ray never trusts you again. Raffy disappears. His mom calls Kasia's looking for him, Kasia tells you she said you were the last one he talked to, and Dot stops warning you about the bridge.
 
-**In the prototype** (Mike, 2026-11-25; numbers proposed): Raffy comes back with the envelope two days after you meet, and Ray starts asking two weeks after that (was day 15; Mike, 2026-12-14); the lie's debt is $2,200 ($2,000 plus $200 interest), Ray's own debt beside Kasia's book; Ray finds Raffy three days after the lie; Raffy pays $100 at a time through Juan, then the last $100 and the fifty in person. The helmet in Items waits for Items.
+**In the prototype** (Mike, 2026-11-25; numbers proposed): Raffy comes back with the envelope two days after you meet, and Ray starts asking two weeks after that (was day 15; Mike, 2026-12-14); the lie's debt is $2,200 ($2,000 plus $200 interest), Ray's own debt beside Kasia's book; Ray finds Raffy three days after the lie; Raffy pays $100 at a time through Juan, then the last $100 and the fifty in person. The helmet is his spare (he still rides in the other one) and comes with his first payment through Juan, on the help path (proposed, Claude, 2026-12-18; built).
 
 **Badly:** if you keep the $2,000 without lying, or tell Ray where he's hiding, Kasia tells you his mother called the bar looking for him, and that she told her you were the last one he talked to. Dot stops warning you about the bridge.
 

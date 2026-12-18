@@ -4,15 +4,21 @@ using UnityEngine;
 namespace Starflare.Bowling
 {
     /// <summary>
-    /// What the venue hands the lane at sit-down: tonight's oil (worn by the clock), the ball you
-    /// own and whether you've got shoes, who's on the lanes and their faces, a sub night's match if you're
+    /// What the venue hands the lane at sit-down: tonight's oil (worn by the clock), the balls you
+    /// can throw and whether you've got shoes, who's on the lanes and their faces, a sub night's match if you're
     /// subbing, a coached frame if a teacher's over your shoulder, and the night's seed. The lane
     /// never works any of it out.
     /// </summary>
     public sealed class LaneSetup
     {
         public LaneOil Oil;
+
+        /// <summary>The ball you start with.</summary>
         public BowlingBall Ball = BowlingBall.House;
+
+        /// <summary>Every ball you can throw, the house ball first; with more than one you can switch before any throw (Mike, 2026-12-18).</summary>
+        public IReadOnlyList<BowlingBall> Balls = new[] { BowlingBall.House };
+
         public bool OwnShoes;
         public IReadOnlyList<Bowler> Regulars = new Bowler[0];
 

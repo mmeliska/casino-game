@@ -36,7 +36,7 @@ namespace Starflare.Tests
         {
             var state = new PlayerState();
             var story = new StoryBridge(_json, null, state);
-            story.Set(StoryContract.CarryingCoupons, coupons);
+            story.SetHas(StoryContract.Items.CouponBox, coupons);
             story.Sync(state);
             story.Ink.ChoosePathString(knot);
             var text = new StringBuilder();

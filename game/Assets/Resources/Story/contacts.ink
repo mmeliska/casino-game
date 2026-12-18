@@ -32,6 +32,8 @@ Runs Kasia's Tap in Backwater. It was her dad's place before it was hers.
 {back_room_open: She sent you through the back door to Rosa's game.}
 {kasia_heard_sign > 0: The back room used to be where the mill local met.}
 {worked_wedding: You worked a wedding upstairs for her.}
+{LIST_COUNT(mornings) > 0: You stock the bar for her some mornings, before she opens.}
+{mornings_lost: You missed three mornings in a row, and she gave them away.}
 ~ return "kasias-tap"
 
 === function about_rosa()
@@ -49,6 +51,7 @@ Owns Millstone Lanes. Tuesday nights, the league has the place.
 {saw_late_game: He runs a dice game out back after the last frame. He doesn't bet it.}
 {rolled_with_juan: He takes a dollar of every ten a bet wins, for pinsetter parts.}
 {sub_nights > 0: You've bowled for Chuy's team in the league.}
+{lane_shifts_worked > 0: You've worked afternoons for him, on shoes and trash.}
 {juan_told_flare: He's the one who told you about the Starflare.}
 ~ return "millstone-lanes"
 

@@ -123,7 +123,7 @@ namespace Starflare.Tests
                 int step = System.Array.IndexOf(new[] { "night one done", "said no to the errand", "carrying the coupons", "Juan has the box",
                     "shift booked", "wedding booked", "wedding over", "Juan told you of the Flare", "met Mitch" }, where);
                 if (step == 1) s.Set(StoryContract.OfferedCoupons, true);
-                if (step == 2) s.Set(StoryContract.CarryingCoupons, true);
+                if (step == 2) s.SetHas(StoryContract.Items.CouponBox);
                 if (step >= 3) s.SetMet(StoryContract.People.Juan);
                 if (step == 4) s.Set(StoryContract.BarBackDay, 3);
                 if (step >= 5) { s.Set(StoryContract.DidBarBack, true); s.Set(StoryContract.BackRoomOpen, true); s.Set(StoryContract.WeddingDay, 6); }

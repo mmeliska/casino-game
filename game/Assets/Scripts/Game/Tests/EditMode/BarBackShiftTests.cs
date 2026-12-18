@@ -71,6 +71,27 @@ namespace Starflare.Tests
             Assert.That(KasiasTap.ShiftTonight(story, state.Clock), Is.False);
         }
 
+        /// <summary>Either way with the wallet, she pays you after close, with the chairs up (Mike, 2026-12-18).</summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        public void ShePaysYou_InTheClosedBar(int choice)
+        {
+            var (_, story) = Booked();
+            var ink = story.Ink;
+            ink.ChoosePathString(StoryContract.Knots.BarBackShift);
+            while (ink.canContinue)
+            {
+                ink.Continue();
+                Assert.That(ink.currentTags, Has.No.Member("plate: kasia_bar_night_closed"), "still open");
+            }
+            ink.ChooseChoiceIndex(choice);
+            string line = "";
+            while (ink.canContinue) line = ink.Continue();
+            Assert.That(line, Does.StartWith("KASIA: Here's your sixty."));
+            Assert.That(ink.currentTags, Has.Member("plate: kasia_bar_night_closed"));
+            Assert.That(Art.Plate("kasia_bar_night_closed"), Is.Not.Null);
+        }
+
         /// <summary>The shift runs till close: four hours from eight on a weeknight, six on a Friday (till 2:00 a.m.).</summary>
         [Test]
         public void TheShift_RunsTillSheCloses()

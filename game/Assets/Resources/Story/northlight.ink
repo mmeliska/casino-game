@@ -10,12 +10,15 @@ INCLUDE the_flare.ink
 INCLUDE envelope.ink
 INCLUDE waiting.ink
 INCLUDE contacts.ink
+INCLUDE items.ink
+INCLUDE jobs.ink
 
 EXTERNAL spend(amount)
 EXTERNAL earn(amount)
 EXTERNAL borrow(amount)
 EXTERNAL repay(amount)
 EXTERNAL work(pay, hours)
+EXTERNAL work_minutes(pay, minutes)
 EXTERNAL lean(pole)
 EXTERNAL owe_ray(amount)
 
@@ -25,6 +28,13 @@ EXTERNAL owe_ray(amount)
 // asks with `met ? juan` or `met !? juan`. A new character is one more name on this line;
 // because these names are global in ink, no knot or stitch can share one.
 LIST met = dot, kasia, rosa, mitch, juan, raffy, gus, stella, pete, jalen, chase, ray, wren, bennett, richard, mayor, vivian, tae, ed, kiran, troy, jeff, kristi, miles, felix, graham
+
+// Everything you're carrying, one list (Mike, 2026-12-18): what the phone's Items shows, with no
+// limit. A scene gives with `~ items += raffy_envelope`, takes with `-=` and asks with
+// `items ? raffy_envelope` or `items !? raffy_envelope`. A new item is one more name here, its
+// words in items.ink and its name and picture in ItemCatalog.cs. As with `met`, no knot or stitch
+// can share a name.
+LIST items = coupon_box, raffy_envelope, raffy_drive, raffy_helmet, urethane_ball, reactive_ball, bowling_shoes
 
 // Set by the game before each scene.
 VAR player_name = ""
@@ -63,6 +73,11 @@ VAR forecast_high = 60
 // once-only ones you've heard, as space-separated knot names. Scenes leave them alone.
 VAR wait_recent = ""
 VAR wait_heard = ""
+// What the repeat jobs pay (Wages.cs, where they're tuned), pushed before every scene so a scene
+// always pays what the phone's Jobs says: Kasia's mornings, rested and tired, and Juan's shift.
+VAR morning_pay = 60
+VAR morning_pay_tired = 40
+VAR lane_shift_pay = 50
 
 -> END
 
@@ -76,6 +91,13 @@ VAR wait_heard = ""
 // Cold enough that people say so: 15° or colder.
 === function bitter() ===
 ~ return temperature <= 15
+
+// A lean for each shift you didn't show up for.
+=== function lean_flaky(times) ===
+{times > 0:
+    ~ lean("flaky")
+    ~ lean_flaky(times - 1)
+}
 
 // Hot enough that people say so: 85° or warmer.
 === function sweltering() ===

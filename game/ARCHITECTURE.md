@@ -26,7 +26,7 @@ handed to it through `Init` or a constructor.
 | `Games/Shared/<Kit>/View/` | `Starflare.<Kit>.View` | yes | How a kit is drawn, for every game that uses it. Today `Cards/View`: the deck's art (`CardDeck`), a card flat or lying on a felt (`CardView`, `FeltPerspective`, `CardLighting`) and the layer that deals, turns and sweeps them (`CardLayer`) |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |
 | `Games/<Game>/Table/` | `Starflare.<Game>` | yes | The MonoBehaviour you sit at (`BlackjackTable`, `VideoPokerMachine`) |
-| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneFrame` (the phone every app shows on), the home screen (`Home/`), `Map/`, `Calendar/`, `Contacts/`, and its other apps as they come |
+| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneFrame` (the phone every app shows on), the home screen (`Home/`), `Map/`, `Calendar/`, `Contacts/`, `Items/`, `Jobs/`, and its other apps as they come |
 | `Game/` | `Starflare.Game` | yes | Everything story-aware, by feature: `Playthrough/`, `City/`, `Places/`, `Story/`, `Save/`, `Art/`, `Debug/` |
 | `Editor/` | `Starflare.Editor` | editor only | The **Starflare > Rebuild Project Setup** menu and art import settings |
 
@@ -98,7 +98,7 @@ Inside `Game/`, the features:
 
 - `Playthrough/`: the scene's root. Loads the save, owns the state and story, builds the city,
   saves, starts over, attaches the debug panel (`Playthrough.Debug.cs`).
-- `City/`: the city layer of the core loop. Holds the places, opens the phone (its home screen, map, Calendar and Contacts), runs the
+- `City/`: the city layer of the core loop. Holds the places, opens the phone (its home screen, map, Calendar, Contacts, Items and Jobs), runs the
   trip, draws the place screen and plays the scenes places share. It is the `IPlaceHost`. It
   never saves.
 - `Places/`: one class per place implementing `IPlace`, listed once in `PlaceList.cs`. A place
@@ -184,6 +184,17 @@ The rules:
   (`~ met += juan`) and asks `met ? juan`; C# asks `StoryBridge.Met(id)`. No per-person
   `met_<id>` flags. A new character is one name in the list in `northlight.ink` and one in
   `People`. No knot or stitch can share a cast id.
+- **What you carry is one ink LIST, `items`** (Mike, 2026-12-18), the same way: a scene gives with
+  `~ items += raffy_envelope`, C# asks `StoryBridge.Has(id)`, and a place that sells something
+  calls `SetHas` before it takes the money, since the money is what saves. A new item is a name in
+  the list in `northlight.ink` and in `StoryContract.Items`, its words in `items.ink`
+  (`about_<id>`), and its name, picture and any button in `ItemCatalog`. A button plays a scene
+  where you're standing; a scene that could happen anywhere names no plate.
+- **A job is told in one place each** (2026-12-18): its scenes are its employer's ink, its pay is in
+  `Places/Wages.cs` (pushed to the story by `StoryBridge.Sync`, so a scene pays what the phone
+  shows), its hours are in `Places/Hours.cs`, its words are `job_<id>` in `jobs.ink`, and
+  `City/JobBook` works out from the story whether it's yours, open or done. The employer's place
+  starts the work; the phone's Jobs only shows it and makes the trip.
 - **Shared contracts get their own file** (`BreakPoint`, `IPlace`, `ICoachable`); nothing
   shared hides inside a module's file.
 

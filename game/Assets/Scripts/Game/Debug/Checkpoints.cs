@@ -37,14 +37,14 @@ namespace Starflare.Game
             (state, story) =>
             {
                 story.Set(StoryContract.OfferedCoupons, true);
-                story.Set(StoryContract.CarryingCoupons, true);
+                story.SetHas(StoryContract.Items.CouponBox);
             });
 
         /// <summary>A1.3: Juan has his box; walking into the Tap offers the bar-back shift.</summary>
         public static readonly Checkpoint JuanHasTheBox = new Checkpoint("A1.3 Juan has the box", CarryingCoupons, KasiasTap.PlaceId,
             (state, story) =>
             {
-                story.Set(StoryContract.CarryingCoupons, false);
+                story.SetHas(StoryContract.Items.CouponBox, false);
                 story.SetMet(StoryContract.People.Juan);
             });
 
@@ -192,6 +192,24 @@ namespace Starflare.Game
                 Noon(state);
             });
 
+        /// <summary>
+        /// The steady job: you took Mondays, Wednesdays and Fridays; Monday 7:30 a.m. outside the Tap,
+        /// where "Knock on the door" plays your first morning. (For the offer itself, load "A1.4 Worked
+        /// the wedding" and walk in.)
+        /// </summary>
+        public static readonly Checkpoint FirstMorning = new Checkpoint("Jobs: first morning", WorkedTheWedding, KasiasTap.PlaceId,
+            (state, story) =>
+            {
+                story.Set(StoryContract.OfferedMornings, true);
+                foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday }) story.SetMorning(day);
+                story.Set(StoryContract.MorningsChecked, state.Clock.Night);
+                GoTo(state, DayOfWeek.Monday, Hours.MorningShiftFrom);
+            });
+
+        /// <summary>Juan's lane shift: Friday 12:30 p.m. at the Lanes; go in to watch, and "Work the lane shift" is there.</summary>
+        public static readonly Checkpoint LaneShift = new Checkpoint("Jobs: lane shift", OnTheLanes, MillstoneLanes.PlaceId,
+            (state, story) => GoTo(state, DayOfWeek.Friday, GameClock.AfternoonStart + 30));
+
         /// <summary>A1.6: the wedding's behind you; at Bridgehead, where pulling in plays the stop on the way over.</summary>
         public static readonly Checkpoint OverTheBridge = new Checkpoint("A1.6 Over the bridge", WorkedTheWedding, Bridgehead.PlaceId,
             (state, story) => story.Set(StoryContract.JuanToldFlare, true));
@@ -335,9 +353,9 @@ namespace Starflare.Game
         {
             story.Set(StoryContract.EnvelopeSettled, how);
             story.Set(StoryContract.EnvelopeSettledDay, state.Clock.Day);
-            story.Set(StoryContract.HasEnvelope, false);
+            story.SetHas(StoryContract.Items.RaffyEnvelope, false);
             story.Set(StoryContract.OpenedEnvelope, true);
-            story.Set(StoryContract.HasDrive, true);
+            story.SetHas(StoryContract.Items.RaffyDrive);
         }
 
         /// <summary>The cash in Raffy's envelope, and what Ray's short of his $2,500 (raffy.md).</summary>
@@ -382,7 +400,7 @@ namespace Starflare.Game
         {
             story.SetMet(StoryContract.People.Raffy);
             story.Set(StoryContract.MetRaffyDay, state.Clock.Day);
-            story.Set(StoryContract.HasEnvelope, true);
+            story.SetHas(StoryContract.Items.RaffyEnvelope);
             story.Set(StoryContract.EnvelopeDay, state.Clock.Day);
             state.Earn(RaffysFifty);
         }
@@ -392,7 +410,7 @@ namespace Starflare.Game
             CheckedIn, NightOneDone, Broke, CarryingCoupons, JuanHasTheBox, RaffyOnTheLanes, RaffysEnvelopeDay,
             LateGame, OnTheLanes, ShortABowler, LeagueToJuan,
             BarBackBooked, BarBackDone, BackRoomOpen, SatWithRosa,
-            WeddingNight, WorkedTheWedding, OverTheBridge, TruckerAtThePumps,
+            WeddingNight, WorkedTheWedding, FirstMorning, LaneShift, OverTheBridge, TruckerAtThePumps,
             AtTheFlare, MetGus, MetPete, MetJalen, KeptGusSecret, ARegular,
             EnvelopeDue, RayAsking, ToldRaffySettled, HelpedRaffy,
         };

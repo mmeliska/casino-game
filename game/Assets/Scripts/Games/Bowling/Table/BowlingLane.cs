@@ -75,6 +75,9 @@ namespace Starflare.Bowling
         /// <summary>Landscape's advice button, when there is one, under the trace at the right.</summary>
         const float AdviceWidth = 300;
 
+        /// <summary>The button that switches your ball: its picture over its name.</summary>
+        const float BallButtonWidth = 156, BallButtonHeight = 176;
+
         /// <summary>The thin rules between the throw's parts in landscape's bar.</summary>
         readonly List<Transform> _barRules = new List<Transform>();
 
@@ -132,7 +135,12 @@ namespace Starflare.Bowling
         public int StandBoard => _ball.Board;
 
         /// <summary>The ball you're bowling with this sitting: the house ball in a coached frame.</summary>
-        public BowlingBall Ball => _practice != null || _setup == null ? BowlingBall.House : _setup.Ball;
+        public BowlingBall Ball => _practice != null || _setup == null ? BowlingBall.House : _inHand;
+
+        /// <summary>The ball you last switched to this sitting, or null if you haven't.</summary>
+        public BowlingBall Picked { get; private set; }
+
+        BowlingBall _inHand = BowlingBall.House;
 
         /// <summary>The last ball rolled, by anyone.</summary>
         public Delivery LastDelivery => _delivery;
@@ -193,6 +201,8 @@ namespace Starflare.Bowling
         PathTrace _trace;
         Callout _callout;
         ApproachBall _ball;
+        Image _ballPicture;
+        TMP_Text _ballName;
         Meter _aimMeter, _hookMeter, _speedMeter;
         ScoreSheetView _yourSheet, _theirSheet;
         GameHeader _gameHeader;
@@ -249,7 +259,9 @@ namespace Starflare.Bowling
             _laneView.Hand = _ball.Hand = _rules.Hand;
             EyeFt = _setup.EyeFt;
             Look = _setup.Look;
-            ShowBall(_practice != null ? BowlingBall.House : _setup.Ball);
+            _inHand = _setup.Ball;
+            Picked = null;
+            ShowBall(Ball);
             _root.SetActive(true);
 
             if (_practice != null) BeginPracticeBall();
@@ -291,7 +303,29 @@ namespace Starflare.Bowling
         }
 
         /// <summary>The ball on the approach: the one you're bowling with.</summary>
-        void ShowBall(BowlingBall ball) => _ball.Show(ball, _art.BallSprite(ball));
+        void ShowBall(BowlingBall ball)
+        {
+            _ball.Show(ball, _art.BallSprite(ball));
+            var picture = _art.BallSprite(ball);
+            _ballPicture.sprite = picture != null ? picture : Circle;
+            _ballPicture.color = picture != null ? Color.white : BallLook.ColourOf(ball);
+            _ballName.text = ball.Name.Replace(" ball", "");
+        }
+
+        /// <summary>Whether you've a ball to switch to, on your own throw; never in a coached frame.</summary>
+        bool HasBalls => _setup != null && _setup.Balls.Count > 1 && !Practicing;
+
+        /// <summary>The next ball in your bag, any throw till you stop the aim, spares included (Mike, 2026-12-18).</summary>
+        void SwitchBall()
+        {
+            if (!HasBalls || _step != Step.Stand) return;
+            int at = 0;
+            for (int i = 0; i < _setup.Balls.Count; i++)
+                if (_setup.Balls[i] == _inHand) at = i;
+            Picked = _inHand = _setup.Balls[(at + 1) % _setup.Balls.Count];
+            ShowBall(_inHand);
+            Refresh();
+        }
 
         /// <remarks>
         /// The aim has no part in the bar any more (Mike, 2026-12-07): the chevrons on the lane are
@@ -538,8 +572,7 @@ namespace Starflare.Bowling
             if (Practicing) _speedMeter.Set((_speed - Throw.MinSpeed) / (Throw.MaxSpeed - Throw.MinSpeed));
             var t = new Throw(_ball.Board, _aim, _hook, _speed);
             if (!Practicing) t = _rules.Apply(t, _rng);
-            var ball = Practicing ? BowlingBall.House : _setup.Ball;
-            StartRoll(_lane.Bowl(t, ball), 1);
+            StartRoll(_lane.Bowl(t, Ball), 1);
         }
 
         /// <summary>The aim sweep's reading as a board, your count: 35 at the left end, 5 at the right.</summary>
@@ -819,7 +852,7 @@ namespace Starflare.Bowling
         void EndPractice()
         {
             _practice = null;
-            ShowBall(_setup.Ball);
+            ShowBall(Ball);
             string said = _message;
             FirstGame();
             _message = said + " Your game now.";
@@ -887,6 +920,8 @@ namespace Starflare.Bowling
             _buttons[BowlingControls.Advice].gameObject.SetActive(_setup?.Advice != null && !Practicing && _controlsArea.gameObject.activeSelf);
             _adviceText.text = _setup?.Advice ?? "";
             Enable(BowlingControls.Advice, CanTakeAdvice);
+            _buttons[BowlingControls.Ball].gameObject.SetActive(HasBalls && throwing);
+            Enable(BowlingControls.Ball, _step == Step.Stand);
         }
 
         /// <summary>
@@ -1090,6 +1125,16 @@ namespace Starflare.Bowling
         }
         Vector2 _placedFor;
 
+        /// <summary>The ball button, in the bottom-left corner over the lanes: above the bar in landscape.</summary>
+        void PlaceBallButton()
+        {
+            var button = (RectTransform)_buttons[BowlingControls.Ball].transform;
+            button.SetParent(_isLandscape ? _landscape : _laneFrame, false);
+            float foot = _isLandscape ? _barTop + Gap : Gap;
+            Pin(button, Vector2.zero, Vector2.zero, new Vector2(Gap, foot), new Vector2(Gap + BallButtonWidth, foot + BallButtonHeight));
+        }
+
+
         /// <summary>
         /// Landscape (phase 7a): the lane's frame runs on down behind the bar, by just enough that
         /// the foul line sits on the bar's top edge, the ball half over it, and the boards run on
@@ -1101,6 +1146,7 @@ namespace Starflare.Bowling
         void PlaceFrameAndTrace()
         {
             PlaceTalkArea();
+            PlaceBallButton();
             var trace = _trace.rectTransform;
             if (!_isLandscape)
             {
@@ -1466,6 +1512,18 @@ namespace Starflare.Bowling
             advice.name = "Advice Button";
             advice.GetComponent<LayoutElement>().preferredHeight = 80;
             _adviceText = advice.GetComponentInChildren<TMP_Text>();
+
+            // The ball in your hand, at the foul line's left end over the lane: a tap switches it.
+            var ball = Control(_laneFrame, BowlingControls.Ball, "", SwitchBall);
+            ball.name = "Ball Button";
+            _ballPicture = MakeImage(ball.transform, "Picture", Color.white);
+            _ballPicture.raycastTarget = false;
+            _ballPicture.preserveAspect = true;
+            Pin(_ballPicture.rectTransform, Vector2.zero, Vector2.one, new Vector2(16, 44), new Vector2(-16, -10));
+            _ballName = ball.GetComponentInChildren<TMP_Text>();
+            _ballName.fontSize = 28;
+            NoWrap(_ballName);
+            Pin(_ballName.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(4, 6), new Vector2(-4, 44));
 
             // Landscape's bar holds them in a row, each part as wide as it needs, a rule between.
             _throwRow = BarRow(_controlsArea, "Throw Row");

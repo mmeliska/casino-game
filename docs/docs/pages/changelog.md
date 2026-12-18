@@ -1,5 +1,25 @@
 ## 18 Dec 2026
 
+### Jobs opens, with two jobs you can keep working
+
+The phone's Jobs is built (Mike). It lists the jobs you've said yes to, the ones still open to you, and the ones you've done with what they paid. A job's page says who it's for, when, the pay and what the work is, and its button takes you there. You still say yes in person.
+
+Two repeat jobs are in with it. [Kasia](#kasia)'s steady mornings work as planned: up to three a week, $60 each or $40 if you're tired, and gone after three missed in a row until you ask. You knock on her door from 7:30. [Juan](#juan)'s lane shift pays $50 for an afternoon, on Tuesdays, Fridays and Saturdays (days proposed). Each has three short events with a choice; their lines are drafts for Mike to check. Both show on the Calendar. See "Jobs in the game" in the [GDD](#gdd).
+
+### Items opens, and you can switch balls
+
+The phone's Items is built (Mike): a grid of everything you're carrying, with no limit. It replaces the plan for 12 slots and a separate row of story keys. Tap something for a big picture, who gave it to you, what it is and why you have it. Some items have a button: you open Raffy's envelope from its page wherever you are, and plug in the drive from its page when you're in your room. The first seven are Kasia's box of coupons, Raffy's envelope, the drive, Raffy's helmet (it comes with his first payment, through Juan) and the balls and shoes from the Lanes. The pictures of the envelope, drive, coupons and helmet are Mike's, drawn with the prompt in the GDD under "Items in the game". The close-up of the open envelope is redrawn on a plain background, without the motel bedspread, since you can open it anywhere (Mike).
+
+At [Millstone Lanes](#millstone-lanes) you keep every ball you buy, and a button by the foul line switches the one in your hand before any throw. See [Bowling](#bowling).
+
+### Kasia's bar after close
+
+[Kasia's Tap](#kasias-tap) has a picture for after close (Mike): the room empty and the chairs up on the tables. It comes up as Kasia pays you at the end of the bar-back shift, and whenever she puts you out at closing time.
+
+### Long choices get taller buttons
+
+A choice that wraps to a second line makes its button taller, so the words keep their space above and below (Mike).
+
 ### The phone's apps have no close button
 
 An app's "Close" sat in its bar beside Back and read as leaving the app, so it's gone (Mike). Back goes to the home screen, and a tap anywhere off the phone puts it away. The home screen keeps its close button at its foot. Back wears the teal edge the city's buttons have, with a "‹" before the word.

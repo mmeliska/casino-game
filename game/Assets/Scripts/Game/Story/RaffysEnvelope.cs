@@ -20,7 +20,7 @@ namespace Starflare.Game
         /// <summary>Ray finds Raffy "within days" of the lie (proposed).</summary>
         public const int DaysTillRayFindsRaffy = 3;
 
-        static bool Holding(StoryBridge story) => story.Flag(StoryContract.HasEnvelope);
+        static bool Holding(StoryBridge story) => story.Has(StoryContract.Items.RaffyEnvelope);
         static string Settled(StoryBridge story) => story.Text(StoryContract.EnvelopeSettled);
 
         /// <summary>
@@ -90,6 +90,6 @@ namespace Starflare.Game
 
         /// <summary>The drive is in your pocket and you haven't plugged it in yet.</summary>
         public static bool CanPlugInTheDrive(StoryBridge story) =>
-            story.Flag(StoryContract.HasDrive) && !story.Flag(StoryContract.DrivePluggedIn);
+            story.Has(StoryContract.Items.RaffyDrive) && !story.Flag(StoryContract.DrivePluggedIn);
     }
 }

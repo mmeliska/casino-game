@@ -48,7 +48,7 @@ namespace Starflare.Tests
             Play(story, StoryContract.Knots.Juan);
             Assert.That(Choices(story), Is.EqualTo(new[]
             {
-                Controls, "How does scoring work?", "How are the lanes playing?", "Nod at the steel door out back.", "Thanks, Juan.",
+                Controls, "How does scoring work?", "How are the lanes playing?", "Ask if he needs a hand.", "Nod at the steel door out back.", "Thanks, Juan.",
             }));
         }
 

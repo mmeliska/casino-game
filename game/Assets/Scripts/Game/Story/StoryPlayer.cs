@@ -134,8 +134,11 @@ namespace Starflare.Game
             _root.SetActive(false);
         }
 
-        /// <summary>Plays one knot from the top and calls back when it ends.</summary>
-        public void Play(string knot, Action onDone) => Begin(knot, null, onDone);
+        /// <summary>
+        /// Plays one knot from the top and calls back when it ends. <paramref name="plate"/> is the
+        /// picture it opens on, for a scene that names none because it could happen anywhere.
+        /// </summary>
+        public void Play(string knot, Action onDone, string plate = null) => Begin(knot, null, onDone, plate);
 
         /// <summary>Plays one knot over a game, which stays in view and is coached by "# point:" lines.</summary>
         public void PlayOver(string knot, ICoachable game, Action onDone) =>
@@ -149,7 +152,7 @@ namespace Starflare.Game
             _root.SetActive(false);
         }
 
-        void Begin(string knot, ICoachable game, Action onDone)
+        void Begin(string knot, ICoachable game, Action onDone, string plate = null)
         {
             // Getting up ends a lesson as the next scene starts, whichever comes first.
             if (_game != null) WalkOut();
@@ -178,6 +181,7 @@ namespace Starflare.Game
             _box.gameObject.SetActive(false);
             _faceFrame.gameObject.SetActive(false);
             _choices.gameObject.SetActive(false);
+            if (plate != null) ShowPlate(plate);
             Advance();
         }
 
@@ -288,13 +292,7 @@ namespace Starflare.Game
                 {
                     case "plate":
                         if (_game != null) break; // over a game, the game is the background
-                        value = _plateFor(value);
-                        var plate = Art.Plate(value);
-                        if (_plate.enabled && plate != _plate.sprite) HoldLastPlate();
-                        _plateFit.Show(_plate, plate, Art.Focus(value));
-                        _speakerPose = null;
-                        _stage.SetPlate(value);
-                        Rearrange(OrientationLayout.IsLandscape);
+                        ShowPlate(_plateFor(value));
                         break;
                     case "pose":
                         _speakerPose = value == "none" ? null : Art.Pose(value);
@@ -318,6 +316,17 @@ namespace Starflare.Game
                 }
             }
             return black;
+        }
+
+        /// <summary>Puts up a plate with no one in it, fading from the last.</summary>
+        void ShowPlate(string tag)
+        {
+            var plate = Art.Plate(tag);
+            if (_plate.enabled && plate != _plate.sprite) HoldLastPlate();
+            _plateFit.Show(_plate, plate, Art.Focus(tag));
+            _speakerPose = null;
+            _stage.SetPlate(tag);
+            Rearrange(OrientationLayout.IsLandscape);
         }
 
         /// <summary>Lays the plate that's showing over the new one, to fade out.</summary>

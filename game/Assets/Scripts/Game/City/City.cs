@@ -57,6 +57,8 @@ namespace Starflare.Game
         PhoneHome _home;
         PhoneCalendar _calendar;
         PhoneContacts _contacts;
+        PhoneItems _items;
+        PhoneJobs _jobs;
         Hud _hud;
 
         GameObject _placeScreen;
@@ -98,6 +100,8 @@ namespace Starflare.Game
             _home = gameObject.AddComponent<PhoneHome>();
             _calendar = gameObject.AddComponent<PhoneCalendar>();
             _contacts = gameObject.AddComponent<PhoneContacts>();
+            _items = gameObject.AddComponent<PhoneItems>();
+            _jobs = gameObject.AddComponent<PhoneJobs>();
             _hud = gameObject.AddComponent<Hud>();
             _hud.Init(State, OpenPhone, () => Look(true), () => Look(false));
             // While someone's talking in a scene, the bar's name and date step back; the cash doesn't.
@@ -123,7 +127,10 @@ namespace Starflare.Game
         /// <summary>A quick dip into the scene; at its end, the last panel stays up for the dip back out.</summary>
         public void PlayScene(string knot, Action then) => PlaySceneAway(knot, null, then);
 
-        public void PlaySceneAway(string knot, Action away, Action then) => _fader.Cover(() =>
+        public void PlaySceneAway(string knot, Action away, Action then) => PlaySceneAway(knot, away, then, null);
+
+        /// <param name="plate">The plate it opens on, for a scene that could happen anywhere and names none.</param>
+        void PlaySceneAway(string knot, Action away, Action then, string plate) => _fader.Cover(() =>
         {
             away?.Invoke();
             _placeScreen.SetActive(false);
@@ -140,7 +147,7 @@ namespace Starflare.Game
                     _hud.Hide();
                     then();
                 });
-            });
+            }, plate);
         });
 
         public void PlaySceneOver(string knot, ICoachable game, Action then)
@@ -183,11 +190,13 @@ namespace Starflare.Game
         public PhoneHome Home => _home;
         public PhoneCalendar Calendar => _calendar;
         public PhoneContacts Contacts => _contacts;
+        public PhoneItems Items => _items;
+        public PhoneJobs Jobs => _jobs;
 
         /// <summary>
         /// The phone button: the home screen, with the day and time on top. While someone has
         /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too. All
-        /// eight of the GDD's apps show; only Map, Calendar and Contacts open yet.
+        /// eight of the GDD's apps show; Messages, Wallet and Settings don't open yet.
         /// </summary>
         public void OpenPhone()
         {
@@ -199,8 +208,8 @@ namespace Starflare.Game
                 // tap does nothing (Mike, 2026-12-16).
                 new PhoneHome.App(MessagesApp, "Messages", icon: Art.PhoneApp(MessagesApp)),
                 new PhoneHome.App(WalletApp, "Wallet", icon: Art.PhoneApp(WalletApp)),
-                new PhoneHome.App(ItemsApp, "Items", icon: Art.PhoneApp(ItemsApp)),
-                new PhoneHome.App(JobsApp, "Jobs", icon: Art.PhoneApp(JobsApp)),
+                new PhoneHome.App(ItemsApp, "Items", () => { _home.Hide(); OpenItems(); }, Art.PhoneApp(ItemsApp)),
+                new PhoneHome.App(JobsApp, "Jobs", () => { _home.Hide(); OpenJobs(); }, Art.PhoneApp(JobsApp)),
                 new PhoneHome.App(ContactsApp, "Contacts", () => { _home.Hide(); OpenContacts(); }, Art.PhoneApp(ContactsApp)),
                 new PhoneHome.App(SettingsApp, "Settings", icon: Art.PhoneApp(SettingsApp)),
             }, PhoneFrame.ClockLabel(State.Clock), _hud.PointingAtPhone ? MapApp : null);
@@ -227,17 +236,53 @@ namespace Starflare.Game
             _calendar.Show(CalendarBook.Build(State, Story, known), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
         }
 
+        /// <summary>
+        /// Jobs: the work you've said yes to, what's open and what you've done, worked out here so the
+        /// app needn't read the story. A job's page takes you to its place, the same trip as the Map's
+        /// (Mike, 2026-12-18).
+        /// </summary>
+        public void OpenJobs()
+        {
+            string arrive = GameClock.TimeLabelAt(State.Clock.MinuteOfDay + TravelMinutes);
+            _jobs.Show(JobBook.Build(Story, State.Clock, PlaceName, Art.Pose), State.Place, $"{TravelMinutes} minutes. You'd get there at {arrive}.", id =>
+            {
+                _hud.PointAtPhone(false);
+                GoTo(id);
+            }, OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+        }
+
+        string PlaceName(string id) => Array.Find(_places, p => p.Id == id)?.Name ?? "";
+
         /// <summary>Contacts: everyone you've met and your conversations, worked out here so the app needn't read the story.</summary>
         public void OpenContacts()
         {
-            string PlaceName(string id) => Array.Find(_places, p => p.Id == id)?.Name ?? "";
             _contacts.Show(ContactBook.Build(Story, Log, PlaceName, Art.Pose), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+        }
+
+        /// <summary>Items: everything you're carrying, worked out here so the app needn't read the story.</summary>
+        public void OpenItems() =>
+            _items.Show(ItemBook.Build(Story, _view), UseItem, OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+
+        /// <summary>
+        /// The button on an item's page (Mike, 2026-12-18): the phone goes away, the item's scene
+        /// plays over wherever you are, and you're back on the same screen. It costs no time and
+        /// changes nothing a place's actions offer, so they're as you left them.
+        /// </summary>
+        void UseItem(string id)
+        {
+            _items.Hide();
+            PlaySceneAway(ItemCatalog.Of(id).Action.Knot, null, () =>
+            {
+                _hud.Show(_current.Name, buttons: true);
+                _placeScreen.SetActive(true);
+            }, _shownPlate);
         }
 
         /// <summary>The slow dip: the phone goes away in the dark and you arrive at the new time.</summary>
         void GoTo(string id) => _fader.Cover(() =>
         {
             _map.Hide();
+            _jobs.Hide();
             _current?.Leave();
             Art.ForgetLooks();
             State.MoveTo(id, TravelMinutes);

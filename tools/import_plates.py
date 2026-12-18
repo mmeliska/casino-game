@@ -86,6 +86,8 @@ SOURCES = {
     "kasias_tap/inside_4.png": "kasia_bar_night_3",
     "kasias_tap/inside_5.png": "kasia_bar_night_weekend",
     "kasias_tap/inside_6.png": "kasia_bar_night_weekend_2",
+    # After close, chairs up: the end of a shift (Mike, 2026-12-18). Scenes name it; the bar never picks it.
+    "kasias_tap/inside_closed.png": "kasia_bar_night_closed",
     "kasias_tap/outside_day.png": "kasia_front_day",
     "kasias_tap/outside_day_rain.png": "kasia_front_day_rain",
     "kasias_tap/outside_day_snow.png": "kasia_front_day_winter",

@@ -72,7 +72,7 @@ The bankroll alone doesn't decide what's open. These variables do, in combinatio
 | Hidden scales (4) | Generous/tight, reliable/flaky, ruthless/soft, straight/crooked | Choices in scenes, jobs and table events | NPC reactions, which events and jobs appear, epilogue picks |
 | NPC state | Per key NPC: standing with you, fortune (broke, getting by, flush), arc stage | Your choices, plus authored drift on schedule | Their help or betrayal, arc beats, who speaks for you at the hearing |
 | Flags | One-time facts: seeds planted (with the day set), mystery clues found, choices made, beats reached | Scenes and events | Reveals, mystery progress, beat variants |
-| Items | 12 item slots, plus a separate row of story keys | Buying, finding, gifts, pawning | Doors (a suit for the Obsidian), gifts, scenes |
+| Items | Everything you carry, one set with no limit (Mike, 2026-12-18); story keys are the ones that can't be pawned or stolen | Buying, finding, gifts, pawning | Doors (a suit for the Obsidian), gifts, scenes |
 | Clock | Day, slot, season, hours awake, days since key beats | Play, sleeping, travel, jobs, waiting | Minimum-time act gates, seasons, the Field timer, reveal delays; place hours and schedules; tiredness |
 
 Notes for the build:
@@ -81,7 +81,7 @@ Notes for the build:
 - **Richard's trust runs backwards.** His standing never rises when you give him something (money, food, a ride); it rises when you ask him for something (a game, a rule, the story of a hand). Offering to pay his room drops it. Nothing on screen explains this (Mike, 2026-10-28).
 - **The scales are never shown as numbers.** The player feels them through reactions, events opening or closing and things like how much credit Kasia gives.
 - **Straight/crooked is separate from heat.** Heat is who's watching you; crooked is who you are.
-- **Raffy's envelope** sits in story keys, and its $2,000 doesn't count toward best bankroll until you choose to keep it (A1.5). A1.5 settles only the cash and Raffy (return it to Ray, help Raffy pay, keep it, or keep it and lie to Raffy); the drive stays in your pocket, and its fate is chosen from act 2 on (Mike, 2026-10-29).
+- **Raffy's envelope** is a story key in Items, and its $2,000 doesn't count toward best bankroll until you choose to keep it (A1.5). A1.5 settles only the cash and Raffy (return it to Ray, help Raffy pay, keep it, or keep it and lie to Raffy); the drive stays in your pocket, and its fate is chosen from act 2 on (Mike, 2026-10-29).
 - **The car** can't be sold. It's always the floor: rock bottom is sleeping in it under the Bridges.
 - **Name and register box** are set once on Dot's register at check-in (A1.1): your name, and a box with Mr., Ms. and Prefer not to answer (Mike, 2026-10-27). The box sets honorifics (an NPC who says "sir" says "ma'am" for Ms. and uses none for Prefer not to answer), the rival's version (Chase or Brooke, picked at random for Prefer not to answer) and which wedding dance is offered first; the wedding (A1.4) sets which romance versions you meet.
 
@@ -187,20 +187,20 @@ Heat has four steps: none, low (they know you), medium (warnings and sweeps) and
 
 ## Jobs, the phone and inventory
 
-The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since online betting is illegal in-state. The phone button opens its home screen, a tile for each of its eight apps; the Map and the Calendar are built (2026-12-14) and Contacts (2026-12-18), and the others do nothing yet (Mike, 2026-12-16). How it looks is under "The phone's look" below.
+The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since online betting is illegal in-state. The phone button opens its home screen, a tile for each of its eight apps; the Map and the Calendar are built (2026-12-14) and Contacts, Items and Jobs (2026-12-18), and the others do nothing yet (Mike, 2026-12-16). How it looks is under "The phone's look" below.
 
 | Tab | Holds |
 | --- | --- |
 | Wallet | Cash, Ray's loan and due date, Kasia's ledger, Flare markers (your own debts at the Flare's cage), what Jalen owes you |
-| Jobs | Every job available right now; refreshes daily. Your steady job's shifts show here too |
+| Jobs | The jobs you've said yes to, the ones open to you, and the ones you've done with what they paid (Mike, 2026-12-18). Your steady job's shifts show here too. You say yes in person; a job's page takes you there. Built (2026-12-18); see "Jobs in the game" below |
 | Messages | Texts from people you've met, and shady jobs from unknown numbers |
-| Items | 12 item slots plus a separate story-key row (named Items, not Pockets: Mike, 2026-12-15) |
+| Items | Everything you're carrying, a grid with no limit; an item's page says what it is, who gave it to you and why (Mike, 2026-12-18; it was 12 slots and a separate story-key row). Named Items, not Pockets (Mike, 2026-12-15). Built (2026-12-18); see "Items" below |
 | Map | Northlight's map with every place open to you; tap one to go there (Mike, 2026-11-02) |
 | Calendar | For planning only: your shifts, appointments you've been told about, and what's on in each slot that you know about. It has no skip (Mike, 2026-12-13). Built (2026-12-14): a week ahead from today, your bookings first in gold, then what's on that someone has told you about, then the hours of the places on your map that keep hours; a late night is listed under the day before |
 | Contacts | The people you've met, alphabetical: their face, name and where they're usually found, then on their page what you know about them and every conversation you've had with them (Mike, 2026-12-18). It shows no hidden standing, so it gives nothing away (Mike, 2026-12-16). Built (2026-12-18); see "Contacts" below |
 | Settings | Sound, text speed and the like (Mike, 2026-12-16) |
 
-**The phone's look** (Mike's third mockup, 2026-12-16; `Images/Phone/home_mockup_3.png`). Every app shows on the same phone: a dark navy body with a thin cream edge, and across the top a status bar with signal and wifi at the left behind a slanted red rule, the day and time in the middle ("Tue 10:03 PM") and the battery at the right, in cream over a pale teal rule. An app has its own bar under that, with Back (teal-edged, a "‹" before the word) and its name, and no close button: Back goes home, and a tap off the phone puts it away (Mike, 2026-12-18; a "Close" in the bar read as leaving the app). The home screen has no app bar. Its background is navy with faint diagonal bands and a sweep of dark red across the bottom-right corner, and a red spade between two pale teal rules that step down toward it. Under that are the apps, two to a row (four in landscape), the tiles shrinking to fit a shorter phone: each is dark glass with a pale teal edge and a small dark-red corner at its foot, its inked icon filling it above its name (the icon may stand a little over the tile's top edge), and the name in cream at the foot. A close button between two teal rules sits at the foot, where the mockup has page dots. Built (2026-12-16). The apps run Map, Calendar, Messages, Wallet, Items, Jobs, Contacts, Settings (Contacts and Settings added, Mike, 2026-12-16). Only Map, Calendar and Contacts are built; a tap on another does nothing for now.
+**The phone's look** (Mike's third mockup, 2026-12-16; `Images/Phone/home_mockup_3.png`). Every app shows on the same phone: a dark navy body with a thin cream edge, and across the top a status bar with signal and wifi at the left behind a slanted red rule, the day and time in the middle ("Tue 10:03 PM") and the battery at the right, in cream over a pale teal rule. An app has its own bar under that, with Back (teal-edged, a "‹" before the word) and its name, and no close button: Back goes home, and a tap off the phone puts it away (Mike, 2026-12-18; a "Close" in the bar read as leaving the app). The home screen has no app bar. Its background is navy with faint diagonal bands and a sweep of dark red across the bottom-right corner, and a red spade between two pale teal rules that step down toward it. Under that are the apps, two to a row (four in landscape), the tiles shrinking to fit a shorter phone: each is dark glass with a pale teal edge and a small dark-red corner at its foot, its inked icon filling it above its name (the icon may stand a little over the tile's top edge), and the name in cream at the foot. A close button between two teal rules sits at the foot, where the mockup has page dots. Built (2026-12-16). The apps run Map, Calendar, Messages, Wallet, Items, Jobs, Contacts, Settings (Contacts and Settings added, Mike, 2026-12-16). Only Map, Calendar, Contacts, Items and Jobs are built; a tap on another does nothing for now.
 
 How it got here: Mike's first mockup (2026-12-15, `Images/Phone/home_mockup.png`) had dark glass tiles with teal edges and slanted name tabs on a neon street with palm trees (not Northlight). The picture was dropped for a plain screen, then the inked icons were swapped for flat line icons, first teal on outlined tiles, then cream on solid teal squares; with every line the same teal, nothing stood out, and the line icons looked generic (Mike, 2026-12-16). The second mockup (`home_mockup_2.png`) brought back the inked icons on maroon leather tiles with cream lines; the third went back to dark glass tiles with teal edges, keeping the inked icons and adding the red corners.
 
@@ -267,7 +267,47 @@ From left to right:
 - **Miss a scheduled shift and you lose that day's pay.** Missed shifts feed the reliable/flaky scale, and she remarks after the first and the second. **Miss three in a row and the mornings go to someone else** until you ask her for them back.
 - **Watch the wage:** going broke opens content (Ray's loans, the car under the Bridges, staking), so a steady wage must rebuild a stake slowly enough not to close those doors. A second steady job at the Lanes can follow; later, daytime activities and side quests give the day more to manage (Mike).
 
-**Items.** Every item is meaningful: a suit for the Obsidian door, a gift to patch up Dot and Gus, Gus's lucky chip (a last-night keepsake: at A3.3 he presses one of the Flare's own chips into your hand; it can't be cashed after the closing, and Troy buys it for almost nothing; Mike, 2026-10-30). Story keys sit outside the 12 slots and can't be pawned unless a scene offers it. The row is what people gave you: Raffy's envelope and the drive in it (Revaris's old encrypted key ledger), Gus's IOU, Pete's pin, the Cinder Room password, and Vivian's jeweler's receipt. No room 9 key: Richard keeps it all game (Mike, 2026-10-30). Tapping a key opens a small dialog (no portraits) with what it is and who gave it to you, and where; options that spend one name the giver ("Hand Wren the drive Raffy gave you"), and the record card ends with what you still hold, each with its giver's name, names only and no counts (Mike, 2026-10-28). Richard gives no item. Troy at Bridgehead Loan & Pawn buys items for a fraction and holds them a few days so you can buy them back.
+**Jobs in the game** (Mike, 2026-12-18; built 2026-12-18). Five so far: Kasia's coupon errand, her bar-back shift and wedding (each once), her steady mornings, and Juan's lane shift.
+
+- **The list** has three parts. "Yours" is what you've said yes to, "Open" is what's still on offer, including jobs you turned down, and "Done" is the one-time jobs behind you, ticked, with what they paid. Each row is the job, its place, when, and the pay.
+- **A job's page** shows who it's for, when, the pay and what the work is (`jobs.ink`, under the Contacts rules). You say yes in person, never on the phone. Its button, "Go to Kasia's Tap", is the same trip as tapping the place on the Map, with how long it takes under it; if you're there already it says so. Miss a booked night and the row says to talk to Kasia.
+- **Kasia's mornings** are the steady job above. She offers them the first time you walk in on a day after she's sent you through the back door. Pick or change your days on her stool. On a morning, the shut front has "Knock on the door" from 7:30 to 9:00, and you finish as she opens. The Calendar lists them in gold.
+- **Juan's lane shift** is $50 for four hours of shoes, trash and wiping down. He takes someone on from noon to 2:00 on Tuesdays, Fridays and Saturdays (proposed, Claude, 2026-12-18, to tune): "Work the lane shift", out on the lanes, with nothing to book. It's in Jobs and the Calendar from the day after you meet him, and "Ask if he needs a hand" on the lanes explains it. It doesn't change how warm he is to you.
+- **The events:** each job's first shift, and every third after that, is a short event with one choice, three for each job so far; the rest are a line of flavour and the pay. Kasia's are a delivery a case short, Stan at the door two hours early, and a dropped case nobody saw. Juan's are the league regular short on his fees, a birthday party out of time, and a man who sits down and says he fell. All the lines are drafts (Claude, 2026-12-18).
+- **The numbers** (pay, days, hours) are in `Wages.cs` and `Hours.cs`, to tune. All three mornings and all three lane shifts come to $330 a week.
+
+**Items.** Every item is meaningful: a suit for the Obsidian door, a gift to patch up Dot and Gus, Gus's lucky chip (a last-night keepsake: at A3.3 he presses one of the Flare's own chips into your hand; it can't be cashed after the closing, and Troy buys it for almost nothing; Mike, 2026-10-30). They're all in one grid, with no limit (Mike, 2026-12-18; it was 12 slots, with story keys in a row of their own). Story keys look the same as the rest but can't be stolen, or pawned unless a scene offers it. They're what people gave you: Raffy's envelope and the drive in it (Revaris's old encrypted key ledger), Gus's IOU, Pete's pin, the Cinder Room password, and Vivian's jeweler's receipt. No room 9 key: Richard keeps it all game (Mike, 2026-10-30). Tapping an item opens its page (no portraits), with what it is, who gave it to you, where and why; options that spend one name the giver ("Hand Wren the drive Raffy gave you"), and the record card ends with what you still hold, each with its giver's name, names only and no counts (Mike, 2026-10-28). Richard gives no item. Troy at Bridgehead Loan & Pawn buys items for a fraction and holds them a few days so you can buy them back.
+
+**Items in the game** (Mike, 2026-12-18; built 2026-12-18). Seven so far: Kasia's box of drink coupons (till Juan has it), Raffy's envelope (till A1.5 settles it), the drive, Raffy's helmet, and the urethane ball, reactive ball and shoes from the Lanes.
+
+- **The grid** is a picture and a name for each, three across in portrait and five in landscape. With nothing to show it says "Nothing yet."
+- **An item's page** is a big picture, where it came from ("From Raffy, at Millstone Lanes"), and a few lines that change as the story does, written in `items.ink` under the Contacts rules ([writing rules](#writing)).
+- **Some have a button.** "Open it" on the envelope works wherever you are, and the scene plays over that place. "Plug it in" on the drive only shows in your motel room, where the old laptop is. Both were rows in the room; now they're only here. "Keep Raffy's cash" stays in the room.
+- **The helmet** comes with Raffy's first payment through Juan, if you covered his $500.
+- **In the story** it's one ink list, `items`, beside `met`: a scene gives with `~ items += raffy_envelope`.
+
+The balls and shoes use the lane's own pictures. The other four are drawn too (Mike, 2026-12-18; `Images/Objects/items_1.png`); an item with no picture shows its initial. To redraw them, attach `Images/Phone/home_mockup_3.png` to a new ChatGPT chat with the prompt below, save the result as `Images/Objects/items_1.png`, and slice it:
+
+```sh
+python3 tools/slice_sheet.py Images/Objects/items_1.png coupon_box raffy_envelope raffy_drive raffy_helmet --pocket-match 0.6 --out game/Assets/Resources/Items
+```
+
+```
+I'm attaching a mockup of my game's phone home screen, for its art style only. Draw four objects in
+the style of its app icons, as clean cut-outs: a sheet of four side by side in one row, evenly
+spaced with wide gaps of plain background between them, nothing touching or overlapping, on a flat
+plain light-grey background. Make the image wide landscape, at least 2000 pixels wide, each object
+about 450 pixels across. No text, letters or logos anywhere.
+
+Style: bold dark outlines, clean cel shading, a little worn texture. Keep the shapes bold so each
+still reads when shown small on a phone, with a dark outline all the way round.
+
+Left to right:
+1. An open cardboard box packed with bundles of small cream and red paper coupons.
+2. A fat, sealed manila envelope, creased at the corners.
+3. A small plain black USB thumb drive with a metal plug, no label.
+4. A scuffed bicycle helmet, dark grey with a red stripe, its chin strap hanging loose.
+```
 
 ## Clue puzzles
 

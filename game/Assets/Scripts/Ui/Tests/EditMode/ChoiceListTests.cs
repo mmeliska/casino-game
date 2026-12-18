@@ -20,7 +20,7 @@ namespace Starflare.Tests
         public void SetUp()
         {
             _root = new GameObject("Choices", typeof(RectTransform));
-            UiKit.AddVertical(_root, 20, new RectOffset(0, 0, 0, 0));
+            UiKit.AddVertical(_root, 20, new RectOffset(0, 0, 0, 0)).sizeDelta = new Vector2(900, 800);
         }
 
         [TearDown]
@@ -35,12 +35,35 @@ namespace Starflare.Tests
 
         static string Label(Transform button) => button.GetComponentInChildren<TMPro.TMP_Text>().text;
 
+        const string Long = "Thumb out two twenties, then hand Kasia the wallet. (+$40)";
+
+        /// <summary>A label that wraps makes its button taller; the one-line ones keep their height (Mike, 2026-12-18).</summary>
         [Test]
-        public void Fits_CountsWholeButtons()
+        public void ALabelThatWraps_MakesItsButtonTaller()
         {
-            Assert.That(ChoiceList.Fits(ChoiceList.Height(5, 20), 20), Is.EqualTo(5));
-            Assert.That(ChoiceList.Fits(ChoiceList.Height(5, 20) - 1, 20), Is.EqualTo(4));
-            Assert.That(ChoiceList.Fits(0, 20), Is.EqualTo(1));
+            var choices = Choices(1);
+            choices.Add((Long, () => { }));
+            Assert.That(ChoiceList.Show(Parent, choices, 800, 20), Is.Null);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(Parent);
+
+            var wrapped = (RectTransform)Parent.GetChild(1);
+            var words = wrapped.GetComponentInChildren<TMPro.TMP_Text>();
+            float oneLine = words.GetPreferredValues("Choice", 10000, 0).y;
+            float asWrapped = words.GetPreferredValues(Long, words.rectTransform.rect.width, 0).y;
+            Assert.That(asWrapped, Is.GreaterThan(oneLine * 1.5f), "the label wraps at this width");
+            Assert.That(((RectTransform)Parent.GetChild(0)).rect.height, Is.EqualTo(UiKit.ChoiceHeight).Within(0.01f));
+            Assert.That(wrapped.rect.height, Is.GreaterThanOrEqualTo(asWrapped + 40), "room above and below both lines");
+        }
+
+        /// <summary>Room for the count but not for the wrapped lines: they scroll rather than run over.</summary>
+        [Test]
+        public void WrappedLabels_CountTowardTheRoom()
+        {
+            var choices = new List<(string, UnityAction)>();
+            for (int i = 0; i < 5; i++) choices.Add((Long, () => { }));
+            var scroll = ChoiceList.Show(Parent, choices, ChoiceList.Height(5, 20), 20);
+            Assert.That(scroll, Is.Not.Null);
+            Assert.That(scroll.content.childCount, Is.EqualTo(5));
         }
 
         [Test]

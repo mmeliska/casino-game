@@ -31,6 +31,7 @@ namespace Starflare.Game
                 {
                     Ink.state.LoadJson(savedState);
                     CarryOverMetFlags(savedState);
+                    CarryOverItems(savedState);
                 }
                 catch (Exception e) { Debug.LogWarning($"Couldn't read the story save, starting it fresh: {e.Message}"); }
             }
@@ -50,6 +51,7 @@ namespace Starflare.Game
             Ink.BindExternalFunction(StoryContract.Externals.Repay, (int amount) => Money(() => state.Repay(amount)), false);
             Ink.BindExternalFunction(StoryContract.Externals.Sleep, () => state.ToNextMorning(), false);
             Ink.BindExternalFunction(StoryContract.Externals.Work, (int pay, int hours) => state.WorkShift(pay, hours), false);
+            Ink.BindExternalFunction(StoryContract.Externals.WorkMinutes, (int pay, int minutes) => state.WorkMinutes(pay, minutes), false);
             Ink.BindExternalFunction(StoryContract.Externals.Lean, (string pole) => state.Lean(pole), false);
             Ink.BindExternalFunction(StoryContract.Externals.OweRay, (int amount) => state.OweRay(amount), false);
             // Fails now, not in the middle of a scene, if the story declares an EXTERNAL we don't bind.
@@ -77,47 +79,84 @@ namespace Starflare.Game
         public void Set(string name, object value) => Ink.variablesState[name] = value;
 
         /// <summary>Whether you've met this person, by their <see cref="StoryContract.People"/> id.</summary>
-        public bool Met(string who) => MetList.ContainsItemNamed(Known(who));
+        public bool Met(string who) => ListOf(StoryContract.Met).ContainsItemNamed(Known(StoryContract.Met, who));
 
         /// <summary>
         /// Marks a meeting, or unmarks it. Scenes do this themselves (<c>~ met += juan</c>); this is
         /// for the debug panel's checkpoints and switches, and for tests.
         /// </summary>
-        public void SetMet(string who, bool met = true)
-        {
-            // A fresh list knows its origin; one loaded from a save may not, and can't add to itself.
-            var list = new InkList(StoryContract.Met, Ink);
-            foreach (var item in MetList) list[item.Key] = item.Value;
-            if (met) list.AddItem(Known(who));
-            else list.Remove(new InkListItem(StoryContract.Met, Known(who)));
-            Ink.variablesState[StoryContract.Met] = list;
-        }
+        public void SetMet(string who, bool met = true) => SetIn(StoryContract.Met, who, met);
 
         /// <summary>Everyone you've met, in the order the story's list names the cast.</summary>
-        public IEnumerable<string> PeopleMet()
+        public IEnumerable<string> PeopleMet() => NamesIn(StoryContract.Met);
+
+        /// <summary>Whether you're carrying this, by its <see cref="StoryContract.Items"/> id.</summary>
+        public bool Has(string item) => ListOf(StoryContract.Carrying).ContainsItemNamed(Known(StoryContract.Carrying, item));
+
+        /// <summary>
+        /// Gives you an item, or takes it away. Scenes do this themselves (<c>~ items += raffy_drive</c>);
+        /// this is for what a place sells, the checkpoints and tests.
+        /// </summary>
+        public void SetHas(string item, bool has = true) => SetIn(StoryContract.Carrying, item, has);
+
+        /// <summary>Everything you're carrying, in the order the story's list names it.</summary>
+        public IEnumerable<string> Carried() => NamesIn(StoryContract.Carrying);
+
+        /// <summary>Whether this weekday is one of your mornings at Kasia's.</summary>
+        public bool HasMorning(DayOfWeek day) =>
+            ListOf(StoryContract.Mornings).ContainsItemNamed(Known(StoryContract.Mornings, KasiasMornings.NameOf(day)));
+
+        /// <summary>Whether you've any mornings at Kasia's at all.</summary>
+        public bool HasMornings => ListOf(StoryContract.Mornings).Count > 0;
+
+        /// <summary>Gives you a weekday's morning. Her scenes do this themselves; this is for the checkpoints and tests.</summary>
+        public void SetMorning(DayOfWeek day, bool on = true) => SetIn(StoryContract.Mornings, KasiasMornings.NameOf(day), on);
+
+        InkList ListOf(string list) => (InkList)Ink.variablesState[list];
+
+        void SetIn(string name, string entry, bool on)
         {
-            var items = new List<KeyValuePair<InkListItem, int>>(MetList);
-            items.Sort((a, b) => a.Value.CompareTo(b.Value));
-            foreach (var item in items) yield return item.Key.itemName;
+            // A fresh list knows its origin; one loaded from a save may not, and can't add to itself.
+            var list = new InkList(name, Ink);
+            foreach (var item in ListOf(name)) list[item.Key] = item.Value;
+            if (on) list.AddItem(Known(name, entry));
+            else list.Remove(new InkListItem(name, Known(name, entry)));
+            Ink.variablesState[name] = list;
         }
 
-        InkList MetList => (InkList)Ink.variablesState[StoryContract.Met];
+        IEnumerable<string> NamesIn(string name)
+        {
+            var entries = new List<KeyValuePair<InkListItem, int>>(ListOf(name));
+            entries.Sort((a, b) => a.Value.CompareTo(b.Value));
+            foreach (var entry in entries) yield return entry.Key.itemName;
+        }
 
         /// <summary>
         /// What the phone's Contacts says about someone: the place they're usually found (a place
         /// id, or empty) and what you know of them, from their <c>about_&lt;id&gt;</c> function in
         /// contacts.ink. Someone with no function yet gets neither, rather than breaking the phone.
         /// </summary>
-        public (string place, string about) About(string who)
+        public (string place, string about) About(string who) => Read(StoryContract.AboutFunction(who));
+
+        /// <summary>
+        /// What the phone's Items says about something you carry: where it came from ("From Raffy, at
+        /// Millstone Lanes") and what it is and why you have it, from its <c>about_&lt;id&gt;</c>
+        /// function in items.ink.
+        /// </summary>
+        public (string from, string about) AboutItem(string item) => Read(StoryContract.AboutFunction(item));
+
+        /// <summary>What the phone's Jobs says a job is, from its <c>job_&lt;id&gt;</c> function in jobs.ink.</summary>
+        public string AboutJob(string job) => Read(StoryContract.JobFunction(job)).printed;
+
+        (string returned, string printed) Read(string function)
         {
-            string function = StoryContract.AboutFunction(who);
             if (!Ink.HasFunction(function)) return ("", "");
             // Running a function leaves a mark on the story (where it last was, which ink reads
             // to count the next visit to a knot), so opening the phone puts the story back as it was.
             string before = Ink.state.ToJson();
-            object place = Ink.EvaluateFunction(function, out string text);
+            object returned = Ink.EvaluateFunction(function, out string text);
             Ink.state.LoadJson(before);
-            return (place as string ?? "", Paragraph(text));
+            return (returned as string ?? "", Paragraph(text));
         }
 
         /// <summary>The function's lines run together as one paragraph.</summary>
@@ -129,11 +168,11 @@ namespace Starflare.Game
             return string.Join(" ", lines);
         }
 
-        /// <summary>The id back, or a throw for a name that isn't in the cast, so a typo fails loudly.</summary>
-        string Known(string who)
+        /// <summary>The id back, or a throw for a name that isn't in the story's list, so a typo fails loudly.</summary>
+        string Known(string list, string id)
         {
-            if (Ink.listDefinitions.TryListGetDefinition(StoryContract.Met, out var cast) && cast.ContainsItemWithName(who)) return who;
-            throw new ArgumentException($"'{who}' isn't in the story's {StoryContract.Met} list (northlight.ink).", nameof(who));
+            if (Ink.listDefinitions.TryListGetDefinition(list, out var names) && names.ContainsItemWithName(id)) return id;
+            throw new ArgumentException($"'{id}' isn't in the story's {list} list (northlight.ink).", nameof(id));
         }
 
         /// <summary>
@@ -151,6 +190,26 @@ namespace Starflare.Game
                 if (On("met_" + who)) SetMet(who);
             if (On(StoryContract.CheckedIn)) SetMet(StoryContract.People.Dot);
             if (On(StoryContract.RayAsking)) SetMet(StoryContract.People.Ray);
+        }
+
+        /// <summary>
+        /// Before the items list (Mike, 2026-12-18) what you carried was a variable each, carried
+        /// over here the same way. Buying the reactive ball used to replace the urethane one, so an
+        /// old save has at most one ball.
+        /// </summary>
+        void CarryOverItems(string savedState)
+        {
+            SimpleJson.TextToDictionary(savedState).TryGetValue("variablesState", out var saved);
+            if (!(saved is Dictionary<string, object> vars) || vars.ContainsKey(StoryContract.Carrying)) return;
+            bool On(string name) => vars.TryGetValue(name, out var value) && value is bool on && on;
+            if (On("carrying_coupons")) SetHas(StoryContract.Items.CouponBox);
+            if (On("has_envelope")) SetHas(StoryContract.Items.RaffyEnvelope);
+            if (On("has_drive")) SetHas(StoryContract.Items.RaffyDrive);
+            if (On("owns_shoes")) SetHas(StoryContract.Items.BowlingShoes);
+            // Ink saves a string with a ^ in front.
+            string ball = vars.TryGetValue("owns_ball", out var owned) ? (owned as string ?? "").TrimStart('^') : "";
+            if (ball == "urethane") SetHas(StoryContract.Items.UrethaneBall);
+            if (ball == "reactive") SetHas(StoryContract.Items.ReactiveBall);
         }
 
         /// <summary>Every true/false variable the story declares, for the debug panel's switches.</summary>
@@ -173,6 +232,9 @@ namespace Starflare.Game
             Set(StoryContract.HoursAwake, state.HoursAwake);
             Set(StoryContract.Tired, state.Tired);
             Set(StoryContract.RegisterBox, BoxName(state.Box));
+            Set(StoryContract.MorningPay, Wages.Morning);
+            Set(StoryContract.MorningPayTired, Wages.MorningTired);
+            Set(StoryContract.LaneShiftPay, Wages.LaneShift);
             var weather = state.Clock.Weather;
             Set(StoryContract.Sky, SkyName(weather.Sky));
             Set(StoryContract.Temperature, weather.Temperature);

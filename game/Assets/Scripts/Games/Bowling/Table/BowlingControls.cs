@@ -11,6 +11,9 @@ namespace Starflare.Bowling
         public const string StandLeft = "stand_left";
         public const string StandRight = "stand_right";
 
+        /// <summary>The ball in your hand, if you have more than one: a tap switches to the next.</summary>
+        public const string Ball = "ball";
+
         /// <summary>The aim meter: a tap starts the sweep over the arrows, the next stops it.</summary>
         public const string Aim = "aim";
         public const string Hook = "hook";
@@ -31,6 +34,6 @@ namespace Starflare.Bowling
         /// <summary>Leave: works any time in Juan's frame, even while he's talking.</summary>
         public const string GetUp = Starflare.Ui.Coaching.Leave;
 
-        public static readonly string[] All = { Stand, StandLeft, StandRight, Aim, Hook, Speed, TakeGame, WaveOff, Continue, Bowl, Advice, GetUp };
+        public static readonly string[] All = { Stand, StandLeft, StandRight, Ball, Aim, Hook, Speed, TakeGame, WaveOff, Continue, Bowl, Advice, GetUp };
     }
 }

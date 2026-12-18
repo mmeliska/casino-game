@@ -39,7 +39,7 @@ For ChatGPT. An insert is a square close-up panel. Portraits keep their hands em
 
 ### The jeweler's receipt
 
-The driving job: keep quiet about the jeweler on the Mile and her receipt goes in your story-key row. What it says is in the Items dialog, not the art. Her hand is in frame; use the hand avoid list.
+The driving job: keep quiet about the jeweler on the Mile and her receipt goes in Items as a story key. What it says is on its Items page, not the art. Her hand is in frame; use the hand avoid list.
 
 `vivian_receipt` (insert, square 1:1)
 
@@ -82,7 +82,7 @@ Dry wit, old-money understatement; calls her losses "a rough season", which is w
 
 ## Jobs (proposal)
 
-Drive Vivian for a day, $150. She asks you to keep quiet about where she went: a jeweler on the Mile, where she sells a family piece (settled). Like S9, silence builds trust and lowers the land price. If you keep quiet, her jeweler's receipt goes in your story-key row as something she gave you (Mike, 2026-10-28). Later reveal: her pearls are copies.
+Drive Vivian for a day, $150. She asks you to keep quiet about where she went: a jeweler on the Mile, where she sells a family piece (settled). Like S9, silence builds trust and lowers the land price. If you keep quiet, her jeweler's receipt goes in Items as a story key, something she gave you (Mike, 2026-10-28). Later reveal: her pearls are copies.
 
 ## Related
 

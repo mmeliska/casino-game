@@ -137,6 +137,39 @@ namespace Starflare.Phone
         }
 
         /// <summary>
+        /// A page under the app bar that scrolls down, for an app's list or details: what goes in
+        /// its content is laid out top to bottom.
+        /// </summary>
+        public ScrollRect BuildPage()
+        {
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+            viewport.transform.SetParent(App, false);
+            var viewportRect = (RectTransform)viewport.transform;
+            Stretch(viewportRect);
+            viewportRect.offsetMax = new Vector2(0, -BarHeight);
+            // Clear, but there to catch a drag anywhere in the list.
+            viewport.GetComponent<Image>().color = Color.clear;
+
+            var page = new GameObject("Page", typeof(RectTransform), typeof(ContentSizeFitter));
+            page.transform.SetParent(viewport.transform, false);
+            var content = (RectTransform)page.transform;
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = Vector2.one;
+            content.pivot = new Vector2(0.5f, 1);
+            content.offsetMin = content.offsetMax = Vector2.zero;
+            AddVertical(page, 12, new RectOffset(48, 48, 24, 64));
+            page.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = viewport.AddComponent<ScrollRect>();
+            scroll.viewport = viewportRect;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40;
+            return scroll;
+        }
+
+        /// <summary>
         /// Gives Back the teal edge the city's buttons wear and a "‹" before its word, so it reads
         /// as a way back like the city's back button (Mike, 2026-12-18).
         /// </summary>

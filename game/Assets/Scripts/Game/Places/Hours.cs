@@ -48,6 +48,12 @@ namespace Starflare.Game
         /// <summary>When the bar-back shift starts, as she books it and the Calendar shows it: eight o'clock.</summary>
         public const int BarBackStarts = 20 * 60;
 
+        /// <summary>
+        /// Her steady mornings: eight till she opens at noon (proposed, to tune). You can knock from
+        /// half past seven until nine; after that the morning's missed.
+        /// </summary>
+        public const int MorningShiftFrom = 7 * 60 + 30, MorningShiftStarts = 8 * 60, MorningShiftLatest = 9 * 60;
+
         /// <summary>Kasia's wedding: upstairs at six o'clock, the start of the evening (A1.4).</summary>
         public const int WeddingAt = GameClock.EveningStart;
 
@@ -87,6 +93,16 @@ namespace Starflare.Game
 
         /// <summary>The league has every lane.</summary>
         public static readonly Schedule League = Schedule.Never.On(DaySlot.Evening, LeagueFrom, LeagueTo, LeagueDay);
+
+        /// <summary>
+        /// When Juan takes someone on for his lane shift: noon till two, on league day and going into
+        /// the weekend (proposed, Claude, 2026-12-18). You can finish a morning at Kasia's and make it.
+        /// </summary>
+        public static readonly Schedule LaneShift = Schedule.Never
+            .On(DaySlot.Afternoon, GameClock.AfternoonStart, 14 * 60, DayOfWeek.Tuesday, DayOfWeek.Friday, DayOfWeek.Saturday);
+
+        /// <summary>How long the lane shift runs.</summary>
+        public const int LaneShiftHours = 4;
 
         /// <summary>The morning clerk's shift, from the Lanes' opening to the shift change; the night clerk has the rest.</summary>
         public static readonly Schedule MorningDesk = Schedule.Never

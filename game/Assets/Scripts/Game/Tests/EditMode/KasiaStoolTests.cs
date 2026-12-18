@@ -101,7 +101,7 @@ namespace Starflare.Tests
             story.Ink.ChoosePathString(StoryContract.Knots.CouponJob);
             Assert.That(Continue(story), Does.Contain("get to know the town"));
             Ask(story, "Tell her you came to play");
-            Assert.That(story.Flag(StoryContract.CarryingCoupons), Is.False);
+            Assert.That(story.Has(StoryContract.Items.CouponBox), Is.False);
             Assert.That(KasiasTap.OffersTheCoupons(story, state.Clock), Is.False, "she asks only once");
 
             story.Ink.ChoosePathString(StoryContract.Knots.Stool);
@@ -109,7 +109,7 @@ namespace Starflare.Tests
             Assert.That(Ask(story, "Ask about the errand"), Does.Contain("still yours"));
             Assert.That(Ask(story, "Ask what the errand is"), Does.Contain("Millstone Lanes"));
             Ask(story, "Tuck the box under your arm");
-            Assert.That(story.Flag(StoryContract.CarryingCoupons), Is.True);
+            Assert.That(story.Has(StoryContract.Items.CouponBox), Is.True);
 
             story.Ink.ChoosePathString(StoryContract.Knots.Stool);
             Continue(story);

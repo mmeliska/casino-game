@@ -23,18 +23,31 @@ VAR just_paid = false
 // three dollars a beer. The code clears it before the stool and reads it after.
 VAR nursing_beer = false
 VAR offered_coupons = false
-VAR carrying_coupons = false
 VAR offered_bar_back = false
 VAR did_bar_back = false
 // The bar-back shift is booked for a night (Mike, 2026-12-13): bar_back_day is the day number,
 // 0 until you've said yes; bar_back_misses counts the nights you didn't show. The code sets
 // shift_day (tomorrow night's day number, as she'd book it) before her scenes, and
-// shift_hours (hours till she closes) as the shift starts.
+// shift_hours (hours till she closes) as the shift starts. A morning ends on the stroke of noon,
+// so it's timed to the minute: shift_minutes.
 VAR bar_back_day = 0
 VAR bar_back_misses = 0
 VAR shift_day = 0
 VAR shift_hours = 4
+VAR shift_minutes = 240
 VAR kept_wallet = false
+// The steady mornings (Mike, 2026-12-13): stocking the bar before she opens, on the weekdays you
+// picked, up to three. mornings_checked is the last day already worked, missed or before you
+// signed on, so a morning counts once; mornings_missed is how many in a row, and at three they go
+// to someone else (mornings_lost) till you ask. The code counts the ones you've missed since
+// (mornings_just_missed) before her scenes (KasiasMornings.cs).
+LIST mornings = monday, tuesday, wednesday, thursday, friday, saturday, sunday
+VAR offered_mornings = false
+VAR mornings_checked = 0
+VAR mornings_just_missed = 0
+VAR mornings_missed = 0
+VAR mornings_lost = false
+VAR mornings_worked = 0
 VAR back_room_open = false
 VAR sat_with_rosa = false
 // The wedding (A1.4). wedding_day is the day number it's booked for, 0 until it is.
@@ -51,9 +64,8 @@ VAR danced_with = ""
 VAR dance_keen = false
 // Raffy's envelope (A1.3, the first seed): he leaves it with you at the Lanes, a couple of days
 // after you meet him there (Mike, 2026-12-14), and you hold it
-// until Ray comes asking (A1.5). opened_envelope is whether you've looked inside (your room at
-// the Slack Water); Raffy made you promise not to.
-VAR has_envelope = false
+// until Ray comes asking (A1.5). opened_envelope is whether you've looked inside (its page in
+// the phone's Items); Raffy made you promise not to.
 VAR opened_envelope = false
 
 
@@ -101,14 +113,16 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 // Closing time with you inside (her hours: noon to midnight, Friday and Saturday till 2:00 a.m.).
 // It plays at the next break point after she shuts: you finish, get up, then she puts you out.
 // The first time, usually night one, teaches her hours.
+// Straight after the bar-back shift it follows on from her paying you, so the empty room stays up
+// (Mike, 2026-12-18).
 === kasia_closes ===
-# plate: kasia_bar
+# plate: kasia_bar_night_closed
 {kasia_closes > 1:
     # pose: kasia_neutral
     KASIA: That's closing time. Go on home, and I'll see you tomorrow.
 - else:
     # pose: none
-    Kasia flips the stools up onto the bar, one by one.
+    Kasia flips the last chairs up onto the tables, one by one.
     # pose: kasia_neutral
     KASIA: That's closing time. I close at midnight most nights.
     KASIA: On Fridays and Saturdays I stay open till two.
@@ -266,7 +280,7 @@ KASIA: I've got a box of drink coupons for Juan's Tuesday league.
 KASIA: They're good here, and the drinks are on me.
 KASIA: Take them to Millstone Lanes, up the block. Follow the big bowling pin.
 + [Tuck the box under your arm.]
-    ~ carrying_coupons = true
+    ~ items += coupon_box
     # pose: kasia_joke
     KASIA: Keep that out of sight. My regulars would start a league by Friday.
     -> END
@@ -360,6 +374,9 @@ A fat wallet, half under the rail. He's already at the door.
 = paid
 ~ work(60, shift_hours)
 ~ did_bar_back = true
+// After close: the room's empty and the chairs are up (Mike, 2026-12-18).
+# plate: kasia_bar_night_closed
+# pose: kasia_neutral
 KASIA: Here's your sixty. You showed up and didn't break anything.
 -> END
 
@@ -591,6 +608,244 @@ KASIA: Go get some sleep. That's what Sundays are for.
 -> END
 
 
+// THE MORNINGS: the steady job (Mike, 2026-12-13), stocking the bar before the doors open. She
+// offers it the first time you walk in on a day after she's sent you through the back door. Lines
+// drafted (Claude, 2026-12-18), but for "I can handle the nights myself..." (2026-12-13).
+=== mornings_offer ===
+~ offered_mornings = true
+# plate: kasia_bar
+# pose: kasia_asks
+KASIA: Have you got a minute? There's a steady job going, if you want one.
+KASIA: I can handle the nights myself. Mornings, I need another pair of hands.
+# pose: kasia_neutral
+KASIA: It's stocking the bar before I open, from eight o'clock till noon.
+KASIA: It pays ${morning_pay} a morning, cash. Come in half asleep and it's ${morning_pay_tired}.
+KASIA: You can have up to three mornings a week. You pick which.
++ [Pick your mornings.]
+    -> mornings_days
++ [Tell her you don't do mornings.]
+    # pose: kasia_joke
+    KASIA: Nobody does. That's why I asked. Find me here if you change your mind.
+    -> END
+
+// From the stool: you said no, you gave them up, or she gave them away.
+=== mornings_ask ===
+{mornings_lost:
+    # pose: kasia_stern
+    KASIA: I gave those mornings to my cousin's kid, because he was here.
+    # pose: kasia_joke
+    KASIA: He's broken six glasses since. You can have them back.
+    ~ mornings_lost = false
+- else:
+    # pose: kasia_neutral
+    KASIA: The mornings? They're still yours if you want them. Eight till noon.
+}
+-> mornings_days
+
+// Your week, a day at a time, up to three. What you pick starts with the next morning.
+=== mornings_days ===
+# pose: kasia_neutral
+KASIA: Which mornings do you want? Three's the most I can give you.
+-> pick
+
+= pick
++ {mornings !? monday && LIST_COUNT(mornings) < 3} [Take Mondays.]
+    ~ mornings += monday
+    -> pick
++ {mornings !? tuesday && LIST_COUNT(mornings) < 3} [Take Tuesdays.]
+    ~ mornings += tuesday
+    -> pick
++ {mornings !? wednesday && LIST_COUNT(mornings) < 3} [Take Wednesdays.]
+    ~ mornings += wednesday
+    -> pick
++ {mornings !? thursday && LIST_COUNT(mornings) < 3} [Take Thursdays.]
+    ~ mornings += thursday
+    -> pick
++ {mornings !? friday && LIST_COUNT(mornings) < 3} [Take Fridays.]
+    ~ mornings += friday
+    -> pick
++ {mornings !? saturday && LIST_COUNT(mornings) < 3} [Take Saturdays.]
+    ~ mornings += saturday
+    -> pick
++ {mornings !? sunday && LIST_COUNT(mornings) < 3} [Take Sundays.]
+    ~ mornings += sunday
+    -> pick
++ {mornings ? monday} [Drop Mondays.]
+    ~ mornings -= monday
+    -> pick
++ {mornings ? tuesday} [Drop Tuesdays.]
+    ~ mornings -= tuesday
+    -> pick
++ {mornings ? wednesday} [Drop Wednesdays.]
+    ~ mornings -= wednesday
+    -> pick
++ {mornings ? thursday} [Drop Thursdays.]
+    ~ mornings -= thursday
+    -> pick
++ {mornings ? friday} [Drop Fridays.]
+    ~ mornings -= friday
+    -> pick
++ {mornings ? saturday} [Drop Saturdays.]
+    ~ mornings -= saturday
+    -> pick
++ {mornings ? sunday} [Drop Sundays.]
+    ~ mornings -= sunday
+    -> pick
++ {LIST_COUNT(mornings) > 0} [Shake on it.]
+    // Today's morning is behind you: she's open.
+    ~ mornings_checked = shift_day - 1
+    ~ mornings_missed = 0
+    KASIA: That's {LIST_COUNT(mornings) == 1:one morning|{LIST_COUNT(mornings) == 2:two mornings|three mornings}} a week. Be here at eight.
+    KASIA: The door will be locked, so knock. Miss one and there's no pay for it.
+    -> END
++ {LIST_COUNT(mornings) == 0} [Tell her no mornings for now.]
+    # pose: kasia_neutral
+    KASIA: All right. You know where I am if you want them.
+    -> END
+
+
+// Walking in after a morning, or more, that you didn't show up for. Three in a row and they're gone.
+=== mornings_skipped ===
+# plate: kasia_bar
+~ lean_flaky(mornings_just_missed)
+~ mornings_missed += mornings_just_missed
+~ mornings_just_missed = 0
+~ mornings_checked = shift_day - 1
+# pose: kasia_stern
+{
+- mornings_missed >= 3:
+    ~ mornings = ()
+    ~ mornings_missed = 0
+    ~ mornings_lost = true
+    KASIA: That's three mornings in a row. I stocked every one of them myself.
+    KASIA: I've given them to my cousin's kid. Ask me if you want them back.
+- mornings_missed == 2:
+    KASIA: That's two mornings you've missed now. I can't stock a bar with two.
+    KASIA: Miss the next one and I'll give them to somebody else.
+- else:
+    KASIA: I had cases on the sidewalk at eight, and nobody to carry them.
+    # pose: kasia_neutral
+    KASIA: You don't get paid for the ones you miss. Come to the next one.
+}
+-> END
+
+
+// A morning: you knock, stock the bar, and finish as she opens. The first is a short event, and so
+// is every third one after while her pool lasts; the rest pay out in a panel with a line of flavour.
+=== morning_shift ===
+# plate: kasia_bar
+~ mornings_checked = day
+{mornings_just_missed > 0:
+    ~ lean_flaky(mornings_just_missed)
+    # pose: kasia_stern
+    KASIA: You weren't here last time, and those cases didn't carry themselves.
+    # pose: kasia_neutral
+    KASIA: You're here now, so let's get going.
+- else:
+    # pose: kasia_neutral
+    {mornings_worked == 0:
+        KASIA: You knocked. Good. The last kid I hired stood out there till nine.
+        KASIA: Cases come up from the basement. Anything empty goes out back.
+    - else:
+        KASIA: {~Morning. The truck's early and the coffee's late.|Come in. Mind the mop bucket.|There you are. Start with the coolers, please.}
+    }
+}
+~ mornings_just_missed = 0
+~ mornings_missed = 0
+{tired:
+    # pose: kasia_stern
+    KASIA: You haven't been to bed, have you? Then it's ${morning_pay_tired} today.
+}
+{
+- mornings_worked == 0: -> driver
+- mornings_worked == 3: -> stan
+- mornings_worked == 6: -> bottles
+}
+# pose: none
+{shuffle:
+- Cases up, empties down. The mill whistle goes, and nobody walks past.
+- You fill the coolers. Upstairs, somebody's stacking chairs in the hall.
+- Kasia checks the machines one by one, and bets a dollar on none of them.
+- The kitchen smells of onions by ten. By eleven you've stopped noticing.
+}
+-> paid(0)
+
+// The first morning. The delivery's a case short, and it's the driver who'd pay for it.
+= driver
+# pose: none
+The beer truck backs up. You count nineteen cases. The sheet says twenty.
+DRIVER: I must've left one at the last stop. They take it out of my check.
+DRIVER: Just sign for the twenty, would you? I'll bring it Thursday.
++ [Sign for twenty.]
+    ~ lean("soft")
+    ~ lean("crooked")
+    DRIVER: You're all right. Thursday, I promise.
+    # pose: kasia_stern
+    KASIA: This says twenty. I count nineteen.
+    # pose: kasia_neutral
+    KASIA: That's Len. He'll bring it. Next time, ask me before you sign my name.
++ [Write down nineteen.]
+    ~ lean("straight")
+    ~ lean("ruthless")
+    He looks at the number, then at you. He drives off without the radio on.
+    # pose: kasia_neutral
+    KASIA: Nineteen. That's what I count too.
+    KASIA: Len's got three kids. I'll call his boss and say it was me.
+- -> paid(0)
+
+// Stan, whose wallet it was in the bar-back shift, two hours early.
+= stan
+# pose: none
+Ten o'clock. Somebody tries the door, then knocks. It's Stan, in his good coat.
+STAN: I know she's not open. It's just quiet at my place.
++ [Let him sit while you work.]
+    ~ lean("generous")
+    ~ lean("flaky")
+    He takes his stool and tells you about the mill. The coolers wait.
+    # pose: kasia_neutral
+    KASIA: You're two coolers behind, and I've got a customer at ten in the morning.
+    # pose: kasia_joke
+    KASIA: Put some coffee on for him. He'll only tell you how to stack.
++ [Tell him she opens at noon.]
+    ~ lean("reliable")
+    ~ lean("tight")
+    He nods and stands under the awning. He's still there at noon.
+    # pose: kasia_neutral
+    KASIA: The coolers are full, and the floor's done. That's a good morning's work.
+    KASIA: Stan's been out there two hours, though. I'd have let him in.
+- -> paid(0)
+
+// A dropped case, and nobody saw.
+= bottles
+# pose: none
+On the basement stairs a case slips. Four bottles break. Nobody's around.
++ [Tell her to take it out of your pay. (-$12)]
+    ~ lean("straight")
+    # pose: kasia_neutral
+    KASIA: That's twelve dollars, then. Everybody drops one. Not everybody tells me.
+    -> paid(12)
++ [Sweep it up and say nothing.]
+    ~ lean("crooked")
+    ~ lean("tight")
+    # pose: kasia_neutral
+    KASIA: I'm four bottles short this week. I'll have to talk to Len.
+    -> paid(0)
+
+= paid(less)
+{tired:
+    ~ work_minutes(morning_pay_tired - less, shift_minutes)
+- else:
+    ~ work_minutes(morning_pay - less, shift_minutes)
+}
+~ mornings_worked += 1
+# pose: kasia_neutral
+KASIA: {~That's noon. Here's your pay.|That's the door open. Here's your money.|Noon already. This is yours.}
+{tired:
+    KASIA: Now go home and sleep, please. You're scaring the regulars.
+}
+-> END
+
+
 // KASIA'S BACK ROOM: night, one lamp. Rosa deals blackjack, a dollar to fifty.
 // Walking in: the first time, you meet her.
 === back_room ===
@@ -685,8 +940,15 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
     -> ask_book
 + {book > 0} [Ask about your page in the book.]
     -> ask_book
-+ {offered_coupons && not carrying_coupons && not (met ? juan)} [Ask about the errand.]
++ {offered_coupons && items !? coupon_box && not (met ? juan)} [Ask about the errand.]
     -> coupon_job.again
+// Her steady mornings: to take them up, get them back, or change your days.
++ {offered_mornings && LIST_COUNT(mornings) == 0 && not mornings_lost} [Ask about the mornings.]
+    -> mornings_ask
++ {mornings_lost} [Ask for the mornings back.]
+    -> mornings_ask
++ {LIST_COUNT(mornings) > 0} [Change your mornings.]
+    -> mornings_days
 + [Ask what the regulars are saying.]
     -> regulars
 + [Nurse a beer.]

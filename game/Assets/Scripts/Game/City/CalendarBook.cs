@@ -51,12 +51,15 @@ namespace Starflare.Game
                 // Yours.
                 if (story.Int(StoryContract.BarBackDay) == day && !story.Flag(StoryContract.DidBarBack))
                     Add(true, Hours.BarBackStarts, GameClock.TimeLabelAt(Hours.BarBackStarts), "Bar-back shift at Kasia's Tap");
+                if (KasiasMornings.IsAhead(story, clock, day))
+                    Add(true, Hours.MorningShiftStarts, GameClock.TimeLabelAt(Hours.MorningShiftStarts), "Morning shift at Kasia's Tap");
                 if (story.Int(StoryContract.WeddingDay) == day && !story.Flag(StoryContract.WeddingOver))
                     Add(true, Hours.WeddingAt, GameClock.TimeLabelAt(Hours.WeddingAt), story.Int(StoryContract.WeddingMisses) == 0
                         ? "The mill foreman's daughter's wedding, upstairs at Kasia's" : "A wedding, upstairs at Kasia's");
 
                 // On around town.
                 if (lanesKnown) AddWindows(Hours.League, "League night at Millstone Lanes");
+                if (MillstoneLanes.LaneShiftKnown(story, clock)) AddWindows(Hours.LaneShift, "Juan takes someone on for the lane shift");
                 if (story.Flag(StoryContract.BackRoomOpen)) AddWindows(Hours.RosasTable, "Rosa deals in Kasia's back room");
                 if (story.Flag(StoryContract.SawLateGame) || story.Flag(StoryContract.RolledWithJuan))
                     AddWindows(Hours.Dice, "Juan's game behind the Lanes");

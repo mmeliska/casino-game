@@ -18,11 +18,7 @@ namespace Starflare.Ui
         /// <summary>The scrollbar's width, and the gap it keeps from the choices.</summary>
         const float BarWidth = 8, BarGap = 12;
 
-        /// <summary>How many choice buttons fit in <paramref name="room"/>, at least one.</summary>
-        public static int Fits(float room, float spacing) =>
-            Mathf.Max(1, Mathf.FloorToInt((room + spacing) / (UiKit.ChoiceHeight + spacing)));
-
-        /// <summary>The height of <paramref name="count"/> buttons stacked with <paramref name="spacing"/>.</summary>
+        /// <summary>The height of <paramref name="count"/> one-line buttons stacked with <paramref name="spacing"/>.</summary>
         public static float Height(int count, float spacing) =>
             count <= 0 ? 0 : count * UiKit.ChoiceHeight + (count - 1) * spacing;
 
@@ -55,11 +51,10 @@ namespace Starflare.Ui
                 }
             }
 
-            if (room <= 0 || listed.Count <= Fits(room, spacing))
-            {
-                foreach (var (label, action) in listed) UiKit.MakeChoiceButton(parent, label, action);
-                return null;
-            }
+            var buttons = new List<RectTransform>();
+            foreach (var (label, action) in listed)
+                buttons.Add((RectTransform)UiKit.MakeChoiceButton(parent, label, action).transform);
+            if (room <= 0 || buttons.Count <= 1 || StackedHeight(parent, buttons, spacing) <= room + 0.5f) return null;
 
             var scrollGo = new GameObject("Scrolling Choices", typeof(RectTransform), typeof(Image));
             scrollGo.transform.SetParent(parent, false);
@@ -84,7 +79,7 @@ namespace Starflare.Ui
             contentRect.offsetMin = contentRect.offsetMax = Vector2.zero;
             UiKit.AddVertical(content, spacing, new RectOffset(0, 0, 0, 0));
             content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            foreach (var (label, action) in listed) UiKit.MakeChoiceButton(contentRect, label, action);
+            foreach (var button in buttons) button.SetParent(contentRect, false);
 
             var scroll = scrollGo.AddComponent<ScrollRect>();
             scroll.viewport = viewportRect;
@@ -96,6 +91,19 @@ namespace Starflare.Ui
             scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
             scroll.verticalNormalizedPosition = 1;
             return scroll;
+        }
+
+        /// <summary>
+        /// The buttons' height as they'll stand, with the labels that wrap. The layout is run
+        /// first, from the column the list sits in if there is one, as that sets the width they wrap at.
+        /// </summary>
+        static float StackedHeight(RectTransform parent, List<RectTransform> buttons, float spacing)
+        {
+            bool inColumn = parent.parent != null && parent.parent.GetComponent<LayoutGroup>() != null;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(inColumn ? (RectTransform)parent.parent : parent);
+            float height = (buttons.Count - 1) * spacing;
+            foreach (var button in buttons) height += LayoutUtility.GetPreferredHeight(button);
+            return height;
         }
 
         /// <summary>A thin teal bar down the list's right edge: how far down you are, and that there's more.</summary>

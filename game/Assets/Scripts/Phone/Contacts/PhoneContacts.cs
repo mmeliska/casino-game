@@ -69,7 +69,7 @@ namespace Starflare.Phone
 
         public const string AppName = "Contacts";
         const int NameSize = 44, SmallSize = 34, BodySize = 38, HeadingSize = 40;
-        const float RowFace = 128, PageFace = 240, FaceInset = 6;
+        const float RowFace = 128, PageFace = 240;
         /// <summary>A choice you took, as the transcript marks it (the font's own mark, like the back button's "‹").</summary>
         public const string ChoiceMark = "\u203A ";
 
@@ -148,7 +148,7 @@ namespace Starflare.Phone
                 int index = i;
                 var contact = _contacts[i];
                 var row = TapRow("Contact " + contact.Id, () => ShowPerson(index));
-                Face(row, contact, RowFace);
+                FaceTile.Build(row, contact.Name, contact.Face, RowFace);
                 var words = Column(row);
                 Text(words, contact.Name, NameSize, Paper, FontStyles.Bold);
                 if (contact.Where.Length > 0) Text(words, contact.Where, SmallSize, Teal);
@@ -166,7 +166,7 @@ namespace Starflare.Phone
             group.childForceExpandWidth = false;
             group.childAlignment = TextAnchor.MiddleLeft;
             group.spacing = 32;
-            Face(top, contact, PageFace);
+            FaceTile.Build(top, contact.Name, contact.Face, PageFace);
             var words = Column(top);
             Text(words, contact.Name, NameSize + 8, Paper, FontStyles.Bold);
             if (contact.Where.Length > 0) Text(words, contact.Where, BodySize, Teal);
@@ -262,26 +262,6 @@ namespace Starflare.Phone
             return column;
         }
 
-        /// <summary>Their face in a square; their initial if there's no picture of them yet.</summary>
-        static void Face(RectTransform row, Contact contact, float side)
-        {
-            var frame = MakePanel(row, "Face Frame", Panel);
-            frame.raycastTarget = false;
-            var layout = frame.gameObject.AddComponent<LayoutElement>();
-            layout.minWidth = layout.preferredWidth = layout.minHeight = layout.preferredHeight = side;
-            layout.flexibleWidth = 0;
-            if (contact.Face != null)
-            {
-                FaceSquare.Fit(FaceSquare.Build(frame.transform, FaceInset), contact.Face, side - 2 * FaceInset);
-                return;
-            }
-            string initial = contact.Name.Length > 0 ? contact.Name.Substring(0, 1) : "?";
-            var letter = MakeText(frame.transform, initial, (int)(side * 0.5f), TextAnchor.MiddleCenter, 0);
-            letter.name = "Initial";
-            letter.color = Teal;
-            Stretch(letter.rectTransform);
-        }
-
         static TMP_Text Text(Transform parent, string content, int size, Color color, FontStyles style = FontStyles.Normal)
         {
             var text = MakeText(parent, content, size, TextAnchor.UpperLeft, 0);
@@ -306,31 +286,8 @@ namespace Starflare.Phone
         void Build()
         {
             _frame = PhoneFrame.Build(transform, "Phone Contacts Canvas", AppName, Hide, GoBack);
-
-            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
-            viewport.transform.SetParent(_frame.App, false);
-            var viewportRect = (RectTransform)viewport.transform;
-            Stretch(viewportRect);
-            viewportRect.offsetMax = new Vector2(0, -PhoneFrame.BarHeight);
-            // Clear, but there to catch a drag anywhere in the list.
-            viewport.GetComponent<Image>().color = Color.clear;
-
-            var list = new GameObject("Page", typeof(RectTransform), typeof(ContentSizeFitter));
-            list.transform.SetParent(viewport.transform, false);
-            _list = (RectTransform)list.transform;
-            _list.anchorMin = new Vector2(0, 1);
-            _list.anchorMax = Vector2.one;
-            _list.pivot = new Vector2(0.5f, 1);
-            _list.offsetMin = _list.offsetMax = Vector2.zero;
-            AddVertical(list, 12, new RectOffset(48, 48, 24, 64));
-            list.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            _scroll = viewport.AddComponent<ScrollRect>();
-            _scroll.viewport = viewportRect;
-            _scroll.content = _list;
-            _scroll.horizontal = false;
-            _scroll.movementType = ScrollRect.MovementType.Clamped;
-            _scroll.scrollSensitivity = 40;
+            _scroll = _frame.BuildPage();
+            _list = _scroll.content;
         }
     }
 }

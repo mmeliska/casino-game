@@ -134,6 +134,27 @@ namespace Starflare.Tests
             Assert.That(host.Waits.Count, Is.EqualTo(1), "only when you chose it: the flag's cleared for every stool");
         }
 
+        /// <summary>One of your mornings: shut, but you can knock, and you finish at the open bar (Mike, 2026-12-13).</summary>
+        [Test]
+        public void OnYourMorning_YouKnock_AndFinishAtTheBar()
+        {
+            var host = new FakeHost();
+            Checkpoints.FirstMorning.Apply(host.State, host.Story);
+            var go = new GameObject("Kasia's Tap");
+            _made.Add(go);
+            var tap = go.AddComponent<KasiasTap>();
+            tap.Init(host);
+            tap.Arrive();
+            Assert.That(host.Labels, Is.EqualTo(new[] { "Knock on the door" }));
+
+            host.DuringScene = knot => host.State.WorkMinutes(Wages.Morning, host.Story.Int(StoryContract.ShiftMinutes));
+            host.Press("Knock on the door");
+            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.MorningShift }));
+            Assert.That(host.State.Clock.TimeLabel, Is.EqualTo("12:00 PM"), "from 7:30, and no later");
+            Assert.That(host.View, Is.EqualTo("kasia_bar"));
+            Assert.That(host.Labels, Has.Member(Stool));
+        }
+
         /// <summary>A button on the counter's own screen: the machine shares Kasia's object, and has a Leave button too.</summary>
         static Button Button(string name, Component on) =>
             on.transform.Find("Pull Tab Canvas").GetComponentsInChildren<Button>(true).First(b => b.name == name);

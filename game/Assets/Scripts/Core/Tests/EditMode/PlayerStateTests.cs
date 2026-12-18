@@ -288,6 +288,18 @@ namespace Starflare.Tests
             Assert.That(state.Clock.Day, Is.EqualTo(2));
         }
 
+        /// <summary>Kasia's mornings end as she opens, not a whole number of hours after you knock.</summary>
+        [Test]
+        public void AShiftToTheMinute_EndsOnTheMinute()
+        {
+            var state = new PlayerState();
+            int before = state.Clock.Stamp, cash = state.BankrollNow;
+            state.WorkMinutes(60, 255);
+            Assert.That(state.BankrollNow, Is.EqualTo(cash + 60));
+            Assert.That(state.Clock.Stamp, Is.EqualTo(before + 255));
+            Assert.Throws<ArgumentOutOfRangeException>(() => state.WorkMinutes(60, -1));
+        }
+
         [Test]
         public void Leaning_MovesOneScale_TowardThatPole()
         {

@@ -25,6 +25,9 @@ namespace Starflare.Game
         /// <summary>Also the default <c>PlayerState.Place</c>, since you start here.</summary>
         public const string PlaceId = "slack-water";
 
+        /// <summary>The view of your room, where its old laptop is (plugging in Raffy's drive, from Items).</summary>
+        public const string Room = "motel_room";
+
         readonly IPlaceHost _host;
         readonly RegisterCard _register;
 
@@ -89,17 +92,13 @@ namespace Starflare.Game
             var actions = new List<(string, UnityAction)>
             {
                 ("Sleep", ChooseHours),
-                ("Watch TV", () => _host.ShowWait("motel_room", "Watch TV", 0, StoryContract.WaitPools.Tv, ShowRoom)),
-                ("Browse the internet", () => _host.ShowWait("motel_room", "Browse the internet", 0, StoryContract.WaitPools.Internet, ShowRoom)),
+                ("Watch TV", () => _host.ShowWait(Room, "Watch TV", 0, StoryContract.WaitPools.Tv, ShowRoom)),
+                ("Browse the internet", () => _host.ShowWait(Room, "Browse the internet", 0, StoryContract.WaitPools.Internet, ShowRoom)),
             };
-            if (_host.Story.Flag(StoryContract.HasEnvelope) && !_host.Story.Flag(StoryContract.OpenedEnvelope))
-                actions.Add(("Open Raffy's envelope", () => _host.PlayScene(StoryContract.Knots.OpenEnvelope, ShowRoom)));
             if (RaffysEnvelope.CanKeepIt(_host.Story))
                 actions.Add(("Keep Raffy's cash", () => _host.PlayScene(StoryContract.Knots.KeepEnvelope, ShowRoom)));
-            if (RaffysEnvelope.CanPlugInTheDrive(_host.Story))
-                actions.Add(("Plug in the thumb drive", () => _host.PlayScene(StoryContract.Knots.PlugInDrive, ShowRoom)));
             actions.Add((UiKit.WayOut("Step outside"), ShowLot));
-            _host.ShowPlace("motel_room", actions.ToArray());
+            _host.ShowPlace(Room, actions.ToArray());
         }
 
         /// <summary>
@@ -132,7 +131,7 @@ namespace Starflare.Game
                 });
             }
             actions[hours.Length] = (UiKit.WayOut("Never mind"), ShowRoom);
-            _host.ShowPlace("motel_room", actions);
+            _host.ShowPlace(Room, actions);
         }
     }
 }

@@ -209,6 +209,9 @@ namespace Starflare.Tests
             bridge.Sync(state);
             string first = Play(bridge, StoryContract.Knots.KasiaCloses);
             Assert.That(first, Does.Contain("I close at midnight most nights."));
+            bridge.Ink.ChoosePathString(StoryContract.Knots.KasiaCloses);
+            bridge.Ink.Continue();
+            Assert.That(bridge.Ink.currentTags, Has.Member("plate: kasia_bar_night_closed"), "the room's empty, as when she pays you");
             Assert.That(first, Does.Contain("On Fridays and Saturdays I stay open till two."));
             Assert.That(bridge.Ink.currentChoices, Is.Empty);
 
@@ -245,7 +248,7 @@ namespace Starflare.Tests
             Assert.That(bridge.Flag(StoryContract.RaffyBowls), Is.True);
             Assert.That(bridge.Met(StoryContract.People.Raffy), Is.True);
             Assert.That(bridge.Int(StoryContract.MetRaffyDay), Is.EqualTo(3));
-            Assert.That(bridge.Flag(StoryContract.HasEnvelope), Is.False);
+            Assert.That(bridge.Has(StoryContract.Items.RaffyEnvelope), Is.False);
 
             Assert.That(RaffysEnvelope.HandsOffToday(bridge, 4), Is.False, "not the next day");
             Assert.That(RaffysEnvelope.HandsOffToday(bridge, 5), Is.True);
@@ -253,7 +256,7 @@ namespace Starflare.Tests
             bridge.Sync(state);
             int cash = state.BankrollNow;
             Assert.That(Play(bridge, StoryContract.Knots.RaffyHandsOff), Does.Contain("Cool? Cool."));
-            Assert.That(bridge.Flag(StoryContract.HasEnvelope), Is.True);
+            Assert.That(bridge.Has(StoryContract.Items.RaffyEnvelope), Is.True);
             Assert.That(bridge.Int(StoryContract.EnvelopeDay), Is.EqualTo(5));
             Assert.That(state.BankrollNow, Is.EqualTo(cash + 50));
             Assert.That(RaffysEnvelope.HandsOffToday(bridge, 9), Is.False, "once");
@@ -266,14 +269,14 @@ namespace Starflare.Tests
         public void OpenEnvelope_ShowsTheCashAndTheDrive_AndKeepsTheCashInIt(int day, string last)
         {
             var (state, bridge) = WeddingStory(RegisterBox.Mr, day: day, hour: 23);
-            bridge.Set(StoryContract.HasEnvelope, true);
+            bridge.SetHas(StoryContract.Items.RaffyEnvelope);
             string text = Play(bridge, StoryContract.Knots.OpenEnvelope);
 
             Assert.That(text, Does.Contain("Two thousand even."));
             Assert.That(text, Does.Contain("thumb drive"));
             Assert.That(text, Does.Contain(last));
             Assert.That(bridge.Flag(StoryContract.OpenedEnvelope), Is.True);
-            Assert.That(bridge.Flag(StoryContract.HasEnvelope), Is.True);
+            Assert.That(bridge.Has(StoryContract.Items.RaffyEnvelope), Is.True);
             Assert.That(state.BankrollNow, Is.EqualTo(PlayerState.StartingBankroll));
         }
 

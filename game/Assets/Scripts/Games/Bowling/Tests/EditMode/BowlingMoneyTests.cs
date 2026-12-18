@@ -215,9 +215,10 @@ namespace Starflare.Tests
         [Test]
         public void TheCounter_SellsTheBallsYouDontHave()
         {
-            Assert.That(Rules.BallsForSale(BowlingBall.House), Is.EqualTo(new[] { BowlingBall.Urethane, BowlingBall.Reactive }));
-            Assert.That(Rules.BallsForSale(BowlingBall.Urethane), Is.EqualTo(new[] { BowlingBall.Reactive }));
-            Assert.That(Rules.BallsForSale(BowlingBall.Reactive), Is.Empty);
+            Assert.That(Rules.BallsForSale(new BowlingBall[0]), Is.EqualTo(new[] { BowlingBall.Urethane, BowlingBall.Reactive }));
+            Assert.That(Rules.BallsForSale(new[] { BowlingBall.Urethane }), Is.EqualTo(new[] { BowlingBall.Reactive }));
+            Assert.That(Rules.BallsForSale(new[] { BowlingBall.Reactive }), Is.EqualTo(new[] { BowlingBall.Urethane }), "You keep every ball, so the urethane's still for sale.");
+            Assert.That(Rules.BallsForSale(new[] { BowlingBall.Urethane, BowlingBall.Reactive }), Is.Empty);
             Assert.That(Rules.PriceOf(BowlingBall.Urethane), Is.EqualTo(40));
             Assert.That(Rules.PriceOf(BowlingBall.Reactive), Is.EqualTo(120));
             Assert.That(Rules.ShoesPrice, Is.EqualTo(30));

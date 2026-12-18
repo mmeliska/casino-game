@@ -81,7 +81,7 @@ More settled lines (Mike, 2026-10-29): "Gus runs a casino that wishes it was a s
 
 ## Jobs (proposal)
 
-A lane shift for $50 (a league regular is short on fees).
+A lane shift for $50 (a league regular is short on fees). Built (2026-12-18): four hours from noon on Tuesdays, Fridays and Saturdays (days proposed, Claude, 2026-12-18), from the day after you meet him; see "Jobs in the game" in the [GDD](#gdd).
 
 ## Related
 

@@ -110,6 +110,19 @@ namespace Starflare.Tests
         }
 
         [Test]
+        public void YourMornings_AreOnTheirDays_TillTheyreOver()
+        {
+            var (state, story) = At(Monday, 7);
+            story.SetMorning(System.DayOfWeek.Monday);
+            story.SetMorning(System.DayOfWeek.Thursday);
+            string[] Mornings() => CalendarBook.Build(state, story, new[] { Kasias })
+                .Where(d => d.Entries.Any(e => e.Yours && e.What == "Morning shift at Kasia's Tap")).Select(d => d.Heading.Split(',')[0]).ToArray();
+            Assert.That(Mornings(), Is.EqualTo(new[] { "Today · Mon", "Thu" }));
+            state.Clock.MinuteOfDay = Hours.MorningShiftLatest;
+            Assert.That(Mornings(), Is.EqualTo(new[] { "Thu" }), "today's is gone");
+        }
+
+        [Test]
         public void ADayWithNothingYouKnowOf_IsEmpty()
         {
             var (state, story) = At(Wednesday, 9);

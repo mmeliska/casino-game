@@ -12,14 +12,14 @@ VAR rolled_with_juan = false
 VAR bowled_at_lanes = false
 VAR sub_nights = 0
 VAR challenges_won = 0
-// What you've bought at the counter, until Pockets: the ball's id, and whether you own shoes.
-VAR owns_ball = ""
-VAR owns_shoes = false
 // The sub ask: the day it came, and the day you said yes (the lanes read it to seat you).
 VAR sub_asked_day = -1
 VAR sub_tonight_day = -1
 // The day you brought the coupons: Chuy's team doesn't ask you that night (Mike, 2026-12-03).
 VAR coupons_day = -1
+// Juan's lane shift: the last day you worked one, and how many.
+VAR lane_shift_day = -1
+VAR lane_shifts_worked = 0
 // S1: Chuy's ask for the league's shirts, after your first sub night.
 VAR shirts_asked = false
 VAR chipped_in_shirts = false
@@ -57,7 +57,7 @@ VAR first_frame_with_juan = false
 === coupons ===
 ~ met += juan
 ~ juan_introduced = true
-~ carrying_coupons = false
+~ items -= coupon_box
 ~ coupons_day = day
 # plate: lanes_lanes_night
 Pins crash at the far end. Nobody cheers.
@@ -107,7 +107,7 @@ JUAN: Shoes go back on the counter. Not the ball return.
 - snowing():
     # pose: jeff_wince
     JEFF: Ope, stamp that snow off. Salt eats the approaches.
-- owns_shoes:
+- items ? bowling_shoes:
     # pose: jeff_neutral
     JEFF: Your own shoes! Now you're a bowler.
 - else:
@@ -116,7 +116,7 @@ JUAN: Shoes go back on the counter. Not the ball return.
 }
 -> ask
 = ask
-{carrying_coupons:
+{items ? coupon_box:
     # pose: jeff_story
     JEFF: Ope, is that Kasia's box? Juan's been waiting on that.
     JEFF: He's out on the lanes, wiping down the ball returns.
@@ -151,14 +151,14 @@ JEFF: So! What can I do for you?
 # plate: lanes_lanes
 {lanes_closes_jeff + lanes_closes_kristi > 1:
     # pose: kristi_flat
-    KRISTI: It's midnight. {owns_shoes:Lights are going off.|Shoes go on the counter.}
+    KRISTI: It's midnight. {items ? bowling_shoes:Lights are going off.|Shoes go on the counter.}
 - else:
     # pose: none
     The lane lights click off, pair by pair, from the far end.
     # pose: kristi_flat
     KRISTI: It's midnight. We're closed.
     # pose: kristi_neutral
-    KRISTI: We're open nine to midnight, every day.{not owns_shoes: Leave the shoes on the counter.}
+    KRISTI: We're open nine to midnight, every day.{items !? bowling_shoes: Leave the shoes on the counter.}
 }
 -> END
 
@@ -178,7 +178,7 @@ JEFF: So! What can I do for you?
 - raining():
     # pose: kristi_flat
     KRISTI: Wipe your feet. Juan's already mad about the rain.
-- owns_shoes:
+- items ? bowling_shoes:
     # pose: kristi_neutral
     KRISTI: You've got your own shoes. Good, that's one less pair to spray.
 - bowled_at_lanes:
@@ -190,7 +190,7 @@ JEFF: So! What can I do for you?
 }
 -> ask
 = ask
-{carrying_coupons:
+{items ? coupon_box:
     # pose: kristi_neutral
     KRISTI: Are those Kasia's coupons? Juan's on the lanes. Take them out to him.
     KRISTI: If you need anything after, come back to the counter.
@@ -299,7 +299,7 @@ KRISTI: Don't ask me how to win.
     # pose: jeff_wince
     JEFF: Ope, it's ${lane_cost} for the first game, and you're a little short.
     -> END
-- owns_shoes:
+- items ? bowling_shoes:
     JEFF: It's two dollars a game. You've got your own shoes, so that's it.
 - else:
     JEFF: It's two dollars a game and two for rental shoes. That's ${lane_cost} to start.
@@ -325,7 +325,7 @@ KRISTI: Don't ask me how to win.
     # pose: kristi_flat
     KRISTI: It's ${lane_cost} to start. You're short.
     -> END
-- owns_shoes:
+- items ? bowling_shoes:
     KRISTI: It's two a game. You've got your own shoes.
 - else:
     KRISTI: It's two a game and two for shoes. That's ${lane_cost} to start.
@@ -499,6 +499,13 @@ JUAN: And the late game's out back after the last frame.
         JUAN: Bowl a few nights and you'll feel the lanes change.
     }
     -> juan_questions(on_lane)
+// His lane shift (THE LANE SHIFT, below): never on the coupons night, when he's only just met you.
++ {not on_lane && day > coupons_day} [Ask if he needs a hand.]
+    # pose: juan_neutral
+    JUAN: I could use one on Tuesday, Friday and Saturday afternoons.
+    JUAN: You'd spray shoes, take out trash and wipe down. It's ${lane_shift_pay}, cash, for four hours.
+    JUAN: Find me on the lanes between noon and two. After that I've managed.
+    -> juan_questions(on_lane)
 + {not on_lane && juan_standing() < 6} [Nod at the steel door out back.]
     # pose: juan_shrug
     JUAN: Couldn't tell you.
@@ -540,6 +547,107 @@ JUAN: And the late game's out back after the last frame.
     -> juan_controls(on_lane)
 + [Got it. #back]
     -> juan_questions(on_lane)
+
+
+// THE LANE SHIFT: Juan's afternoon job, $50 (Mike, 2026-10-24), on the days he's short. The first is
+// a short event, and so is every third one after while his pool lasts; the rest pay out in a panel.
+// Lines drafted (Claude, 2026-12-18).
+=== lane_shift ===
+~ lane_shift_day = day
+# plate: lanes_lanes
+# pose: juan_neutral
+{lane_shifts_worked == 0:
+    JUAN: You want to work? Good. Shoes get sprayed, trash goes out.
+    JUAN: Wipe down the ball returns, and keep the pop off my approaches.
+- else:
+    JUAN: {~You're on. Shoes first, then the trash.|Good, you're here. The ball returns are filthy.|Grab a rag. We're full till four.}
+}
+{tired:
+    # pose: juan_flat
+    JUAN: You look beat. Stay away from the pinsetters today.
+}
+{
+- lane_shifts_worked == 0: -> fees
+- lane_shifts_worked == 3: -> party
+- lane_shifts_worked == 6: -> faller
+}
+# pose: none
+{shuffle:
+- Forty pairs of shoes, one can of spray. You learn who wears a thirteen.
+- Somebody's kid bowls between his own legs and gets a spare.
+- Juan's boots stick out from under the pinsetter on four all afternoon.
+- A birthday party, then a quiet hour, then the smell of fryer oil.
+}
+-> paid(0)
+
+// The first shift: a league regular short on his fees.
+= fees
+# pose: none
+A man in a league shirt counts his fees out on the counter, twice.
+BOWLER: I'm ten short this week. Juan doesn't have to hear about it, does he?
++ [Put in the ten yourself. (-$10)]
+    ~ lean("generous")
+    ~ lean("soft")
+    BOWLER: I'll get you back. Ask anybody, I always do.
+    # pose: juan_neutral
+    JUAN: The fees came out even. They never come out even.
+    # pose: juan_shrug
+    JUAN: I'm not asking. Here, less your ten.
+    -> paid(10)
++ [Tell Juan he's short.]
+    ~ lean("straight")
+    ~ lean("ruthless")
+    # pose: juan_neutral
+    JUAN: He's short whenever he's between jobs. I carry him till he's working again.
+    JUAN: Thanks for telling me. Don't tell him I said so.
+    -> paid(0)
+
+// A birthday party running over, with a bowler waiting on the lane.
+= party
+# pose: none
+Lane nine's birthday party is out of time. The cake hasn't been cut.
+A league bowler stands behind them with his bag, looking at the clock.
++ [Give the kids one more game.]
+    ~ lean("generous")
+    ~ lean("flaky")
+    # pose: juan_flat
+    JUAN: That lane was his at three. He's practiced at three for twenty years.
+    # pose: juan_neutral
+    JUAN: I found him another one. Next time, you find it.
++ [Turn the lane over on time.]
+    ~ lean("reliable")
+    ~ lean("ruthless")
+    They eat the cake standing up by the shoe counter.
+    # pose: juan_neutral
+    JUAN: The lanes ran on time. I gave the kid a pin to take home.
+- -> paid(0)
+
+// A bowler who sat down on the approach and says he fell.
+= faller
+# pose: none
+A man's losing on lane twelve. He sits down on the approach, holding his ankle.
+MAN: This floor's wet. You saw me go down. I want my money back.
++ [Say you saw him sit down.]
+    ~ lean("straight")
+    ~ lean("ruthless")
+    He gets up. The ankle seems fine.
+    # pose: juan_neutral
+    JUAN: That's Earl. He falls down whenever he's behind.
++ [Give him his money back.]
+    ~ lean("soft")
+    ~ lean("crooked")
+    He limps as far as the door.
+    # pose: juan_shrug
+    JUAN: That was Earl. He falls down whenever he's behind.
+    JUAN: Now he'll do it every week.
+- -> paid(0)
+
+= paid(less)
+~ work(lane_shift_pay - less, shift_hours)
+~ lane_shifts_worked += 1
+# pose: juan_neutral
+JUAN: {~That's the afternoon. Here's your money.|Good. The place looks like somebody works here. This is yours.|That'll do it. Here's your pay.}
+-> END
 
 
 // After Kasia's wedding: Juan tells you about the Starflare across the river (A1.6), now that

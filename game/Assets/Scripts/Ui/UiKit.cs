@@ -217,15 +217,14 @@ namespace Starflare.Ui
         /// <summary>A label without its way-out mark.</summary>
         public static string Unmarked(string label) => IsWayOut(label) ? label.Substring(WayOutMark.Length) : label;
 
-        /// <summary>A choice button's height; <see cref="ChoiceList"/> counts how many fit by it.</summary>
+        /// <summary>A choice button's height with one line of words; more lines make it taller (<see cref="Ui.ChoiceHeight"/>).</summary>
         public const float ChoiceHeight = 112;
 
         public static Button MakeChoiceButton(Transform parent, string label, UnityAction onClick)
         {
             bool opensMenu = label.EndsWith(" " + MenuMark, System.StringComparison.Ordinal);
             var image = MakePanel(parent, label + " Button", ChoiceFill);
-            var layout = image.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = ChoiceHeight;
+            var layout = image.gameObject.AddComponent<ChoiceHeight>();
             layout.flexibleWidth = 1;
 
             var button = MakeChoiceGlass(image, onClick);
@@ -235,6 +234,7 @@ namespace Starflare.Ui
             Stretch(text.rectTransform);
             text.rectTransform.offsetMin = new Vector2(44, 0);
             text.rectTransform.offsetMax = new Vector2(opensMenu ? -96 : -32, 0);
+            layout.Init(text);
             if (opensMenu)
             {
                 var arrow = MakeText(image.transform, MenuMark, 36, TextAnchor.MiddleRight, 0);

@@ -20,7 +20,8 @@ namespace Starflare.Game
         /// Mike, 2026-11-29 and 2026-12-02), which is now the base (Mike, 2026-12-02). The motel
         /// lot opens on Dot's office, at the far left of the redrawn lot (Mike, 2026-12-03); the
         /// river view on the same plates keeps its own framing. Kasia's bar was redrawn by how busy
-        /// it is, with the bar and its machines down the left (Mike, 2026-12-12).
+        /// it is, with the bar and its machines down the left (Mike, 2026-12-12). After close it's
+        /// framed on the chairs up on the tables instead, by its whole tag.
         /// </summary>
         static readonly Dictionary<string, float> PlateFocus = new Dictionary<string, float>
         {
@@ -34,6 +35,7 @@ namespace Starflare.Game
             ["flare_office"] = 0.72f,
             ["kasia_backroom"] = 0.58f,
             ["kasia_bar"] = 0.3f,
+            ["kasia_bar_night_closed"] = 0.62f,
             ["kasia_front"] = 0.45f,
             ["lanes_backlot"] = 0.38f,
             ["lanes_counter"] = 0.55f,
@@ -85,6 +87,12 @@ namespace Starflare.Game
         /// missing: the home screen shows the app's initial until the icon is drawn.
         /// </summary>
         public static Sprite PhoneApp(string id) => Find($"PhoneApps/app_{id}");
+
+        /// <summary>
+        /// Something you carry, by its id under Resources/Items, or null. Quiet when it's missing:
+        /// the phone's Items shows its initial until the picture is drawn.
+        /// </summary>
+        public static Sprite Item(string id) => Find($"Items/{id}");
 
         /// <summary>
         /// A game's icon for its tile on the Games menu, by name under Resources/GameIcons
@@ -227,6 +235,7 @@ namespace Starflare.Game
                 if (own.TryGetValue(plateTag, out float whole)) return whole;
                 if (own.TryGetValue(ViewOf(plateTag), out float byView)) return byView;
             }
+            if (PlateFocus.TryGetValue(plateTag, out float itsOwn)) return itsOwn;
             foreach (var view in PlateFocus)
                 if (plateTag.StartsWith(view.Key + "_")) return view.Value;
             return 0.5f;
