@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Starflare.Game;
 using Starflare.State;
@@ -347,6 +348,64 @@ namespace Starflare.Tests
             _store.SaveStory("{}");
             _store.RestoreSnapshot("no story");
             Assert.That(_store.LoadStory(), Is.Null);
+        }
+
+        static ConversationLog KasiaSaidHello()
+        {
+            var talk = new Conversation { Stamp = 1234, Place = "kasias-tap", Knot = "kasia_first" };
+            talk.People.Add("kasia");
+            talk.Lines.Add(SaidLine.Narration("The bar's warm."));
+            talk.Lines.Add(SaidLine.Said("KASIA", "You look like you need a drink."));
+            talk.Lines.Add(SaidLine.Choice("Take the stool."));
+            var log = new ConversationLog();
+            log.Add(talk);
+            return log;
+        }
+
+        [Test]
+        public void TheConversations_RoundTrip()
+        {
+            _store.SaveLog(KasiaSaidHello());
+            var loaded = _store.LoadLog();
+
+            var talk = loaded.Conversations.Single();
+            Assert.That(talk.Stamp, Is.EqualTo(1234));
+            Assert.That(talk.Place, Is.EqualTo("kasias-tap"));
+            Assert.That(talk.Knot, Is.EqualTo("kasia_first"));
+            Assert.That(talk.People, Is.EqualTo(new[] { "kasia" }));
+            Assert.That(talk.Lines.Select(l => (l.Kind, l.Speaker, l.Text)), Is.EqualTo(new[]
+            {
+                (LineKind.Narration, "", "The bar's warm."),
+                (LineKind.Said, "KASIA", "You look like you need a drink."),
+                (LineKind.Choice, "", "Take the stool."),
+            }));
+            Assert.That(loaded.Dirty, Is.False, "just read, nothing to write back");
+        }
+
+        [Test]
+        public void ASaveFromBeforeContacts_HasNoConversationsYet()
+        {
+            _store.Save(new PlayerState());
+            Assert.That(_store.LoadLog().Conversations, Is.Empty);
+        }
+
+        [Test]
+        public void ConversationsFromANewerBuild_AreRefused()
+        {
+            string json = $"{{\"Version\": {ConversationLog.CurrentVersion + 1}, \"Conversations\": []}}";
+            Assert.Throws<FormatException>(() => SaveStore.ParseLog(json));
+        }
+
+        [Test]
+        public void StartingOver_WipesTheConversations_AndSnapshotsKeepThem()
+        {
+            _store.SaveLog(KasiaSaidHello());
+            _store.TakeSnapshot("talked");
+            _store.Wipe();
+            Assert.That(_store.LoadLog().Conversations, Is.Empty);
+
+            _store.RestoreSnapshot("talked");
+            Assert.That(_store.LoadLog().Conversations.Single().People, Is.EqualTo(new[] { "kasia" }));
         }
 
         [Test]

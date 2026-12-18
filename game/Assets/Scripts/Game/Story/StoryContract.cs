@@ -234,6 +234,12 @@ namespace Starflare.Game
             };
         }
 
+        /// <summary>
+        /// The contacts.ink function that says what you know of someone and where they're found
+        /// (Mike, 2026-12-18), by their <see cref="People"/> id.
+        /// </summary>
+        public static string AboutFunction(string person) => "about_" + person;
+
         /// <summary>EXTERNAL functions the story calls; the bridge binds each to the player state.</summary>
         public static class Externals
         {

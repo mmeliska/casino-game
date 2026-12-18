@@ -12,8 +12,9 @@ namespace Starflare.Phone
     /// The phone itself, which every app shows on: the shade behind it (a tap there puts the
     /// phone away), the body with its cream edge and its screen, a status bar across the top
     /// (signal and wifi, the day and time, the battery: Mike's home-screen mockup, 2026-12-15),
-    /// and under it a bar with the app's name and a close button, plus a back button for an
-    /// app opened from the home screen. The home screen has no app bar; it lays out its own.
+    /// and under it a bar with the app's name, plus a back button for an app opened from the home
+    /// screen. The home screen has no app bar; it lays out its own, close button and all. An app
+    /// has no close button: Back goes home, and a tap off the phone puts it away (Mike, 2026-12-18).
     /// Portrait, it stands nearly filling the screen; landscape, it's turned on its side.
     /// </summary>
     public sealed class PhoneFrame
@@ -47,7 +48,8 @@ namespace Starflare.Phone
         /// <summary>The day and time in the status bar.</summary>
         public TMP_Text Clock;
 
-        public GameObject Close, Back;
+        /// <summary>The app bar's Back button, or null without one.</summary>
+        public GameObject Back;
 
         /// <summary>The status bar's day and time: "Tue 10:03 PM".</summary>
         public static string ClockLabel(GameClock clock) =>
@@ -56,7 +58,7 @@ namespace Starflare.Phone
         /// <summary>
         /// Builds a hidden phone under <paramref name="parent"/>. With <paramref name="onBack"/>,
         /// the bar has a Back button on its left. With <paramref name="appBar"/> false (the home
-        /// screen) there's no bar, title or close button.
+        /// screen) there's no bar or title. <paramref name="onClose"/> is a tap on the shade.
         /// </summary>
         public static PhoneFrame Build(Transform parent, string name, string title, UnityAction onClose, UnityAction onBack = null, bool appBar = true)
         {
@@ -114,13 +116,11 @@ namespace Starflare.Phone
                 titleText.rectTransform.offsetMin = new Vector2(onBack == null ? 40 : 230, 0);
                 frame.Title = titleText;
 
-                var close = MakeButton(bar.transform, "Close", onClose);
-                Pin((RectTransform)close.transform, new Vector2(1, 0), Vector2.one, new Vector2(-220, 16), new Vector2(-20, -16));
-                frame.Close = close.gameObject;
                 if (onBack != null)
                 {
                     var back = MakeButton(bar.transform, "Back", onBack);
                     Pin((RectTransform)back.transform, Vector2.zero, Vector2.up, new Vector2(20, 16), new Vector2(210, -16));
+                    DressBack(back);
                     frame.Back = back.gameObject;
                 }
             }
@@ -134,6 +134,31 @@ namespace Starflare.Phone
             });
             frame.Root.SetActive(false);
             return frame;
+        }
+
+        /// <summary>
+        /// Gives Back the teal edge the city's buttons wear and a "‹" before its word, so it reads
+        /// as a way back like the city's back button (Mike, 2026-12-18).
+        /// </summary>
+        static void DressBack(Button back)
+        {
+            var edge = MakeImage(back.transform, "Edge", Edge);
+            edge.sprite = RoundedFrame;
+            edge.type = Image.Type.Sliced;
+            edge.raycastTarget = false;
+            Stretch(edge.rectTransform);
+
+            var chevron = MakeImage(back.transform, "Chevron", Teal);
+            chevron.sprite = Glyphs.ChevronLeft;
+            chevron.raycastTarget = false;
+            var c = chevron.rectTransform;
+            c.anchorMin = c.anchorMax = new Vector2(0, 0.5f);
+            c.sizeDelta = new Vector2(40, 40);
+            c.anchoredPosition = new Vector2(36, 0);
+
+            var label = back.GetComponentInChildren<TMP_Text>().rectTransform;
+            label.offsetMin = new Vector2(52, 0);
+            label.offsetMax = new Vector2(-12, 0);
         }
 
         /// <summary>

@@ -1,3 +1,13 @@
+## 18 Dec 2026
+
+### The phone's apps have no close button
+
+An app's "Close" sat in its bar beside Back and read as leaving the app, so it's gone (Mike). Back goes to the home screen, and a tap anywhere off the phone puts it away. The home screen keeps its close button at its foot. Back wears the teal edge the city's buttons have, with a "‹" before the word.
+
+### Contacts opens
+
+The phone's Contacts is built (Mike). It lists everyone you've met alphabetically, each with their face, name and where they're usually found. Tap someone for a few lines on what you know about them, then every conversation you've had with them, newest first; tap one to read it again as it played, narration and your choices included. It still shows no hidden standing. Each entry starts with who they were when you met and grows as you learn more: Kasia's ledger and her back room, Dot's flood and the coffee can, Juan's late game, Gus's power notice, how Raffy's envelope came out (drafts, checked against the scenes). The rules for writing entries are on the writing rules page, and the details are in the GDD under "Contacts".
+
 ## 17 Dec 2026
 
 ### The Games menu is tiles, with icons

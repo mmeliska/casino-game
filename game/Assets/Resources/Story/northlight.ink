@@ -9,6 +9,7 @@ INCLUDE bridgehead.ink
 INCLUDE the_flare.ink
 INCLUDE envelope.ink
 INCLUDE waiting.ink
+INCLUDE contacts.ink
 
 EXTERNAL spend(amount)
 EXTERNAL earn(amount)

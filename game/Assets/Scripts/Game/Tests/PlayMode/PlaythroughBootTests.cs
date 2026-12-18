@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Starflare.Game;
 using Starflare.State;
@@ -180,6 +181,43 @@ namespace Starflare.Tests
 
             Assert.That(game.State.Place, Is.EqualTo(TheFlare.PlaceId));
             Assert.That(game.GetComponent<StoryPlayer>().IsPlaying, Is.True, "Ray should be at your table");
+        }
+
+        /// <summary>
+        /// Coffee with Gus, played to its end, is saved as a conversation with him and shows on
+        /// his page in Contacts (Mike, 2026-12-18).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AScene_IsSavedAsAConversation_AndShowsInContacts()
+        {
+            SaveAt(Checkpoints.AtTheFlare);
+            var game = Boot();
+            yield return null;
+            var player = game.GetComponent<StoryPlayer>();
+            Assert.That(player.IsPlaying, Is.True, "Gus's coffee should be playing");
+
+            for (int i = 0; i < 300 && player.IsPlaying; i++)
+            {
+                var choice = player.transform.GetComponentsInChildren<Button>()
+                    .FirstOrDefault(b => b.transform.parent != null && b.transform.parent.name == "Choices" && b.IsInteractable());
+                if (choice != null) choice.onClick.Invoke();
+                else player.GetComponentsInChildren<Button>(true).First(b => b.name == "Backdrop").onClick.Invoke();
+                yield return null;
+            }
+            Assert.That(player.IsPlaying, Is.False, "the scene should have played to its end");
+
+            var saved = new SaveStore(_folder).LoadLog().With(StoryContract.People.Gus).ToList();
+            Assert.That(saved, Has.Count.EqualTo(1), "saved as the scene ended");
+            Assert.That(saved[0].Place, Is.EqualTo(TheFlare.PlaceId));
+            Assert.That(saved[0].Lines.Any(l => l.Kind == LineKind.Said && l.Speaker == "GUS"), Is.True);
+            Assert.That(saved[0].Lines.Any(l => l.Kind == LineKind.Choice), Is.True, "your choice is in it");
+
+            var city = game.GetComponent<City>();
+            city.OpenContacts();
+            Assert.That(city.Contacts.Showing, Is.True);
+            int gus = city.Contacts.Lines.ToList().IndexOf("Gus");
+            Assert.That(gus, Is.GreaterThanOrEqualTo(0), "Gus is in Contacts");
+            Assert.That(city.Contacts.Lines.ElementAt(gus + 1), Is.EqualTo("The Starflare"), "where he's found");
         }
 
         /// <summary>A save at this checkpoint, the way the debug panel leaves one.</summary>

@@ -14,7 +14,7 @@ namespace Starflare.Phone
     /// faint diagonal bands and a sweep of dark red across its bottom-right corner, a red spade
     /// between notched teal rules at the top, a dark glass tile for each of the GDD's apps with a
     /// pale teal edge and a red corner, its inked icon over its name, and a close button at the
-    /// foot. Two tiles to a row in portrait, four in
+    /// foot. (The apps have none: Back brings you here, Mike, 2026-12-18.) Two tiles to a row in portrait, four in
     /// landscape. (A picture can still be passed in as the background.)
     /// </summary>
     public sealed class PhoneHome : MonoBehaviour

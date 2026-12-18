@@ -46,7 +46,7 @@ namespace Starflare.Phone
         /// <summary>How long a trip takes to watch, whatever it costs on the clock (starting value).</summary>
         const float TripSeconds = 1.2f;
 
-        GameObject _phone, _close, _back, _skip;
+        GameObject _phone, _back, _skip;
         Action _backTo;
         TMP_Text _tripClock, _clock;
         RectTransform _marker, _trail;
@@ -100,7 +100,6 @@ namespace Starflare.Phone
             _trip = -1f;
             _skip.SetActive(false);
             _tripClock.gameObject.SetActive(false);
-            _close.SetActive(true);
             _back.SetActive(true);
             _phone.SetActive(false);
         }
@@ -131,7 +130,6 @@ namespace Starflare.Phone
             _tripFrom = _hereAt.Value;
             _tripTo = place.At;
             _trip = 0f;
-            _close.SetActive(false);
             _back.SetActive(false);
             _tripClock.gameObject.SetActive(true);
             _skip.SetActive(true);
@@ -304,7 +302,6 @@ namespace Starflare.Phone
         {
             var frame = PhoneFrame.Build(transform, "Phone Canvas", "Northlight", Close, GoBack);
             _phone = frame.Root;
-            _close = frame.Close;
             _back = frame.Back;
             _viewport = frame.App;
             _clock = frame.Clock;
@@ -325,7 +322,7 @@ namespace Starflare.Phone
             // A drag anywhere on the screen pans, not just on the map.
             frame.App.gameObject.AddComponent<Image>().color = Color.clear;
 
-            // On a trip, the clock takes the close button's place.
+            // On a trip, the clock shows at the bar's right.
             _tripClock = MakeText(frame.Bar, "", 48, TextAnchor.MiddleRight, 0);
             _tripClock.color = Paper;
             NoWrap(_tripClock);

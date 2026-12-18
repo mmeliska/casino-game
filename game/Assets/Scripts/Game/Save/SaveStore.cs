@@ -8,8 +8,8 @@ using UnityEngine;
 namespace Starflare.Game
 {
     /// <summary>
-    /// Autosave as JSON files in one folder: the player state, and the Ink story state beside
-    /// it. Only settled state is ever saved, so a phone session cut off mid-hand comes back to
+    /// Autosave as JSON files in one folder: the player state, the Ink story state beside it,
+    /// and the conversations the phone's Contacts shows (<see cref="ConversationLog"/>). Only settled state is ever saved, so a phone session cut off mid-hand comes back to
     /// the table before that hand, with the bet still in the bankroll.
     ///
     /// The player save carries a <c>Version</c>; an older file is migrated step by step on the
@@ -20,6 +20,7 @@ namespace Starflare.Game
     {
         readonly string _savePath;
         readonly string _storyPath;
+        readonly string _logPath;
         readonly string _snapshotsFolder;
 
         /// <summary>Saves under <paramref name="folder"/>, normally <c>Application.persistentDataPath</c>.</summary>
@@ -27,6 +28,7 @@ namespace Starflare.Game
         {
             _savePath = Path.Combine(folder, "save.json");
             _storyPath = Path.Combine(folder, "story.json");
+            _logPath = Path.Combine(folder, "conversations.json");
             _snapshotsFolder = Path.Combine(folder, "snapshots");
         }
 
@@ -51,14 +53,48 @@ namespace Starflare.Game
 
         public void SaveStory(string storyJson) => Write(_storyPath, storyJson);
 
+        /// <summary>
+        /// The conversations so far. A save from before Contacts has none, and starts its history
+        /// now; a file this code can't read starts it empty, with a warning.
+        /// </summary>
+        public ConversationLog LoadLog()
+        {
+            if (!File.Exists(_logPath)) return new ConversationLog();
+            try
+            {
+                return ParseLog(File.ReadAllText(_logPath));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Couldn't read the conversations, starting them fresh: {e.Message}");
+                return new ConversationLog();
+            }
+        }
+
+        public void SaveLog(ConversationLog log) => Write(_logPath, JsonUtility.ToJson(log));
+
+        /// <summary>Reads the conversations file. Throws on one newer than this build understands.</summary>
+        public static ConversationLog ParseLog(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) throw new FormatException("The conversations file is empty.");
+            int version = JsonUtility.FromJson<VersionProbe>(json).Version;
+            if (version > ConversationLog.CurrentVersion)
+                throw new FormatException($"The conversations are version {version}; this build reads up to {ConversationLog.CurrentVersion}.");
+            var log = JsonUtility.FromJson<ConversationLog>(json);
+            if (log == null) throw new FormatException("The file isn't a conversation log.");
+            log.Version = ConversationLog.CurrentVersion;
+            return log;
+        }
+
         public void Wipe()
         {
             if (File.Exists(_savePath)) File.Delete(_savePath);
             if (File.Exists(_storyPath)) File.Delete(_storyPath);
+            if (File.Exists(_logPath)) File.Delete(_logPath);
         }
 
         /// <summary>
-        /// Copies both files, as they are now, into a named snapshot for the debug panel. Snapshots
+        /// Copies the save files, as they are now, into a named snapshot for the debug panel. Snapshots
         /// sit apart from the save, so Start over (<see cref="Wipe"/>) leaves them.
         /// </summary>
         public void TakeSnapshot(string name)
@@ -67,6 +103,7 @@ namespace Starflare.Game
             Directory.CreateDirectory(folder);
             CopyIfThere(_savePath, Path.Combine(folder, "save.json"));
             CopyIfThere(_storyPath, Path.Combine(folder, "story.json"));
+            CopyIfThere(_logPath, Path.Combine(folder, "conversations.json"));
         }
 
         /// <summary>Puts a snapshot's files back as the save. The next <see cref="Load"/> reads them, migrating as usual.</summary>
@@ -77,6 +114,7 @@ namespace Starflare.Game
             Wipe();
             CopyIfThere(Path.Combine(folder, "save.json"), _savePath);
             CopyIfThere(Path.Combine(folder, "story.json"), _storyPath);
+            CopyIfThere(Path.Combine(folder, "conversations.json"), _logPath);
         }
 
         public void DeleteSnapshot(string name)

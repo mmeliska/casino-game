@@ -48,6 +48,16 @@ Each district's light, palette, recurring image and weather now live in [Northli
 - **Use double meanings.** Marker, the house, cash out, fold, all in, comped: the reply shows which meaning the character heard.
 - **Keep the guardrails.** No religion; romance only with the romance characters and never changes the odds.
 
+## Contacts entries
+
+Each person you can meet has a few lines in the phone's Contacts saying what you know about them, written in `contacts.ink` as a function `about_<id>` that prints the lines and returns the id of the place they're usually found (`""` for nowhere in particular) (Mike, 2026-12-18).
+
+- **Facts only.** Each line is something the player has seen or been told. Never hidden standing ("she's warming to you") and nothing they haven't learned yet.
+- **At most 15 words a line**, in the same plain, understated voice as the narration.
+- **The first line is who they are as you first met them**, which also covers where you met. Later facts follow in story order, each behind the flag that sets it; one that replaces an earlier line is written `{flag: new|old}`.
+- **Read, never change.** No `~` assignments and no sequences or shuffles (`{~a|b}`, `{a|b}`): the function runs every time the phone opens, and those would move the story's counters. A test checks this.
+- **A new character's first scene needs their entry**, and a name in `Cast.cs`; a test fails until both exist.
+
 ## Tension at the table
 
 - **Put a stake on the choice.** When a decision matters, say what it costs: "Cover Raffy's missing $500", "Bet again and watch where the chips go (-$25)". A choice with no stake reads as a menu.

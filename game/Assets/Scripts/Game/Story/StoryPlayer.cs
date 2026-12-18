@@ -45,13 +45,10 @@ namespace Starflare.Game
         const float BlackFadeSeconds = 0.25f;
         static readonly Color OverShade = new Color(0f, 0f, 0f, 0.3f);
 
-        // Over a game: the speaker's face square, and how it's cut from a full-body pose. Every
-        // pose stands head at the top, centred, so the top fifth of the picture is head and shoulders.
+        // Over a game: the speaker's face square (cut from their pose by FaceSquare).
         const float FaceSide = 300f;
         const float FaceInset = 10f;
         const float FaceGap = 16f;
-        const float FaceCropHeight = 0.2f;
-        const float FaceCropTop = 0.01f;
 
         // The dialogue column in landscape: its bottom and top edges inside the safe area, under the top bar.
         const float ColumnBottom = 32f;
@@ -102,6 +99,15 @@ namespace Starflare.Game
         int _replay = -1;
 
         public bool IsPlaying => _playing;
+
+        /// <summary>
+        /// A line has come up for the first time (not a Help replay): the label over it ("KASIA",
+        /// empty for narration) and its text, for the conversation history.
+        /// </summary>
+        public event Action<string, string> LineShown;
+
+        /// <summary>A choice was taken, by the label it showed.</summary>
+        public event Action<string> ChoiceTaken;
 
         /// <summary>Someone came on stage (true) or the stage emptied (false), in a scene played on its own.</summary>
         public event Action<bool> ConversationChanged
@@ -243,6 +249,8 @@ namespace Starflare.Game
                 if (text.Length == 0) continue;
                 ShowLine(text, black);
                 _step.Add((text, black, _speakerPose));
+                var (speaker, said) = SplitSpeaker(text);
+                LineShown?.Invoke(speaker, said);
                 return;
             }
 
@@ -334,13 +342,8 @@ namespace Starflare.Game
             _back?.Hide();
             _choices.gameObject.SetActive(false);
 
-            string speaker = "";
-            var match = SpeakerLine.Match(text);
-            if (match.Success)
-            {
-                speaker = match.Groups[1].Value;
-                text = match.Groups[2].Value;
-            }
+            string speaker;
+            (speaker, text) = SplitSpeaker(text);
 
             if (black && !_black.gameObject.activeSelf) _blackReveal.Play(BlackFadeSeconds);
             _black.gameObject.SetActive(black);
@@ -350,6 +353,13 @@ namespace Starflare.Game
             _shown = 0;
             SetVisibleText("");
             FitBox();
+        }
+
+        /// <summary>"KASIA: You're late." is Kasia's line; a line with no label is narration, with an empty speaker.</summary>
+        static (string speaker, string text) SplitSpeaker(string line)
+        {
+            var match = SpeakerLine.Match(line);
+            return match.Success ? (match.Groups[1].Value, match.Groups[2].Value) : ("", line);
         }
 
         /// <summary>
@@ -428,13 +438,7 @@ namespace Starflare.Game
             bool show = showing && _game != null && sprite != null;
             _faceFrame.gameObject.SetActive(show);
             if (!show) return;
-            _face.sprite = sprite;
-            float window = FaceSide - 2 * FaceInset;
-            float height = window / FaceCropHeight;
-            var rect = _face.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1);
-            rect.sizeDelta = new Vector2(height * sprite.rect.width / sprite.rect.height, height);
-            rect.anchoredPosition = new Vector2(0, FaceCropTop * height);
+            FaceSquare.Fit(_face, sprite, FaceSide - 2 * FaceInset);
         }
 
         void SetVisibleText(string text)
@@ -556,7 +560,7 @@ namespace Starflare.Game
                 // A choice tagged "back" in the Ink is the menu's way out: the back button (Mike, 2026-12-15).
                 string label = choice.text.Trim();
                 if (choice.tags != null && choice.tags.Contains(BackTag)) label = WayOut(label);
-                _choiceList.Add((label, () => Choose(index)));
+                _choiceList.Add((label, () => Choose(index, label)));
             }
             LayChoices();
         }
@@ -576,8 +580,9 @@ namespace Starflare.Game
             PlaceColumn();
         }
 
-        void Choose(int index)
+        void Choose(int index, string label)
         {
+            ChoiceTaken?.Invoke(Unmarked(label));
             _waitingOnChoice = false;
             ClearChildren(_choices);
             _back.Hide();
@@ -830,14 +835,7 @@ namespace Starflare.Game
             frameLayout.minWidth = frameLayout.preferredWidth = FaceSide;
             frameLayout.minHeight = frameLayout.preferredHeight = FaceSide;
             frameLayout.flexibleWidth = 0;
-            var window = new GameObject("Face Window", typeof(RectTransform), typeof(RectMask2D));
-            window.transform.SetParent(_faceFrame.transform, false);
-            var windowRect = (RectTransform)window.transform;
-            Stretch(windowRect);
-            windowRect.offsetMin = new Vector2(FaceInset, FaceInset);
-            windowRect.offsetMax = new Vector2(-FaceInset, -FaceInset);
-            _face = MakeImage(window.transform, "Face", Color.white);
-            _face.raycastTarget = false;
+            _face = FaceSquare.Build(_faceFrame.transform, FaceInset);
             _faceFrame.gameObject.SetActive(false);
 
             var box = MakePanel(rowGo.transform, "Dialogue Box", Panel);

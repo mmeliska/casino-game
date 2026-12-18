@@ -96,6 +96,17 @@ namespace Starflare.Tests
         }
 
         [Test]
+        public void ATapOffTheHomeScreen_PutsThePhoneAway()
+        {
+            _go = new GameObject("Phone");
+            var home = _go.AddComponent<PhoneHome>();
+            home.Show(new[] { new PhoneHome.App("map", "Map", () => { }) }, "Wed 9:00 PM");
+
+            _go.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(b => b.name == "Shade").onClick.Invoke();
+            Assert.That(home.Showing, Is.False);
+        }
+
+        [Test]
         public void TheCalendar_ListsItsDays_AndBackGoesHome()
         {
             _go = new GameObject("Phone");

@@ -6,8 +6,9 @@ namespace Starflare.Game
 {
     /// <summary>
     /// One playthrough, and the scene's root: it loads the save, owns the player state and the
-    /// one Ink story (through <see cref="StoryBridge"/>), builds the <see cref="City"/> with them,
-    /// and saves both on every settled change and at the end of every scene. It is the only
+    /// one Ink story (through <see cref="StoryBridge"/>) and the conversations behind the phone's
+    /// Contacts, builds the <see cref="City"/> with them, and saves them on every settled change
+    /// and at the end of every scene. It is the only
     /// thing that touches the <see cref="SaveStore"/>. Starting over is a new playthrough,
     /// booted from a wiped save. Editor and Development builds also get the debug panel
     /// (<c>Playthrough.Debug.cs</c>).
@@ -19,6 +20,7 @@ namespace Starflare.Game
 
         public PlayerState State { get; private set; }
         public StoryBridge Story { get; private set; }
+        public ConversationLog Log { get; private set; }
         public ClockPace Pace { get; } = new ClockPace();
 
         SaveStore _saves;
@@ -31,9 +33,10 @@ namespace Starflare.Game
             // The playthrough is the one owner of the save: every settled change writes it.
             State.Changed += SaveAll;
             Story = StoryBridge.Load(_saves.LoadStory(), State);
+            Log = _saves.LoadLog();
 
             _city = gameObject.AddComponent<City>();
-            _city.Init(State, Story, Pace);
+            _city.Init(State, Story, Pace, Log);
             _city.SceneEnded += SaveAll;
             _city.StartOverRequested += StartOver;
             AddDebugPanel();
@@ -60,12 +63,20 @@ namespace Starflare.Game
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
-        /// <summary>Both files together, so the story's flags and the cash they refer to agree.</summary>
+        /// <summary>
+        /// The files together, so the story's flags and the cash they refer to agree. The
+        /// conversations only change when a scene ends, so they're written only when they have.
+        /// </summary>
         void SaveAll()
         {
             if (Story == null) return;
             _saves.Save(State);
             _saves.SaveStory(Story.SaveJson());
+            if (Log.Dirty)
+            {
+                _saves.SaveLog(Log);
+                Log.MarkSaved();
+            }
         }
     }
 }

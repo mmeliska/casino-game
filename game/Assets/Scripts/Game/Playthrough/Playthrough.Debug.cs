@@ -38,6 +38,8 @@ namespace Starflare.Game
             state.RetickBox(box);
             _saves.Save(state);
             _saves.SaveStory(story.SaveJson());
+            // A checkpoint is a new game: nobody's said anything to you yet.
+            _saves.SaveLog(new ConversationLog());
             Boot();
         }
 

@@ -103,6 +103,32 @@ namespace Starflare.Game
 
         InkList MetList => (InkList)Ink.variablesState[StoryContract.Met];
 
+        /// <summary>
+        /// What the phone's Contacts says about someone: the place they're usually found (a place
+        /// id, or empty) and what you know of them, from their <c>about_&lt;id&gt;</c> function in
+        /// contacts.ink. Someone with no function yet gets neither, rather than breaking the phone.
+        /// </summary>
+        public (string place, string about) About(string who)
+        {
+            string function = StoryContract.AboutFunction(who);
+            if (!Ink.HasFunction(function)) return ("", "");
+            // Running a function leaves a mark on the story (where it last was, which ink reads
+            // to count the next visit to a knot), so opening the phone puts the story back as it was.
+            string before = Ink.state.ToJson();
+            object place = Ink.EvaluateFunction(function, out string text);
+            Ink.state.LoadJson(before);
+            return (place as string ?? "", Paragraph(text));
+        }
+
+        /// <summary>The function's lines run together as one paragraph.</summary>
+        static string Paragraph(string text)
+        {
+            var lines = new List<string>();
+            foreach (string line in (text ?? "").Split('\n'))
+                if (line.Trim().Length > 0) lines.Add(line.Trim());
+            return string.Join(" ", lines);
+        }
+
         /// <summary>The id back, or a throw for a name that isn't in the cast, so a typo fails loudly.</summary>
         string Known(string who)
         {

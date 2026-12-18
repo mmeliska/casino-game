@@ -41,6 +41,9 @@ namespace Starflare.Game
         public StoryBridge Story { get; private set; }
         public ClockPace Pace { get; private set; }
 
+        /// <summary>Every conversation so far, for the phone's Contacts; the playthrough saves it.</summary>
+        public ConversationLog Log { get; private set; }
+
         /// <summary>Every place built so far, open on the map or not; the open ones' pins are the map's.</summary>
         public IReadOnlyList<IPlace> Places => _places;
 
@@ -49,9 +52,11 @@ namespace Starflare.Game
 
         ScreenFader _fader;
         StoryPlayer _player;
+        readonly SceneRecorder _recorder = new SceneRecorder();
         PhoneMap _map;
         PhoneHome _home;
         PhoneCalendar _calendar;
+        PhoneContacts _contacts;
         Hud _hud;
 
         GameObject _placeScreen;
@@ -77,18 +82,22 @@ namespace Starflare.Game
         List<WaitPieces.Piece> _waitPieces;
         bool _arriving;
 
-        public void Init(PlayerState state, StoryBridge story, ClockPace pace)
+        public void Init(PlayerState state, StoryBridge story, ClockPace pace, ConversationLog log)
         {
             State = state ?? throw new ArgumentNullException(nameof(state));
             Story = story ?? throw new ArgumentNullException(nameof(story));
             Pace = pace ?? throw new ArgumentNullException(nameof(pace));
+            Log = log ?? throw new ArgumentNullException(nameof(log));
 
             _fader = gameObject.AddComponent<ScreenFader>();
             _player = gameObject.AddComponent<StoryPlayer>();
             _player.Init(Story.Ink, tag => Art.ScenePlate(tag, State.Clock));
+            _player.LineShown += _recorder.Line;
+            _player.ChoiceTaken += _recorder.Choice;
             _map = gameObject.AddComponent<PhoneMap>();
             _home = gameObject.AddComponent<PhoneHome>();
             _calendar = gameObject.AddComponent<PhoneCalendar>();
+            _contacts = gameObject.AddComponent<PhoneContacts>();
             _hud = gameObject.AddComponent<Hud>();
             _hud.Init(State, OpenPhone, () => Look(true), () => Look(false));
             // While someone's talking in a scene, the bar's name and date step back; the cash doesn't.
@@ -120,8 +129,10 @@ namespace Starflare.Game
             _placeScreen.SetActive(false);
             _hud.Show(Find(State.Place).Name, buttons: false);
             Story.Sync(State);
+            Record(knot);
             _player.Play(knot, () =>
             {
+                FileRecording();
                 SceneEnded?.Invoke();
                 _fader.Cover(() =>
                 {
@@ -135,11 +146,29 @@ namespace Starflare.Game
         public void PlaySceneOver(string knot, ICoachable game, Action then)
         {
             Story.Sync(State);
+            Record(knot);
             _player.PlayOver(knot, game, () =>
             {
+                FileRecording();
                 SceneEnded?.Invoke();
                 then();
             });
+        }
+
+        /// <summary>
+        /// Starts writing down a scene for Contacts. A lesson over a game can be cut off by the
+        /// next scene without ending, so whatever was being written down is filed first.
+        /// </summary>
+        void Record(string knot)
+        {
+            FileRecording();
+            _recorder.Begin(State.Clock.Stamp, State.Place, knot);
+        }
+
+        /// <summary>Files the scene under the people you've met who spoke in it, before the save.</summary>
+        void FileRecording()
+        {
+            if (_recorder.Recording) Log.Add(_recorder.End(Story.Met));
         }
 
         public void PointAtPhone(bool on) => _hud.PointAtPhone(on);
@@ -153,11 +182,12 @@ namespace Starflare.Game
         /// <summary>The phone, home screen and all, for tests.</summary>
         public PhoneHome Home => _home;
         public PhoneCalendar Calendar => _calendar;
+        public PhoneContacts Contacts => _contacts;
 
         /// <summary>
         /// The phone button: the home screen, with the day and time on top. While someone has
         /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too. All
-        /// eight of the GDD's apps show; only Map and Calendar open yet.
+        /// eight of the GDD's apps show; only Map, Calendar and Contacts open yet.
         /// </summary>
         public void OpenPhone()
         {
@@ -165,12 +195,13 @@ namespace Starflare.Game
             {
                 new PhoneHome.App(MapApp, "Map", () => { _home.Hide(); OpenMap(); }, Art.PhoneApp(MapApp)),
                 new PhoneHome.App(CalendarApp, "Calendar", () => { _home.Hide(); OpenCalendar(); }, Art.PhoneApp(CalendarApp)),
-                // Not built yet: they show, and a tap does nothing (Mike, 2026-12-16). In his second mockup's order.
+                // In Mike's second mockup's order. Those with no tap aren't built yet: they show, and a
+                // tap does nothing (Mike, 2026-12-16).
                 new PhoneHome.App(MessagesApp, "Messages", icon: Art.PhoneApp(MessagesApp)),
                 new PhoneHome.App(WalletApp, "Wallet", icon: Art.PhoneApp(WalletApp)),
                 new PhoneHome.App(ItemsApp, "Items", icon: Art.PhoneApp(ItemsApp)),
                 new PhoneHome.App(JobsApp, "Jobs", icon: Art.PhoneApp(JobsApp)),
-                new PhoneHome.App(ContactsApp, "Contacts", icon: Art.PhoneApp(ContactsApp)),
+                new PhoneHome.App(ContactsApp, "Contacts", () => { _home.Hide(); OpenContacts(); }, Art.PhoneApp(ContactsApp)),
                 new PhoneHome.App(SettingsApp, "Settings", icon: Art.PhoneApp(SettingsApp)),
             }, PhoneFrame.ClockLabel(State.Clock), _hud.PointingAtPhone ? MapApp : null);
         }
@@ -194,6 +225,13 @@ namespace Starflare.Game
             foreach (var place in _places)
                 if (place.OnMap) known.Add(new CalendarBook.Known(place.Id, place.Name, place.OpenHours));
             _calendar.Show(CalendarBook.Build(State, Story, known), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+        }
+
+        /// <summary>Contacts: everyone you've met and your conversations, worked out here so the app needn't read the story.</summary>
+        public void OpenContacts()
+        {
+            string PlaceName(string id) => Array.Find(_places, p => p.Id == id)?.Name ?? "";
+            _contacts.Show(ContactBook.Build(Story, Log, PlaceName, Art.Pose), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
         }
 
         /// <summary>The slow dip: the phone goes away in the dark and you arrive at the new time.</summary>
