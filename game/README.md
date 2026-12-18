@@ -100,4 +100,6 @@ Also in the project: fair blackjack at the Flare's limits: six decks with a 75% 
 
 Jobs (`PhoneJobs`, `JobBook`): the phone lists the jobs that are yours, open and done, and a job's page takes you to its place. The repeat ones are Kasia's steady mornings (`KasiasMornings`: pick up to three weekdays, knock from 7:30 to 9:00, three missed in a row loses them) and Juan's lane shift (`Hours.LaneShift`, noon to 2:00 on Tuesdays, Fridays and Saturdays). Pay is in `Wages`. The checkpoints "Jobs: first morning" and "Jobs: lane shift" start you at each.
 
+The Wallet (`PhoneWallet`, `DebtBook`): your cash, what you owe (Kasia's ledger, and Ray's tab if he finds out you lied about the envelope) and what Raffy owes you. A debt's page takes you to where it's settled; you pay in person. The checkpoints "A1.5 Helped Raffy" and "A1.5 Told Raffy it's settled" show it with debts in it.
+
 Not yet: Raffy's envelope (his portrait is in), table events, heat (the back room should raise it), debts, the place icons on the map, and the phone's other tabs.

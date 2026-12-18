@@ -280,6 +280,27 @@ namespace Starflare.Tests
             Assert.That(city.State.Clock.Stamp - before, Is.EqualTo(30));
         }
 
+        /// <summary>The Wallet's tile opens it, and a debt's page makes the same trip (Mike, 2026-12-18).</summary>
+        [UnityTest]
+        public IEnumerator TheWallet_OpensFromHome_AndADebtsPageTakesYouThere()
+        {
+            SaveAt(Checkpoints.CarryingCoupons);
+            var city = Boot().GetComponent<City>();
+            for (int i = 0; i < 300 && !PlaceScreen(city.GetComponent<Playthrough>()).activeSelf; i++) yield return null;
+            city.State.Borrow(50);
+
+            city.OpenPhone();
+            city.Home.Tiles[City.WalletApp].onClick.Invoke();
+            Assert.That(city.Home.Showing, Is.False);
+            Assert.That(city.Wallet.Showing, Is.True);
+            Assert.That(city.Wallet.Lines, Does.Contain("Kasia's ledger").And.Contain("Owed $50"));
+            city.Wallet.Rows[0].onClick.Invoke();
+            city.Wallet.GoButton.onClick.Invoke();
+            for (int i = 0; i < 300 && city.State.Place != KasiasTap.PlaceId; i++) yield return null;
+            Assert.That(city.State.Place, Is.EqualTo(KasiasTap.PlaceId));
+            Assert.That(city.Wallet.Showing, Is.False, "the phone goes away");
+        }
+
         /// <summary>A save at this checkpoint, the way the debug panel leaves one.</summary>
         void SaveAt(Checkpoint checkpoint)
         {

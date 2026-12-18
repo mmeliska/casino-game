@@ -148,6 +148,9 @@ namespace Starflare.Game
         /// <summary>What the phone's Jobs says a job is, from its <c>job_&lt;id&gt;</c> function in jobs.ink.</summary>
         public string AboutJob(string job) => Read(StoryContract.JobFunction(job)).printed;
 
+        /// <summary>How the phone's Wallet says a debt came about, from its <c>debt_&lt;id&gt;</c> function in wallet.ink.</summary>
+        public string AboutDebt(string debt) => Read(StoryContract.DebtFunction(debt)).printed;
+
         (string returned, string printed) Read(string function)
         {
             if (!Ink.HasFunction(function)) return ("", "");

@@ -59,6 +59,7 @@ namespace Starflare.Game
         PhoneContacts _contacts;
         PhoneItems _items;
         PhoneJobs _jobs;
+        PhoneWallet _wallet;
         Hud _hud;
 
         GameObject _placeScreen;
@@ -102,6 +103,7 @@ namespace Starflare.Game
             _contacts = gameObject.AddComponent<PhoneContacts>();
             _items = gameObject.AddComponent<PhoneItems>();
             _jobs = gameObject.AddComponent<PhoneJobs>();
+            _wallet = gameObject.AddComponent<PhoneWallet>();
             _hud = gameObject.AddComponent<Hud>();
             _hud.Init(State, OpenPhone, () => Look(true), () => Look(false));
             // While someone's talking in a scene, the bar's name and date step back; the cash doesn't.
@@ -192,11 +194,12 @@ namespace Starflare.Game
         public PhoneContacts Contacts => _contacts;
         public PhoneItems Items => _items;
         public PhoneJobs Jobs => _jobs;
+        public PhoneWallet Wallet => _wallet;
 
         /// <summary>
         /// The phone button: the home screen, with the day and time on top. While someone has
         /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too. All
-        /// eight of the GDD's apps show; Messages, Wallet and Settings don't open yet.
+        /// eight of the GDD's apps show; Messages and Settings don't open yet.
         /// </summary>
         public void OpenPhone()
         {
@@ -207,7 +210,7 @@ namespace Starflare.Game
                 // In Mike's second mockup's order. Those with no tap aren't built yet: they show, and a
                 // tap does nothing (Mike, 2026-12-16).
                 new PhoneHome.App(MessagesApp, "Messages", icon: Art.PhoneApp(MessagesApp)),
-                new PhoneHome.App(WalletApp, "Wallet", icon: Art.PhoneApp(WalletApp)),
+                new PhoneHome.App(WalletApp, "Wallet", () => { _home.Hide(); OpenWallet(); }, Art.PhoneApp(WalletApp)),
                 new PhoneHome.App(ItemsApp, "Items", () => { _home.Hide(); OpenItems(); }, Art.PhoneApp(ItemsApp)),
                 new PhoneHome.App(JobsApp, "Jobs", () => { _home.Hide(); OpenJobs(); }, Art.PhoneApp(JobsApp)),
                 new PhoneHome.App(ContactsApp, "Contacts", () => { _home.Hide(); OpenContacts(); }, Art.PhoneApp(ContactsApp)),
@@ -243,12 +246,27 @@ namespace Starflare.Game
         /// </summary>
         public void OpenJobs()
         {
-            string arrive = GameClock.TimeLabelAt(State.Clock.MinuteOfDay + TravelMinutes);
-            _jobs.Show(JobBook.Build(Story, State.Clock, PlaceName, Art.Pose), State.Place, $"{TravelMinutes} minutes. You'd get there at {arrive}.", id =>
-            {
-                _hud.PointAtPhone(false);
-                GoTo(id);
-            }, OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+            _jobs.Show(JobBook.Build(Story, State.Clock, PlaceName, Art.Pose), State.Place, TripLine, GoFromPhone,
+                OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+        }
+
+        /// <summary>
+        /// The Wallet: your cash, what you owe and what you're owed, worked out here so the app
+        /// needn't read the save or the story. You pay in person; a debt's page makes the trip, as a
+        /// job's does (Mike, 2026-12-18).
+        /// </summary>
+        public void OpenWallet() =>
+            _wallet.Show(State.BankrollNow, DebtBook.Build(State, Story, PlaceName, Art.Pose), State.Place, TripLine, GoFromPhone,
+                OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+
+        /// <summary>How long a trip from an app's page takes, for the line under its button.</summary>
+        string TripLine =>
+            $"{TravelMinutes} minutes. You'd get there at {GameClock.TimeLabelAt(State.Clock.MinuteOfDay + TravelMinutes)}.";
+
+        void GoFromPhone(string id)
+        {
+            _hud.PointAtPhone(false);
+            GoTo(id);
         }
 
         string PlaceName(string id) => Array.Find(_places, p => p.Id == id)?.Name ?? "";
@@ -283,6 +301,7 @@ namespace Starflare.Game
         {
             _map.Hide();
             _jobs.Hide();
+            _wallet.Hide();
             _current?.Leave();
             Art.ForgetLooks();
             State.MoveTo(id, TravelMinutes);

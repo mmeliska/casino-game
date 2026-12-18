@@ -26,7 +26,7 @@ handed to it through `Init` or a constructor.
 | `Games/Shared/<Kit>/View/` | `Starflare.<Kit>.View` | yes | How a kit is drawn, for every game that uses it. Today `Cards/View`: the deck's art (`CardDeck`), a card flat or lying on a felt (`CardView`, `FeltPerspective`, `CardLighting`) and the layer that deals, turns and sweeps them (`CardLayer`) |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |
 | `Games/<Game>/Table/` | `Starflare.<Game>` | yes | The MonoBehaviour you sit at (`BlackjackTable`, `VideoPokerMachine`) |
-| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneFrame` (the phone every app shows on), the home screen (`Home/`), `Map/`, `Calendar/`, `Contacts/`, `Items/`, `Jobs/`, and its other apps as they come |
+| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneFrame` (the phone every app shows on), the home screen (`Home/`), `Map/`, `Calendar/`, `Contacts/`, `Items/`, `Jobs/`, `Wallet/`, and its other apps as they come |
 | `Game/` | `Starflare.Game` | yes | Everything story-aware, by feature: `Playthrough/`, `City/`, `Places/`, `Story/`, `Save/`, `Art/`, `Debug/` |
 | `Editor/` | `Starflare.Editor` | editor only | The **Starflare > Rebuild Project Setup** menu and art import settings |
 
@@ -98,7 +98,7 @@ Inside `Game/`, the features:
 
 - `Playthrough/`: the scene's root. Loads the save, owns the state and story, builds the city,
   saves, starts over, attaches the debug panel (`Playthrough.Debug.cs`).
-- `City/`: the city layer of the core loop. Holds the places, opens the phone (its home screen, map, Calendar, Contacts, Items and Jobs), runs the
+- `City/`: the city layer of the core loop. Holds the places, opens the phone (its home screen, map, Calendar, Contacts, Items, Jobs and Wallet), runs the
   trip, draws the place screen and plays the scenes places share. It is the `IPlaceHost`. It
   never saves.
 - `Places/`: one class per place implementing `IPlace`, listed once in `PlaceList.cs`. A place
@@ -195,6 +195,10 @@ The rules:
   shows), its hours are in `Places/Hours.cs`, its words are `job_<id>` in `jobs.ink`, and
   `City/JobBook` works out from the story whether it's yours, open or done. The employer's place
   starts the work; the phone's Jobs only shows it and makes the trip.
+- **A debt's amount stays with its owner** (2026-12-18): `PlayerState` for what you owe, the story
+  for what someone owes you. Its words are `debt_<id>` in `wallet.ink`, and `City/DebtBook` puts
+  them together for the phone's Wallet, which moves no money. A new creditor in `Debts` needs its
+  row there; a test checks the rows add up to `Debts`.
 - **Shared contracts get their own file** (`BreakPoint`, `IPlace`, `ICoachable`); nothing
   shared hides inside a module's file.
 

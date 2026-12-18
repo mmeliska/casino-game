@@ -4,6 +4,7 @@ using Starflare.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static Starflare.Phone.PageParts;
 using static Starflare.Ui.UiKit;
 
 namespace Starflare.Phone
@@ -43,11 +44,7 @@ namespace Starflare.Phone
         }
 
         public const string AppName = "Jobs";
-        const int NameSize = 44, SmallSize = 34, BodySize = 38, HeadingSize = 40;
-        const float PageFace = 240, TickSide = 52, ActionHeight = 120, LabelWidth = 150;
-
-        static readonly Color Dim = new Color(Paper.r, Paper.g, Paper.b, 0.6f);
-        static readonly Color RowFill = new Color(1f, 1f, 1f, 0.05f);
+        const float TickSide = 52;
 
         PhoneFrame _frame;
         RectTransform _page;
@@ -124,7 +121,7 @@ namespace Starflare.Phone
             Clear(null, AppName);
             if (_jobs.Count == 0)
             {
-                Text(_page, "No work yet. Get to know some people.", BodySize, Dim, FontStyles.Italic);
+                PageText(_page, "No work yet. Get to know some people.", BodySize, Dim, FontStyles.Italic);
                 return;
             }
             foreach (var (group, heading) in Headings)
@@ -133,7 +130,7 @@ namespace Starflare.Phone
                 foreach (var job in _jobs)
                 {
                     if (job.Group != group) continue;
-                    if (!headed) Spaced(Text(_page, heading, HeadingSize, Teal, FontStyles.Bold), _rows.Count > 0 ? 24 : 0);
+                    if (!headed) Spaced(PageText(_page, heading, HeadingSize, Teal, FontStyles.Bold), _rows.Count > 0 ? 24 : 0);
                     headed = true;
                     Row(job);
                 }
@@ -145,23 +142,12 @@ namespace Starflare.Phone
         void Row(Job job)
         {
             bool done = job.Group == Group.Done;
-            var fill = MakeImage(_page, "Job " + job.Id, RowFill);
-            fill.sprite = Rounded;
-            fill.type = Image.Type.Sliced;
-            var button = fill.gameObject.AddComponent<Button>();
-            button.onClick.AddListener(() => ShowJob(job));
-            _rows.Add(button);
-            var group = fill.gameObject.AddComponent<HorizontalLayoutGroup>();
-            group.padding = new RectOffset(24, 24, 18, 18);
-            group.spacing = 24;
-            group.childControlWidth = group.childControlHeight = true;
-            group.childForceExpandWidth = group.childForceExpandHeight = false;
-            group.childAlignment = TextAnchor.MiddleLeft;
-
+            var row = TapRow(_page, "Job " + job.Id, () => ShowJob(job));
+            _rows.Add(row);
             if (done)
             {
                 // The red tick of the app's own clipboard.
-                var tick = MakeImage(fill.transform, "Tick", PhoneFrame.Red);
+                var tick = MakeImage(row.transform, "Tick", PhoneFrame.Red);
                 tick.sprite = Glyphs.Tick;
                 tick.preserveAspect = true;
                 tick.raycastTarget = false;
@@ -169,66 +155,25 @@ namespace Starflare.Phone
                 side.minWidth = side.preferredWidth = side.minHeight = side.preferredHeight = TickSide;
             }
 
-            var words = Column(fill.rectTransform);
-            Text(words, job.Name, NameSize, done ? Dim : job.Group == Group.Yours ? Gold : Paper, FontStyles.Bold);
-            Text(words, job.When.Length > 0 ? $"{job.Place} · {job.When}" : job.Place, SmallSize, done ? Dim : Teal);
+            var words = Column(row.transform);
+            PageText(words, job.Name, NameSize, done ? Dim : job.Group == Group.Yours ? Gold : Paper, FontStyles.Bold);
+            PageText(words, job.When.Length > 0 ? $"{job.Place} · {job.When}" : job.Place, SmallSize, done ? Dim : Teal);
             // Under the name rather than beside it, so "$60, or $40 if you're tired" has the width.
-            if (job.Pay.Length > 0) Text(words, job.Pay, SmallSize, done ? Dim : Paper);
+            if (job.Pay.Length > 0) PageText(words, job.Pay, SmallSize, done ? Dim : Paper);
         }
 
         void ShowJob(Job job)
         {
             Clear(job.Id, job.Name);
 
-            var top = MakeRow(_page, "Who");
-            var group = top.GetComponent<HorizontalLayoutGroup>();
-            group.childForceExpandWidth = false;
-            group.childAlignment = TextAnchor.MiddleLeft;
-            group.spacing = 32;
-            FaceTile.Build(top, job.Who, job.Face, PageFace);
-            var words = Column(top);
-            Text(words, job.Name, NameSize + 8, Paper, FontStyles.Bold);
-            Text(words, $"{job.Who}, at {job.Place}", BodySize, Teal);
-
-            Space(8);
+            PageTop(_page, job.Who, job.Face, job.Name, $"{job.Who}, at {job.Place}");
+            Space(_page, 8);
             bool done = job.Group == Group.Done;
-            if (job.When.Length > 0) Fact("When", job.When);
-            if (job.Pay.Length > 0) Fact(done ? "Paid" : "Pay", job.Pay);
-            if (job.About.Length > 0) Spaced(Text(_page, job.About, BodySize, Paper), 16);
+            if (job.When.Length > 0) Fact(_page, "When", job.When);
+            if (job.Pay.Length > 0) Fact(_page, done ? "Paid" : "Pay", job.Pay);
+            if (job.About.Length > 0) Spaced(PageText(_page, job.About, BodySize, Paper), 16);
 
-            if (done) return;
-            if (job.PlaceId == _here)
-            {
-                Spaced(Text(_page, "You're here.", BodySize, Dim, FontStyles.Italic), 16);
-                return;
-            }
-            Space(8);
-            GoButton = MakeChoiceButton(_page, $"Go to {job.Place}", () => _go?.Invoke(job.PlaceId));
-            var layout = GoButton.GetComponent<LayoutElement>();
-            if (layout == null) layout = GoButton.gameObject.AddComponent<LayoutElement>();
-            layout.minHeight = layout.preferredHeight = ActionHeight;
-            if (_trip.Length > 0) Text(_page, _trip, SmallSize, Dim);
-        }
-
-        /// <summary>A label and what it's for, side by side: "When   Tomorrow night, 8:00 PM till close".</summary>
-        void Fact(string label, string value)
-        {
-            var row = MakeRow(_page, label);
-            var group = row.GetComponent<HorizontalLayoutGroup>();
-            group.childForceExpandWidth = false;
-            group.spacing = 24;
-            var name = Text(row, label, BodySize, Dim);
-            var width = name.gameObject.AddComponent<LayoutElement>();
-            width.minWidth = width.preferredWidth = LabelWidth;
-            Text(row, value, BodySize, Gold, FontStyles.Bold).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-        }
-
-        /// <summary>A gap on the page, on top of the space either side of everything in it.</summary>
-        void Space(float height)
-        {
-            var gap = new GameObject("Space", typeof(RectTransform), typeof(LayoutElement));
-            gap.transform.SetParent(_page, false);
-            gap.GetComponent<LayoutElement>().preferredHeight = height;
+            if (!done) GoButton = WayThere(_page, job.Place, job.PlaceId == _here, _trip, () => _go?.Invoke(job.PlaceId));
         }
 
         void Clear(string open, string title)
@@ -237,41 +182,7 @@ namespace Starflare.Phone
             _frame.Title.text = title;
             _rows.Clear();
             GoButton = null;
-            // Destroyed at the end of the frame; out of the layout now.
-            for (int i = _page.childCount - 1; i >= 0; i--)
-            {
-                var child = _page.GetChild(i);
-                child.SetParent(null, false);
-                Destroy(child.gameObject);
-            }
-            _scroll.verticalNormalizedPosition = 1;
-        }
-
-        static RectTransform Column(RectTransform row)
-        {
-            var go = new GameObject("Words", typeof(RectTransform), typeof(LayoutElement));
-            go.transform.SetParent(row, false);
-            go.GetComponent<LayoutElement>().flexibleWidth = 1;
-            var column = AddVertical(go, 4, new RectOffset());
-            column.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-            return column;
-        }
-
-        static TMP_Text Text(Transform parent, string content, int size, Color color, FontStyles style = FontStyles.Normal)
-        {
-            var text = MakeText(parent, content, size, TextAnchor.UpperLeft, 0);
-            text.color = color;
-            text.fontStyle = style;
-            text.richText = false;
-            text.raycastTarget = false;
-            return text;
-        }
-
-        /// <summary>Room above a piece of text, so the parts of a page don't run together.</summary>
-        static TMP_Text Spaced(TMP_Text text, float above)
-        {
-            text.margin = new Vector4(0, above, 0, 0);
-            return text;
+            Empty(_scroll);
         }
     }
 }

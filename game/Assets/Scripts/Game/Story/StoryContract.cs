@@ -286,6 +286,17 @@ namespace Starflare.Game
             public static readonly string[] All = { Errand, BarBack, Wedding, Mornings, LaneShift };
         }
 
+        /// <summary>The function that says how a debt came about (wallet.ink), by its <see cref="Debts"/> id.</summary>
+        public static string DebtFunction(string id) => "debt_" + id;
+
+        /// <summary>The debts the phone's Wallet can list; each has its words in wallet.ink and its entry in <see cref="DebtBook"/>.</summary>
+        public static class Debts
+        {
+            public const string Kasia = "kasia", Ray = "ray", Raffy = "raffy";
+
+            public static readonly string[] All = { Kasia, Ray, Raffy };
+        }
+
         /// <summary>EXTERNAL functions the story calls; the bridge binds each to the player state.</summary>
         public static class Externals
         {

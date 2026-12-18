@@ -187,11 +187,11 @@ Heat has four steps: none, low (they know you), medium (warnings and sweeps) and
 
 ## Jobs, the phone and inventory
 
-The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since online betting is illegal in-state. The phone button opens its home screen, a tile for each of its eight apps; the Map and the Calendar are built (2026-12-14) and Contacts, Items and Jobs (2026-12-18), and the others do nothing yet (Mike, 2026-12-16). How it looks is under "The phone's look" below.
+The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since online betting is illegal in-state. The phone button opens its home screen, a tile for each of its eight apps; the Map and the Calendar are built (2026-12-14) and Contacts, Items, Jobs and the Wallet (2026-12-18), and the others do nothing yet (Mike, 2026-12-16). How it looks is under "The phone's look" below.
 
 | Tab | Holds |
 | --- | --- |
-| Wallet | Cash, Ray's loan and due date, Kasia's ledger, Flare markers (your own debts at the Flare's cage), what Jalen owes you |
+| Wallet | Cash, Ray's loan and due date, Kasia's ledger, Flare markers (your own debts at the Flare's cage), what Raffy, Jalen and Gus owe you (Raffy and Gus added, Mike, 2026-12-18). You pay people back in person. Built (2026-12-18) for cash, Kasia, Ray and Raffy; see "Wallet" below |
 | Jobs | The jobs you've said yes to, the ones open to you, and the ones you've done with what they paid (Mike, 2026-12-18). Your steady job's shifts show here too. You say yes in person; a job's page takes you there. Built (2026-12-18); see "Jobs in the game" below |
 | Messages | Texts from people you've met, and shady jobs from unknown numbers |
 | Items | Everything you're carrying, a grid with no limit; an item's page says what it is, who gave it to you and why (Mike, 2026-12-18; it was 12 slots and a separate story-key row). Named Items, not Pockets (Mike, 2026-12-15). Built (2026-12-18); see "Items" below |
@@ -200,7 +200,7 @@ The phone is the menu hub (settled 24 Oct 2026). It can't place bets, since onli
 | Contacts | The people you've met, alphabetical: their face, name and where they're usually found, then on their page what you know about them and every conversation you've had with them (Mike, 2026-12-18). It shows no hidden standing, so it gives nothing away (Mike, 2026-12-16). Built (2026-12-18); see "Contacts" below |
 | Settings | Sound, text speed and the like (Mike, 2026-12-16) |
 
-**The phone's look** (Mike's third mockup, 2026-12-16; `Images/Phone/home_mockup_3.png`). Every app shows on the same phone: a dark navy body with a thin cream edge, and across the top a status bar with signal and wifi at the left behind a slanted red rule, the day and time in the middle ("Tue 10:03 PM") and the battery at the right, in cream over a pale teal rule. An app has its own bar under that, with Back (teal-edged, a "‹" before the word) and its name, and no close button: Back goes home, and a tap off the phone puts it away (Mike, 2026-12-18; a "Close" in the bar read as leaving the app). The home screen has no app bar. Its background is navy with faint diagonal bands and a sweep of dark red across the bottom-right corner, and a red spade between two pale teal rules that step down toward it. Under that are the apps, two to a row (four in landscape), the tiles shrinking to fit a shorter phone: each is dark glass with a pale teal edge and a small dark-red corner at its foot, its inked icon filling it above its name (the icon may stand a little over the tile's top edge), and the name in cream at the foot. A close button between two teal rules sits at the foot, where the mockup has page dots. Built (2026-12-16). The apps run Map, Calendar, Messages, Wallet, Items, Jobs, Contacts, Settings (Contacts and Settings added, Mike, 2026-12-16). Only Map, Calendar, Contacts, Items and Jobs are built; a tap on another does nothing for now.
+**The phone's look** (Mike's third mockup, 2026-12-16; `Images/Phone/home_mockup_3.png`). Every app shows on the same phone: a dark navy body with a thin cream edge, and across the top a status bar with signal and wifi at the left behind a slanted red rule, the day and time in the middle ("Tue 10:03 PM") and the battery at the right, in cream over a pale teal rule. An app has its own bar under that, with Back (teal-edged, a "‹" before the word) and its name, and no close button: Back goes home, and a tap off the phone puts it away (Mike, 2026-12-18; a "Close" in the bar read as leaving the app). The home screen has no app bar. Its background is navy with faint diagonal bands and a sweep of dark red across the bottom-right corner, and a red spade between two pale teal rules that step down toward it. Under that are the apps, two to a row (four in landscape), the tiles shrinking to fit a shorter phone: each is dark glass with a pale teal edge and a small dark-red corner at its foot, its inked icon filling it above its name (the icon may stand a little over the tile's top edge), and the name in cream at the foot. A close button between two teal rules sits at the foot, where the mockup has page dots. Built (2026-12-16). The apps run Map, Calendar, Messages, Wallet, Items, Jobs, Contacts, Settings (Contacts and Settings added, Mike, 2026-12-16). Only Map, Calendar, Contacts, Items, Jobs and Wallet are built; a tap on another does nothing for now.
 
 How it got here: Mike's first mockup (2026-12-15, `Images/Phone/home_mockup.png`) had dark glass tiles with teal edges and slanted name tabs on a neon street with palm trees (not Northlight). The picture was dropped for a plain screen, then the inked icons were swapped for flat line icons, first teal on outlined tiles, then cream on solid teal squares; with every line the same teal, nothing stood out, and the line icons looked generic (Mike, 2026-12-16). The second mockup (`home_mockup_2.png`) brought back the inked icons on maroon leather tiles with cream lines; the third went back to dark glass tiles with teal edges, keeping the inked icons and adding the red corners.
 
@@ -242,6 +242,27 @@ From left to right:
 3. Contacts: a ring-bound address book in brown leather with brass rings down its left side and coloured index tabs down its right, a plain cream head-and-shoulders silhouette on its cover (a flat symbol, not a drawn person).
 4. Settings: a steel gear with eight teeth and a round hole in its middle ringed in red, brushed metal with a dark outline.
 ```
+
+**Wallet** (first version built 2026-12-18). What you have, what you owe and what you're owed, on one screen. What it holds, paying in person and keeping no history are settled (Mike, 2026-12-18); the rest of the layout is proposed (Claude).
+
+- **The top** is your cash, large, with "Owed" and the total under it when you owe anything, the same two numbers as the bar at the top of the game. Raffy's envelope isn't in your cash until you choose to keep it (A1.5).
+- **"You owe"** has a row for each creditor: their face, what the debt is, the amount, and the due date if there is one. Kasia's says "No due date".
+- **"Owed to you"** is the same for money you've lent: the $500 you covered for Raffy, which he pays down through Juan, and later Jalen's tuition and Gus's IOU (Raffy and Gus added, Mike, 2026-12-18). It's never added to your cash or taken off what you owe, since it isn't yours to spend until it's paid.
+- **Empty parts don't show.** A row arrives with the scene that makes the debt and goes when it's paid, so nothing hints at a debt you haven't met. With no debts either way, it says "You don't owe anybody."
+- **A row opens its page:** who, how much, the terms (interest, due date), and a line or two on how it came about, written under the Contacts rules. Its button, "Go to Kasia's Tap", is the same trip as a job's. Ray's has no button until his loans are built, since there's no paying him yet. The words are in `wallet.ink`, drafts (Claude, 2026-12-18).
+- **You pay in person, never on the phone,** as you say yes to a job (Mike, 2026-12-18). The Wallet moves no money and places no bets.
+- **No hidden standing.** Kasia's limit grows and shrinks with how reliable you are, so the Wallet shows what you owe her, not what she'd lend. It doesn't show best bankroll either.
+- **No history of money in and out** (Mike, 2026-12-18). Jobs already shows what each one-time job paid.
+
+| Row | Terms shown | When |
+| --- | --- | --- |
+| Kasia's ledger | No interest, no due date | First version |
+| Ray | The envelope money (A1.5) first, with no due date; his loans add interest and a due date | First version; loans when they're built |
+| Raffy owes you | What's left of the $500 | First version |
+| Flare markers | Your own debts at the Flare's cage, never Gus's; terms not set | When the cage gives credit |
+| Jalen owes you | No interest, no due date | With the tuition bill |
+| Gus's IOU | The amount; the paper itself is in Items | With S6 |
+| Conditions | The commission's conditions on you, as a line item like a debt (Mike, 2026-10-27) | With the license hearing (A5.7) |
 
 **Contacts** (Mike, 2026-12-18). Everyone you've met is in it: a scene that marks the meeting (`~ met += juan`) adds them. Walk-ons (the trucker, the wedding guests) and crowd faces never are, though their lines stay in the conversations they were part of.
 

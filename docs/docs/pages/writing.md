@@ -67,6 +67,10 @@ Each thing you can carry has its words in `items.ink`, a function `about_<id>` t
 
 Each job has its words in `jobs.ink`, a function `job_<id>` that prints what the work is (2026-12-18). The rules are the Contacts entries': facts only, at most 15 words a line, read and never change. When, where and the pay aren't written there; the game works those out. A new job also needs its id in `StoryContract.Jobs` and its entry in `JobBook.cs`; a test fails without its words.
 
+## Wallet entries
+
+Each debt has its words in `wallet.ink`, a function `debt_<id>` that prints how it came about (2026-12-18). The rules are the Contacts entries': facts only, at most 15 words a line, read and never change. Who, how much and the terms aren't written there; the game works those out. A new debt also needs its id in `StoryContract.Debts` and its entry in `DebtBook.cs`; a test fails without its words.
+
 ## Tension at the table
 
 - **Put a stake on the choice.** When a decision matters, say what it costs: "Cover Raffy's missing $500", "Bet again and watch where the chips go (-$25)". A choice with no stake reads as a menu.

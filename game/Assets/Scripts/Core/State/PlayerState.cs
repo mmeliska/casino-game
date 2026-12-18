@@ -30,7 +30,7 @@ namespace Starflare.State
         /// <summary>Most of your own money ever held (cash minus debts). Only goes up; gates venues and acts.</summary>
         public int BestBankroll = StartingBankroll;
 
-        /// <summary>Total owed, every creditor together: what the top bar shows as owed. The Wallet splits it by creditor later.</summary>
+        /// <summary>Total owed, every creditor together: what the top bar shows as owed. The phone's Wallet splits it by creditor.</summary>
         public int Debts;
 
         /// <summary>

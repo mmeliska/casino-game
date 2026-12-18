@@ -12,6 +12,7 @@ INCLUDE waiting.ink
 INCLUDE contacts.ink
 INCLUDE items.ink
 INCLUDE jobs.ink
+INCLUDE wallet.ink
 
 EXTERNAL spend(amount)
 EXTERNAL earn(amount)

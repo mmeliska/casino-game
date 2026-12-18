@@ -1,5 +1,9 @@
 ## 18 Dec 2026
 
+### The Wallet opens
+
+The phone's Wallet is built in a first version: your cash, what you owe and what you're owed, with a page for each debt. You pay people back in person, never on the phone, it keeps no history of money in and out, and what you're owed includes Raffy's $500 and Gus's IOU as well as Jalen's tuition (Mike). So far it shows Kasia's ledger, Ray's tab and what Raffy owes you; the rest come with their scenes. The rest of the layout is proposed (Claude), and the words on each debt's page are drafts. See "Wallet" under "Jobs, the phone and inventory" in the [GDD](#gdd).
+
 ### Jobs opens, with two jobs you can keep working
 
 The phone's Jobs is built (Mike). It lists the jobs you've said yes to, the ones still open to you, and the ones you've done with what they paid. A job's page says who it's for, when, the pay and what the work is, and its button takes you there. You still say yes in person.
