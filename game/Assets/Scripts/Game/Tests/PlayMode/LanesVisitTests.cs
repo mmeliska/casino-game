@@ -576,6 +576,30 @@ namespace Starflare.Tests
             Assert.That(lane.Ball, Is.SameAs(BowlingBall.House), "The one you last picked, this visit.");
         }
 
+        /// <summary>You said yes to Juan's text: he puts you on his lane, past the desk and for nothing (Mike, 2026-12-18).</summary>
+        [Test]
+        public void TheGameJuanTextedAbout_PutsYouOnHisLane_Free_AndOnce()
+        {
+            var host = new FakeHost();
+            At(host, Hours.JuanGameDay, Hours.JuanGameAt);
+            host.Story.Set(StoryContract.BowledAtLanes, true);
+            host.Story.Set(StoryContract.JuanGameDay, host.State.Clock.Day);
+            int cash = host.State.BankrollNow;
+            host.Story.SetMet(StoryContract.People.Juan);
+            var go = new GameObject("Lanes");
+            _made.Add(go);
+            var lanes = go.AddComponent<MillstoneLanes>();
+            var lane = go.AddComponent<BowlingLane>();
+            lanes.Init(host, go.AddComponent<MillstoneBackLot>(), lane);
+            lanes.Arrive();
+            host.Press("Go inside");
+
+            Assert.That(host.Scenes.Count(s => s == StoryContract.Knots.JuanGame), Is.EqualTo(1));
+            Assert.That(lane.Game, Is.Not.Null, "you're on a lane");
+            Assert.That(host.State.BankrollNow, Is.EqualTo(cash), "no money");
+            Assert.That(host.Story.Int(StoryContract.JuanGameDay), Is.Zero, "you showed");
+        }
+
         [Test]
         public void ShortTuesday_TheAskComesOnce_AndASubNightBowledThroughCountsForJuan()
         {

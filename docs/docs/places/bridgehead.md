@@ -48,6 +48,10 @@ Every ticket has art (Mike, 2026-11-23): a picture across the top and flat colou
 
 **In the game** (Mike, 2026-11-07). It opens on the map once the wedding is behind you and Juan has told you about the Starflare, which he does the first time he comes over after it (Mike, 2026-12-15). The first stop is the start of A1.6; the trucker (S3) is at the pumps on a night after it. Its pin sits right by the northwest end of the Long Bridge, on the Backwater bank.
 
+## Schedule
+
+Never closes. Mitch is always at the counter; he has no shifts yet.
+
 ## Look and mood
 
 Gas-station canopy fluorescents: flat white and oil-slick purple against the black. The Long Bridge's lights are right behind it. The trucker short on diesel (S3) is at these pumps.

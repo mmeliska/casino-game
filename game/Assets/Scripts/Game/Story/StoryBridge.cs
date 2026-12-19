@@ -151,7 +151,24 @@ namespace Starflare.Game
         /// <summary>How the phone's Wallet says a debt came about, from its <c>debt_&lt;id&gt;</c> function in wallet.ink.</summary>
         public string AboutDebt(string debt) => Read(StoryContract.DebtFunction(debt)).printed;
 
+        /// <summary>A text's words, from its <c>text_&lt;id&gt;</c> function in messages.ink.</summary>
+        public string TextWords(string text) => Read(StoryContract.TextFunction(text)).printed;
+
+        /// <summary>What you can text back to an invitation, yes or no, and what they say to that (messages.ink).</summary>
+        public (string yours, string theirs) TextAnswer(string text, bool yes)
+        {
+            string printed = ReadLines(yes ? StoryContract.YesFunction(text) : StoryContract.NoFunction(text)).printed;
+            int end = printed.IndexOf('\n');
+            return end < 0 ? (printed.Trim(), "") : (printed.Substring(0, end).Trim(), Paragraph(printed.Substring(end)));
+        }
+
         (string returned, string printed) Read(string function)
+        {
+            var (returned, printed) = ReadLines(function);
+            return (returned, Paragraph(printed));
+        }
+
+        (string returned, string printed) ReadLines(string function)
         {
             if (!Ink.HasFunction(function)) return ("", "");
             // Running a function leaves a mark on the story (where it last was, which ink reads
@@ -159,7 +176,7 @@ namespace Starflare.Game
             string before = Ink.state.ToJson();
             object returned = Ink.EvaluateFunction(function, out string text);
             Ink.state.LoadJson(before);
-            return (returned as string ?? "", Paragraph(text));
+            return (returned as string ?? "", (text ?? "").Trim());
         }
 
         /// <summary>The function's lines run together as one paragraph.</summary>
@@ -235,6 +252,12 @@ namespace Starflare.Game
             Set(StoryContract.HoursAwake, state.HoursAwake);
             Set(StoryContract.Tired, state.Tired);
             Set(StoryContract.RegisterBox, BoxName(state.Box));
+            Set(StoryContract.KasiaIn, Rosters.KasiaIn(this, state.Clock));
+            Set(StoryContract.KasiaBack, Rosters.BackWhen(Hours.KasiasShifts, state.Clock));
+            Set(StoryContract.BarWith, Rosters.BesideKasia(state.Clock) ?? "");
+            Set(StoryContract.DotIn, Rosters.DotIn(this, state.Clock));
+            Set(StoryContract.DotBack, Rosters.BackWhen(Hours.DotsShifts, state.Clock));
+            Set(StoryContract.CurtisIn, Hours.CurtissShifts.IsOn(state.Clock));
             Set(StoryContract.MorningPay, Wages.Morning);
             Set(StoryContract.MorningPayTired, Wages.MorningTired);
             Set(StoryContract.LaneShiftPay, Wages.LaneShift);

@@ -225,5 +225,29 @@ namespace Starflare.Tests
             foreach (Match type in Regex.Matches(roster, "\"type\": \"([^\"]+)\""))
                 Assert.That(type.Groups[1].Value, Is.EqualTo("patron").Or.EqualTo("worker"));
         }
+
+        /// <summary>Sam and Chris are drawn (Mike, 2026-12-19), and so is everyone else who speaks at the bar.</summary>
+        [Test]
+        public void EveryPoseAtKasiasTap_Loads()
+        {
+            string ink = File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "Resources", "Story", "kasias_tap.ink"));
+            var tags = new HashSet<string>();
+            foreach (Match tag in Regex.Matches(ink, "# pose: (\\w+)")) tags.Add(tag.Groups[1].Value);
+            tags.Remove("none");
+            Assert.That(tags, Is.SupersetOf(new[] { "sam_neutral", "sam_jab", "sam_soft", "chris_neutral", "chris_stuck", "chris_laugh" }));
+            foreach (string tag in tags) Assert.That(Art.Pose(tag), Is.Not.Null, tag);
+        }
+
+        /// <summary>Whoever has the motel desk is drawn: a pose without its picture is skipped, and the desk would look empty.</summary>
+        [Test]
+        public void EveryPoseAtTheSlackWater_Loads()
+        {
+            string ink = File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "Resources", "Story", "slack_water.ink"));
+            var tags = new HashSet<string>();
+            foreach (Match tag in Regex.Matches(ink, "# pose: (\\w+)")) tags.Add(tag.Groups[1].Value);
+            tags.Remove("none");
+            Assert.That(tags, Does.Contain("dot_neutral").And.Contain("doreen_neutral").And.Contain("curtis_neutral"));
+            foreach (string tag in tags) Assert.That(Art.Pose(tag), Is.Not.Null, tag);
+        }
     }
 }

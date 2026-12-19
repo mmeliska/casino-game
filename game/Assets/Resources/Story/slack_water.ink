@@ -85,6 +85,10 @@ DOT: So, what brings you to Northlight?
 // Back in the office: a regular moment. Her stories, and the warnings that matter, come later.
 === office ===
 # plate: motel_office
+{not dot_in && not dot_has_a_word():
+    {curtis_in: -> curtis_desk}
+    -> night_desk
+}
 {ray_asking && items ? raffy_envelope && not dot_warned_envelope: -> dot_envelope_warning}
 {met ? pete && not dot_asked_after_gus: -> asks_after_him}
 {told_dot == "twenty" && bankroll < DOT_CAN_BELOW && not dot_paid_can: -> coffee_can}
@@ -149,14 +153,125 @@ DOT: You just have to kick it low.
     # pose: dot_neutral
     {
     - raining():
-        DOT: Night, hon. Mind the puddles.
+        DOT: {at_night():Night|Take care}, hon. Mind the puddles.
     - snowing():
-        DOT: Night, hon. The lot's slick, so take small steps.
+        DOT: {at_night():Night|Take care}, hon. The lot's slick, so take small steps.
     - temperature <= 32:
-        DOT: Night, hon. The steps are icy, so hold the rail.
+        DOT: {at_night():Night|Take care}, hon. The steps are icy, so hold the rail.
     - else:
-        DOT: Night, hon. Lock your door.
+        DOT: {at_night():Night, hon. Lock your door.|Take care, hon. I'll keep an eye on your door.}
     }
+    -> END
+
+// DOREEN: has the desk two till ten Thursday to Saturday, and Sunday and Monday nights (swapped with Curtis, Mike, 2026-12-19). A walk-on.
+// She's in grad school for freshwater biology and works the desk to pay for it (grad school: Mike, 2026-12-19). Dot's
+// questions and hints wait for Dot. Lines are drafts (Claude, 2026-12-19), for Mike to check.
+= night_desk
+# pose: doreen_neutral
+{night_desk == 1:
+    A young woman behind the desk looks up from a stack of flash cards.
+    {desk_late():
+        DOREEN: Dot's asleep. I'm Doreen, and I've got the desk till six.
+    - else:
+        DOREEN: Dot's off for the day. I'm Doreen, and I'm here till ten.
+    }
+    DOREEN: I'm in grad school for lake biology. This job pays for the books.
+- else:
+    {tired:
+        # pose: doreen_tired
+        DOREEN: You look ready to drop. Your room's right there, you know.
+    - else:
+        {desk_late():
+            DOREEN: {~It's you again. Good, I needed a break from these cards.|You're up late. So am I, but I get paid for it.|Come in. It's only me and the ice machine.}
+        - else:
+            DOREEN: {~It's you again. Good, I needed a break from these cards.|Hello. I came straight from class, so pardon the bag.|Come in. It's only me and the ice machine.}
+        }
+    }
+}
+-> night_talk
+
+= night_talk
++ [Ask when Dot's back.]
+    # pose: doreen_neutral
+    DOREEN: She's down {dot_back}, with the coffee. You could set a clock by her.
+    -> night_talk
++ [Hold up one of her flash cards.]
+    # pose: doreen_reciting
+    {shuffle:
+    - DOREEN: "Zebra mussel." It came in on a ship, and now it owns the place.
+    - DOREEN: "Lake turnover." Twice a year, the bottom of the lake trades places with the top.
+    - DOREEN: "Burbot." It's a fish nobody invites anywhere. I'm very fond of it.
+    - DOREEN: "Sturgeon." They can live a hundred years. I'll still be paying tuition.
+    }
+    -> night_talk
++ [Lean on the desk and ask what's new.]
+    # pose: doreen_tired
+    {shuffle:
+    - DOREEN: A man checked in and asked for a wake-up call in an hour.
+    - DOREEN: The ice machine stopped again. I kicked it low, like Dot showed me.
+    - DOREEN: My advisor wants another chapter by Friday. He's wanted it since spring.
+    }
+    -> night_talk
++ [Head back out to the lot. #back]
+    # pose: doreen_neutral
+    {desk_late():
+        DOREEN: {~Good night. I'll be here till it's light.|Sleep well. Somebody around here should.}
+    - else:
+        DOREEN: {~See you. I'm here till ten if you need anything.|Take care. I've got forty more of these cards.}
+    }
+    -> END
+
+// CURTIS: the desk's third (Mike, 2026-12-19): Tuesday to Saturday nights, ten till six. A
+// walk-on. He's in his thirties and a little worn down (Mike, 2026-12-19),
+// with a day job besides this one. He takes old radios apart and can't quite get them back together. Lines are drafts (Claude, 2026-12-19), for Mike to check.
+= curtis_desk
+# pose: curtis_neutral
+{curtis_desk == 1:
+    A tired-looking guy at the desk looks up from a radio in about thirty pieces.
+    # pose: curtis_careful
+    CURTIS: Don't lean on that side, please. Those are in order.
+    # pose: curtis_neutral
+    CURTIS: I'm Curtis. Dot, Doreen and I split the desk.
+    CURTIS: It's my second job, so if I nod off, just ring the bell.
+- else:
+    {tired:
+        CURTIS: You look how I feel. One of us should go lie down.
+    - else:
+        {shuffle:
+        - # pose: curtis_puzzled
+            CURTIS: Come in. Watch where you step, I dropped a spring.
+        - CURTIS: Hello again. I've got it down to two spare parts.
+        - CURTIS: Good, you can hold this wire. No, never mind, I've got it.
+        }
+    }
+}
+-> curtis_talk
+
+= curtis_talk
++ [Ask when Dot's back.]
+    # pose: curtis_neutral
+    CURTIS: She's back {dot_back}. She'll want her desk clean, so I'd better hurry.
+    -> curtis_talk
++ [Ask about the radio.]
+    # pose: curtis_neutral
+    {shuffle:
+    - CURTIS: It was my grandpa's. It worked a little before I opened it.
+    - # pose: curtis_puzzled
+        CURTIS: I always end up with one screw left over. I've got a jar of them.
+    - CURTIS: I got one going last winter. It only picks up the marine forecast.
+    }
+    -> curtis_talk
++ [Lean on the desk and ask what's new.]
+    # pose: curtis_neutral
+    {shuffle:
+    - CURTIS: Somebody asked me for a late checkout. I said sure. I hope that's allowed.
+    - CURTIS: The ice machine's humming in B flat tonight. Last night it was lower.
+    - CURTIS: Somebody paid for a week in quarters. I've counted them twice.
+    }
+    -> curtis_talk
++ [Head back out to the lot. #back]
+    # pose: curtis_neutral
+    CURTIS: {~Take care. If you find a small spring out there, it's mine.|See you. Mind the door, it sticks.}
     -> END
 
 // Your twenty comes back out of the coffee can, the one she put it in at check-in.
@@ -377,6 +492,26 @@ Under the cash, a small black thumb drive. No label.
 
 // What Dot has to say about each thing, as a number that goes up when it changes: 0 is nothing
 // yet. Asking hears the current one (dot_heard_*); the question is back when it's higher.
+
+// Dot has a scene for you, so she's at the desk whatever the hour (Mike, 2026-12-19): the same
+// conditions the office opens on.
+// Late enough for Dot to say "Night" (Mike, 2026-12-19): eight in the evening till six.
+=== function at_night() ===
+~ return hour >= 20 || hour < 6
+
+=== function desk_late() ===
+~ return hour >= 22 || hour < 6
+
+=== function dot_has_a_word() ===
+{
+- ray_asking && items ? raffy_envelope && not dot_warned_envelope:
+    ~ return true
+- met ? pete && not dot_asked_after_gus:
+    ~ return true
+- told_dot == "twenty" && bankroll < DOT_CAN_BELOW && not dot_paid_can:
+    ~ return true
+}
+~ return false
 
 // The rocket: the warning, or, once you've been to the Flare, that she won't talk about it.
 // Asking about it at check-in counts as hearing the warning.

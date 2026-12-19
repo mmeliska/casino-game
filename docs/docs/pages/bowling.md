@@ -176,12 +176,16 @@ The coached frame, as first written, the way he coaches the practice roll out ba
 
 Then it's your game. He's gone back to the machines.
 
+### Juan's texts
+
+Once you've bowled a few games, Juan texts some Thursdays to ask you down for one at eight, for nothing, and once you've subbed he texts when Chuy's team is short (Mike, 2026-12-18). Say yes by text to the league and your lane is waiting from 6:30. The details are under "Messages" in the [GDD](#gdd).
+
 ### Standing with Juan
 
 Story stays in the venue, at break points. When you get up:
 
 - `bowled_at_lanes` is set the first time; `sub_nights` counts the Tuesdays you bowled all three games for a short team; `challenges_won` counts the money games you've taken off his regulars. These go in `StoryContract`.
-- Subbing for his league is what warms Juan most; a challenge won counts half, and open bowling on its own never counts (Mike, 2026-11-23). In numbers (proposed): his standing is `2 × sub_nights + challenges_won`. At 2 (one sub night, or two wins) the warmer greeting opens on his knot ("Chuy says you filled in. Lane six is running dry tonight; move left two boards."); at 6 he's easy with you, the way he is with league bowlers, and his once-a-season Kasia line and the mirror (his page) can come. S1's $40 for shirts is offered by Chuy, not Juan, after your first sub night.
+- Subbing for his league is what warms Juan most; a challenge won counts half, and open bowling on its own never counts (Mike, 2026-11-23). In numbers (proposed): his standing is `2 × sub_nights + challenges_won - juan_no_shows` (a no-show is a game or a league night you said yes to and missed; added 2026-12-18). At 2 (one sub night, or two wins) the warmer greeting opens on his knot ("Chuy says you filled in. Lane six is running dry tonight; move left two boards."); at 6 he's easy with you, the way he is with league bowlers, and his once-a-season Kasia line and the mirror (his page) can come. S1's $40 for shirts is offered by Chuy, not Juan, after your first sub night.
 - R3 later: if Umbra wins and lane six goes dark, the venue hands the table five lanes' patterns, not six. The table doesn't know why.
 
 ### Code

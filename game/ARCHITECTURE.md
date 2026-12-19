@@ -20,13 +20,13 @@ handed to it through `Init` or a constructor.
 
 | Folder | Assembly | Engine? | What's in it |
 | --- | --- | --- | --- |
-| `Core/` | `Starflare.Core` | no | The game state every module shares: `PlayerState`, `GameClock` (its four day slots and its weather, `Forecast`), `Schedule` (when something is on, by weekday and slot), `Sitting`, `ClockPace`, `Rest` (sleep and tiredness numbers), `TicketBox` (a venue's box of pull tabs, as saved), `ConversationLog` (the conversations Contacts shows), `BreakPoint`, the hidden scales |
-| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `CabinetArt` (a slot or video poker machine's picture and its window), `LookAround`, `Reveal`, `FaceSquare` (a face cut from a pose), `ChoiceList` and `GameGrid` (a place's Games menu as tiles), `ClockRow`, the date, time and weather line), the picture grade (`Grade`, `PictureGrade` and its shader), `Tween`, `ReducedMotion` and `ICoachable` |
+| `Core/` | `Starflare.Core` | no | The game state every module shares: `PlayerState`, `GameClock` (its four day slots and its weather, `Forecast`), `Schedule` (when something is on, by weekday and slot), `Sitting`, `ClockPace`, `Rest` (sleep and tiredness numbers), `TicketBox` (a venue's box of pull tabs, as saved), `ConversationLog` (the conversations Contacts shows), `Inbox` (the texts Messages shows), `BreakPoint`, the hidden scales |
+| `Ui/` | `Starflare.Ui` | yes | `UiKit` and the shared screen pieces (`Hud`, `GameHeader`, `ScreenFader`, `SafeAreaFitter`, `OrientationLayout`, `CoverFit`, `CabinetArt` (a slot or video poker machine's picture and its window), `LookAround`, `Reveal`, `FaceSquare` (a face cut from a pose), `ChoiceList` and `GameGrid` (a place's Games menu as tiles), `CountBadge` (the red unread count), `ClockRow`, the date, time and weather line), the picture grade (`Grade`, `PictureGrade` and its shader), `Tween`, `ReducedMotion` and `ICoachable` |
 | `Games/Shared/<Kit>/` | `Starflare.<Kit>` | no | Kits used across many games, one assembly each. Today `Cards` (`Card`, `Shoe`); craps will add `Dice` |
 | `Games/Shared/<Kit>/View/` | `Starflare.<Kit>.View` | yes | How a kit is drawn, for every game that uses it. Today `Cards/View`: the deck's art (`CardDeck`), a card flat or lying on a felt (`CardView`, `FeltPerspective`, `CardLighting`) and the layer that deals, turns and sweeps them (`CardLayer`) |
 | `Games/<Game>/Rules/` | `Starflare.<Game>.Rules` | no | A game's rules: its round, its rule set, its hands |
 | `Games/<Game>/Table/` | `Starflare.<Game>` | yes | The MonoBehaviour you sit at (`BlackjackTable`, `VideoPokerMachine`) |
-| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneFrame` (the phone every app shows on), the home screen (`Home/`), `Map/`, `Calendar/`, `Contacts/`, `Items/`, `Jobs/`, `Wallet/`, and its other apps as they come |
+| `Phone/` | `Starflare.Phone` | yes | The in-game phone: `PhoneFrame` (the phone every app shows on), the home screen (`Home/`), `Map/`, `Calendar/`, `Contacts/`, `Items/`, `Jobs/`, `Wallet/`, `Messages/` (and the banner a new text drops in on a place's screen), and its other apps as they come |
 | `Game/` | `Starflare.Game` | yes | Everything story-aware, by feature: `Playthrough/`, `City/`, `Places/`, `Story/`, `Save/`, `Art/`, `Debug/` |
 | `Editor/` | `Starflare.Editor` | editor only | The **Starflare > Rebuild Project Setup** menu and art import settings |
 
@@ -118,7 +118,7 @@ and do the game's rules read it?*
 
 | Kind | Examples | Owner | Lives in | Saved? |
 | --- | --- | --- | --- | --- |
-| **Game state**: the truth about the playthrough | cash, the clock, where you are, the register, the scales, the story's flags, the conversations you've had | the `Playthrough` (`PlayerState`, the Ink story and the `ConversationLog`) | `Core` (`PlayerState`, `ConversationLog`), Ink | yes, after every settled change (the conversations when a scene ends) |
+| **Game state**: the truth about the playthrough | cash, the clock, where you are, the register, the scales, the story's flags, the conversations you've had, your texts | the `Playthrough` (`PlayerState`, the Ink story, the `ConversationLog` and the `Inbox`) | `Core` (`PlayerState`, `ConversationLog`, `Inbox`), Ink | yes, after every settled change (the conversations when a scene ends) |
 | **In-progress game state**: a rule mid-flow | a blackjack hand being played, this sitting's minutes | the game module | the game's `Rules` | no: it settles into `PlayerState` (`ApplyRoundResult`) and a hand cut off by a quit is gone |
 | **View state**: the truth about the screen right now | the fade's progress, the map's zoom, which panel is up, where you've panned a plate | the screen component that shows it | beside that screen (`Ui`, `Phone`, `Game`) | no |
 | **Device settings** | the clock pace | the component that uses it | `PlayerPrefs` | per device, never in the save |
@@ -140,12 +140,13 @@ The rules:
 
 ### Saves
 
-- Three JSON files written together: the player state (`JsonUtility`) and the Ink story's own
-  JSON, so the story's flags and the cash they refer to always agree, and the conversations
+- Four JSON files written together: the player state (`JsonUtility`) and the Ink story's own
+  JSON, so the story's flags and the cash they refer to always agree, the conversations
   (`conversations.json`, `ConversationLog`). The conversations only change when a scene ends,
   so they're written only when they have; they're a file of their own so a growing history
   isn't copied out after every settled round. Their file has its own `Version` and the same
-  rules; a missing file is an empty history.
+  rules; a missing file is an empty history. The texts (`messages.json`, `Inbox`) work the same
+  way; a save without them starts the post at its own clock, so no backlog arrives.
 - Every write is atomic: write a `.tmp` file, then move it over the old one.
 - The player save carries a `Version`. A schema change bumps it and adds a migration step in
   `SaveStore.Migrate` with a fixture test. Never a silent reset; a newer save than the build
@@ -199,6 +200,11 @@ The rules:
   for what someone owes you. Its words are `debt_<id>` in `wallet.ink`, and `City/DebtBook` puts
   them together for the phone's Wallet, which moves no money. A new creditor in `Debts` needs its
   row there; a test checks the rows add up to `Debts`.
+- **A text is an entry in `City/TextBook`** (2026-12-18): who sends it, its hour, and a rule for
+  the days it's sent, read off the story. Nothing is queued, so nothing needs cancelling. Each
+  time a place's screen comes up the city asks what's come due since `Inbox.CheckedAt` and
+  delivers it. A new text is its entry, its id in `StoryContract.Texts` and its words in
+  `messages.ink`. An invitation's entry also says what a yes does to the story.
 - **Shared contracts get their own file** (`BreakPoint`, `IPlace`, `ICoachable`); nothing
   shared hides inside a module's file.
 
@@ -264,6 +270,15 @@ games use, and nothing specific to one of them.
 4. Its Ink file, included from `northlight.ink`; any variable or knot the code uses goes in
    `StoryContract`.
 5. A checkpoint in `Debug/Checkpoints.cs` for each beat as it's built.
+
+### Giving someone shifts
+
+Their shifts are a `Schedule` in `Places/Hours.cs`, and `Places/Rosters.cs` answers "are they in?":
+on shift, or needed by the story. `StoryBridge.Sync` hands the answer to Ink (`kasia_in`,
+`dot_in`) with when they're next on (`kasia_back`). The stand-in's scenes are their own knots, and
+the place picks whose to play. Every scene someone can have waiting must count as needing them
+(`KasiasTap.SceneWaiting`, Ink's `dot_has_a_word()`), so a shift never holds up the story. Wait
+pieces that person speaks in get `# if: kasia_in`.
 
 ### Adding a phone app
 

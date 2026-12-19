@@ -7,7 +7,7 @@ namespace Starflare.Game
     /// <summary>
     /// One playthrough, and the scene's root: it loads the save, owns the player state and the
     /// one Ink story (through <see cref="StoryBridge"/>) and the conversations behind the phone's
-    /// Contacts, builds the <see cref="City"/> with them, and saves them on every settled change
+    /// Contacts and the texts in its Messages, builds the <see cref="City"/> with them, and saves them on every settled change
     /// and at the end of every scene. It is the only
     /// thing that touches the <see cref="SaveStore"/>. Starting over is a new playthrough,
     /// booted from a wiped save. Editor and Development builds also get the debug panel
@@ -21,6 +21,7 @@ namespace Starflare.Game
         public PlayerState State { get; private set; }
         public StoryBridge Story { get; private set; }
         public ConversationLog Log { get; private set; }
+        public Inbox Inbox { get; private set; }
         public ClockPace Pace { get; } = new ClockPace();
 
         SaveStore _saves;
@@ -34,9 +35,11 @@ namespace Starflare.Game
             State.Changed += SaveAll;
             Story = StoryBridge.Load(_saves.LoadStory(), State);
             Log = _saves.LoadLog();
+            Inbox = _saves.LoadInbox(State.Clock.Stamp);
+            Inbox.Changed += SaveAll;
 
             _city = gameObject.AddComponent<City>();
-            _city.Init(State, Story, Pace, Log);
+            _city.Init(State, Story, Pace, Log, Inbox);
             _city.SceneEnded += SaveAll;
             _city.StartOverRequested += StartOver;
             AddDebugPanel();
@@ -65,17 +68,22 @@ namespace Starflare.Game
 
         /// <summary>
         /// The files together, so the story's flags and the cash they refer to agree. The
-        /// conversations only change when a scene ends, so they're written only when they have.
+        /// conversations and the texts change far less often than the cash, so they're written only when they have.
         /// </summary>
         void SaveAll()
         {
-            if (Story == null) return;
+            if (Inbox == null) return;
             _saves.Save(State);
             _saves.SaveStory(Story.SaveJson());
             if (Log.Dirty)
             {
                 _saves.SaveLog(Log);
                 Log.MarkSaved();
+            }
+            if (Inbox.Dirty)
+            {
+                _saves.SaveInbox(Inbox);
+                Inbox.MarkSaved();
             }
         }
     }

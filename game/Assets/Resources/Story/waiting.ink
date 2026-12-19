@@ -304,7 +304,7 @@ A man two stools down leans over to his friend.
 # wait: kasias
 # once
 # slots: afternoon evening
-# if: met kasia
+# if: kasia_in
 # plate: kasia_bar
 A regular asks Kasia if she's staying open late tonight.
 # pose: kasia_neutral
@@ -337,7 +337,7 @@ A regular orders a coffee instead of a beer and rubs his eyes.
 
 === wait_kasias_kitchen ===
 # wait: kasias
-# if: met kasia
+# if: kasia_in
 # if: wait_if_kitchen_closed
 # plate: kasia_bar
 A man at the end of the bar asks if there's any pierogi left.
@@ -384,7 +384,7 @@ Somebody else says he called it. Nobody heard him call it.
 
 === wait_kasias_ledger ===
 # wait: kasias
-# if: met kasia
+# if: kasia_in
 # plate: kasia_bar
 A man slides a folded twenty across the bar without a word.
 # pose: kasia_neutral

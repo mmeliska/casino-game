@@ -7,7 +7,7 @@ using static Starflare.Ui.UiKit;
 
 namespace Starflare.Phone
 {
-    /// <summary>What Jobs and the Wallet build their lists and pages from, so a job and a debt read the same way.</summary>
+    /// <summary>What Jobs, the Wallet and Messages build their lists and pages from, so they all read the same way.</summary>
     static class PageParts
     {
         public const int NameSize = 44, SmallSize = 34, BodySize = 38, HeadingSize = 40;

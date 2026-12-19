@@ -40,6 +40,7 @@ namespace Starflare.Game
             _saves.SaveStory(story.SaveJson());
             // A checkpoint is a new game: nobody's said anything to you yet.
             _saves.SaveLog(new ConversationLog());
+            _saves.SaveInbox(Inbox.StartingAt(state.Clock.Stamp));
             Boot();
         }
 

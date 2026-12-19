@@ -61,6 +61,58 @@ namespace Starflare.Game
             .On(DaySlot.Evening, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday)
             .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Friday, DayOfWeek.Saturday);
 
+        /// <summary>
+        /// Kasia's own shifts (Mike, 2026-12-19): days on Monday and Thursday, noon to six; nights on
+        /// Tuesday, Friday and Saturday, six till close; Sunday and Wednesday off. Sam and Chris
+        /// have the rest between them (<see cref="SamsShifts"/>, <see cref="ChrissShifts"/>). She's in whenever the story needs her, too (<see cref="Rosters"/>).
+        /// </summary>
+        public static readonly Schedule KasiasShifts = Schedule.Never
+            .On(DaySlot.Afternoon, DayOfWeek.Monday, DayOfWeek.Thursday)
+            .On(DaySlot.Evening, DayOfWeek.Tuesday, DayOfWeek.Friday, DayOfWeek.Saturday)
+            .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Friday, DayOfWeek.Saturday);
+
+        /// <summary>
+        /// Sam's and Chris's shifts. Between them they have every hour Kasia's off, some afternoons and
+        /// some evenings each, and on Friday and Saturday nights one of them works alongside her (Mike,
+        /// 2026-12-19): Chris on Friday, Sam on Saturday (which is whose proposed, Claude, to tune).
+        /// </summary>
+        public static readonly Schedule SamsShifts = Schedule.Never
+            .On(DaySlot.Afternoon, DayOfWeek.Tuesday, DayOfWeek.Friday, DayOfWeek.Sunday)
+            .On(DaySlot.Evening, DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Saturday)
+            .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Saturday);
+
+        /// <summary>The rest of the bar's week (<see cref="SamsShifts"/>).</summary>
+        public static readonly Schedule ChrissShifts = Schedule.Never
+            .On(DaySlot.Afternoon, DayOfWeek.Wednesday, DayOfWeek.Saturday)
+            .On(DaySlot.Evening, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Sunday)
+            .On(DaySlot.LateNight, GameClock.LateNightStart, KasiasLastCall, DayOfWeek.Friday);
+
+        // ---- The Slack Water's desk ----
+
+        /// <summary>The desk changes hands at 2:00 p.m. (Thursday to Saturday) and at 10:00 p.m. (proposed, to tune), and at six in the morning.</summary>
+        public const int DeskAfternoonChange = 14 * 60, DeskNightChange = 22 * 60;
+
+        /// <summary>
+        /// The desk is staggered: Curtis and Doreen work about 40 hours a week each and Dot picks up
+        /// the rest (Mike, 2026-12-19), 88 of the week's 168. She always starts at six in the morning:
+        /// till ten at night Sunday to Wednesday, and till two Thursday to Saturday, when Doreen comes
+        /// on (the times are proposed, Claude, 2026-12-19, to tune).
+        /// </summary>
+        public static readonly Schedule DotsShifts = Schedule.Never
+            .On(DaySlot.Morning)
+            .On(DaySlot.Afternoon, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday)
+            .On(DaySlot.Afternoon, GameClock.AfternoonStart, DeskAfternoonChange, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday)
+            .On(DaySlot.Evening, GameClock.EveningStart, DeskNightChange, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday);
+
+        /// <summary>
+        /// Curtis, the desk's third (Mike, 2026-12-19): Tuesday to Saturday nights, ten till
+        /// six. Doreen has the rest: two till ten Thursday to Saturday, and Sunday and Monday nights,
+        /// whenever it isn't Dot or Curtis (swapped, Mike, 2026-12-19; the times to tune).
+        /// </summary>
+        public static readonly Schedule CurtissShifts = Schedule.Never
+            .On(DaySlot.Evening, DeskNightChange, GameClock.MinutesPerDay, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday)
+            .On(DaySlot.LateNight, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday);
+
         // ---- Millstone Lanes ----
 
         /// <summary>The Lanes open at 9:00 a.m., the one opening inside a slot (Mike, 2026-12-13) ...</summary>
@@ -72,6 +124,13 @@ namespace Starflare.Game
         /// <summary>League night: Tuesdays, 7 to 10 (Mike, 2026-11-23), then open bowling till midnight.</summary>
         public const DayOfWeek LeagueDay = DayOfWeek.Tuesday;
         public const int LeagueFrom = 19 * 60, LeagueTo = 22 * 60;
+
+        /// <summary>
+        /// The game Juan texts you about, some Thursdays (proposed, Claude, 2026-12-18): eight
+        /// o'clock, and he's ready from half past seven and holds the lane till nine.
+        /// </summary>
+        public const DayOfWeek JuanGameDay = DayOfWeek.Thursday;
+        public const int JuanGameFrom = 19 * 60 + 30, JuanGameAt = 20 * 60, JuanGameLatest = 21 * 60;
 
         /// <summary>
         /// The front desk's two back-to-back shifts: the morning clerk opens, and the night clerk

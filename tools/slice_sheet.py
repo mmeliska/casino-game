@@ -18,6 +18,8 @@ Grey left in shaded gaps (behind the neck, between the knees: the alt maid of ho
 sheet) is background a little darker than the rest; add --pocket-match 0.75 for it.
 Pale specks left between curls of dark hair (hers, and the alt Kasia's) are cleared with
 --grey-pockets 400 --pocket-min 10.
+A white towel or other pale cloth (Chris's and Sam's bar towels) has shading of the same
+grey, which a low --pocket-min or --grey-pockets eats into; add --keep-pale to protect it.
 Frame lines drawn round each pose (the alt style's sheets) are found and dropped.
 A sheet whose panels sit on a white page, with white gaps between them (the alt Rosa's
 table sheet), joins every pose that touches a panel's edge into one; add --white-border
@@ -73,7 +75,20 @@ def pose_columns(ink, min_width):
     return [r for r in runs if r[1] - r[0] >= min_width]
 
 
-def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey_pockets, halo, wisp):
+def pale_cloth(rgb, background):
+    """Large pale patches a little warmer than the grey background, with their shading and
+    stripes: a cream bar towel. It can be no brighter than the background, so warmth tells them
+    apart; skin is warmer still. Returns the cloth as an area."""
+    lum, warmth = rgb.mean(axis=2), rgb[..., 0] - rgb[..., 2]
+    pale = ndimage.binary_opening((lum > 0.85 * background.mean()) & (warmth > 5) & (warmth < 45))
+    pale = ndimage.binary_closing(np.pad(pale, 12), iterations=5)[12:-12, 12:-12]  # across its stripes
+    labels, count = ndimage.label(pale)
+    sizes = ndimage.sum(pale, labels, range(1, count + 1))
+    cloth = np.isin(labels, [i for i, size in enumerate(sizes, start=1) if size >= 300])
+    return ndimage.binary_closing(np.pad(cloth, 12), iterations=8)[12:-12, 12:-12]
+
+
+def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey_pockets, halo, wisp, keep_pale=False):
     """RGBA for one pose: the background reached from the border, plus enclosed pockets
     of background (between an arm and the body) that match it closely, cleared; then the
     light halo the generator leaves outside the ink line; then a soft edge against the ink,
@@ -83,6 +98,8 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey
     border = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]])))
     border.discard(0)
     remove = np.isin(labels, list(border))
+    cloth = pale_cloth(rgb, background) if keep_pale else np.zeros_like(remove)
+    near_cloth = ndimage.binary_dilation(cloth, iterations=4)
 
     sizes = ndimage.sum(bg_like, labels, range(1, count + 1))
     tight = distance < tolerance / 2
@@ -90,6 +107,8 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey
         if i in border or size < pocket_min:
             continue
         pocket = labels == i
+        if near_cloth[pocket].mean() > 0.5:
+            continue
         if tight[pocket].mean() > pocket_match:
             remove |= pocket
 
@@ -112,6 +131,8 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey
             near = (slice(max(rows.start - 3, 0), rows.stop + 3), slice(max(cols.start - 3, 0), cols.stop + 3))
             pocket = glabels[near] == i
             size = pocket.sum()
+            if near_cloth[near][pocket].mean() > 0.5:
+                continue
             if size > grey_pockets or inside[near][pocket].min() > 12:
                 continue
             ring = ndimage.binary_dilation(pocket, iterations=2) & ~pocket & ~remove[near]
@@ -124,7 +145,7 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey
     lum = rgb.mean(axis=2)
     bg_lum = background.mean()
     for _ in range(halo):
-        ring = ndimage.binary_dilation(remove) & ~remove & (lum > bg_lum - tolerance / 3)
+        ring = ndimage.binary_dilation(remove) & ~remove & ~cloth & (lum > bg_lum - tolerance / 3)
         if not ring.any():
             break
         remove |= ring
@@ -177,6 +198,7 @@ def main():
     parser.add_argument("--grey-pockets", type=int, default=0, help="clear colourless background-grey patches up to this many pixels, the gaps between curls of dark hair; 0 leaves them")
     parser.add_argument("--halo", type=int, default=3, help="how far in, in pixels, to clear the light ring outside the ink line")
     parser.add_argument("--wisp", type=int, default=0, help="how far, in pixels, to soften loose dark hair; it also thins pale grey hair, so only for sheets that need it")
+    parser.add_argument("--keep-pale", action="store_true", help="never clear pockets in large pale cloth, such as a white towel's shading")
     parser.add_argument("--pad", type=int, default=16)
     parser.add_argument("--white-border", action="store_true", help="paint a white page round the panels (and the gaps between them) the panels' grey first")
     args = parser.parse_args()
@@ -207,7 +229,7 @@ def main():
     for tag, (left, right) in zip(args.tags, columns):
         x0, x1 = max(left - args.pad, 0), min(right + args.pad, rgb.shape[1])
         crop = rgb[top:bottom, x0:x1]
-        pose = cut_out(crop, distance[top:bottom, x0:x1], background, args.tolerance, args.pocket_min, args.pocket_match, args.grey_pockets, args.halo, args.wisp)
+        pose = cut_out(crop, distance[top:bottom, x0:x1], background, args.tolerance, args.pocket_min, args.pocket_match, args.grey_pockets, args.halo, args.wisp, args.keep_pale)
 
         canvas = np.zeros((bottom - top, width, 4), dtype=np.uint8)
         offset = (width - (x1 - x0)) // 2

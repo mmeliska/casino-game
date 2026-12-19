@@ -20,6 +20,8 @@ Owns the Slack Water Motel, runs it, and fixes the ice machine.
 {dot_heard_lanes > 0: Her dad bowled Tuesdays at the Lanes, back before it was Millstone.}
 {dot_told_flood: When the river flooded, she put everyone upstairs and charged nobody.}
 {dot_heard_rocket >= 2: She hasn't crossed the Long Bridge in years.}
+{office.night_desk > 0: Doreen sits the desk for her most nights, from midnight to six.}
+{office.curtis_desk > 0: Curtis fills in when she or Doreen is off.}
 {dot_asked_after_gus: She asked how the big fella in the red jacket is doing.}
 ~ return "slack-water"
 
@@ -32,6 +34,7 @@ Runs Kasia's Tap in Backwater. It was her dad's place before it was hers.
 {back_room_open: She sent you through the back door to Rosa's game.}
 {kasia_heard_sign > 0: The back room used to be where the mill local met.}
 {worked_wedding: You worked a wedding upstairs for her.}
+{sam_walk_in + chris_walk_in + sam_stool.asked + chris_stool.asked > 0: She's off Sundays and Wednesdays. Sam and Chris cover the bar between them.}
 {LIST_COUNT(mornings) > 0: You stock the bar for her some mornings, before she opens.}
 {mornings_lost: You missed three mornings in a row, and she gave them away.}
 ~ return "kasias-tap"

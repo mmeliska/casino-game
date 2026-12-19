@@ -38,7 +38,7 @@ namespace Starflare.Tests
             story.SetMet(StoryContract.People.Dot);
             story.SetMet(StoryContract.People.Juan);
 
-            var contacts = ContactBook.Build(story, new ConversationLog(), PlaceName, _ => null);
+            var contacts = ContactBook.Build(story, new ConversationLog(), new Inbox(), PlaceName, _ => null);
 
             Assert.That(contacts.Select(c => c.Name), Is.EqualTo(new[] { "Dot", "Juan", "Kasia" }));
             var kasia = contacts[2];
@@ -60,7 +60,7 @@ namespace Starflare.Tests
             log.Add(Talk(evening - 30, MillstoneLanes.PlaceId, "juan", "Is that box from Kasia's?"));
             log.Add(Talk(evening, KasiasTap.PlaceId, "kasia", "Second."));
 
-            var kasia = ContactBook.Build(story, log, PlaceName, _ => null).Single(c => c.Id == "kasia");
+            var kasia = ContactBook.Build(story, log, new Inbox(), PlaceName, _ => null).Single(c => c.Id == "kasia");
 
             Assert.That(kasia.Talks.Select(t => t.Lines[0].Text), Is.EqualTo(new[] { "Second.", "First." }));
             Assert.That(kasia.Talks[0].When, Is.EqualTo($"{new GameClock { Day = 2 }.DateLabel} · 9:40 PM"));
@@ -74,7 +74,7 @@ namespace Starflare.Tests
         {
             var story = new StoryBridge(_json, null, new PlayerState());
             story.SetMet(StoryContract.People.Gus);
-            var gus = ContactBook.Build(story, new ConversationLog(), PlaceName, _ => null).Single();
+            var gus = ContactBook.Build(story, new ConversationLog(), new Inbox(), PlaceName, _ => null).Single();
             Assert.That(gus.Where, Is.Empty, "this test's places have no Flare");
         }
 
@@ -84,7 +84,7 @@ namespace Starflare.Tests
             var story = new StoryBridge(_json, null, new PlayerState());
             story.SetMet(StoryContract.People.Dot);
             string asked = null;
-            ContactBook.Build(story, new ConversationLog(), PlaceName, tag => { asked = tag; return null; });
+            ContactBook.Build(story, new ConversationLog(), new Inbox(), PlaceName, tag => { asked = tag; return null; });
             Assert.That(asked, Is.EqualTo("dot_neutral"));
         }
     }

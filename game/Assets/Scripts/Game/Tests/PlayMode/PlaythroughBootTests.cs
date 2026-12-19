@@ -302,6 +302,37 @@ namespace Starflare.Tests
         }
 
         /// <summary>A save at this checkpoint, the way the debug panel leaves one.</summary>
+        /// <summary>
+        /// Juan's invitation the whole way (Mike, 2026-12-18): it comes with the hour, a banner and a
+        /// count say so, the banner opens it, and yes is in the story and the save.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ATextComes_WithABannerAndACount_AndYourAnswerIsSaved()
+        {
+            SaveAt(Checkpoints.JuansInvitation);
+            var game = Boot();
+            yield return null;
+            var city = game.GetComponent<City>();
+            Assert.That(city.UnreadOnPhone, Is.Zero, "an old save has no backlog");
+
+            game.State.PassTime(45);
+            Assert.That(city.UnreadOnPhone, Is.Zero, "not till a place's screen comes up");
+            city.Begin();
+            for (int i = 0; i < 300 && !city.Banner.Showing; i++) yield return null;
+            Assert.That(city.UnreadOnPhone, Is.EqualTo(1));
+            Assert.That(city.Banner.Showing, Is.True);
+
+            city.Banner.Button.onClick.Invoke();
+            Assert.That(city.Messages.Open, Is.EqualTo(StoryContract.People.Juan));
+            Assert.That(city.UnreadOnPhone, Is.Zero, "read");
+            city.Messages.Replies[0].onClick.Invoke();
+            Assert.That(city.Messages.Replies, Is.Empty);
+
+            var saved = new SaveStore(_folder).LoadInbox(0);
+            Assert.That(saved.LastOf(StoryContract.Texts.JuanGame).Answered, Is.EqualTo(Answer.Yes));
+            Assert.That(game.Story.Int(StoryContract.JuanGameDay), Is.EqualTo(game.State.Clock.Day));
+        }
+
         void SaveAt(Checkpoint checkpoint)
         {
             var saves = new SaveStore(_folder);

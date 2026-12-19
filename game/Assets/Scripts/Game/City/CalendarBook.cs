@@ -57,6 +57,11 @@ namespace Starflare.Game
                     Add(true, Hours.WeddingAt, GameClock.TimeLabelAt(Hours.WeddingAt), story.Int(StoryContract.WeddingMisses) == 0
                         ? "The mill foreman's daughter's wedding, upstairs at Kasia's" : "A wedding, upstairs at Kasia's");
 
+                if (MillstoneLanes.JuanGameAhead(story, clock, day))
+                    Add(true, Hours.JuanGameAt, GameClock.TimeLabelAt(Hours.JuanGameAt), "A game with Juan at Millstone Lanes");
+                if (MillstoneLanes.SubAhead(story, clock, day))
+                    Add(true, Hours.LeagueFrom, GameClock.TimeLabelAt(Hours.LeagueFrom), "Bowl for Chuy's team at Millstone Lanes");
+
                 // On around town.
                 if (lanesKnown) AddWindows(Hours.League, "League night at Millstone Lanes");
                 if (MillstoneLanes.LaneShiftKnown(story, clock)) AddWindows(Hours.LaneShift, "Juan takes someone on for the lane shift");

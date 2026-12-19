@@ -23,6 +23,7 @@ namespace Starflare.Ui
         PlayerState _state;
         GameObject _root, _info, _corner, _phone, _eye, _close;
         Image _shade, _backing, _phoneGlow;
+        CountBadge _unread;
         TMP_Text _title, _cash, _owed;
         ClockRow _clock;
         RectTransform _pill;
@@ -89,6 +90,13 @@ namespace Starflare.Ui
         /// it off when you open the phone.
         /// </summary>
         public void PointAtPhone(bool on) => _phoneGlow.gameObject.SetActive(on);
+
+        /// <summary>The count of unread texts on the phone button; none at 0 (Mike, 2026-12-18).</summary>
+        public int Unread
+        {
+            get => _unread.Count;
+            set => _unread.Show(value);
+        }
 
         public bool PointingAtPhone => _phoneGlow.gameObject.activeSelf;
 
@@ -240,6 +248,7 @@ namespace Starflare.Ui
             _phoneGlow.rectTransform.offsetMin = new Vector2(-14, -14);
             _phoneGlow.rectTransform.offsetMax = new Vector2(14, 14);
             _phoneGlow.gameObject.SetActive(false);
+            _unread = CountBadge.Make(phone.transform, 46).OnTopRight(8);
 
             var eye = MakeIconButton(safe.transform, "Look Button", EyeGlyph, look);
             _eye = eye.gameObject;

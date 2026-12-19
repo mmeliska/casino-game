@@ -85,11 +85,14 @@ namespace Starflare.Game
         /// <summary>The lane the clerk put you on this visit, 1 to 20; 0 until you've asked for one.</summary>
         int _laneNumber;
 
-        /// <summary>You said yes to Raffy's friendly game: the next sit-down is on his lane, for nothing.</summary>
-        bool _withRaffy;
+        /// <summary>Whose friendly game you said yes to, Raffy's or Juan's, or null: the next sit-down is on his lane, for nothing.</summary>
+        Bowler _friend;
 
         /// <summary>Raffy's average: a big hook he's proud of, and not much else yet (to tune).</summary>
         public const int RaffysAverage = 150;
+
+        /// <summary>Juan's: thirty-five years round these lanes, though not Chuy's 185 (proposed, to tune).</summary>
+        public const int JuansAverage = 175;
 
         public string Id => PlaceId;
         public string Name => "Millstone Lanes";
@@ -130,7 +133,7 @@ namespace Starflare.Game
         public void Arrive()
         {
             _juanCameOver = false;
-            _withRaffy = false;
+            _friend = null;
             _ballInHand = null;
             _laneNumber = 0;
             _greeted.Clear();
@@ -224,8 +227,8 @@ namespace Starflare.Game
             };
         }
 
-        /// <summary>How warm Juan is: a sub night counts two, a challenge won one, open bowling nothing (Mike, 2026-11-23).</summary>
-        public static int Standing(int subNights, int challengesWon) => 2 * subNights + challengesWon;
+        /// <summary>How warm Juan is: a sub night counts two, a challenge won one, open bowling nothing (Mike, 2026-11-23). Saying you'll come and not showing costs one (2026-12-18).</summary>
+        public static int Standing(int subNights, int challengesWon, int noShows = 0) => 2 * subNights + challengesWon - noShows;
 
         /// <summary>You know Juan well enough for him to take you on: any day after the coupons.</summary>
         public static bool LaneShiftKnown(StoryBridge story, GameClock clock) =>
@@ -234,6 +237,26 @@ namespace Starflare.Game
         /// <summary>Juan's taking someone on for the afternoon (<see cref="Hours.LaneShift"/>), and you haven't worked it today.</summary>
         public static bool LaneShiftOn(StoryBridge story, GameClock clock) =>
             LaneShiftKnown(story, clock) && Hours.LaneShift.IsOn(clock) && story.Int(StoryContract.LaneShiftDay) != clock.Day;
+
+        /// <summary>The game Juan texted you about is on: you said yes to tonight, and he's holding the lane.</summary>
+        public static bool JuanGameOn(StoryBridge story, GameClock clock) =>
+            story.Int(StoryContract.JuanGameDay) == clock.Day
+            && clock.MinuteOfDay >= Hours.JuanGameFrom && clock.MinuteOfDay < Hours.JuanGameLatest;
+
+        /// <summary>Whether the Calendar lists your game with Juan on this day, till he gives the lane up.</summary>
+        public static bool JuanGameAhead(StoryBridge story, GameClock clock, int day) =>
+            story.Int(StoryContract.JuanGameDay) == day && (day > clock.Day || (day == clock.Day && clock.MinuteOfDay < Hours.JuanGameLatest));
+
+        /// <summary>Whether the Calendar lists your night with Chuy's team on this day, till the league's done.</summary>
+        public static bool SubAhead(StoryBridge story, GameClock clock, int day) =>
+            story.Int(StoryContract.SubTonightDay) == day && day == clock.Day && clock.MinuteOfDay < Hours.LeagueTo;
+
+        /// <summary>
+        /// Chuy's team has a lane waiting for you: you said yes to tonight, and it's from half past
+        /// six till the league's done. You can say yes by text in the afternoon, so it isn't all day.
+        /// </summary>
+        public static bool SubbingNow(StoryBridge story, GameClock clock) =>
+            SubAhead(story, clock, clock.Day) && clock.MinuteOfDay >= SubAskFrom;
 
         // ---- Screens ----
 
@@ -339,6 +362,7 @@ namespace Starflare.Game
                 });
                 return true;
             }
+            if (JuanGameFirst()) return true;
             string knot =
                 RaffysEnvelope.HandsOffToday(_host.Story, clock.Day) ? StoryContract.Knots.RaffyHandsOff
                 : RaffysEnvelope.RaffyHidingToday(_host.Story) ? StoryContract.Knots.RaffyHiding
@@ -349,6 +373,17 @@ namespace Starflare.Game
             if (knot == null) return false;
             _juanCameOver = true;
             _host.PlayScene(knot, then);
+            return true;
+        }
+
+        /// <summary>Juan's waiting for the game you said yes to by text: he walks you to his lane (Mike, 2026-12-18).</summary>
+        bool JuanGameFirst()
+        {
+            if (!JuanGameOn(_host.Story, _host.State.Clock)) return false;
+            _juanCameOver = true;
+            // Told here as well as in his scene, so it's played once however the scene ends.
+            _host.Story.Set(StoryContract.JuanGameDay, 0);
+            _host.PlayScene(StoryContract.Knots.JuanGame, () => BowlWith(Juan()));
             return true;
         }
 
@@ -436,7 +471,7 @@ namespace Starflare.Game
             _host.ShowPlace(view, actions.ToArray());
         }
 
-        bool SubbingTonight() => _host.Story.Int(StoryContract.SubTonightDay) == _host.State.Clock.Day;
+        bool SubbingTonight() => SubbingNow(_host.Story, _host.State.Clock);
 
         bool CanBowl => SubbingTonight() || !LeagueOn(_host.State.Clock);
 
@@ -450,6 +485,8 @@ namespace Starflare.Game
         /// </summary>
         void ShowCounter()
         {
+            // He sees you come in, so you needn't go looking for him out on the lanes.
+            if (JuanGameFirst()) return;
             // The shift changed while you were out on the lanes, and
             // whoever's on now has never met you: they introduce themselves first (Mike, 2026-12-02).
             string clerk = ClerkOn(_host.State.Clock);
@@ -536,6 +573,7 @@ namespace Starflare.Game
             story.Set(StoryContract.LaneCost, LaneCost);
             story.Set(StoryContract.TookLane, false);
             story.Set(StoryContract.LeagueHasLanes, !open);
+            story.Set(StoryContract.TeamWaiting, SubbingTonight());
             _host.PlayScene(LaneCostKnot(ClerkOn(_host.State.Clock)), () =>
             {
                 if (open && story.Flag(StoryContract.TookLane)) OutToTheLane();
@@ -654,16 +692,24 @@ namespace Starflare.Game
 
         void Bowl() => _host.LeavePlaceScreen(SitDownNow);
 
-        /// <summary>Onto Raffy's lane for his friendly game: he's paid for it, so there's no desk and no fee.</summary>
         void BowlWithRaffy()
         {
             _host.Story.Set(StoryContract.RaffyBowls, false);
-            _withRaffy = true;
+            BowlWith(Raffy());
+        }
+
+        /// <summary>Onto a friend's lane for a game between you: it's his treat, so there's no desk and no fee.</summary>
+        void BowlWith(Bowler friend)
+        {
+            _friend = friend;
             Bowl();
         }
 
         /// <summary>Raffy, for his friendly game.</summary>
         public static Bowler Raffy() => Bowler.WithAverage("Raffy", "", RaffysAverage);
+
+        /// <summary>Juan, for the game he texts you about.</summary>
+        public static Bowler Juan() => Bowler.WithAverage("Juan", "", JuansAverage);
 
         /// <summary>
         /// Onto the lane, with Juan to ask for advice while he's not out back running the late
@@ -685,8 +731,8 @@ namespace Starflare.Game
             setup.Ball = _ballInHand ?? balls[balls.Count - 1];
             setup.OwnShoes = _host.Story.Has(StoryContract.Items.BowlingShoes);
             setup.Advice = MillstoneBackLot.GameOn(_host.State.Clock) ? null : AskJuan;
-            if (_withRaffy && !subbing) setup.Friendly = Raffy();
-            _withRaffy = false;
+            if (!subbing) setup.Friendly = _friend;
+            _friend = null;
             bool first = FirstTimeBowling;
             if (first)
             {
@@ -795,6 +841,7 @@ namespace Starflare.Game
             story.Set(StoryContract.WalkedOutStake, _lane.WalkedOutStake);
             story.Set(StoryContract.ChallengesWon, story.Int(StoryContract.ChallengesWon) + _lane.ChallengesWon);
             if (_lane.GamesBowled > 0) story.Set(StoryContract.BowledAtLanes, true);
+            story.Set(StoryContract.LaneGames, story.Int(StoryContract.LaneGames) + _lane.GamesBowled);
 
             if (!_subbing)
             {

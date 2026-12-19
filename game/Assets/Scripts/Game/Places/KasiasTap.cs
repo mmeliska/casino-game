@@ -22,6 +22,10 @@ namespace Starflare.Game
     /// She keeps hours (<see cref="Hours.Kasias"/>): shut, the sidewalk says when she opens, and on
     /// one of your mornings (<see cref="KasiasMornings"/>) you can knock;
     /// closing with you inside, she puts you out at the next break point.
+    /// She isn't always in (<see cref="Hours.KasiasShifts"/>; Mike, 2026-12-19): when she's off, Sam or Chris has
+    /// the bar, with a hello, a stool and closing time of their own. They'll take what you owe her, but only
+    /// she lends. Any scene of hers brings her in, and she stays till you leave. On Friday and Saturday
+    /// nights one of them works alongside her: either might greet you, and from the stool you can ask for the other.
     /// </summary>
     public sealed class KasiasTap : MonoBehaviour, IPlace
     {
@@ -32,9 +36,21 @@ namespace Starflare.Game
         PullTabCounter _tabs;
         KasiasBackRoom _backRoom;
 
+        /// <summary>The story needed Kasia as you walked in, so she's here till you leave, whatever her shift.</summary>
+        bool _kasiaStays;
+
+        /// <summary>Who's looking after you this visit (<see cref="Rosters.Kasia"/>, Sam or Chris); null till you're in.</summary>
+        string _serving;
+
+        readonly System.Random _random = new System.Random();
+
+        /// <summary>With two behind the bar, whether it's Kasia who greets you: a coin toss each visit (Mike, 2026-12-19), fixed by tests.</summary>
+        public Func<bool> KasiaGreets { get; set; }
+
         public void Init(IPlaceHost host)
         {
             _host = host;
+            KasiaGreets ??= () => _random.Next(2) == 0;
             _machine = gameObject.AddComponent<VideoPokerMachine>();
             _machine.Init(Art.Plate("kasia_bar_night"), Art.Focus("kasia_bar_night"), look: Art.WithArt("kasia", VideoPokerLook.Classic));
             _machine.BreakPointReached += OnBreakPoint;
@@ -68,6 +84,8 @@ namespace Starflare.Game
         /// <summary>The sidewalk across from the mill gate: the door, or when she's shut, when she opens.</summary>
         void ShowOutside()
         {
+            _kasiaStays = false;
+            _serving = null;
             if (KasiasMornings.KnockNow(_host.Story, _host.State.Clock))
                 _host.ShowClosed("kasia_front", Hours.Kasias, ("Knock on the door", StockTheBar));
             else if (!Hours.Kasias.IsOn(_host.State.Clock)) _host.ShowClosed("kasia_front", Hours.Kasias);
@@ -83,7 +101,8 @@ namespace Starflare.Game
         {
             if (!Hours.Kasias.IsOn(_host.State.Clock))
             {
-                PlayScene(StoryContract.Knots.KasiaCloses, ShowOutside);
+                string closes = _kasiaStays ? Rosters.Kasia : Rosters.ClosedUp(_host.State.Clock);
+                PlayScene(Of(closes, StoryContract.Knots.KasiaCloses, StoryContract.Knots.SamCloses, StoryContract.Knots.ChrisCloses), ShowOutside);
                 return;
             }
             var actions = new List<(string, UnityAction)> { GamesMenu.Item(ShowGames) };
@@ -104,19 +123,47 @@ namespace Starflare.Game
         /// <summary>
         /// Her stool: she comes over and talks. "Nurse a beer" is one of its choices (Mike,
         /// 2026-12-17): the scene ends and the Tap passes the time, then you're back at the bar.
+        /// With two on, you can ask for the other; whoever you end up with looks after you from then on.
         /// </summary>
         void TakeAStool()
         {
             _host.Story.Set(StoryContract.NursingBeer, false);
-            PlayScene(StoryContract.Knots.Stool, () =>
+            string knot = Whose(StoryContract.Knots.Stool, StoryContract.Knots.SamStool, StoryContract.Knots.ChrisStool);
+            _host.Story.Set(StoryContract.TalkingTo, _serving);
+            PlayScene(knot, () =>
             {
+                _serving = _host.Story.Text(StoryContract.TalkingTo);
                 if (_host.Story.Flag(StoryContract.NursingBeer)) NurseABeer();
                 else ShowBar();
             });
         }
 
-        /// <summary>Kasia sees you out with a line about the weather (Mike, 2026-12-14).</summary>
-        void StepOutside() => PlayScene(StoryContract.Knots.KasiaGoodbye, ShowOutside);
+        /// <summary>Whoever has the bar sees you out with a line (Mike, 2026-12-14).</summary>
+        void StepOutside() => PlayScene(Whose(StoryContract.Knots.KasiaGoodbye, StoryContract.Knots.SamGoodbye, StoryContract.Knots.ChrisGoodbye), ShowOutside);
+
+        /// <summary>The scene of whoever's looking after you now.</summary>
+        string Whose(string kasias, string sams, string chriss)
+        {
+            _serving = Serving();
+            return Of(_serving, kasias, sams, chriss);
+        }
+
+        static string Of(string who, string kasias, string sams, string chriss) =>
+            who == Rosters.Kasia ? kasias : who == Rosters.Sam ? sams : chriss;
+
+        /// <summary>
+        /// With one on, it's them. With two, it's who you've been talking to; walking in, or when the
+        /// shift changed round you, it's either, or Kasia if the story has her here for you.
+        /// </summary>
+        string Serving()
+        {
+            string beside = Rosters.BesideKasia(_host.State.Clock);
+            if (beside == null) return KasiaHere ? Rosters.Kasia : Rosters.StandIn(_host.State.Clock);
+            if (_serving == Rosters.Kasia || _serving == beside) return _serving;
+            return _kasiaStays || KasiaGreets() ? Rosters.Kasia : beside;
+        }
+
+        bool KasiaHere => _kasiaStays || Rosters.KasiaIn(_host.Story, _host.State.Clock);
 
         /// <summary>
         /// Walking in before the bar-back shift's done (A1.3): the night you were booked for came
@@ -159,6 +206,7 @@ namespace Starflare.Game
         /// <summary>One of your mornings: it runs till the doors open, to the minute, so you're at the bar after.</summary>
         void StockTheBar()
         {
+            _kasiaStays = true;
             _host.Story.Set(StoryContract.ShiftMinutes, Hours.Kasias.MinutesUntilOn(_host.State.Clock) ?? 0);
             PlayScene(StoryContract.Knots.MorningShift, ShowBar);
         }
@@ -172,21 +220,18 @@ namespace Starflare.Game
             && _host.State.Clock.Slot == DaySlot.Evening;
 
         /// <summary>The Saturday she booked you for has come and gone without you.</summary>
-        bool WeddingMissed
+        static bool WeddingMissed(StoryBridge story, GameClock clock)
         {
-            get
-            {
-                int booked = _host.Story.Int(StoryContract.WeddingDay);
-                return !_host.Story.Flag(StoryContract.WeddingOver) && booked > 0 && _host.State.Clock.Day > booked;
-            }
+            int booked = story.Int(StoryContract.WeddingDay);
+            return !story.Flag(StoryContract.WeddingOver) && booked > 0 && clock.Day > booked;
         }
 
         /// <summary>You said no once; on a later day she asks once more.</summary>
-        bool AsksAboutTheWeddingAgain =>
-            !_host.Story.Flag(StoryContract.WeddingOver)
-            && _host.Story.Int(StoryContract.WeddingDay) == 0
-            && _host.Story.Int(StoryContract.WeddingMisses) == 1
-            && _host.State.Clock.Day > _host.Story.Int(StoryContract.WeddingAskedDay);
+        static bool AsksAboutTheWeddingAgain(StoryBridge story, GameClock clock) =>
+            !story.Flag(StoryContract.WeddingOver)
+            && story.Int(StoryContract.WeddingDay) == 0
+            && story.Int(StoryContract.WeddingMisses) == 1
+            && clock.Day > story.Int(StoryContract.WeddingAskedDay);
 
         /// <summary>Kasia's way to pass the time: three dollars a beer.</summary>
         void NurseABeer() => _host.ShowWait("kasia_bar", "Nurse a beer", BeerPrice, StoryContract.WaitPools.Kasias, ShowBar);
@@ -201,26 +246,47 @@ namespace Starflare.Game
         /// (A1.4). If you missed the Saturday, or said no, she has a word about it once. Weeks on,
         /// if you still hold Raffy's envelope, Ray is at the bar asking about it (A1.5), and once
         /// Raffy's gone she tells you his mother called. Then her steady mornings: a word about the ones
-        /// you've missed, or, the first time in on a day after the back door, the offer. Otherwise she says hello. Then you're at the bar.
+        /// you've missed, or, the first time in on a day after the back door, the offer. Otherwise she says hello, or
+        /// Sam or Chris does if she's off or they're on together. Then you're at the bar.
         /// </summary>
         void Enter()
         {
-            var story = _host.Story;
-            if (!story.Met(StoryContract.People.Kasia)) PlayScene(StoryContract.Knots.NightOne, ShowBar);
-            else if (OffersTheCoupons(story, _host.State.Clock))
-                PlayScene(StoryContract.Knots.CouponJob, ShowBar);
-            else if (story.Met(StoryContract.People.Juan) && !story.Flag(StoryContract.DidBarBack))
-                PlayScene(BarBackKnot(story, _host.State.Clock), ShowBar);
-            else if (story.Flag(StoryContract.DidBarBack) && !story.Flag(StoryContract.BackRoomOpen))
-                PlayScene(StoryContract.Knots.BackRoomInvite, ShowBar);
-            else if (WeddingMissed) PlayScene(StoryContract.Knots.WeddingMissed, ShowBar);
-            else if (AsksAboutTheWeddingAgain) PlayScene(StoryContract.Knots.WeddingAsk, ShowBar);
-            else if (RaffysEnvelope.RayAsksToday(story, _host.State.Clock.Day)) PlayScene(StoryContract.Knots.RayAsks, ShowBar);
-            else if (RaffysEnvelope.KasiaHeardFromHisMother(story, _host.State.Clock.Day)) PlayScene(StoryContract.Knots.RaffysMother, ShowBar);
-            else if (KasiasMornings.JustMissed(story, _host.State.Clock) > 0) PlayScene(StoryContract.Knots.MorningsSkipped, ShowBar);
-            else if (KasiasMornings.OfferedToday(story, _host.State.Clock)) PlayScene(StoryContract.Knots.MorningsOffer, ShowBar);
-            else PlayScene(StoryContract.Knots.WalkIn, ShowBar);
+            string scene = SceneWaiting(_host.Story, _host.State.Clock);
+            // Night one or a booked night too, so she's still who closes up past midnight.
+            _kasiaStays = NeedsKasia(_host.Story, _host.State.Clock);
+            if (_kasiaStays) _serving = Rosters.Kasia;
+            PlayScene(scene ?? Whose(StoryContract.Knots.WalkIn, StoryContract.Knots.SamWalkIn, StoryContract.Knots.ChrisWalkIn), ShowBar);
         }
+
+        /// <summary>The scene Kasia has for you as you walk in, in the order above; null when it's only hello.</summary>
+        public static string SceneWaiting(StoryBridge story, GameClock clock)
+        {
+            if (!story.Met(StoryContract.People.Kasia)) return StoryContract.Knots.NightOne;
+            if (OffersTheCoupons(story, clock)) return StoryContract.Knots.CouponJob;
+            if (story.Met(StoryContract.People.Juan) && !story.Flag(StoryContract.DidBarBack))
+            {
+                string knot = BarBackKnot(story, clock);
+                return knot == StoryContract.Knots.WalkIn ? null : knot;
+            }
+            if (story.Flag(StoryContract.DidBarBack) && !story.Flag(StoryContract.BackRoomOpen)) return StoryContract.Knots.BackRoomInvite;
+            if (WeddingMissed(story, clock)) return StoryContract.Knots.WeddingMissed;
+            if (AsksAboutTheWeddingAgain(story, clock)) return StoryContract.Knots.WeddingAsk;
+            if (RaffysEnvelope.RayAsksToday(story, clock.Day)) return StoryContract.Knots.RayAsks;
+            if (RaffysEnvelope.KasiaHeardFromHisMother(story, clock.Day)) return StoryContract.Knots.RaffysMother;
+            if (KasiasMornings.JustMissed(story, clock) > 0) return StoryContract.Knots.MorningsSkipped;
+            if (KasiasMornings.OfferedToday(story, clock)) return StoryContract.Knots.MorningsOffer;
+            return null;
+        }
+
+        /// <summary>
+        /// The story needs her in, on shift or not (Mike, 2026-12-19): night one, the day of your
+        /// bar-back shift or the wedding, or a scene waiting as you walk in.
+        /// </summary>
+        public static bool NeedsKasia(StoryBridge story, GameClock clock) =>
+            clock.Night == 1
+            || (story.Int(StoryContract.BarBackDay) == clock.Day && !story.Flag(StoryContract.DidBarBack))
+            || (story.Int(StoryContract.WeddingDay) == clock.Day && !story.Flag(StoryContract.WeddingOver))
+            || SceneWaiting(story, clock) != null;
 
         void PlayScene(string knot, Action then)
         {

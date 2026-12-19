@@ -24,6 +24,18 @@ namespace Starflare.Game
         public const string HoursAwake = "hours_awake", Tired = "tired";
         public const string RegisterBox = "register_box";
 
+        /// <summary>Whether Kasia and Dot are in (<see cref="Rosters"/>), and when they're next on, as their stand-ins say it (Mike, 2026-12-19).</summary>
+        public const string KasiaIn = "kasia_in", KasiaBack = "kasia_back", DotIn = "dot_in", DotBack = "dot_back";
+
+        /// <summary>Who's working alongside Kasia, "sam" or "chris", or "" (<see cref="Rosters.BesideKasia"/>; Mike, 2026-12-19).</summary>
+        public const string BarWith = "bar_with";
+
+        /// <summary>Who you're talking to on the stool: set by the Tap as it starts, changed by the story when you ask for the other one.</summary>
+        public const string TalkingTo = "talking_to";
+
+        /// <summary>With Dot off, it's Curtis at the desk rather than Doreen (<see cref="Hours.CurtissShifts"/>).</summary>
+        public const string CurtisIn = "curtis_in";
+
         // The weather right now (Forecast), for lines that notice it: the sky as
         // StoryBridge.SkyName spells it, and the temperature in °F.
         public const string Sky = "sky";
@@ -139,6 +151,15 @@ namespace Starflare.Game
         public const string SubTonightDay = "sub_tonight_day";
         /// <summary>The day you brought Juan the coupons: no sub ask that night (Mike, 2026-12-03).</summary>
         public const string CouponsDay = "coupons_day";
+
+        /// <summary>Chuy's team is waiting for you right now; the lanes set it before the clerk's lines.</summary>
+        public const string TeamWaiting = "team_waiting";
+
+        /// <summary>
+        /// Juan's texts (Mike, 2026-12-18): every game you've bowled here, the day you said yes to
+        /// bowling one with him (0 when there's nothing on), and the times you said yes and didn't show.
+        /// </summary>
+        public const string LaneGames = "lane_games", JuanGameDay = "juan_game_day", JuanNoShows = "juan_no_shows";
         public const string ShirtsAsked = "shirts_asked";
         public const string ChippedInShirts = "chipped_in_shirts";
 
@@ -214,14 +235,14 @@ namespace Starflare.Game
 
         public static readonly string[] Variables =
         {
-            Met, Carrying, PlayerName, Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, NursingBeer, CheckedIn, CantSleep, AskedDotAboutTheBar,
+            Met, Carrying, PlayerName, Bankroll, Book, Day, NextSaturday, Hour, Slot, HoursAwake, Tired, RegisterBox, KasiaIn, KasiaBack, BarWith, TalkingTo, DotIn, DotBack, CurtisIn, Sky, Temperature, ForecastSky, ForecastHigh, WaitRecent, WaitHeard, Broke, SittingNet, TabsTopCashed, NursingBeer, CheckedIn, CantSleep, AskedDotAboutTheBar,
             TaughtWaiting, NextOpen,
             DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, JuanToldFlare, WeddingRole, DancedWith, DanceKeen, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             Mornings, OfferedMornings, MorningsChecked, MorningsMissed, MorningsJustMissed, MorningsLost, MorningsWorked,
             LaneShiftDay, LaneShiftsWorked, MorningPay, MorningPayTired, LaneShiftPay,
             OfferedCoupons, OfferedBarBack, BarBackDay, BarBackMisses, ShiftDay, ShiftHours, ShiftMinutes, RolledWithJuan, SawLateGame,
-            BowledAtLanes, SubNights, ChallengesWon, SubAskedDay, SubTonightDay, CouponsDay, ShirtsAsked, ChippedInShirts,
+            BowledAtLanes, SubNights, ChallengesWon, SubAskedDay, SubTonightDay, TeamWaiting, LaneGames, JuanGameDay, JuanNoShows, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
             LaneCost, TookLane, DeskLane, LeagueHasLanes, JuanIntroduced, FirstFrameWithJuan,
             MetGusDay, RubbedBoot, TippedJar, FlareVisits, FlareLastDay, FlareSittings, MetPeteDay,
@@ -297,6 +318,21 @@ namespace Starflare.Game
             public static readonly string[] All = { Kasia, Ray, Raffy };
         }
 
+        /// <summary>The functions that say a text's words and, for an invitation, your two answers (messages.ink), by its <see cref="Texts"/> id.</summary>
+        public static string TextFunction(string id) => "text_" + id;
+        public static string YesFunction(string id) => "yes_" + id;
+        public static string NoFunction(string id) => "no_" + id;
+
+        /// <summary>The texts people send you; each has its words in messages.ink and its entry in <see cref="TextBook"/>.</summary>
+        public static class Texts
+        {
+            public const string ShiftToday = "shift_today", ShiftMissed = "shift_missed", WeddingToday = "wedding_today",
+                WeddingMissed = "wedding_missed", MorningTomorrow = "morning_tomorrow", MorningMissed = "morning_missed",
+                JuanGame = "juan_game", JuanGameMissed = "juan_game_missed", LeagueSub = "league_sub",
+                LeagueSubMissed = "league_sub_missed", JuanNews = "juan_news", RaffyPays = "raffy_pays",
+                RosaTonight = "rosa_tonight";
+        }
+
         /// <summary>EXTERNAL functions the story calls; the bridge binds each to the player state.</summary>
         public static class Externals
         {
@@ -352,6 +388,12 @@ namespace Starflare.Game
             public const string BackRoomInvite = "back_room_invite";
             public const string KasiaCloses = "kasia_closes";
 
+            /// <summary>Sam, who shares the shifts Kasia's off with Chris (Mike, 2026-12-19): her hello, her stool, her word as you go, and closing time.</summary>
+            public const string SamWalkIn = "sam_walk_in", SamStool = "sam_stool", SamGoodbye = "sam_goodbye", SamCloses = "sam_closes";
+
+            /// <summary>Chris, who has the others (Mike, 2026-12-19): his hello, his stool, his word as you go, and closing time.</summary>
+            public const string ChrisWalkIn = "chris_walk_in", ChrisStool = "chris_stool", ChrisGoodbye = "chris_goodbye", ChrisCloses = "chris_closes";
+
             /// <summary>Her steady mornings (Mike, 2026-12-13): the offer, her word when you've missed some, and a morning's work.</summary>
             public const string MorningsOffer = "mornings_offer", MorningsSkipped = "mornings_skipped", MorningShift = "morning_shift";
 
@@ -395,6 +437,9 @@ namespace Starflare.Game
             public const string JuanFirstFrame = "juan_first_frame";
             public const string JuanAdvice = "juan_advice";
             public const string BowlGetUp = "bowl_get_up";
+
+            /// <summary>You turned up for the game Juan texted you about (Mike, 2026-12-18).</summary>
+            public const string JuanGame = "juan_game";
             public const string LeagueSubAsk = "league_sub_ask";
             public const string LeagueSubDone = "league_sub_done";
             public const string BowlShirts = "bowl_shirts";
@@ -442,7 +487,7 @@ namespace Starflare.Game
                 DeskBowlingJeff, DeskBowlingKristi, DeskGamesJeff, DeskGamesKristi, DeskGossipJeff, DeskGossipKristi, LanesMachineGetUp,
                 LaneCostJeff, LaneCostKristi, YourLaneJeff, YourLaneKristi,
                 BackLot, BackLotEmpty, BackLotPractice, BackLotGetUp,
-                JuanFirstFrame, JuanAdvice, BowlGetUp, LeagueSubAsk, LeagueSubDone, BowlShirts,
+                JuanFirstFrame, JuanAdvice, BowlGetUp, JuanGame, LeagueSubAsk, LeagueSubDone, BowlShirts,
                 BridgeheadFirst, Mitch, Trucker, BridgeheadGetUp, BridgeheadSlotsGetUp, BridgeheadScratchersGetUp,
                 FlareFirst, Spaceman, PeteFirst, JalenFirst, FlareDecline, PeteName, FlareGetUp, FlareMachineGetUp, FlareLounge, FlareGreet,
                 RayAsks, RaffyMeets, RaffyHandsOff, RaffyHiding, KeepEnvelope, RayReturn, RayNamesYou, RaffysMother, RaffyPays, PlugInDrive,

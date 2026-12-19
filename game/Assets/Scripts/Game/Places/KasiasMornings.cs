@@ -23,7 +23,7 @@ namespace Starflare.Game
             && clock.Day > story.Int(StoryContract.WeddingAskedDay) && clock.Day != story.Int(StoryContract.WeddingDay);
 
         /// <summary>You've a morning on this day: one of your weekdays, after the last one counted.</summary>
-        static bool IsYours(StoryBridge story, int day) =>
+        public static bool IsYours(StoryBridge story, int day) =>
             day > story.Int(StoryContract.MorningsChecked) && story.HasMorning(GameClock.WeekdayOf(day));
 
         /// <summary>Time to knock: one of your mornings, half past seven till nine, and they're still yours.</summary>
@@ -44,6 +44,16 @@ namespace Starflare.Game
                 if (IsYours(story, day)) missed++;
             }
             return missed;
+        }
+
+        /// <summary>You didn't show up on this day, and it was still yours to miss: she hadn't already given them away.</summary>
+        public static bool MissedOn(StoryBridge story, int day)
+        {
+            if (!IsYours(story, day)) return false;
+            int before = story.Int(StoryContract.MorningsMissed);
+            for (int d = story.Int(StoryContract.MorningsChecked) + 1; d < day && before < MissesToLose; d++)
+                if (IsYours(story, d)) before++;
+            return before < MissesToLose;
         }
 
         /// <summary>You've missed three in a row, whether or not she's told you yet.</summary>

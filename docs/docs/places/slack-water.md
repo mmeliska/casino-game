@@ -6,7 +6,23 @@ Your first home: the weekly motel you start in, and one of the three places that
 
 **The picnic table.** Gus confesses here (A4.1), the visits in O6 happen here, and Richard plays War here (A3.7). Truth is told where nothing records.
 
+**Who has the desk** (Mike, 2026-12-19). The desk is staggered: Curtis and Doreen work about 40 hours a week each, and Dot picks up the rest, 88 hours (Mike, 2026-12-19). Dot always starts at 6:00 a.m., and stays until 10:00 p.m. Sunday to Wednesday and until 2:00 p.m. Thursday to Saturday. Tuesday to Saturday nights, 10:00 p.m. to 6:00 a.m., it's [Curtis](#curtis), in his 30s and a little worn down (Mike, 2026-12-19), who takes old radios apart. [Doreen](#doreen), a grad student paying her way (Mike, 2026-12-19), has 2:00 to 10:00 p.m. Thursday to Saturday, and Sunday and Monday nights (the two swapped, Mike, 2026-12-19). Both are walk-ons, and both portraits are in the game (drawn by Mike, 2026-12-19) (names, traits, lines and the change-over times proposed, Claude, 2026-12-19). Dot's questions and hints wait for Dot, but she's up at any hour on night one, or when she has a scene for you.
+
 **Hours, waiting and sleep** (Mike, 2026-12-13). The motel never closes. On night one Dot points you to Kasia's with "That's Kasia's Tap. Open till midnight, later on weekends." (Mike, 2026-12-13; it was "She keeps late hours", true now only on Friday and Saturday). In your room you can watch TV or browse the internet for an hour, or until the next slot or until a place you know opens; each wait ends on a short piece: on the TV, local news, the Field, Opening Day, tomorrow's weather, ballgames, ads for the casinos over the bridge; on the internet, the classifieds (jobs), forums, old stories about the Flare and the mills (pool contents proposed, Claude, 2026-12-13). Your room's one other action is Sleep: 8 hours, never waking before 6:00 a.m., so stay out till 3:00 a.m. and you're up at 11:00. There's no stash in the room; your money is one bankroll (see "Time and pacing" in the [GDD](#gdd)).
+
+## Schedule
+
+Who has the desk: about 40 hours a week each for Curtis and Doreen, and 88 for Dot. The motel never closes. A late night goes with the evening before it, so Saturday's runs into Sunday morning. Dot is also in whenever she has a scene for you, and at any hour until you've met Kasia. Starting values, to tune, from the game's `Hours.cs`; change both together.
+
+```schedule
+Monday | 6-22 Dot; 22-30 Doreen
+Tuesday | 6-22 Dot; 22-30 Curtis
+Wednesday | 6-22 Dot; 22-30 Curtis
+Thursday | 6-14 Dot; 14-22 Doreen; 22-30 Curtis
+Friday | 6-14 Dot; 14-22 Doreen; 22-30 Curtis
+Saturday | 6-14 Dot; 14-22 Doreen; 22-30 Curtis
+Sunday | 6-22 Dot; 22-30 Doreen
+```
 
 ## Look and mood
 

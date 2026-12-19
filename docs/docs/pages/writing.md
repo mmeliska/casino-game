@@ -59,6 +59,15 @@ Each person you can meet has a few lines in the phone's Contacts saying what you
 - **Read, never change.** No `~` assignments and no sequences or shuffles (`{~a|b}`, `{a|b}`): the function runs every time the phone opens, and those would move the story's counters. A test checks this.
 - **A new character's first scene needs their entry**, and a name in `Cast.cs`; a test fails until both exist.
 
+## Messages entries
+
+Each text someone can send has its words in `messages.ink`, a function `text_<id>` (Mike, 2026-12-18). An invitation has two more, `yes_<id>` and `no_<id>`, each printing two lines: what you text back, then what they say to it. Who sends it, when, and what a yes does are its entry in `TextBook.cs`.
+
+- **One text, one to three short sentences, at most 15 words**, in the sender's own voice.
+- **Say when and where** if it's asking you to come.
+- **Never offer a job.** Jobs are agreed in person; a text only reminds you of one you've taken.
+- **Read, never change**, as in the Contacts entries. One that comes often picks its words by `day`.
+
 ## Items entries
 
 Each thing you can carry has its words in `items.ink`, a function `about_<id>` that prints what it is and why you have it and returns where it came from: "From Raffy, at Millstone Lanes" or "Bought at Millstone Lanes" (Mike, 2026-12-18). The rules are the Contacts entries': facts only, at most 15 words a line, read and never change. An item someone gave you says who and why. A new item also needs its name in the `items` list and an entry in `ItemCatalog.cs`; a test fails until all three exist.

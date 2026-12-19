@@ -30,8 +30,12 @@ namespace Starflare.Phone
             public readonly Sprite Icon;
             public readonly Action Open;
 
-            public App(string id, string name, Action open = null, Sprite icon = null)
+            /// <summary>The count on its tile's corner, such as unread texts; none at 0.</summary>
+            public readonly int Count;
+
+            public App(string id, string name, Action open = null, Sprite icon = null, int count = 0)
             {
+                Count = count;
                 Id = id;
                 Name = name;
                 Open = open;
@@ -169,6 +173,8 @@ namespace Starflare.Phone
             label.color = PhoneFrame.Cream;
             NoWrap(label);
             Pin(label.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(0, 6), new Vector2(0, LabelHeight));
+
+            if (app.Count > 0) CountBadge.Make(cell.transform, 64).OnTopRight(24).Show(app.Count);
         }
 
         void Build()

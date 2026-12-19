@@ -15,6 +15,15 @@ VAR challenges_won = 0
 // The sub ask: the day it came, and the day you said yes (the lanes read it to seat you).
 VAR sub_asked_day = -1
 VAR sub_tonight_day = -1
+// Chuy's team is waiting for you right now: said yes, and it's near enough to seven. Set by the
+// lanes before the clerk's lines, as you can say yes by text hours ahead (Mike, 2026-12-18).
+VAR team_waiting = false
+// Every game you've bowled here. After a few, Juan texts some Thursdays to ask you down for one:
+// the day you said yes to (0 when there's nothing on), and the times you said yes, to his game or
+// to the league, and didn't show, which cost you a little with him.
+VAR lane_games = 0
+VAR juan_game_day = 0
+VAR juan_no_shows = 0
 // The day you brought the coupons: Chuy's team doesn't ask you that night (Mike, 2026-12-03).
 VAR coupons_day = -1
 // Juan's lane shift: the last day you worked one, and how many.
@@ -48,7 +57,14 @@ VAR juan_told_flare = false
 VAR first_frame_with_juan = false
 
 === function juan_standing() ===
-~ return 2 * sub_nights + challenges_won
+~ return 2 * sub_nights + challenges_won - juan_no_shows
+
+// You said yes to Juan's game, or to the league, and the night's gone by.
+=== function stood_up_juan() ===
+~ return juan_game_day > 0 && (day > juan_game_day || (day == juan_game_day && hour >= 21))
+
+=== function stood_up_league() ===
+~ return sub_tonight_day > 0 && (day > sub_tonight_day || (day == sub_tonight_day && hour >= 22))
 
 
 // Kasia's box of coupons: how you meet Juan. He knows what's through her back door and won't
@@ -288,7 +304,7 @@ KRISTI: Don't ask me how to win.
 # plate: lanes_counter
 # pose: jeff_neutral
 {
-- sub_tonight_day == day:
+- team_waiting:
     JEFF: Chuy's team is waiting on you. Lane four.
 - league_has_lanes:
     # pose: jeff_wince
@@ -315,7 +331,7 @@ KRISTI: Don't ask me how to win.
 # plate: lanes_counter
 # pose: kristi_neutral
 {
-- sub_tonight_day == day:
+- team_waiting:
     KRISTI: Chuy's team is on four. They're waiting.
 - league_has_lanes:
     # pose: kristi_flat
@@ -403,6 +419,8 @@ Juan comes up from the far lanes, wiping his hands.
 {wedding_over && not juan_told_flare:
     -> juan_flare ->
 }
+{stood_up_juan(): -> juan_stood_up ->}
+{stood_up_league(): -> league_stood_up ->}
 {
 - juan_standing() >= 6: -> easy
 - juan_standing() >= 2: -> warmer
@@ -447,7 +465,7 @@ Juan comes up from the far lanes, wiping his hands.
     JUAN: Heard you've been taking the league's money.
     JUAN: Fair and square, they tell me. Keep it that way.
 }
-JUAN: Lane six is running dry tonight. Move left two boards.
+JUAN: Lane six is running dry {tonight()}. Move left two boards.
 -> talk
 
 // League, near enough: easy, the way he is with his regulars.
@@ -463,7 +481,7 @@ JUAN: Lane six is running dry tonight. Move left two boards.
 - else:
     JUAN: {~Hey. Good to see you.|There you are. The lanes are quiet, so take your pick.|The pinsetter on four's fixed. It took me all morning.}
 }
-JUAN: Lane six is running dry tonight. Move left two boards.
+JUAN: Lane six is running dry {tonight()}. Move left two boards.
 JUAN: And the late game's out back after the last frame.
 -> talk
 
@@ -647,6 +665,45 @@ MAN: This floor's wet. You saw me go down. I want my money back.
 ~ lane_shifts_worked += 1
 # pose: juan_neutral
 JUAN: {~That's the afternoon. Here's your money.|Good. The place looks like somebody works here. This is yours.|That'll do it. Here's your pay.}
+-> END
+
+
+// You said you'd come, by text or to his face, and didn't: he says so once (Mike, 2026-12-18).
+// Lines drafted (Claude, 2026-12-18).
+=== juan_stood_up ===
+~ juan_game_day = 0
+~ juan_no_shows += 1
+~ lean("flaky")
+# pose: juan_flat
+JUAN: You said eight o'clock. I held a lane for you till nine.
+# pose: juan_shrug
+JUAN: If you can't make it, say so. I won't mind.
+->->
+
+=== league_stood_up ===
+~ sub_tonight_day = -1
+~ juan_no_shows += 1
+~ lean("flaky")
+# pose: juan_flat
+JUAN: Chuy's team bowled one short. You told them you'd be there.
+JUAN: Next time, tell them early. They can find somebody.
+->->
+
+
+// The game Juan texted you about (Mike, 2026-12-18): you turned up, and you're on his lane, for
+// nothing. Lines drafted (Claude, 2026-12-18).
+=== juan_game ===
+~ juan_game_day = 0
+# plate: lanes_lanes_night
+# pose: juan_neutral
+JUAN: You made it. Forget the counter, this one's on me.
+{juan_standing() >= 6:
+    JUAN: Chuy wanted in. I told him it's my night off.
+- else:
+    JUAN: I fix these lanes all week. Once in a while I like to use one.
+}
+# pose: juan_pointing
+JUAN: You're up first. Go easy on my pins.
 -> END
 
 

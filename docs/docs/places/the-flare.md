@@ -22,6 +22,18 @@ Gus's rocket-age casino, the Starflare Club, called "the Flare": once the best i
 
 **The burned shell.** If Umbra torches the empty Flare before demolition (O9), it's a setback you play through, not an ending: the Field is built on the burned site on its normal schedule (Mike, 2026-10-29).
 
+## Schedule
+
+Never closes. Nobody has set shifts yet. Who says hello at the doors goes by the hour, out of the staff you've met (proposed, to tune):
+
+```schedule
+Gus | 6-24 Gus
+Pete | 12-30 Pete
+Jalen | 17-30 Jalen
+```
+
+The weather changes it, too: see **At the doors** above.
+
 ## Look and mood
 
 The Levee's key light is this sign, flickering. Teal, coral, chrome and rust; the Stacks outside every window. **Let decline show:** the floor plate gets darker over time (more lights out, a roped-off table, the bucket under the roof leak, the piano covered) without anyone saying so. Each stage is its own plate, generated from the first so it stays the same room.

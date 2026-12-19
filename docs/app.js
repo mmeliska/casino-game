@@ -430,12 +430,30 @@ function inl(s){
   return s;
 }
 function cells(line){line=line.trim().replace(/^\|/,"").replace(/\|$/,"");const out=[];let cur="";for(let i=0;i<line.length;i++){const ch=line[i];if(ch==="\\"&&line[i+1]==="|"){cur+="\\|";i++;continue}if(ch==="|"){out.push(cur.trim());cur="";continue}cur+=ch}out.push(cur.trim());return out}
+/* A ```schedule block is drawn as a Gantt chart over one day, 6:00 a.m. to 6:00 a.m. Each line is a row:
+     Label · small note | 6-12 Name; 18-26 Name / 18-24 A second track
+   Hours run on past midnight (26 is 2:00 a.m.); 19:30 works too. Names that come back in other rows get a colour each. */
+function scheduleChart(lines){
+  const FROM=6,SPAN=24,hr=t=>{const [a,b]=t.split(":");return +a+(+b||0)/60};
+  const say=h=>{const m=Math.round(h*60)%1440,H=Math.floor(m/60),M=String(m%60).padStart(2,"0");return m===0?"midnight":m===720?"noon":`${H%12||12}:${M} ${H<12?"a.m.":"p.m."}`};
+  const rows=lines.filter(l=>l.includes("|")).map(l=>{const at=l.indexOf("|"),[name,note]=l.slice(0,at).split("·").map(x=>x.trim());
+    return {name,note,tracks:l.slice(at+1).split(" / ").map(t=>t.split(";").map(b=>b.trim().match(/^([\d:]+)-([\d:]+)\s+(.+)$/)).filter(Boolean).map(b=>({a:hr(b[1]),b:hr(b[2]),who:b[3]})))}});
+  const inRows={};rows.forEach(r=>new Set(r.tracks.flat().map(b=>b.who)).forEach(w=>inRows[w]=(inRows[w]||0)+1));
+  const names=Object.keys(inRows),byName=names.some(w=>inRows[w]>1)&&names.length<=4;
+  const pc=h=>(h/SPAN*100).toFixed(3)+"%";
+  const bar=b=>{const tip=`${b.who}, ${say(b.a)} to ${say(b.b)}`;return `<span class="gbar s${byName?names.indexOf(b.who)+1:1}${b.b-b.a<3?" short":""}" style="left:${pc(b.a-FROM)};width:${pc(b.b-b.a)}" title="${esc(tip)}"><span>${b.b-b.a<3?"":esc(b.who)}</span>${b.b-b.a<3?`<em>${esc(b.who)}</em>`:""}</span>`};
+  const ticks=[[6,"6 a.m."],[12,"Noon"],[18,"6 p.m."],[24,"Midnight"],[30,"6 a.m."]];
+  return `<div class="gantt"><div class="gscroll" tabindex="0" role="group" aria-label="Schedule chart; the same times are in the list below it"><div class="gplot">
+<div class="grow ghead"><div class="glab"></div><div class="gaxis">${ticks.map(([h,t])=>`<span style="left:${pc(h-FROM)}">${t}</span>`).join("")}</div></div>
+${rows.map(r=>`<div class="grow"><div class="glab">${esc(r.name)}${r.note?`<small>${esc(r.note)}</small>`:""}</div><div class="gtracks">${r.tracks.map(t=>`<div class="gtrack">${t.map(bar).join("")}</div>`).join("")}</div></div>`).join("")}
+</div></div><details><summary>Show the times as a list</summary><ul>${rows.map(r=>`<li><b>${esc(r.name)}${r.note?` (${esc(r.note)})`:""}:</b> ${r.tracks.flat().map(b=>`${esc(b.who)}, ${say(b.a)} to ${say(b.b)}`).join("; ")}</li>`).join("")}</ul></details></div>`;
+}
 function mdDoc(src,pre){
   const L=src.replace(/\r/g,"").split("\n");let h="",i=0;const toc=[];const used={};
   const hid=t=>{let b=pre+"-"+slug(t);let k=b,n=2;while(used[k])k=b+"-"+n++;used[k]=1;return k};
   while(i<L.length){
     let l=L[i];
-    if(/^```/.test(l)){i++;let b=[];while(i<L.length&&!/^```/.test(L[i]))b.push(L[i++]);i++;h+=`<div class="prewrap"><button class="copybtn" type="button" aria-label="Copy to clipboard">Copy</button><pre class="docpre">${esc(b.join("\n"))}</pre></div>`;continue}
+    if(/^```/.test(l)){i++;let b=[];while(i<L.length&&!/^```/.test(L[i]))b.push(L[i++]);i++;if(/^```schedule\s*$/.test(l)){h+=scheduleChart(b);continue}h+=`<div class="prewrap"><button class="copybtn" type="button" aria-label="Copy to clipboard">Copy</button><pre class="docpre">${esc(b.join("\n"))}</pre></div>`;continue}
     let m=l.match(/^(#{1,4})\s+(.*)$/);
     if(m){const lv=Math.max(2,Math.min(m[1].length,4)),t=inl(m[2]),id=hid(m[2]);if(lv===2)toc.push([id,t]);h+=`<h${lv} id="${id}">${t}</h${lv}>`;i++;continue}
     if(/^\s*\|/.test(l)&&i+1<L.length&&/^\s*\|?\s*:?-{3,}/.test(L[i+1])){
@@ -576,7 +594,17 @@ function bindMap(){
 document.addEventListener("click",ev=>{const a=ev.target.closest("a[data-sel]");if(a){SEL=a.dataset.sel}});
 window.addEventListener("hashchange",route);
 document.getElementById("menuBtn").addEventListener("click",()=>{const r=document.getElementById("rail");r.classList.toggle("open");document.getElementById("menuBtn").setAttribute("aria-expanded",r.classList.contains("open"))});
-function people(q){q=(q||"").toLowerCase();document.getElementById("peopleNav").innerHTML=C.filter(c=>!q||c.name.toLowerCase().includes(q)||(c.line||"").toLowerCase().includes(q)).map(c=>`<a href="#${c.id}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${GCOL[c.group]};margin-right:7px"></span>${esc(c.name)}</a>`).join("")}
+/* The Characters menu: everyone under the place you mostly find them (their home), in the order the places are listed. */
+function people(q){
+  q=(q||"").toLowerCase();
+  const hit=c=>!q||[c.name,c.line||"",PLBY[c.home]?PLBY[c.home].name:""].some(s=>s.toLowerCase().includes(q));
+  const link=c=>`<a href="#${c.id}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${GCOL[c.group]};margin-right:7px"></span>${esc(c.name)}</a>`;
+  const under=(label,cs)=>cs.length?`<h5>${label}</h5>${cs.map(link).join("")}`:"";
+  const found=C.filter(hit);
+  document.getElementById("peopleNav").innerHTML=PL.map(p=>under(`<a href="#${p.id}">${esc(p.name)}</a>`,found.filter(c=>c.home===p.id))).join("")+under("Elsewhere",found.filter(c=>!PLBY[c.home]));
+  const h=decodeURIComponent(location.hash.slice(1));
+  document.querySelectorAll("#peopleNav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
+}
 document.getElementById("q").addEventListener("input",e=>people(e.target.value));
 people("");
 if(!location.hash){try{const l=localStorage.getItem("sfdocs-last");if(l&&(P[l]||BY[l]||PLBY[l]))history.replaceState(null,"","#"+l)}catch(e){}}

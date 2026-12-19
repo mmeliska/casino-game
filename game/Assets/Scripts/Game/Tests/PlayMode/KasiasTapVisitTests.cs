@@ -134,6 +134,134 @@ namespace Starflare.Tests
             Assert.That(host.Waits.Count, Is.EqualTo(1), "only when you chose it: the flag's cleared for every stool");
         }
 
+        /// <summary>Past her jobs and offers, at the bar on this day with no scene waiting.</summary>
+        FakeHost NothingWaiting(int day, int minuteOfDay, Action<StoryBridge> setUp = null, Func<bool> kasiaGreets = null)
+        {
+            var host = new FakeHost();
+            host.State.Clock.Day = day;
+            host.State.Clock.MinuteOfDay = minuteOfDay;
+            host.Story.SetMet(StoryContract.People.Kasia);
+            host.Story.SetMet(StoryContract.People.Juan);
+            foreach (string flag in new[] { StoryContract.OfferedCoupons, StoryContract.DidBarBack, StoryContract.BackRoomOpen, StoryContract.WeddingOver, StoryContract.OfferedMornings })
+                host.Story.Set(flag, true);
+            setUp?.Invoke(host.Story);
+            var go = new GameObject("Kasia's Tap");
+            _made.Add(go);
+            var tap = go.AddComponent<KasiasTap>();
+            tap.KasiaGreets = kasiaGreets;
+            tap.Init(host);
+            tap.Arrive();
+            host.Press("Go inside");
+            return host;
+        }
+
+        /// <summary>Friday night, Kasia and Chris: whoever greets you has the stool and sees you out, and the toss is fresh each visit (Mike, 2026-12-19).</summary>
+        [Test]
+        public void OnABusyNight_EitherGreetsYou_AndLooksAfterYou()
+        {
+            bool kasia = false;
+            var host = NothingWaiting(12, 20 * 60, kasiaGreets: () => kasia);
+            host.Press(Stool);
+            kasia = true;
+            host.Press("Step back outside");
+            host.Press("Go inside");
+            host.Press(Stool);
+            Assert.That(host.Scenes, Is.EqualTo(new[]
+            {
+                StoryContract.Knots.ChrisWalkIn, StoryContract.Knots.ChrisStool, StoryContract.Knots.ChrisGoodbye,
+                StoryContract.Knots.WalkIn, StoryContract.Knots.Stool,
+            }));
+        }
+
+        /// <summary>Ask for the other one and they're who you're with for the rest of the visit.</summary>
+        [Test]
+        public void OnABusyNight_WhoYouAskedFor_StaysWithYou()
+        {
+            var host = NothingWaiting(13, 20 * 60, kasiaGreets: () => true);
+            host.DuringScene = knot => { if (knot == StoryContract.Knots.Stool) host.Story.Set(StoryContract.TalkingTo, Rosters.Sam); };
+            host.Press(Stool);
+            host.DuringScene = null;
+            host.Press(Stool);
+            host.Press("Step back outside");
+            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.WalkIn, StoryContract.Knots.Stool, StoryContract.Knots.SamStool, StoryContract.Knots.SamGoodbye }));
+        }
+
+        /// <summary>A scene of Kasia's never goes to a coin toss, and she's who you're with after it.</summary>
+        [Test]
+        public void OnABusyNight_AStoryScene_IsAlwaysKasias()
+        {
+            var host = NothingWaiting(12, 20 * 60, s => s.Set(StoryContract.OfferedMornings, false), () => false);
+            host.Press(Stool);
+            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.MorningsOffer, StoryContract.Knots.Stool }));
+        }
+
+        /// <summary>Wednesday is her day off: in the afternoon Chris says hello, has the stool and sees you out (Mike, 2026-12-19).</summary>
+        [Test]
+        public void OnKasiasDayOff_ChrisHasTheAfternoon()
+        {
+            var host = NothingWaiting(10, 14 * 60);
+            host.Press(Stool);
+            host.Press("Step back outside");
+            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.ChrisWalkIn, StoryContract.Knots.ChrisStool, StoryContract.Knots.ChrisGoodbye }));
+        }
+
+        /// <summary>And at six Sam takes over from him, while you're there.</summary>
+        [Test]
+        public void OnKasiasDayOff_SamTakesOverFromChris_AtSix()
+        {
+            var host = NothingWaiting(10, 17 * 60 + 30);
+            host.State.PassTime(60);
+            host.Press(Stool);
+            host.Press("Step back outside");
+            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.ChrisWalkIn, StoryContract.Knots.SamStool, StoryContract.Knots.SamGoodbye }));
+        }
+
+        /// <summary>Tuesday: Sam has the afternoon, and at six Kasia takes over while you're there.</summary>
+        [Test]
+        public void TheShiftChanges_WhileYoureInside()
+        {
+            var host = NothingWaiting(9, 17 * 60 + 30);
+            host.Press(Stool);
+            host.State.PassTime(60);
+            host.Press(Stool);
+            Assert.That(host.Scenes, Is.EqualTo(new[] { StoryContract.Knots.SamWalkIn, StoryContract.Knots.SamStool, StoryContract.Knots.Stool }));
+        }
+
+        /// <summary>A scene of hers brings her in on her day off, and she stays to closing.</summary>
+        [Test]
+        public void AScene_BringsKasiaIn_AndSheStaysTillYouLeave()
+        {
+            var host = NothingWaiting(10, 20 * 60, s => s.Set(StoryContract.OfferedMornings, false));
+            host.Story.Set(StoryContract.OfferedMornings, true);
+            host.State.PassTime(4 * 60 + 10);
+            host.Press(Stool);
+            Assert.That(host.Scenes.First(), Is.EqualTo(StoryContract.Knots.MorningsOffer));
+            Assert.That(host.Scenes[1], Is.EqualTo(StoryContract.Knots.Stool));
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.KasiaCloses));
+        }
+
+        /// <summary>Night one is a Monday, not her night: step out and back in, and it's still Kasia who closes.</summary>
+        [Test]
+        public void OnNightOne_KasiaCloses_EvenIfYouSteppedOut()
+        {
+            var host = NothingWaiting(1, 23 * 60);
+            host.Press("Step back outside");
+            host.Press("Go inside");
+            host.DuringScene = knot => { if (knot == StoryContract.Knots.Stool) host.State.PassTime(75); };
+            host.Press(Stool);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(StoryContract.Knots.KasiaCloses));
+        }
+
+        [TestCase(10, StoryContract.Knots.SamStool, StoryContract.Knots.SamCloses)]
+        [TestCase(11, StoryContract.Knots.ChrisStool, StoryContract.Knots.ChrisCloses)]
+        public void AtClosingTime_WhoeverHasTheBar_PutsYouOut(int day, string stool, string closes)
+        {
+            var host = NothingWaiting(day, 23 * 60 + 30);
+            host.DuringScene = knot => { if (knot == stool) host.State.PassTime(45); };
+            host.Press(Stool);
+            Assert.That(host.Scenes.Last(), Is.EqualTo(closes));
+        }
+
         /// <summary>One of your mornings: shut, but you can knock, and you finish at the open bar (Mike, 2026-12-13).</summary>
         [Test]
         public void OnYourMorning_YouKnock_AndFinishAtTheBar()

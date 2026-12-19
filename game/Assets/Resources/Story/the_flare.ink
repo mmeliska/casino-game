@@ -297,7 +297,7 @@ Pete stands by the doors, hands behind his back, counting the cars.
 ~ rubbed_boot = true
 # plate: flare_front
 # insert: flare_spaceman_boot
-{~The chrome is cold. The toe's worn bright, like a coin.|You rub the boot. The spaceman keeps waving.|Somebody's rubbed it already tonight. It's still warm.}
+{~The chrome is cold. The toe's worn bright, like a coin.|You rub the boot. The spaceman keeps waving.|Somebody's rubbed it already {tonight()}. It's still warm.}
 -> END
 
 
@@ -315,9 +315,9 @@ He writes on a little card. He doesn't show you.
 PETE: Kid. Your rating says you're a {rating()} player. Play like one.
 {
 - sitting_net > 0:
-    PETE: You're up {sitting_net} tonight. Walk out with it. Most people don't.
+    PETE: You're up {sitting_net} {tonight()}. Walk out with it. Most people don't.
 - sitting_net < 0:
-    PETE: You're down tonight. That's the five-dollar table. It'll still be here.
+    PETE: You're down {tonight()}. That's the five-dollar table. It'll still be here.
 }
 # pose: pete_neutral
 PETE: Count everything, kid. Say nothing. Worked for forty years.
@@ -363,7 +363,7 @@ By his tray sit a little black notebook, a handheld game and a fat textbook.
 * [Ask who's worth knowing here.]
     # pose: jalen_neutral
     JALEN: Miss Lorraine drinks rye when she's winning, tea when she's not.
-    JALEN: Tonight it's tea. I'd let her have the Wheel to herself.
+    JALEN: It's tea {tonight()}. I'd let her have the Wheel to herself.
 * [Leave a five on his tray. (-$5)]
     ~ spend(5)
     ~ lean("generous")
@@ -380,7 +380,7 @@ By his tray sit a little black notebook, a handheld game and a fat textbook.
 ~ saw_notice_day = day
 # plate: flare_front
 # insert: flare_rocket_sign
-Half the rocket's tubes are dark tonight. It flickers, like it's thinking.
+Half the rocket's tubes are dark {tonight()}. It flickers, like it's thinking.
 # plate: flare_floor_night_decline
 Inside, half the starbursts are out. One table sits behind a velvet rope.
 # insert: flare_bucket
@@ -485,7 +485,7 @@ PETE: Take the same seat next time. I'll know where to find you.
 - sitting_net > 0:
     PETE: {~You're up {sitting_net}. The cage is that way, {kid()}.|You're up {sitting_net}. Don't give it to the machines.}
 - sitting_net < 0:
-    PETE: {~The shoe goes both ways, {kid()}. Tonight it only went one.|You're down. The shoe doesn't know you yet, {kid()}.}
+    PETE: {~The shoe goes both ways, {kid()}. It only went one {tonight()}.|You're down. The shoe doesn't know you yet, {kid()}.}
 - else:
     PETE: You broke even. Nobody remembers even, {kid()}.
 }
@@ -500,7 +500,7 @@ PETE: Take the same seat next time. I'll know where to find you.
     The machine plays a little rocket tune for nobody. You're out.
 - met ? jalen:
     # pose: jalen_neutral
-    JALEN: {~Can I get you a refill{sir()}?|Mind the stool. It spins.|Good luck tonight{sir()}.}
+    JALEN: {~Can I get you a refill{sir()}?|Mind the stool. It spins.|Good luck {tonight()}{sir()}.}
 - sitting_net > 0:
     The machine plays a little rocket tune. Nobody looks up.
 - else:

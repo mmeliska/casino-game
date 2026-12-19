@@ -44,6 +44,9 @@ namespace Starflare.Game
         /// <summary>Every conversation so far, for the phone's Contacts; the playthrough saves it.</summary>
         public ConversationLog Log { get; private set; }
 
+        /// <summary>The texts on your phone (<see cref="TextBook"/> says who sends what); the playthrough saves them.</summary>
+        public Inbox Inbox { get; private set; }
+
         /// <summary>Every place built so far, open on the map or not; the open ones' pins are the map's.</summary>
         public IReadOnlyList<IPlace> Places => _places;
 
@@ -60,6 +63,8 @@ namespace Starflare.Game
         PhoneItems _items;
         PhoneJobs _jobs;
         PhoneWallet _wallet;
+        PhoneMessages _messages;
+        MessageBanner _banner;
         Hud _hud;
 
         GameObject _placeScreen;
@@ -85,12 +90,13 @@ namespace Starflare.Game
         List<WaitPieces.Piece> _waitPieces;
         bool _arriving;
 
-        public void Init(PlayerState state, StoryBridge story, ClockPace pace, ConversationLog log)
+        public void Init(PlayerState state, StoryBridge story, ClockPace pace, ConversationLog log, Inbox inbox)
         {
             State = state ?? throw new ArgumentNullException(nameof(state));
             Story = story ?? throw new ArgumentNullException(nameof(story));
             Pace = pace ?? throw new ArgumentNullException(nameof(pace));
             Log = log ?? throw new ArgumentNullException(nameof(log));
+            Inbox = inbox ?? throw new ArgumentNullException(nameof(inbox));
 
             _fader = gameObject.AddComponent<ScreenFader>();
             _player = gameObject.AddComponent<StoryPlayer>();
@@ -104,8 +110,12 @@ namespace Starflare.Game
             _items = gameObject.AddComponent<PhoneItems>();
             _jobs = gameObject.AddComponent<PhoneJobs>();
             _wallet = gameObject.AddComponent<PhoneWallet>();
+            _messages = gameObject.AddComponent<PhoneMessages>();
+            _banner = gameObject.AddComponent<MessageBanner>();
             _hud = gameObject.AddComponent<Hud>();
             _hud.Init(State, OpenPhone, () => Look(true), () => Look(false));
+            _hud.Unread = Inbox.Unread;
+            Inbox.Changed += () => _hud.Unread = Inbox.Unread;
             // While someone's talking in a scene, the bar's name and date step back; the cash doesn't.
             _player.ConversationChanged += on =>
                 _hud.Quiet(on ? _player.Look.HudOpacity : 1f, _player.Look.Timing.Hud);
@@ -195,21 +205,26 @@ namespace Starflare.Game
         public PhoneItems Items => _items;
         public PhoneJobs Jobs => _jobs;
         public PhoneWallet Wallet => _wallet;
+        public PhoneMessages Messages => _messages;
+        public MessageBanner Banner => _banner;
+        /// <summary>The unread count on the phone button, for tests.</summary>
+        public int UnreadOnPhone => _hud.Unread;
 
         /// <summary>
         /// The phone button: the home screen, with the day and time on top. While someone has
         /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too. All
-        /// eight of the GDD's apps show; Messages and Settings don't open yet.
+        /// eight of the GDD's apps show; Settings doesn't open yet.
         /// </summary>
         public void OpenPhone()
         {
+            _banner.Hide();
             _home.Show(new[]
             {
                 new PhoneHome.App(MapApp, "Map", () => { _home.Hide(); OpenMap(); }, Art.PhoneApp(MapApp)),
                 new PhoneHome.App(CalendarApp, "Calendar", () => { _home.Hide(); OpenCalendar(); }, Art.PhoneApp(CalendarApp)),
-                // In Mike's second mockup's order. Those with no tap aren't built yet: they show, and a
+                // In Mike's second mockup's order. One with no tap isn't built yet: it shows, and a
                 // tap does nothing (Mike, 2026-12-16).
-                new PhoneHome.App(MessagesApp, "Messages", icon: Art.PhoneApp(MessagesApp)),
+                new PhoneHome.App(MessagesApp, "Messages", () => { _home.Hide(); OpenMessages(); }, Art.PhoneApp(MessagesApp), Inbox.Unread),
                 new PhoneHome.App(WalletApp, "Wallet", () => { _home.Hide(); OpenWallet(); }, Art.PhoneApp(WalletApp)),
                 new PhoneHome.App(ItemsApp, "Items", () => { _home.Hide(); OpenItems(); }, Art.PhoneApp(ItemsApp)),
                 new PhoneHome.App(JobsApp, "Jobs", () => { _home.Hide(); OpenJobs(); }, Art.PhoneApp(JobsApp)),
@@ -259,6 +274,41 @@ namespace Starflare.Game
             _wallet.Show(State.BankrollNow, DebtBook.Build(State, Story, PlaceName, Art.Pose), State.Place, TripLine, GoFromPhone,
                 OpenPhone, PhoneFrame.ClockLabel(State.Clock));
 
+        /// <summary>
+        /// Messages: everyone who's texted you, worked out here so the app needn't read the save or
+        /// the story, opening on <paramref name="thread"/> if one is named. You can answer an
+        /// invitation; a job you still agree to in person (Mike, 2026-12-18).
+        /// </summary>
+        public void OpenMessages(string thread = null)
+        {
+            _banner.Hide();
+            _messages.Show(Threads(), State.Place, TripLine, Inbox.MarkRead, ReplyTo, GoFromPhone, OpenPhone,
+                PhoneFrame.ClockLabel(State.Clock), thread);
+        }
+
+        List<PhoneMessages.Thread> Threads() => TextBook.Threads(Inbox, State.Clock, PlaceName, Art.Pose);
+
+        IReadOnlyList<PhoneMessages.Thread> ReplyTo(string who, int text, bool yes)
+        {
+            TextBook.Reply(Story, State.Clock, Inbox, Inbox.From(who)[text], yes);
+            return Threads();
+        }
+
+        /// <summary>
+        /// Brings in the texts that have come due since a place's screen was last up, with a banner
+        /// for the newest. Only here, so a text never lands mid-game or mid-scene (Mike, 2026-12-18).
+        /// </summary>
+        void BringInTexts()
+        {
+            if (State.Clock.Stamp <= Inbox.CheckedAt) return;
+            Story.Sync(State);
+            var due = TextBook.Due(Story, State.Clock, Inbox, State.Place);
+            Inbox.Deliver(due, State.Clock.Stamp);
+            if (due.Count == 0) return;
+            var newest = Inbox.Messages[Inbox.Messages.Count - 1];
+            _banner.Show(Cast.NameOf(newest.From), Art.Pose(Cast.FacePose(newest.From)), newest.Text, () => OpenMessages(newest.From));
+        }
+
         /// <summary>How long a trip from an app's page takes, for the line under its button.</summary>
         string TripLine =>
             $"{TravelMinutes} minutes. You'd get there at {GameClock.TimeLabelAt(State.Clock.MinuteOfDay + TravelMinutes)}.";
@@ -274,7 +324,7 @@ namespace Starflare.Game
         /// <summary>Contacts: everyone you've met and your conversations, worked out here so the app needn't read the story.</summary>
         public void OpenContacts()
         {
-            _contacts.Show(ContactBook.Build(Story, Log, PlaceName, Art.Pose), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+            _contacts.Show(ContactBook.Build(Story, Log, Inbox, PlaceName, Art.Pose), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
         }
 
         /// <summary>Items: everything you're carrying, worked out here so the app needn't read the story.</summary>
@@ -302,6 +352,7 @@ namespace Starflare.Game
             _map.Hide();
             _jobs.Hide();
             _wallet.Hide();
+            _messages.Hide();
             _current?.Leave();
             Art.ForgetLooks();
             State.MoveTo(id, TravelMinutes);
@@ -366,6 +417,7 @@ namespace Starflare.Game
             _actionsReveal.Play(ActionsFadeSeconds, _arriving ? ArrivalHoldSeconds : 0f);
             _hud.Show(_current.Name, buttons: true);
             _placeScreen.SetActive(true);
+            BringInTexts();
         }
 
         public void ShowWait(string view, string how, int price, string pool, Action then)
@@ -482,6 +534,7 @@ namespace Starflare.Game
             }
             // Whoever's standing there steps aside with the actions, so the plate pans clear.
             if (!_look.On && on) _stage.Clear();
+            if (on) _banner.Hide();
             _look.On = on;
             _actions.gameObject.SetActive(!on);
             if (on) _back.Hide();
@@ -522,6 +575,8 @@ namespace Starflare.Game
             _back = new BackButton(safe.transform);
             _actionsReveal = actionsGo.AddComponent<Reveal>();
             _actions.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
+
+            _banner.Init((RectTransform)safe.transform, canvas);
 
             OnTurn(canvas, landscape =>
             {

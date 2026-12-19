@@ -9,7 +9,8 @@ namespace Starflare.Game
 {
     /// <summary>
     /// Autosave as JSON files in one folder: the player state, the Ink story state beside it,
-    /// and the conversations the phone's Contacts shows (<see cref="ConversationLog"/>). Only settled state is ever saved, so a phone session cut off mid-hand comes back to
+    /// the conversations the phone's Contacts shows (<see cref="ConversationLog"/>) and the texts
+    /// in its Messages (<see cref="Inbox"/>). Only settled state is ever saved, so a phone session cut off mid-hand comes back to
     /// the table before that hand, with the bet still in the bankroll.
     ///
     /// The player save carries a <c>Version</c>; an older file is migrated step by step on the
@@ -21,6 +22,7 @@ namespace Starflare.Game
         readonly string _savePath;
         readonly string _storyPath;
         readonly string _logPath;
+        readonly string _inboxPath;
         readonly string _snapshotsFolder;
 
         /// <summary>Saves under <paramref name="folder"/>, normally <c>Application.persistentDataPath</c>.</summary>
@@ -29,6 +31,7 @@ namespace Starflare.Game
             _savePath = Path.Combine(folder, "save.json");
             _storyPath = Path.Combine(folder, "story.json");
             _logPath = Path.Combine(folder, "conversations.json");
+            _inboxPath = Path.Combine(folder, "messages.json");
             _snapshotsFolder = Path.Combine(folder, "snapshots");
         }
 
@@ -86,11 +89,45 @@ namespace Starflare.Game
             return log;
         }
 
+        /// <summary>
+        /// The texts so far. A save from before Messages has none, and the post starts
+        /// <paramref name="now"/>, so nothing from before it comes; nor does it from a file this code can't read.
+        /// </summary>
+        public Inbox LoadInbox(int now)
+        {
+            if (!File.Exists(_inboxPath)) return Inbox.StartingAt(now);
+            try
+            {
+                return ParseInbox(File.ReadAllText(_inboxPath));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Couldn't read the messages, starting them fresh: {e.Message}");
+                return Inbox.StartingAt(now);
+            }
+        }
+
+        public void SaveInbox(Inbox inbox) => Write(_inboxPath, JsonUtility.ToJson(inbox));
+
+        /// <summary>Reads the messages file. Throws on one newer than this build understands.</summary>
+        public static Inbox ParseInbox(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) throw new FormatException("The messages file is empty.");
+            int version = JsonUtility.FromJson<VersionProbe>(json).Version;
+            if (version > Inbox.CurrentVersion)
+                throw new FormatException($"The messages are version {version}; this build reads up to {Inbox.CurrentVersion}.");
+            var inbox = JsonUtility.FromJson<Inbox>(json);
+            if (inbox == null) throw new FormatException("The file isn't an inbox.");
+            inbox.Version = Inbox.CurrentVersion;
+            return inbox;
+        }
+
         public void Wipe()
         {
             if (File.Exists(_savePath)) File.Delete(_savePath);
             if (File.Exists(_storyPath)) File.Delete(_storyPath);
             if (File.Exists(_logPath)) File.Delete(_logPath);
+            if (File.Exists(_inboxPath)) File.Delete(_inboxPath);
         }
 
         /// <summary>
@@ -104,6 +141,7 @@ namespace Starflare.Game
             CopyIfThere(_savePath, Path.Combine(folder, "save.json"));
             CopyIfThere(_storyPath, Path.Combine(folder, "story.json"));
             CopyIfThere(_logPath, Path.Combine(folder, "conversations.json"));
+            CopyIfThere(_inboxPath, Path.Combine(folder, "messages.json"));
         }
 
         /// <summary>Puts a snapshot's files back as the save. The next <see cref="Load"/> reads them, migrating as usual.</summary>
@@ -115,6 +153,7 @@ namespace Starflare.Game
             CopyIfThere(Path.Combine(folder, "save.json"), _savePath);
             CopyIfThere(Path.Combine(folder, "story.json"), _storyPath);
             CopyIfThere(Path.Combine(folder, "conversations.json"), _logPath);
+            CopyIfThere(Path.Combine(folder, "messages.json"), _inboxPath);
         }
 
         public void DeleteSnapshot(string name)

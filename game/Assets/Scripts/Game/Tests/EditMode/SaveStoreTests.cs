@@ -408,6 +408,57 @@ namespace Starflare.Tests
             Assert.That(_store.LoadLog().Conversations.Single().People, Is.EqualTo(new[] { "kasia" }));
         }
 
+        static Inbox JuanAsked()
+        {
+            var inbox = Inbox.StartingAt(5000);
+            inbox.Deliver(new[]
+            {
+                new TextMessage { Id = "juan_game", From = "juan", Stamp = 5100, Text = "Do you want to bowl one?", Yes = "I'll be there.", No = "Not tonight.", ReplyBy = 5400, Place = "millstone-lanes", GoBy = 5460 },
+            }, 5110);
+            inbox.Reply(inbox.Messages[0], true, "Good.", 5120);
+            return inbox;
+        }
+
+        [Test]
+        public void TheTexts_RoundTrip_AnswersAndAll()
+        {
+            _store.SaveInbox(JuanAsked());
+            var loaded = _store.LoadInbox(9999);
+            Assert.That(loaded.CheckedAt, Is.EqualTo(5110));
+            Assert.That(loaded.Dirty, Is.False);
+            var text = loaded.Messages.Single();
+            Assert.That((text.Id, text.From, text.Stamp, text.ReplyBy, text.GoBy), Is.EqualTo(("juan_game", "juan", 5100, 5400, 5460)));
+            Assert.That(text.YourAnswer, Is.EqualTo("I'll be there."));
+            Assert.That(text.TheirAnswer, Is.EqualTo("Good."));
+        }
+
+        [Test]
+        public void ASaveFromBeforeMessages_StartsThePostNow()
+        {
+            _store.Save(new PlayerState());
+            var inbox = _store.LoadInbox(7000);
+            Assert.That(inbox.Messages, Is.Empty);
+            Assert.That(inbox.CheckedAt, Is.EqualTo(7000), "nothing from before it comes");
+        }
+
+        [Test]
+        public void TextsFromANewerBuild_AreRefused()
+        {
+            string json = $"{{\"Version\": {Inbox.CurrentVersion + 1}, \"Messages\": []}}";
+            Assert.Throws<FormatException>(() => SaveStore.ParseInbox(json));
+        }
+
+        [Test]
+        public void StartingOver_WipesTheTexts_AndSnapshotsKeepThem()
+        {
+            _store.SaveInbox(JuanAsked());
+            _store.TakeSnapshot("texted");
+            _store.Wipe();
+            Assert.That(_store.LoadInbox(0).Messages, Is.Empty);
+            _store.RestoreSnapshot("texted");
+            Assert.That(_store.LoadInbox(0).Messages.Single().From, Is.EqualTo("juan"));
+        }
+
         [Test]
         public void ASnapshotName_CantLeaveTheSnapshotsFolder()
         {

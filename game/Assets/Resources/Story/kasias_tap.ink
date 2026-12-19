@@ -167,6 +167,283 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 -> END
 
 
+// SAM: the third behind the bar (Mike, 2026-12-19). She and Chris share the shifts Kasia's off, and on Friday and
+// Saturday nights one of them is on with her (bar_with). Either might greet you, and you can ask for the other. A walk-on.
+// Samantha, called Sam: late 20s and spunky, always poking jabs at you, but deep
+// down she likes you (Mike, 2026-12-19), so a kind word slips out now and then and she covers for it. She takes
+// what you owe Kasia, as Chris does; only Kasia lends. Lines are drafts (Claude, 2026-12-19), for Mike to check.
+=== sam_walk_in ===
+# plate: kasia_bar
+# pose: sam_neutral
+{sam_walk_in == 1 && sam_stool.asked == 0:
+    The woman behind the bar looks you over, slowly, and starts to grin.
+    SAM: So you're the new one. I'm Samantha. Call me Sam.
+    SAM: I'm here most of the week, so you'll have to get used to me.
+    SAM: {bar_with == "":Kasia's back {kasia_back}. She's the nice one.|That's Kasia at the other end. She's the nice one.}
+    -> END
+}
+{
+- tired:
+    # pose: sam_soft
+    SAM: {~Wow. Did you sleep in a hedge? Sit down before you fall down.|You look awful. I mean it. Go to bed, and then come bother me.}
+- sky == "storm":
+    SAM: {~You came out in this? For our beer? Sit down, you lunatic.|You're not leaving till that stops. Don't flatter yourself, it's the paperwork.}
+- raining():
+    SAM: {~They make umbrellas now, you know. Look into it.|You look like something the river gave back. Here, sit by the radiator.}
+- snowing():
+    SAM: {~Is that your winter coat? That's a windbreaker with ambitions.|Boots, mat, stamp. It's three steps. I believe in you.}
+- bitter():
+    SAM: {~Were you born in a barn? Door. Then get over here and warm up.|Your nose is bright red. It suits you. Come in.}
+- sweltering():
+    SAM: {~You're melting on my floor. Drink some water before you order.|I'd say you look cool, but we'd both know I was lying.}
+- bar_with != "":
+    # pose: sam_jab
+    SAM: {~You picked my end of the bar. Kasia will be crushed.|Full house, and you still got me. Lucky you.|Kasia's got the nice customers. I've got you.}
+- else:
+    # pose: sam_jab
+    SAM: {~Oh good, it's you. I was worried we'd get somebody interesting.|Look who found the door all by themselves.|You again? I only just got the stool cooled off.}
+}
+-> END
+
+=== sam_stool ===
+# plate: kasia_bar
+# pose: sam_neutral
+SAM: {~What'll it be? Take your time, I've only got my whole life.|I saved you that stool. Nobody else wanted it, but still.|Sit. Talk. Try to be funnier than last time.}
+-> talk
+
+// You asked Kasia for her. The first time you ever see her, she says who she is.
+= asked
+~ talking_to = "sam"
+# pose: sam_jab
+{sam_walk_in == 0 && asked == 1:
+    SAM: I'm Samantha. Call me Sam. You asked for me sight unseen. Brave.
+- else:
+    SAM: {~You asked for me? On purpose?|Couldn't stay away, could you?|Kasia was being too nice to you, wasn't she?}
+}
+-> talk
+
+= talk
++ {bar_with != ""} [Ask for Kasia.]
+    # pose: sam_jab
+    SAM: Kasia! Your favorite's here, and I'm being replaced.
+    -> stool.asked
++ {bar_with == ""} [Ask when Kasia's back.]
+    # pose: sam_neutral
+    SAM: She's back {kasia_back}.
+    # pose: sam_jab
+    SAM: What, am I not enough for you? Don't answer that.
+    -> talk
++ [Ask what she really thinks of you.]
+    -> verdict
+// Like Chris, she writes a payment in the book but never opens a page.
++ {book > 0} [Ask about your page in the book.]
+    -> page
++ {book == 0} [Ask about the book.]
+    # pose: sam_neutral
+    SAM: That's Kasia's book. She decides who goes in it, not me.
+    SAM: If you're short, {bar_with == "":come back when she's in|ask for her, she's right there}. Comb your hair first.
+    -> talk
++ [Ask what the regulars are saying.]
+    -> regulars
++ [Nurse a beer.]
+    ~ nursing_beer = true
+    -> END
++ [Get up from the stool. #back]
+    # pose: sam_neutral
+    SAM: {~Finally. I was running out of material.|I'm not going anywhere, if you miss being insulted.|Go on, then. I'll guard your stool with somebody else's life.}
+    -> END
+
+// The jab, and sometimes what's under it.
+= verdict
+{shuffle:
+- # pose: sam_jab
+  SAM: You play cards like my grandmother drives. Slow, and everybody's nervous.
+- # pose: sam_jab
+  SAM: I had you down as trouble. Turns out you're just lost.
+- # pose: sam_jab
+  SAM: You're my favorite customer so far today. Look around before you get excited.
+- # pose: sam_soft
+  SAM: Honestly? You're all right. Repeat that and I'll deny it.
+- # pose: sam_soft
+  SAM: I told Kasia you'd last a week. I'm glad I was wrong. Drink up.
+}
+-> talk
+
+= page
+{bankroll < book:
+    # pose: sam_neutral
+    SAM: It says ${book} here. No rush, it's not going anywhere.
+    # pose: sam_soft
+    SAM: Kasia will wait. She likes you too. Forget I said "too".
+    -> talk
+}
+# pose: sam_neutral
+SAM: It says ${book} here. I can take it and write it in for her.
++ [Settle your debt. (-${book})]
+    ~ repay(book)
+    # insert: kasia_ledger
+    # pose: sam_jab
+    SAM: Paid in full. Look at you, all grown up.
+    -> talk
++ [Tell her you'll pay Kasia yourself.]
+    SAM: You don't trust me with it? Smart. I wouldn't either.
+    -> talk
+
+= regulars
+# pose: sam_neutral
+{shuffle:
+- SAM: Two of them aren't speaking. It's the best shift I've had all month.
+- SAM: One of them says he's retiring. He's said so for six years.
+- SAM: They asked who you were. I said a duke. Try to act like it.
+}
+-> talk
+
+=== sam_goodbye ===
+# plate: kasia_bar
+# pose: sam_soft
+SAM: {~Try not to walk into anything on the way out.|Leaving already? I had three more about your shoes.|Get home safe. That wasn't a joke, so don't laugh.}
+-> END
+
+
+=== sam_closes ===
+# plate: kasia_bar_night_closed
+# pose: sam_neutral
+Sam puts the last chair up and flicks the lights at you.
+SAM: {~That's it, we're closed. You must have a home. Go and look.|Closing time. I'd say I'll miss you, but I'm back on soon.}
+-> END
+
+
+// CHRIS: shares the shifts Kasia's off with Sam (Mike, 2026-12-19). A walk-on. He does
+// the crossword and wants help with it. He takes what you owe her; only Kasia lends. Lines are
+// drafts (Claude, 2026-12-19), for Mike to check.
+=== chris_walk_in ===
+# plate: kasia_bar
+# pose: chris_neutral
+{chris_walk_in == 1 && chris_stool.asked == 0:
+    The bartender looks up from a folded newspaper. Dark beard, towel on his shoulder.
+    CHRIS: Come on in. I'm Chris. I help out on the busy nights.
+    CHRIS: The rest of the time, I cover for Kasia when she's off.
+    CHRIS: {bar_with == "":She's back {kasia_back}. The beer's the same either way.|She's down the other end tonight. The beer's the same either way.}
+    -> END
+}
+{
+- tired:
+    CHRIS: {~You look worse than my crossword. Go home and sleep.|I'd offer you coffee, but I think you need a bed.}
+- sky == "storm":
+    CHRIS: {~The lights went out for a second. I lost my place in the crossword.|That's some storm. Sit down till it passes.}
+- raining():
+    CHRIS: {~Keep the rain off my newspaper, please. I'm nearly done.|It's wet out there. Hang your coat up and sit down.}
+- snowing():
+    CHRIS: {~Knock the snow off, would you? I'm the one who mops.|They said two inches. That looks like six to me.}
+- bitter():
+    CHRIS: {~Shut that door, please. The ink's freezing in my pen.|It's too cold for people out there. Come in.}
+- sweltering():
+    CHRIS: {~I've got the fan pointed at me, but I'll share it.|It's hot enough to curl my newspaper. Have a cold one.}
+- bar_with != "":
+    CHRIS: {~Kasia's got that end, and I've got this one.|It's packed, but there's room for you here.|The crossword's losing tonight. I haven't sat down since six.}
+- else:
+    CHRIS: {~Kasia's back {kasia_back}. Until then, you've got me.|Have a seat. I'm stuck on nine down anyway.|Good, a customer. I was about to start talking to the machines.}
+}
+-> END
+
+=== chris_stool ===
+# plate: kasia_bar
+# pose: chris_neutral
+CHRIS: {~Sit down. Are you any good with words?|What can I get you? I've got all the time in the world.|Pull up a stool. The crossword's winning.}
+-> talk
+
+// You asked Kasia for him. The first time you ever see him, he says who he is.
+= asked
+~ talking_to = "chris"
+# pose: chris_neutral
+{chris_walk_in == 0 && asked == 1:
+    CHRIS: I'm Chris. I help out on the busy nights, and cover when she's off.
+- else:
+    CHRIS: {~You asked for me? Good. I'm stuck on nine down.|What can I do for you?|That's a first. They usually ask for Kasia.}
+}
+-> talk
+
+= talk
++ {bar_with != ""} [Ask for Kasia.]
+    # pose: chris_laugh
+    CHRIS: Kasia! Somebody down here wants the boss.
+    -> stool.asked
++ {bar_with == ""} [Ask when Kasia's back.]
+    # pose: chris_neutral
+    CHRIS: She's back {kasia_back}.
+    CHRIS: She says she rests on her days off. I don't believe her.
+    -> talk
++ [Help him with the crossword.]
+    -> crossword
+// He writes a payment in her book, but he never opens a page (Mike, 2026-12-19).
++ {book > 0} [Ask about your page in the book.]
+    -> page
++ {book == 0} [Ask about the book.]
+    # pose: chris_neutral
+    CHRIS: That's Kasia's book. She's the only one who puts people on it.
+    CHRIS: If you're short, {bar_with == "":come back when she's in|ask for her, she's right there}.
+    -> talk
++ [Ask what the regulars are saying.]
+    -> regulars
++ [Nurse a beer.]
+    ~ nursing_beer = true
+    -> END
++ [Get up from the stool. #back]
+    # pose: chris_neutral
+    CHRIS: {~I'll be right here with nine down.|Shout if you think of a word.|Take your time. I'm not going anywhere.}
+    -> END
+
+= crossword
+# pose: chris_stuck
+{shuffle:
+- CHRIS: Six letters, "lake vessel". I had "bottle", but it doesn't fit the down.
+  CHRIS: Barges? No, that's more than one. I'll leave it.
+- CHRIS: Five letters, "stays put". I wrote "Chris". Kasia says that's cheating.
+- CHRIS: Seven letters, "late arrival". I keep thinking of my brother-in-law.
+- CHRIS: I finished one in March. I've still got it on the refrigerator.
+}
+-> talk
+
+= page
+{bankroll < book:
+    # pose: chris_neutral
+    CHRIS: It says ${book} here, in her handwriting. She'll wait, but she won't forget.
+    -> talk
+}
+# pose: chris_neutral
+CHRIS: It says ${book} here. I can take it and write it in for her.
++ [Settle your debt. (-${book})]
+    ~ repay(book)
+    # insert: kasia_ledger
+    CHRIS: There, paid in full. I wrote it neatly, because she checks.
+    -> talk
++ [Tell him you'll pay Kasia yourself.]
+    CHRIS: That's fine by me. It's less writing.
+    -> talk
+
+= regulars
+# pose: chris_laugh
+{shuffle:
+- CHRIS: They're all saying the ballclub needs a new pitcher. They said it last year.
+- CHRIS: Somebody's nephew got on at the mill. They bought him a beer for it.
+- CHRIS: One of them parked in front of the hydrant. He's calling it a short visit.
+}
+-> talk
+
+=== chris_goodbye ===
+# plate: kasia_bar
+# pose: chris_laugh
+CHRIS: {~Take care{bar_with == "":. I'll tell Kasia you were in|, and watch your step out there}.|See you. If you think of nine down, come back.|Mind the curb. I've tripped on it twice this year.}
+-> END
+
+=== chris_closes ===
+# plate: kasia_bar_night_closed
+# pose: chris_neutral
+Chris folds his newspaper and puts the last chair up.
+CHRIS: {~That's closing time. Kasia likes the lights off when she says so.|Time to lock up. The crossword beat me again.}
+-> END
+
+
 // Kasia's book (Mike, 2026-10-28): from the stool, not the machine (Mike, 2026-12-14: she only
 // talks when you walk in, sit with her, or leave). Broke with nothing owed, she offers her
 // credit; up enough to cover your page, you can square it. Both go back to the talk.
@@ -610,13 +887,13 @@ KASIA: Go get some sleep. That's what Sundays are for.
 
 // THE MORNINGS: the steady job (Mike, 2026-12-13), stocking the bar before the doors open. She
 // offers it the first time you walk in on a day after she's sent you through the back door. Lines
-// drafted (Claude, 2026-12-18), but for "I can handle the nights myself..." (2026-12-13).
+// drafted (Claude, 2026-12-18), but for "I've got nights covered..." (Mike, 2026-12-19).
 === mornings_offer ===
 ~ offered_mornings = true
 # plate: kasia_bar
 # pose: kasia_asks
 KASIA: Have you got a minute? There's a steady job going, if you want one.
-KASIA: I can handle the nights myself. Mornings, I need another pair of hands.
+KASIA: I've got nights covered, but I could use more help in the mornings.
 # pose: kasia_neutral
 KASIA: It's stocking the bar before I open, from eight o'clock till noon.
 KASIA: It pays ${morning_pay} a morning, cash. Come in half asleep and it's ${morning_pay_tired}.
@@ -919,6 +1196,15 @@ ROSA: Place your bet.
 KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a minute.|You look like you want to talk. I've got a minute.}
 -> talk
 
+// You asked Sam or Chris for her.
+= asked
+~ talking_to = "kasia"
+~ just_borrowed = false
+~ just_paid = false
+# pose: kasia_neutral
+KASIA: {~Here I am. What do you need?|You wanted me? Go ahead, I've got a minute.|I'm here. What's on your mind?}
+-> talk
+
 = talk
 + {kasia_tap_news() > kasia_heard_tap} [Ask how the Tap got started.]
     -> ask_tap
@@ -951,6 +1237,15 @@ KASIA: {~Pull up a stool. What's on your mind?|Sit down. The machines can wait a
     -> mornings_days
 + [Ask what the regulars are saying.]
     -> regulars
+// Two behind the bar on Friday and Saturday nights: you can always ask for the other one (Mike, 2026-12-19).
++ {bar_with == "sam"} [Ask for Sam.]
+    # pose: kasia_joke
+    KASIA: Sam! Somebody down here wants to be insulted.
+    -> sam_stool.asked
++ {bar_with == "chris"} [Ask for Chris.]
+    # pose: kasia_joke
+    KASIA: Chris! Put the pencil down, you're wanted.
+    -> chris_stool.asked
 + [Nurse a beer.]
     ~ nursing_beer = true
     -> END
@@ -1054,7 +1349,7 @@ KASIA: He'll know it's a joke. Tell him anyway.
 - KASIA: They're arguing about the ballgame again. Nobody's ever won that argument.
 - KASIA: The stacks still smoke, but it's a handful of men over there now.
 - KASIA: That man's nursed the same beer since noon. He calls it pacing himself.
-- KASIA: The cheese pierogi are going fast tonight. The potato ones never do.
+- KASIA: The cheese pierogi are going fast {tonight()}. The potato ones never do.
 }
 -> talk
 

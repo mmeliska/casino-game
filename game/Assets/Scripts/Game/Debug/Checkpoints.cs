@@ -210,6 +210,18 @@ namespace Starflare.Game
         public static readonly Checkpoint LaneShift = new Checkpoint("Jobs: lane shift", OnTheLanes, MillstoneLanes.PlaceId,
             (state, story) => GoTo(state, DayOfWeek.Friday, GameClock.AfternoonStart + 30));
 
+        /// <summary>
+        /// Messages: you've bowled a few games, and it's a Thursday, 2:30 p.m. at Kasia's Tap. Nurse a
+        /// beer for an hour and Juan's invitation has come; say yes and be at the Lanes for eight.
+        /// </summary>
+        public static readonly Checkpoint JuansInvitation = new Checkpoint("Messages: Juan's invitation", WorkedTheWedding, KasiasTap.PlaceId,
+            (state, story) =>
+            {
+                story.Set(StoryContract.BowledAtLanes, true);
+                story.Set(StoryContract.LaneGames, TextBook.GamesBeforeJuanAsks);
+                GoTo(state, Hours.JuanGameDay, 14 * 60 + 30);
+            });
+
         /// <summary>A1.6: the wedding's behind you; at Bridgehead, where pulling in plays the stop on the way over.</summary>
         public static readonly Checkpoint OverTheBridge = new Checkpoint("A1.6 Over the bridge", WorkedTheWedding, Bridgehead.PlaceId,
             (state, story) => story.Set(StoryContract.JuanToldFlare, true));
@@ -410,7 +422,7 @@ namespace Starflare.Game
             CheckedIn, NightOneDone, Broke, CarryingCoupons, JuanHasTheBox, RaffyOnTheLanes, RaffysEnvelopeDay,
             LateGame, OnTheLanes, ShortABowler, LeagueToJuan,
             BarBackBooked, BarBackDone, BackRoomOpen, SatWithRosa,
-            WeddingNight, WorkedTheWedding, FirstMorning, LaneShift, OverTheBridge, TruckerAtThePumps,
+            WeddingNight, WorkedTheWedding, FirstMorning, LaneShift, JuansInvitation, OverTheBridge, TruckerAtThePumps,
             AtTheFlare, MetGus, MetPete, MetJalen, KeptGusSecret, ARegular,
             EnvelopeDue, RayAsking, ToldRaffySettled, HelpedRaffy,
         };

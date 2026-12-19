@@ -149,7 +149,7 @@ KASIA: It's not my business. Maybe it isn't yours either.
 # pose: dot_warning
 DOT: A loud fella came by asking after an envelope. He called me "friend".
 DOT: I told him I run a motel, not a post office.
-DOT: I'd stay on this side of the river tonight, hon. No reason.
+DOT: I'd stay on this side of the river {at_night():tonight|today}, hon. No reason.
 -> office.desk
 
 

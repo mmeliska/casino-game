@@ -10,6 +10,19 @@ Juan's struggling bowling alley. He bought it from the old owner on a handshake 
 
 **The lane shift** (built 2026-12-18). On Tuesdays, Fridays and Saturdays Juan takes someone on from noon to 2:00 (proposed, Claude, 2026-12-18, to tune): "Work the lane shift", out on the lanes, $50 for four hours. Details under "Jobs in the game" in the [GDD](#gdd).
 
+## Schedule
+
+Starting values, to tune, from the game's `Hours.cs`; change both together. The two clerks swap every day, so whoever closed last night opens. Juan takes you on for the lane shift any time from noon to 2:00 p.m., and it runs four hours. His Thursday game is at 8:00 p.m.; he's ready from 7:30 and holds the lane until 9:00.
+
+```schedule
+Front doors · every day | 9-24 Open
+Front desk · every day | 9-16 Jeff or Kristi; 16-24 The other one
+Lane shift · Tue, Fri, Sat | 12-14 Sign on
+League · Tuesday | 19-22 League
+Juan's game · some Thursdays | 19:30-21 Game
+Back lot · every night | 24-28 Dice
+```
+
 ## The front desk
 
 Two clerks, [Jeff](#jeff) and [Kristi](#kristi), never on together (Mike, 2026-12-02). The day is two back-to-back shifts, morning and night, and they swap every day: whoever closed last night opens this morning. Whoever's on runs the counter (lane fees, rental shoes, the balls and shoes for sale); Juan is under a pinsetter or out on the floor. At the last frame the night clerk locks the front and goes home; the back lot is Juan's.

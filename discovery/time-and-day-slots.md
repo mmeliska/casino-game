@@ -2,7 +2,7 @@
 
 Discovery notes from a brainstorm between Mike and Claude, 2026-12-12.
 
-**Status: proposed, with Mike's answers to the open questions recorded (2026-12-13).** Steps 1 to 4 of the build order are written into the GDD and built (2026-12-14); steps 5 to 7 are still to come. Where Mike stated a position it is marked "(Mike)"; everything else is Claude's proposal and open to change. The open questions are collected at the end.
+**Status: proposed, with Mike's answers to the open questions recorded (2026-12-13).** Steps 1 to 4 of the build order are written into the GDD and built (2026-12-14), and so are step 5 (2026-12-18) and step 6 (2026-12-19); step 7 is still to come. Where Mike stated a position it is marked "(Mike)"; everything else is Claude's proposal and open to change. The open questions are collected at the end.
 
 ## The problem
 
@@ -169,6 +169,8 @@ The GDD's jobs are one-off gigs on the phone's Jobs tab ($40 to $150, a slice of
 
 ### 9. People keep rosters
 
+**Built (2026-12-19).** Mike set Kasia's shifts (days Monday and Thursday, nights Tuesday, Friday and Saturday, off Sunday and Wednesday) and what a stand-in does (short talk, and takes what you owe her). The GDD's "People's rosters" is the current version; below is the proposal. The phone showing where people are isn't built.
+
 - Generalise the Jeff and Kristi desk rule: each person has a place and a schedule. Kasia gets a day bartender and a night off; Dot has a night clerk.
 - Stand-ins are walk-ons, faces only, so pose art doesn't multiply.
 - A story beat can pin a person in place, and nobody on the main line is more than one sleep away.
@@ -200,7 +202,7 @@ Things to handle along the way:
 - **Night one (Mike, 2026-12-13):** a new game starts at 8:00 p.m., not 6:00 p.m. (`PlayerState.cs`). Kasia's line becomes "Kitchen closes at ten…" and Dot's "She keeps late hours" becomes "Open till midnight, later on weekends." (`kasias_tap.ink`, `slack_water.ink`). Kasia's midnight close ends night one.
 - **The dice in Ink (step 2):** the two comments in `millstone_lanes.ink` still say 10 p.m. to 3 a.m. "After the last frame" now means closing at midnight.
 - **The coupon run** works whenever Kasia's and the Lanes are both open (Mike, 2026-12-13).
-- **Two bar-back jobs (Mike, 2026-12-13):** the A1.3 one-off stays an evening shift till close; the steady job is morning stocking, offered with "I can handle the nights myself. Mornings, I need another pair of hands." (proposed).
+- **Two bar-back jobs (Mike, 2026-12-13):** the A1.3 one-off stays an evening shift till close; the steady job is morning stocking, offered with "I've got nights covered, but I could use more help in the mornings." (Mike, 2026-12-19).
 - **The "always something to do" test** lands with step 3, when hours first exist.
 
 ## Open questions for Mike

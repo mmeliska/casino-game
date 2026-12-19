@@ -1,4 +1,36 @@
+## 19 Dec 2026
+
+### Kasia and Dot have shifts
+
+People aren't always in (Mike). [Kasia](#kasia) works days on Monday and Thursday and nights on Tuesday, Friday and Saturday, with Sunday and Wednesday off. When she's off, [Sam](#sam) or [Chris](#chris) has the bar, some afternoons and some evenings each, and on Friday and Saturday nights one of them works alongside her: it's random who greets you, and you can always ask for the other (Mike; Sam, short for Samantha, is in her late 20s, wears what Chris and Kasia wear, and pokes jabs at you though deep down she likes you, Mike; her hours and lines are proposed, Claude). They chat, pour a beer and take what you owe her, but only Kasia lends. The motel desk is staggered: Curtis and Doreen work about 40 hours a week each, and [Dot](#dot) picks up the rest, always from 6:00 a.m. (Mike; the times are proposed, Claude). Curtis has Tuesday to Saturday nights; Doreen has Thursday to Saturday, 2:00 to 10:00 p.m., and the other two nights (Mike), and what she says fits the hour. All four stand-ins are new walk-ons with no tie to anyone. Chris began as the bearded bartender in the busy pictures of the bar; those three are redrawn without him, so he's never in the background and the foreground at once (Mike). [Sam](#sam), [Chris](#chris), [Doreen](#doreen) and [Curtis](#curtis) each have a page with a portrait prompt, and all four portraits are drawn (Mike) and in the game, three poses each. A shift never holds up the story: whenever Kasia or Dot has a scene for you, she's in, and Kasia works all of night one though it's a Monday. The stand-ins' lines, Chris's crossword, and Doreen's and Curtis's names, are drafts for Mike to check (Claude). See "People's rosters" under "Time and pacing" in the [GDD](#gdd).
+
+### Dot only says "Night" at night
+
+When you leave the motel desk, [Dot](#dot) says "Night, hon" only from 8:00 p.m. to 6:00 a.m. The rest of the day it's "Take care, hon" (Mike; the new words and the hour are proposed, Claude).
+
+### Lines that fit the hour, and Kasia's help
+
+Lines that said "tonight" at any hour now say "today" by day: [Kasia](#kasia)'s pierogi, [Pete](#pete) and [Jalen](#jalen) at the Flare, and [Juan](#juan)'s tip about lane six (Mike). When Kasia offers the steady mornings she now says "I've got nights covered, but I could use more help in the mornings.", since [Sam](#sam) and [Chris](#chris) work there too (Mike).
+
+### Younger faces at the motel desk
+
+[Doreen](#doreen) is now a grad student working the desk to pay for school, and [Curtis](#curtis) is in his 30s, heavyset and a little worn down, with a ponytail, so the desk isn't all older people (Mike). Their looks, portrait prompts and lines are redrafted to match. Doreen's field (freshwater biology) and Curtis's second job are proposed (Claude). Both portraits are drawn (Mike) and in the game, three poses each; Curtis's shirt is now navy blue (Mike).
+
+### Places show their schedules
+
+The pages for [Kasia's Tap](#kasias-tap), the [Slack Water](#slack-water), [Millstone Lanes](#millstone-lanes), [Bridgehead](#bridgehead) and [the Flare](#the-flare) each have a Schedule section: when the place is open, who's on and what runs when (Mike). The times are drawn as a Gantt chart of the day, 6:00 a.m. to 6:00 a.m. (Mike). They're the ones already in the game; none changed.
+
+### The Characters menu goes by place
+
+The site's Characters menu groups everyone under the place you mostly find them, in the order the places are listed, and each heading opens that place's page (Mike). People who move around are under their main spot (which one is proposed, Claude): Ray at the Cinder Room, Chase / Brooke at the RailYard, Vivian at Obsidian. The search box finds places too.
+
 ## 18 Dec 2026
+
+### Messages opens, and people text you
+
+The phone's Messages is built (Mike). People you've met text you at set times: Kasia about the work you've said yes to, or missed; [Juan](#juan) to ask you down for a game on a Thursday, or to fill in on Chuy's team; Raffy when a payment's waiting; Rosa when she's dealing. A banner shows a new text for a few seconds and a red count stays until you read it.
+
+You can answer an invitation yes or no. A yes goes on the Calendar. Ignoring one does no harm, but if you say yes and don't show, Juan remembers. Jobs are still agreed in person. There's a short new scene for Juan's game, and two for when you stood him up. The times are starting values to tune, and all the lines are drafts for Mike to check. See "Messages" under "Jobs, the phone and inventory" in the [GDD](#gdd).
 
 ### The Wallet opens
 

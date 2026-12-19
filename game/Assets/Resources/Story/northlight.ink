@@ -13,6 +13,7 @@ INCLUDE contacts.ink
 INCLUDE items.ink
 INCLUDE jobs.ink
 INCLUDE wallet.ink
+INCLUDE messages.ink
 
 EXTERNAL spend(amount)
 EXTERNAL earn(amount)
@@ -59,6 +60,18 @@ VAR hours_awake = 12
 VAR tired = false
 // The box on Dot's register (A1.1): "mr", "ms" or "none".
 VAR register_box = "none"
+// Who's in (Mike, 2026-12-19): Kasia at the bar and Dot at her desk, and when they're next on, as
+// their stand-ins Sam, Chris, Doreen and Curtis say it ("at six", "tomorrow at noon"). Kept by the game (Rosters.cs).
+VAR kasia_in = true
+VAR kasia_back = "tomorrow"
+// Friday and Saturday nights there are two behind the bar (Mike, 2026-12-19): who's alongside Kasia,
+// "sam" or "chris", or "" when she isn't in or has it to herself; and who you're talking to on the stool.
+VAR bar_with = ""
+VAR talking_to = "kasia"
+VAR dot_in = true
+VAR dot_back = "at six"
+// With Dot off, the desk is Curtis's rather than Doreen's.
+VAR curtis_in = false
 // The weather right now: the sky ("clear", "partly_cloudy", "cloudy", "rain", "storm" or
 // "snow") and the temperature in °F. Snow only falls at 34° or colder, rain only above it.
 // People notice it in their greetings: a storm, rain, snow, a bitter cold or a hot day, in that
@@ -83,6 +96,13 @@ VAR lane_shift_pay = 50
 -> END
 
 // Rain or a thunderstorm.
+// "Tonight" or "today", for lines that can come at any hour (Mike, 2026-12-19).
+=== function tonight() ===
+{hour >= 17 || hour < 5:
+    ~ return "tonight"
+}
+~ return "today"
+
 === function raining() ===
 ~ return sky == "rain" || sky == "storm"
 
