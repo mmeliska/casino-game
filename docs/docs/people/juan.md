@@ -10,7 +10,12 @@ For ChatGPT (Mike, 2026-11-23). Every pose is full body and standing, facing the
 
 **Settled** (Mike, 2026-12-02): early 50s, white Mexican-American, thin. **Proposed, not settled:** his facial features and hair; the colours of the shirt and cap; the trousers and boots.
 
-**Drawn** (Mike, 2026-12-02): `Images/Characters/juan_1.png` and `juan_2.png`, the two sheets below, sliced into all eight poses in `Resources/Poses`. Redrawn by Mike and sliced again on 2026-12-03, and again on 2026-12-05 (the look above: glasses and a goatee, no cap). They were drawn in the alt style, which is now the only style; the old early-40s sheet is in `Images/_old_style/`.
+**Drawn** (Mike, 2026-12-02): `Images/Characters/juan_1.png` and `juan_2.png`, the two sheets below, sliced into all eight poses in `Resources/Poses`. Redrawn by Mike and sliced again on 2026-12-03, and again on 2026-12-05 (the look above: glasses and a goatee, no cap). They were drawn in the alt style, which is now the only style; the old early-40s sheet is in `Images/_old_style/`. To slice them again (the last pose on sheet 2 isn't used in the game, so its file can be deleted):
+
+```
+python3 tools/slice_sheet.py Images/Characters/juan_1.png juan_neutral juan_flat juan_shrug juan_back_lot --white-border --pocket-min 40 --pocket-match 0.5 --slivers-below 250 --floor-shadow 100 --out game/Assets/Resources/Poses
+python3 tools/slice_sheet.py Images/Characters/juan_2.png juan_pointing juan_annoyed juan_still juan_unused --white-border --pocket-min 40 --pocket-match 0.5 --slivers-below 250 --floor-shadow 80 --out game/Assets/Resources/Poses
+```
 
 **Sheet prompt 1** (16:9, work outfit; the four poses already in the game):
 

@@ -8,7 +8,11 @@ Female, at the Lanes' front desk (Mike, 2026-12-02). As drawn (Mike, 2026-12-02)
 
 For ChatGPT (Mike, 2026-11-23). Every pose is full body and standing, facing the viewer or turned toward the viewer's left (the character's own right), with nothing in the hands; anything a character holds is an insert (Mike, 2026-10-30). The how-to, the single-pose template and the avoid list are on [Portrait prompts](#portraits). Each pose tag is also the image's file name and the scene's `# pose:` tag.
 
-**Drawn** (Mike, 2026-12-02): `Images/Characters/kristi.png`, sliced into the three poses below in `Resources/Poses` (drawn in the alt style, now the only style). Her `kristi_sizing` pose came out hands in pockets, head tilted, looking down at you. Redrawn by Mike and sliced again on 2026-12-05, the same three poses.
+**Drawn** (Mike, 2026-12-02): `Images/Characters/kristi.png`, sliced into the three poses below in `Resources/Poses` (drawn in the alt style, now the only style). Her `kristi_sizing` pose came out hands in pockets, head tilted, looking down at you. Redrawn by Mike and sliced again on 2026-12-05, the same three poses. To slice it again:
+
+```
+python3 tools/slice_sheet.py Images/Characters/kristi.png kristi_neutral kristi_sizing kristi_flat --pocket-min 10 --pocket-match 0.5 --grey-pockets 400 --slivers-below 250 --floor-shadow 90 --out game/Assets/Resources/Poses
+```
 
 **Sheet prompt** (16:9, desk outfit):
 

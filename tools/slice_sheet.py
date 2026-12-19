@@ -20,6 +20,11 @@ Pale specks left between curls of dark hair (hers, and the alt Kasia's) are clea
 --grey-pockets 400 --pocket-min 10.
 A white towel or other pale cloth (Chris's and Sam's bar towels) has shading of the same
 grey, which a low --pocket-min or --grey-pockets eats into; add --keep-pale to protect it.
+A shadow drawn on the floor round the shoes (Jeff's) is darker than the background, so it
+stays as a grey smear; add --floor-shadow 60 to clear it from the bottom 60 rows.
+Hairline gaps between an arm and the body stay pale; add --slivers-below 285 to clear them
+below that row, which must be under any grey hair and glasses. Jeff's sheet is sliced with
+--pocket-min 40 --pocket-match 0.5 --floor-shadow 60 --slivers-below 285.
 Frame lines drawn round each pose (the alt style's sheets) are found and dropped.
 A sheet whose panels sit on a white page, with white gaps between them (the alt Rosa's
 table sheet), joins every pose that touches a panel's edge into one; add --white-border
@@ -88,7 +93,7 @@ def pale_cloth(rgb, background):
     return ndimage.binary_closing(np.pad(cloth, 12), iterations=8)[12:-12, 12:-12]
 
 
-def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey_pockets, halo, wisp, keep_pale=False):
+def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey_pockets, halo, wisp, keep_pale=False, floor_shadow=0, slivers_below=0):
     """RGBA for one pose: the background reached from the border, plus enclosed pockets
     of background (between an arm and the body) that match it closely, cleared; then the
     light halo the generator leaves outside the ink line; then a soft edge against the ink,
@@ -123,6 +128,8 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey
         chroma0 = rgb.max(axis=2) - rgb.min(axis=2)
         bg_lum0 = background.mean()
         grey = (chroma0 < 30) & (np.abs(lum0 - bg_lum0) < 40) & ~remove
+        if floor_shadow:
+            grey[-floor_shadow:] = False  # white shoes, shaded the same grey and ringed by ink
         inside = ndimage.distance_transform_edt(~remove)
         dark = lum0 < bg_lum0 - 40
         glabels, gcount = ndimage.label(grey)
@@ -150,6 +157,37 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey
             break
         remove |= ring
 
+    # A floor shadow is colourless and darker than the background, but mostly lighter than ink:
+    # reach in from the background through pixels like that, in the bottom rows only. The soft
+    # edge of a shoe's outline is the same grey but only a pixel or two wide, so anything
+    # that thin stops it: past the outline, a white shoe looks like background. This comes after
+    # the halo, which would eat into a white shoe from here.
+    if floor_shadow:
+        colourless = rgb.max(axis=2) - rgb.min(axis=2) < 16
+        bottom = np.zeros_like(remove)
+        bottom[-floor_shadow:] = True
+        grey = colourless & (lum > 36) & (lum < bg_lum + tolerance / 3) & bottom
+        grey = ndimage.binary_opening(np.pad(grey | remove, 4, constant_values=True), structure=np.ones((3, 3)))[4:-4, 4:-4]
+        remove = ndimage.binary_propagation(remove, mask=remove | (grey & bottom))
+        # The shadow's darkest strokes are left as spurs off the shoes: dark, colourless and
+        # thinner than a shoe. Corners of the shoes' own outlines come up too, but tiny.
+        kept = ~remove
+        for width, smallest in ((5, 1), (13, 30), (25, 105)):
+            spurs = kept & ~ndimage.binary_opening(kept, structure=np.ones((width, width)))
+            spurs &= colourless & (lum < 80) & bottom
+            labels, count = ndimage.label(spurs)
+            sizes = ndimage.sum(spurs, labels, range(1, count + 1))
+            outside = np.unique(labels[ndimage.binary_dilation(remove) & spurs])
+            spurs = np.isin(labels, [n for n in outside if n and sizes[n - 1] >= smallest])
+            remove |= spurs
+            kept &= ~spurs
+        # And flecks of it come loose once the rest has gone.
+        flecks, count = ndimage.label(~remove)
+        sizes = ndimage.sum(~remove, flecks, range(1, count + 1))
+        for i, box in enumerate(ndimage.find_objects(flecks), start=1):
+            if sizes[i - 1] < 2000 and box[0].start >= len(rgb) - floor_shadow:
+                remove[box] |= flecks[box] == i
+
     # Loose strands of hair are thin grey lines, ink blended with the background, with
     # background caught between them; kept whole they read as a pale haze on a dark plate.
     # Reach in through faint, colourless pixels like these, up to `wisp` pixels; a solid ink
@@ -171,6 +209,19 @@ def cut_out(rgb, distance, background, tolerance, pocket_min, pocket_match, grey
     colour = rgb.copy()
     a = np.maximum(alpha[band], 1e-3)[:, None]
     colour[band] = np.clip((rgb[band] - (1 - a) * background) / a, 0, 255)
+
+    # A gap a pixel or two wide (between an elbow and the body) is all ink blended with the
+    # background, so it never matches the background itself: thin it the same way. Only below
+    # the given row, as grey hair and the glint on glasses look just like it.
+    if slivers_below:
+        pale = (lum > 0.4 * bg_lum) & (chroma < 13) & ~remove & ~band
+        pale[:slivers_below] = False
+        labels, _ = ndimage.label(pale)
+        for i, box in enumerate(ndimage.find_objects(labels), start=1):
+            sliver = labels[box] == i
+            if 6 <= sliver.sum() <= 80 and lum[box][sliver].max() > 0.85 * bg_lum:
+                alpha[box][sliver] = np.clip(1 - lum[box][sliver] / bg_lum, 0, 1)
+                colour[box][sliver] = 0
     colour[remove] = 0
     return np.dstack([colour, alpha * 255]).astype(np.uint8)
 
@@ -198,6 +249,8 @@ def main():
     parser.add_argument("--grey-pockets", type=int, default=0, help="clear colourless background-grey patches up to this many pixels, the gaps between curls of dark hair; 0 leaves them")
     parser.add_argument("--halo", type=int, default=3, help="how far in, in pixels, to clear the light ring outside the ink line")
     parser.add_argument("--wisp", type=int, default=0, help="how far, in pixels, to soften loose dark hair; it also thins pale grey hair, so only for sheets that need it")
+    parser.add_argument("--floor-shadow", type=int, default=0, help="clear a grey shadow drawn round the shoes, within this many rows of the bottom; 0 leaves it")
+    parser.add_argument("--slivers-below", type=int, default=0, help="clear hairline gaps of background below this row of the pose (under the hair and glasses); 0 leaves them")
     parser.add_argument("--keep-pale", action="store_true", help="never clear pockets in large pale cloth, such as a white towel's shading")
     parser.add_argument("--pad", type=int, default=16)
     parser.add_argument("--white-border", action="store_true", help="paint a white page round the panels (and the gaps between them) the panels' grey first")
@@ -229,7 +282,7 @@ def main():
     for tag, (left, right) in zip(args.tags, columns):
         x0, x1 = max(left - args.pad, 0), min(right + args.pad, rgb.shape[1])
         crop = rgb[top:bottom, x0:x1]
-        pose = cut_out(crop, distance[top:bottom, x0:x1], background, args.tolerance, args.pocket_min, args.pocket_match, args.grey_pockets, args.halo, args.wisp, args.keep_pale)
+        pose = cut_out(crop, distance[top:bottom, x0:x1], background, args.tolerance, args.pocket_min, args.pocket_match, args.grey_pockets, args.halo, args.wisp, args.keep_pale, args.floor_shadow, args.slivers_below)
 
         canvas = np.zeros((bottom - top, width, 4), dtype=np.uint8)
         offset = (width - (x1 - x0)) // 2
