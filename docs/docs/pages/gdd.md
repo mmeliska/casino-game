@@ -265,7 +265,7 @@ From left to right:
 | Gus's IOU | The amount; the paper itself is in Items | With S6 |
 | Conditions | The commission's conditions on you, as a line item like a debt (Mike, 2026-10-27) | With the license hearing (A5.7) |
 
-**Contacts** (Mike, 2026-12-18). Everyone you've met is in it: a scene that marks the meeting (`~ met += juan`) adds them. Walk-ons (the trucker, the wedding guests) and crowd faces never are, though their lines stay in the conversations they were part of.
+**Contacts** (Mike, 2026-12-18). Everyone you've met is in it: a scene that marks the meeting (`~ met += juan`) adds them. That includes the stand-ins at the bar and the motel desk, [Sam](#sam), [Chris](#chris), [Doreen](#doreen) and [Curtis](#curtis) (Mike, 2026-12-19). Walk-ons (the trucker, the wedding guests) and crowd faces never are, though their lines stay in the conversations they were part of.
 
 - **The list** is alphabetical by name, as on a real phone. Each row is their face (cut from their neutral pose; their initial until they have one), their name and the place they're usually found, if they have one.
 - **Their page** shows the same, then a few lines of what you know about them, then "Conversations", newest first: each one's day, time and place with its first spoken line. The lines are facts you've seen or been told, never hidden standing; they're written in `contacts.ink`, one `about_<id>` function per person, and grow as you learn more (the rules are on the writing rules page).

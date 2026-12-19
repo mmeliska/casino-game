@@ -173,6 +173,7 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 // down she likes you (Mike, 2026-12-19), so a kind word slips out now and then and she covers for it. She takes
 // what you owe Kasia, as Chris does; only Kasia lends. Lines are drafts (Claude, 2026-12-19), for Mike to check.
 === sam_walk_in ===
+~ met += sam
 # plate: kasia_bar
 # pose: sam_neutral
 {sam_walk_in == 1 && sam_stool.asked == 0:
@@ -206,6 +207,7 @@ KASIA: Go on and try one if you like. I'll be down at the taps.
 -> END
 
 === sam_stool ===
+~ met += sam
 # plate: kasia_bar
 # pose: sam_neutral
 SAM: {~What'll it be? Take your time, I've only got my whole life.|I saved you that stool. Nobody else wanted it, but still.|Sit. Talk. Try to be funnier than last time.}
@@ -214,6 +216,7 @@ SAM: {~What'll it be? Take your time, I've only got my whole life.|I saved you t
 // You asked Kasia for her. The first time you ever see her, she says who she is.
 = asked
 ~ talking_to = "sam"
+~ met += sam
 # pose: sam_jab
 {sam_walk_in == 0 && asked == 1:
     SAM: I'm Samantha. Call me Sam. You asked for me sight unseen. Brave.
@@ -299,6 +302,7 @@ SAM: It says ${book} here. I can take it and write it in for her.
 -> talk
 
 === sam_goodbye ===
+~ met += sam
 # plate: kasia_bar
 # pose: sam_soft
 SAM: {~Try not to walk into anything on the way out.|Leaving already? I had three more about your shoes.|Get home safe. That wasn't a joke, so don't laugh.}
@@ -306,6 +310,7 @@ SAM: {~Try not to walk into anything on the way out.|Leaving already? I had thre
 
 
 === sam_closes ===
+~ met += sam
 # plate: kasia_bar_night_closed
 # pose: sam_neutral
 Sam puts the last chair up and flicks the lights at you.
@@ -317,6 +322,7 @@ SAM: {~That's it, we're closed. You must have a home. Go and look.|Closing time.
 // the crossword and wants help with it. He takes what you owe her; only Kasia lends. Lines are
 // drafts (Claude, 2026-12-19), for Mike to check.
 === chris_walk_in ===
+~ met += chris
 # plate: kasia_bar
 # pose: chris_neutral
 {chris_walk_in == 1 && chris_stool.asked == 0:
@@ -347,6 +353,7 @@ SAM: {~That's it, we're closed. You must have a home. Go and look.|Closing time.
 -> END
 
 === chris_stool ===
+~ met += chris
 # plate: kasia_bar
 # pose: chris_neutral
 CHRIS: {~Sit down. Are you any good with words?|What can I get you? I've got all the time in the world.|Pull up a stool. The crossword's winning.}
@@ -355,6 +362,7 @@ CHRIS: {~Sit down. Are you any good with words?|What can I get you? I've got all
 // You asked Kasia for him. The first time you ever see him, he says who he is.
 = asked
 ~ talking_to = "chris"
+~ met += chris
 # pose: chris_neutral
 {chris_walk_in == 0 && asked == 1:
     CHRIS: I'm Chris. I help out on the busy nights, and cover when she's off.
@@ -431,12 +439,14 @@ CHRIS: It says ${book} here. I can take it and write it in for her.
 -> talk
 
 === chris_goodbye ===
+~ met += chris
 # plate: kasia_bar
 # pose: chris_laugh
 CHRIS: {~Take care{bar_with == "":. I'll tell Kasia you were in|, and watch your step out there}.|See you. If you think of nine down, come back.|Mind the curb. I've tripped on it twice this year.}
 -> END
 
 === chris_closes ===
+~ met += chris
 # plate: kasia_bar_night_closed
 # pose: chris_neutral
 Chris folds his newspaper and puts the last chair up.

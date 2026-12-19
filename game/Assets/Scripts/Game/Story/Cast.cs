@@ -44,6 +44,10 @@ namespace Starflare.Game
             [StoryContract.People.Miles] = "Miles / Audrey",
             [StoryContract.People.Felix] = "Felix / Nora",
             [StoryContract.People.Graham] = "Graham / Claire",
+            [StoryContract.People.Sam] = "Sam",
+            [StoryContract.People.Chris] = "Chris",
+            [StoryContract.People.Doreen] = "Doreen",
+            [StoryContract.People.Curtis] = "Curtis",
         };
 
         /// <summary>The name Contacts shows; throws for an id that isn't in the cast, so a typo fails loudly.</summary>

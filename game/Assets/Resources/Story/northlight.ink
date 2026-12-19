@@ -29,7 +29,7 @@ EXTERNAL owe_ray(amount)
 // all name a person the same way. A scene marks the meeting with `~ met += juan` as it opens and
 // asks with `met ? juan` or `met !? juan`. A new character is one more name on this line;
 // because these names are global in ink, no knot or stitch can share one.
-LIST met = dot, kasia, rosa, mitch, juan, raffy, gus, stella, pete, jalen, chase, ray, wren, bennett, richard, mayor, vivian, tae, ed, kiran, troy, jeff, kristi, miles, felix, graham
+LIST met = dot, kasia, rosa, mitch, juan, raffy, gus, stella, pete, jalen, chase, ray, wren, bennett, richard, mayor, vivian, tae, ed, kiran, troy, jeff, kristi, miles, felix, graham, sam, chris, doreen, curtis
 
 // Everything you're carrying, one list (Mike, 2026-12-18): what the phone's Items shows, with no
 // limit. A scene gives with `~ items += raffy_envelope`, takes with `-=` and asks with

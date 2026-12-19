@@ -15,7 +15,7 @@ namespace Starflare.Game
             Hours.KasiasShifts.IsOn(clock) || KasiasTap.NeedsKasia(story, clock);
 
         /// <summary>Who can have the bar, as the story's <c>bar_with</c> and <c>talking_to</c> name them.</summary>
-        public const string Kasia = StoryContract.People.Kasia, Sam = "sam", Chris = "chris";
+        public const string Kasia = StoryContract.People.Kasia, Sam = StoryContract.People.Sam, Chris = StoryContract.People.Chris;
 
         /// <summary>Who has the bar when Kasia's off.</summary>
         public static string StandIn(GameClock clock) => Hours.SamsShifts.IsOn(clock) ? Sam : Chris;

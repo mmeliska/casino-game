@@ -53,6 +53,33 @@ namespace Starflare.Tests
             }
         }
 
+        /// <summary>
+        /// The stand-ins at the bar and the desk go in Contacts too (Mike, 2026-12-19), from
+        /// whichever of their scenes you see first: a shift can change while you're there.
+        /// </summary>
+        [TestCase("sam_walk_in", StoryContract.People.Sam)]
+        [TestCase("sam_stool", StoryContract.People.Sam)]
+        [TestCase("sam_stool.asked", StoryContract.People.Sam)]
+        [TestCase("sam_goodbye", StoryContract.People.Sam)]
+        [TestCase("sam_closes", StoryContract.People.Sam)]
+        [TestCase("chris_walk_in", StoryContract.People.Chris)]
+        [TestCase("chris_stool", StoryContract.People.Chris)]
+        [TestCase("chris_stool.asked", StoryContract.People.Chris)]
+        [TestCase("chris_goodbye", StoryContract.People.Chris)]
+        [TestCase("chris_closes", StoryContract.People.Chris)]
+        [TestCase("office.night_desk", StoryContract.People.Doreen)]
+        [TestCase("office.curtis_desk", StoryContract.People.Curtis)]
+        public void AStandInsFirstScene_PutsThemInContacts(string scene, string who)
+        {
+            var story = new StoryBridge(_json, null, new PlayerState());
+            Assert.That(story.Met(who), Is.False);
+            story.Ink.ChoosePathString(scene);
+            string said = story.Ink.ContinueMaximally();
+            Assert.That(said, Does.Contain(who.ToUpperInvariant() + ":"));
+            Assert.That(story.PeopleMet(), Is.EqualTo(new[] { who }));
+            Assert.That(Cast.SpeakerId(who.ToUpperInvariant()), Is.EqualTo(who), "so the talk is filed under them");
+        }
+
         [Test]
         public void EachEntry_SaysSomething_AndNamesARealPlace_AtEveryCheckpoint()
         {

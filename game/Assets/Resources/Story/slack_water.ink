@@ -167,6 +167,7 @@ DOT: You just have to kick it low.
 // She's in grad school for freshwater biology and works the desk to pay for it (grad school: Mike, 2026-12-19). Dot's
 // questions and hints wait for Dot. Lines are drafts (Claude, 2026-12-19), for Mike to check.
 = night_desk
+~ met += doreen
 # pose: doreen_neutral
 {night_desk == 1:
     A young woman behind the desk looks up from a stack of flash cards.
@@ -225,6 +226,7 @@ DOT: You just have to kick it low.
 // walk-on. He's in his thirties and a little worn down (Mike, 2026-12-19),
 // with a day job besides this one. He takes old radios apart and can't quite get them back together. Lines are drafts (Claude, 2026-12-19), for Mike to check.
 = curtis_desk
+~ met += curtis
 # pose: curtis_neutral
 {curtis_desk == 1:
     A tired-looking guy at the desk looks up from a radio in about thirty pieces.

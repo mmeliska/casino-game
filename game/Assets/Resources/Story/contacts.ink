@@ -20,8 +20,8 @@ Owns the Slack Water Motel, runs it, and fixes the ice machine.
 {dot_heard_lanes > 0: Her dad bowled Tuesdays at the Lanes, back before it was Millstone.}
 {dot_told_flood: When the river flooded, she put everyone upstairs and charged nobody.}
 {dot_heard_rocket >= 2: She hasn't crossed the Long Bridge in years.}
-{office.night_desk > 0: Doreen sits the desk for her most nights, from midnight to six.}
-{office.curtis_desk > 0: Curtis fills in when she or Doreen is off.}
+{office.night_desk > 0: Doreen sits the desk for her some afternoons, and two nights a week.}
+{office.curtis_desk > 0: Curtis has the desk most nights, while Dot sleeps.}
 {dot_asked_after_gus: She asked how the big fella in the red jacket is doing.}
 ~ return "slack-water"
 
@@ -116,3 +116,26 @@ Works the desk at Millstone Lanes. He bowled there thirty years, until his knee 
 === function about_kristi()
 Works the desk at Millstone Lanes. She guesses your shoe size.
 ~ return "millstone-lanes"
+
+=== function about_sam()
+Tends bar at Kasia's Tap, some of the shifts Kasia's off.
+{sam_walk_in + sam_stool.asked > 0: Her name's Samantha, but she goes by Sam.}
+She pokes fun at you every chance she gets.
+{sam_stool.page > 0: She can take what you owe and write it in Kasia's book.}
+~ return "kasias-tap"
+
+=== function about_chris()
+Tends bar at Kasia's Tap, some of the shifts Kasia's off.
+{chris_walk_in + chris_stool.crossword > 0: He does the newspaper crossword between customers.}
+{chris_stool.page > 0: He can take what you owe and write it in Kasia's book.}
+~ return "kasias-tap"
+
+=== function about_doreen()
+Works the desk at the Slack Water Motel. It pays for her books.
+She's in grad school for lake biology, and studies from flash cards.
+~ return "slack-water"
+
+=== function about_curtis()
+Works nights at the Slack Water Motel desk. It's his second job.
+He takes old radios apart at the desk.
+~ return "slack-water"

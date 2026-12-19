@@ -263,12 +263,14 @@ namespace Starflare.Game
                 Raffy = "raffy", Gus = "gus", Stella = "stella", Pete = "pete", Jalen = "jalen", Chase = "chase",
                 Ray = "ray", Wren = "wren", Bennett = "bennett", Richard = "richard", Mayor = "mayor",
                 Vivian = "vivian", Tae = "tae", Ed = "ed", Kiran = "kiran", Troy = "troy", Jeff = "jeff",
-                Kristi = "kristi", Miles = "miles", Felix = "felix", Graham = "graham";
+                Kristi = "kristi", Miles = "miles", Felix = "felix", Graham = "graham",
+                Sam = "sam", Chris = "chris", Doreen = "doreen", Curtis = "curtis";
 
             public static readonly string[] All =
             {
                 Dot, Kasia, Rosa, Mitch, Juan, Raffy, Gus, Stella, Pete, Jalen, Chase, Ray, Wren, Bennett,
                 Richard, Mayor, Vivian, Tae, Ed, Kiran, Troy, Jeff, Kristi, Miles, Felix, Graham,
+                Sam, Chris, Doreen, Curtis,
             };
         }
 
