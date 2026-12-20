@@ -929,55 +929,37 @@ KASIA: You can have up to three mornings a week. You pick which.
 }
 -> mornings_days
 
-// Your week, a day at a time, up to three. What you pick starts with the next morning.
+// Your week as a checklist, up to three (Mike, 2026-12-19). What you pick starts with the next morning.
 === mornings_days ===
 # pose: kasia_neutral
 KASIA: Which mornings do you want? Three's the most I can give you.
 -> pick
 
+= tick(which)
+{
+- mornings ? which:
+    ~ mornings -= which
+- LIST_COUNT(mornings) < 3:
+    ~ mornings += which
+}
+-> pick
+
+// "#tick:" makes a choice a box to tick: on, off, or full (you've three already).
 = pick
-+ {mornings !? monday && LIST_COUNT(mornings) < 3} [Take Mondays.]
-    ~ mornings += monday
-    -> pick
-+ {mornings !? tuesday && LIST_COUNT(mornings) < 3} [Take Tuesdays.]
-    ~ mornings += tuesday
-    -> pick
-+ {mornings !? wednesday && LIST_COUNT(mornings) < 3} [Take Wednesdays.]
-    ~ mornings += wednesday
-    -> pick
-+ {mornings !? thursday && LIST_COUNT(mornings) < 3} [Take Thursdays.]
-    ~ mornings += thursday
-    -> pick
-+ {mornings !? friday && LIST_COUNT(mornings) < 3} [Take Fridays.]
-    ~ mornings += friday
-    -> pick
-+ {mornings !? saturday && LIST_COUNT(mornings) < 3} [Take Saturdays.]
-    ~ mornings += saturday
-    -> pick
-+ {mornings !? sunday && LIST_COUNT(mornings) < 3} [Take Sundays.]
-    ~ mornings += sunday
-    -> pick
-+ {mornings ? monday} [Drop Mondays.]
-    ~ mornings -= monday
-    -> pick
-+ {mornings ? tuesday} [Drop Tuesdays.]
-    ~ mornings -= tuesday
-    -> pick
-+ {mornings ? wednesday} [Drop Wednesdays.]
-    ~ mornings -= wednesday
-    -> pick
-+ {mornings ? thursday} [Drop Thursdays.]
-    ~ mornings -= thursday
-    -> pick
-+ {mornings ? friday} [Drop Fridays.]
-    ~ mornings -= friday
-    -> pick
-+ {mornings ? saturday} [Drop Saturdays.]
-    ~ mornings -= saturday
-    -> pick
-+ {mornings ? sunday} [Drop Sundays.]
-    ~ mornings -= sunday
-    -> pick
++ [Mondays #tick: {morning_box(monday)}]
+    -> tick(monday)
++ [Tuesdays #tick: {morning_box(tuesday)}]
+    -> tick(tuesday)
++ [Wednesdays #tick: {morning_box(wednesday)}]
+    -> tick(wednesday)
++ [Thursdays #tick: {morning_box(thursday)}]
+    -> tick(thursday)
++ [Fridays #tick: {morning_box(friday)}]
+    -> tick(friday)
++ [Saturdays #tick: {morning_box(saturday)}]
+    -> tick(saturday)
++ [Sundays #tick: {morning_box(sunday)}]
+    -> tick(sunday)
 + {LIST_COUNT(mornings) > 0} [Shake on it.]
     // Today's morning is behind you: she's open.
     ~ mornings_checked = shift_day - 1
@@ -989,6 +971,15 @@ KASIA: Which mornings do you want? Three's the most I can give you.
     # pose: kasia_neutral
     KASIA: All right. You know where I am if you want them.
     -> END
+
+=== function morning_box(which) ===
+{
+- mornings ? which:
+    ~ return "on"
+- LIST_COUNT(mornings) < 3:
+    ~ return "off"
+}
+~ return "full"
 
 
 // Walking in after a morning, or more, that you didn't show up for. Three in a row and they're gone.

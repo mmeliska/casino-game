@@ -57,6 +57,12 @@ namespace Starflare.Game
         const int ChoicesInset = 28;
         /// <summary>The Ink tag on a menu's way out: <c>+ [Get up from the stool. #back]</c>.</summary>
         public const string BackTag = "back";
+        /// <summary>
+        /// The Ink tag on a box to tick: <c>+ [Mondays #tick: on]</c>, or <see cref="TickOff"/>, or
+        /// <see cref="TickFull"/> when you can't have any more. The story comes back to the same choices after each.
+        /// </summary>
+        public const string TickTag = "tick:";
+        public const string TickOn = "on", TickOff = "off", TickFull = "full";
 
         static readonly Regex SpeakerLine = new Regex(@"^([A-Z][A-Z .'\-]*):\s*(.*)$");
 
@@ -89,6 +95,7 @@ namespace Starflare.Game
         /// <summary>The back button, while a menu with a way out is up; for tests.</summary>
         public BackButton Back => _back;
         readonly List<(string, UnityAction)> _choiceList = new List<(string, UnityAction)>();
+        readonly List<CheckItem> _checks = new List<CheckItem>();
         Vector2 _columnSize;
 
         // Playing over a game: what's coached, the control the line just read points at, the
@@ -563,11 +570,19 @@ namespace Starflare.Game
         {
             _waitingOnChoice = true;
             _choiceList.Clear();
+            _checks.Clear();
             foreach (var choice in _story.currentChoices)
             {
                 int index = choice.index;
                 // A choice tagged "back" in the Ink is the menu's way out: the back button (Mike, 2026-12-15).
                 string label = choice.text.Trim();
+                string box = choice.tags?.Find(t => t.StartsWith(TickTag, StringComparison.Ordinal));
+                if (box != null)
+                {
+                    box = box.Substring(TickTag.Length).Trim();
+                    _checks.Add(new CheckItem(label, box == TickOn, box != TickFull, () => Take(index)));
+                    continue;
+                }
                 if (choice.tags != null && choice.tags.Contains(BackTag)) label = WayOut(label);
                 _choiceList.Add((label, () => Choose(index, label)));
             }
@@ -576,7 +591,8 @@ namespace Starflare.Game
 
         /// <summary>
         /// The choices in the room the column has under the box, scrolling when they don't all
-        /// fit, so the box is never squashed (<see cref="ChoiceList"/>).
+        /// fit, so the box is never squashed (<see cref="ChoiceList"/>). Boxes to tick stand over
+        /// them (<see cref="Checklist"/>).
         /// </summary>
         void LayChoices()
         {
@@ -585,13 +601,26 @@ namespace Starflare.Game
             var group = _bottom.GetComponent<VerticalLayoutGroup>();
             float box = _box.gameObject.activeSelf ? _boxLayout.preferredHeight + group.spacing : 0;
             float room = _bottom.rect.height - group.padding.bottom - box;
-            ChoiceList.Show(_choices, _choiceList, room, _choices.GetComponent<VerticalLayoutGroup>().spacing, _back, ChoicesInset);
+            float spacing = _choices.GetComponent<VerticalLayoutGroup>().spacing;
+            if (_checks.Count > 0)
+            {
+                float under = ChoiceList.Height(_choiceList.Count, spacing) + spacing;
+                int columns = OrientationLayout.IsLandscape ? Checklist.LandscapeColumns : 1;
+                room -= Checklist.Show(_choices, _checks, columns, room - under) + spacing;
+            }
+            ChoiceList.Show(_choices, _choiceList, room, spacing, _back, ChoicesInset);
             PlaceColumn();
         }
 
         void Choose(int index, string label)
         {
             ChoiceTaken?.Invoke(Unmarked(label));
+            Take(index);
+        }
+
+        /// <summary>Takes a choice without writing it down: a box ticked isn't something you said.</summary>
+        void Take(int index)
+        {
             _waitingOnChoice = false;
             ClearChildren(_choices);
             _back.Hide();

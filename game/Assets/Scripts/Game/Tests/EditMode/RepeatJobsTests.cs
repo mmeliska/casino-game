@@ -43,6 +43,11 @@ namespace Starflare.Tests
 
         static string[] Choices(StoryBridge story) => story.Ink.currentChoices.Select(c => c.text.Trim()).ToArray();
 
+        /// <summary>The week's boxes as the checklist draws them, Monday to Sunday.</summary>
+        static string Boxes(StoryBridge story) => string.Join(" ", story.Ink.currentChoices
+            .Select(c => c.tags?.Find(t => t.StartsWith(StoryPlayer.TickTag)))
+            .Where(t => t != null).Select(t => t.Substring(StoryPlayer.TickTag.Length).Trim()));
+
         static string Choose(StoryBridge story, string text)
         {
             Assert.That(Choices(story), Has.Member(text));
@@ -69,9 +74,13 @@ namespace Starflare.Tests
             Play(story, StoryContract.Knots.MorningsOffer);
             Choose(story, "Pick your mornings.");
             Assert.That(Choices(story), Has.No.Member("Shake on it."), "none picked yet");
-            foreach (string day in new[] { "Mondays", "Thursdays", "Sundays" }) Choose(story, $"Take {day}.");
-            Assert.That(Choices(story), Has.None.StartsWith("Take"), "three's the most");
-            Choose(story, "Drop Thursdays.");
+            Assert.That(Boxes(story), Is.EqualTo("off off off off off off off"));
+            foreach (string day in new[] { "Mondays", "Thursdays", "Sundays" }) Choose(story, day);
+            Assert.That(Boxes(story), Is.EqualTo("on full full on full full on"), "three's the most");
+            Choose(story, "Tuesdays");
+            Assert.That(story.HasMorning(DayOfWeek.Tuesday), Is.False, "a fourth doesn't take");
+            Choose(story, "Thursdays");
+            Assert.That(Boxes(story), Is.EqualTo("on off off off off off on"));
             Assert.That(Choose(story, "Shake on it."), Does.Contain("two mornings a week"));
 
             Assert.That(story.HasMorning(DayOfWeek.Monday) && story.HasMorning(DayOfWeek.Sunday), Is.True);
@@ -113,7 +122,7 @@ namespace Starflare.Tests
 
             Play(story, StoryContract.Knots.Stool);
             Choose(story, "Ask for the mornings back.");
-            Choose(story, "Take Fridays.");
+            Choose(story, "Fridays");
             Choose(story, "Shake on it.");
             Assert.That(story.Flag(StoryContract.MorningsLost), Is.False);
             Assert.That(KasiasMornings.Yours(story, state.Clock), Is.True);

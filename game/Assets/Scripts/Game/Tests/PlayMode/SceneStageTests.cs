@@ -93,6 +93,52 @@ The bar hums.
         }
 
         /// <summary>
+        /// Choices tagged "#tick:" are a checklist (Mike, 2026-12-19): ticking one leaves her line up
+        /// and the list in place, and only the button under it is written down as your answer.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Ticking_KeepsTheListUp_AndOnlyTheAnswerIsWrittenDown()
+        {
+            _go = new GameObject("Story");
+            var player = _go.AddComponent<StoryPlayer>();
+            player.Init(Compile(@"VAR on = false
+=== days ===
+KASIA: Which mornings?
+-> pick
+= pick
++ [Mondays #tick: {on:on|off}]
+    ~ on = not on
+    -> pick
++ [Tuesdays #tick: full]
+    -> pick
++ [Shake on it.]
+    -> END
+"));
+            var said = new List<string>();
+            player.ChoiceTaken += said.Add;
+            bool done = false;
+            player.Play("days", () => done = true);
+            yield return Next();
+            yield return null;
+
+            Assert.That(Ticked("Mondays"), Is.False);
+            Assert.That(Pressable("Tuesdays Check").interactable, Is.False);
+            Pressable("Mondays Check").onClick.Invoke();
+            yield return null;
+            Assert.That(Ticked("Mondays"), Is.True);
+            Assert.That(_go.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text == "Which mornings?"), Is.True);
+            Assert.That(said, Is.Empty);
+
+            Pressable("Shake on it. Button").onClick.Invoke();
+            Assert.That(said, Is.EqualTo(new[] { "Shake on it." }));
+            Assert.That(done, Is.True);
+        }
+
+        Button Pressable(string name) => _go.GetComponentsInChildren<Button>().First(b => b.name == name);
+
+        bool Ticked(string label) => Pressable(label + " Check").transform.Find("Box/Tick") != null;
+
+        /// <summary>
         /// A phone turning rearranges before the canvas has its new size; once the stage's area
         /// has it, the figure stands on the new floor, head clear of the top bar.
         /// </summary>
