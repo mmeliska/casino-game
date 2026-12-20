@@ -1,5 +1,9 @@
 ## 19 Dec 2026
 
+### Kasia's mornings are a checklist
+
+When [Kasia](#kasia) asks which mornings you want, you now tick them on one list of the seven days, then shake on it (Mike). It was a separate choice to take or drop each day. Three is still the most: with three ticked, the other days dim until you untick one.
+
 ### The stand-ins are in Contacts
 
 [Sam](#sam), [Chris](#chris), [Doreen](#doreen) and [Curtis](#curtis) now go in the phone's Contacts when you meet them, like everyone else, and your talks with them are kept (Mike). What it says about each is a draft (Claude). [Dot](#dot)'s entry now has the desk's current shifts.
