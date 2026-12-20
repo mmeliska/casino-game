@@ -1,3 +1,9 @@
+## 20 Dec 2026
+
+### Bridgehead is redrawn
+
+The store and the forecourt at [Bridgehead](#bridgehead) have new pictures, day and night in clear weather, rain and snow (Mike). The layout is the same. In the store, the slot machine is now a darker, worn red and the video poker machine beside it is dark teal, and a wet floor sign is out when it rains or snows. The back room's picture is unchanged.
+
 ## 19 Dec 2026
 
 ### Kasia's mornings are a checklist
