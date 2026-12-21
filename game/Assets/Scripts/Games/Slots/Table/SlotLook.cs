@@ -30,6 +30,7 @@ namespace Starflare.Slots
         /// <summary>The payline across the window.</summary>
         public Color Accent { get; set; } = new Color(0.86f, 0.16f, 0.16f);
 
+        /// <summary>The reels' own colour behind the symbols: cream on most machines, dark on Bridgehead's.</summary>
         public Color ReelFace { get; set; } = new Color(0.96f, 0.95f, 0.91f);
 
         /// <summary>The painted cabinet's chrome: its edge and the frame round the window.</summary>
@@ -61,22 +62,27 @@ namespace Starflare.Slots
         }
 
         /// <summary>
-        /// Bridgehead's cheap three-reel, as the store's pictures have it: a red cabinet with
-        /// cream trim, warm bulbs, a red 7, black bars (Mike, 2026-12-08: the machine matches
-        /// the store's pictures, not the other way round).
+        /// Bridgehead's cheap three-reel, as the store's pictures have it (Mike, 2026-12-08: the
+        /// machine matches the store's pictures, not the other way round). Since the store was
+        /// redrawn (Mike, 2026-12-20) that's a dark worn red cabinet with brass trim, and four dark
+        /// reels with a red 7, brass bars and a gold bell on them. Four reels pay three or four in a
+        /// row, so the glass reads a row a symbol, as at Lucky Lanes.
         /// </summary>
         public static SlotLook TripleBar()
         {
             var look = new SlotLook
             {
-                Cabinet = new Color(0.58f, 0.09f, 0.08f),
-                Trim = new Color(0.93f, 0.88f, 0.76f),
+                Cabinet = new Color(0.36f, 0.08f, 0.08f),
+                Trim = new Color(0.72f, 0.56f, 0.28f),
+                ReelFace = new Color(0.08f, 0.07f, 0.07f),
+                PaytableByCount = true,
             };
-            var bar = new Color(0.08f, 0.07f, 0.08f);
+            var bar = new Color(0.55f, 0.4f, 0.16f);
             look.Symbols["seven"] = SymbolLook.Lettered("7", new Color(0.82f, 0.1f, 0.1f));
             look.Symbols["bar3"] = SymbolLook.BarStack(3, bar);
             look.Symbols["bar2"] = SymbolLook.BarStack(2, bar);
             look.Symbols["bar1"] = SymbolLook.BarStack(1, bar);
+            look.Symbols["bell"] = SymbolLook.Lettered("BELL", new Color(0.9f, 0.68f, 0.2f));
             look.Symbols["cherry"] = SymbolLook.Cherries();
             look.Symbols[SlotRules.Blank] = SymbolLook.Blank();
             return look;

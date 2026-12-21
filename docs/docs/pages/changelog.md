@@ -4,6 +4,14 @@
 
 The store and the forecourt at [Bridgehead](#bridgehead) have new pictures, day and night in clear weather, rain and snow (Mike). The layout is the same. In the store, the slot machine is now a darker, worn red and the video poker machine beside it is dark teal, and a wet floor sign is out when it rains or snows. The back room's picture is unchanged.
 
+### Bridgehead's slot machine has four reels and a bell
+
+The Triple Bar at [Bridgehead](#bridgehead) now has four reels and a bell, as the redrawn store shows it (Mike). There are no blanks any more: 7s, triple, double and single BAR, bells and cherries, three rows, with one payline across the middle. Every pay counts from the left reel, for three or four in a row, and cherries pay from two. Four 7s pay $200 a credit, or $400 a credit at max ($1,200), and come up once in 10,000 pulls. It still pays back 86% at one credit and 88% at three, the worst machine in town, with a win about one pull in five. The strips and pays are proposals, to tune in playtesting. The Pays glass now reads a row for each symbol, as at Lucky Lanes. The games menu says "Triple Bar. Four reels, old school." The redrawn cabinet, its wide copy and the new symbol sheet with the bell are in the game (Mike).
+
+### New prompts for Bridgehead's machine close-ups
+
+The close-ups you play the slot machine and video poker in at [Bridgehead](#bridgehead) still show the old bright red and cream machines, so they're to be redrawn to match the store (Mike). Their four prompts, tall and wide for each machine, are rewritten. The slot machine is dark worn red with brass trim and "Slots" in gold script, with no dome lamp, amber lights, belly 7 or coin tray. The video poker machine is dark teal with chrome trim and "VIDEO POKER" in gold. The video poker prompt now takes the store's picture as its design, and the redrawn slot machine for its framing. The slot symbols are to be redrawn too, to match the ones in the store's picture: a glossy red 7, gold BAR lettering and cherries with dark leaves. The game's Triple Bar reels are now near-black like the store's, and the symbols the game paints until the new pictures are in are adjusted to show on them. The sheet now has six symbols, with a gold bell.
+
 ## 19 Dec 2026
 
 ### Kasia's mornings are a checklist

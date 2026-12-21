@@ -307,7 +307,7 @@ const DIST=[
 const VEN=[
 ["Millstone Lanes (back lot)","Backwater","Craps in the back lot; free-play slots and video poker inside for practice","$1–$20","Anyone; sweeps likelier when your heat is high",["juan","raffy"],true],
 ["Kasia's Tap","Backwater","Poker, blackjack, licensed slots and video poker, pull tabs","$1–$50","Bar open to all; back room by Kasia's invite after two jobs",["kasia","rosa","raffy"],true],
-["Bridgehead Fuel & Food","The Bridges","Cheap three-reel slots, video poker, pull tabs, scratchers","$1–$5","Anyone",["mitch"],false],
+["Bridgehead Fuel & Food","The Bridges","Cheap four-reel slots, video poker, pull tabs, scratchers","$1–$5","Anyone",["mitch"],false],
 ["Starflare Club (the Flare)","The Levee","Rocket slots, video poker, blackjack, craps, roulette, poker, keno, the Rocket Wheel","$5–$100","Anyone",["gus","pete","jalen","stella","miles","ray"],false],
 ["Prairie Queen","The Levee","Blackjack, craps, roulette, paddlewheel slots, video poker","$5–$200","A ticket for a set sailing; aboard until it docks",["kiran","rosa"],false],
 ["Cinder Room","The Levee","Casino war (house game), craps, no-limit poker, old one-armed bandits","$100 to no limit, cash","Heat above a threshold or an Umbra vouch; password changes",["ray","wren"],true],

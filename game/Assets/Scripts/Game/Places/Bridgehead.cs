@@ -16,7 +16,7 @@ namespace Starflare.Game
     /// gossip. It opens once Juan has told you about the Starflare and the wedding is behind you,
     /// and your first stop is the start of going over the bridge (A1.6), where you meet Mitch.
     /// On a night after that, the trucker short on diesel is at the pumps (S3). Inside, the 6/5
-    /// poker machine, the cheap three-reel (Triple Bar) and the scratcher rack behind the
+    /// poker machine, the cheap four-reel (Triple Bar) and the scratcher rack behind the
     /// counter, ten tickets from $1 to $5; getting up from any of them is a break point, where
     /// Mitch has a word. The pull tabs and Mitch's race book out back (R5) aren't built yet.
     /// </summary>

@@ -113,7 +113,7 @@ Eleven places to gamble, ladder-ordered and mapped to districts. Bets and entry 
 | --- | --- | --- | --- | --- |
 | Millstone Lanes (back lot) | Backwater | Street craps out back; licensed slots and video poker inside | $1–$20 | Anyone; the Lanes open 9:00 a.m. to midnight, and the late game runs late night till about 4:00 a.m.; sweeps likelier at high heat |
 | Kasia's Tap | Backwater | Poker, blackjack, licensed slots and video poker, pull tabs | $1–$50 | Bar open to all from noon; back room after Kasia's two jobs (A1.3), Rosa dealing Wednesday to Sunday |
-| Bridgehead Fuel & Food | The Bridges | Three-reel slots, video poker, pull tabs, scratchers | $1–$5 | Anyone |
+| Bridgehead Fuel & Food | The Bridges | Four-reel slots, video poker, pull tabs, scratchers | $1–$5 | Anyone |
 | Starflare Club (the Flare) | The Levee | Rocket slots, video poker, blackjack, craps, roulette, poker, keno, the Rocket Wheel | $5–$100 | Anyone, until the fall |
 | Prairie Queen | The Levee | Blackjack, craps, roulette, paddlewheel slots, video poker | $5–$200 | A ticket for a set sailing |
 | Cinder Room | The Levee | Casino war (house game), craps, no-limit poker, one-armed bandits | $100 to no limit, cash | Heat above a threshold or an Umbra vouch; Ray slips you the first password (A1.9). Once in, in for good; every visit raises heat |

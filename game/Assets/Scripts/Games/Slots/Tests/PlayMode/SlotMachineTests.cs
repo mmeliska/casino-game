@@ -151,7 +151,7 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void Pays_OpensTheGlass_WithYourBetsColumnLit_AndClosePutsItAway()
+        public void Pays_OpensTheGlass_ARowASymbol_AtYourBet_AndClosePutsItAway()
         {
             var machine = MakeMachine(new PlayerState(), SlotRules.TripleBar());
             Assert.That(machine.PaysShowing, Is.False);
@@ -159,14 +159,16 @@ namespace Starflare.Tests
             Click(machine, "Bet up Button");
             Click(machine, "Pays Button");
             Assert.That(machine.PaysShowing, Is.True);
-            var columns = machine.GetComponentsInChildren<Image>(true).Where(i => i.name.StartsWith("Column ")).ToList();
-            Assert.That(columns.Count, Is.EqualTo(3));
-            Assert.That(columns.Single(c => c.name == "Column 2").color.a, Is.GreaterThan(0), "the column for two credits");
-            Assert.That(columns.Single(c => c.name == "Column 1").color.a, Is.EqualTo(0));
-            var top = machine.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text).ToList();
-            Assert.That(top, Does.Contain("$1,200"), "three 7s at max bet, 400 a credit, as on Bridgehead's glass");
+            var texts = machine.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text).ToList();
+            Assert.That(texts, Does.Contain("In a row from the left, at your bet."), "one line, so no count of lines");
+            Assert.That(texts, Does.Contain("$400"), "four 7s at two credits");
+            var rows = machine.GetComponentsInChildren<RectTransform>(true).Where(t => t.parent != null && t.parent.name == "Paytable").Select(t => t.name).ToList();
+            Assert.That(rows, Is.EqualTo(new[] { "Counts", "7 x4", "TRIPLE BAR x4", "DOUBLE BAR x4", "BELL x4", "SINGLE BAR x4", "CHERRY x4", "ANY BAR x4" }));
 
             Click(machine, "Close Pays Button");
+            Click(machine, "Max Button");
+            texts = machine.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text).ToList();
+            Assert.That(texts, Does.Contain("$1,200"), "four 7s at max bet, 400 a credit");
             Assert.That(machine.PaysShowing, Is.False);
         }
 
@@ -174,13 +176,13 @@ namespace Starflare.Tests
         public IEnumerator BetweenPulls_TheCaptionReadsThePays_OneAtATime()
         {
             var machine = MakeMachine(new PlayerState(), SlotRules.TripleBar());
-            Assert.That(Text(machine, "Status"), Is.EqualTo("7 7 7 pays $200"));
+            Assert.That(Text(machine, "Status"), Is.EqualTo("7 x4 pays $200"));
             Click(machine, "Max Button");
-            Assert.That(Text(machine, "Status"), Is.EqualTo("7 7 7 pays $1,200"), "at the bet you've set");
+            Assert.That(Text(machine, "Status"), Is.EqualTo("7 x4 pays $1,200"), "at the bet you've set");
 
             float waited = 0;
-            while (Text(machine, "Status").StartsWith("7 7 7") && waited < SlotMachine.CaptionSeconds + 1) { waited += Time.unscaledDeltaTime; yield return null; }
-            Assert.That(Text(machine, "Status"), Is.EqualTo("TRIPLE BAR pays $240"));
+            while (Text(machine, "Status").StartsWith("7 x4") && waited < SlotMachine.CaptionSeconds + 1) { waited += Time.unscaledDeltaTime; yield return null; }
+            Assert.That(Text(machine, "Status"), Is.EqualTo("7 x3 pays $120"));
         }
 
         [Test]
@@ -253,7 +255,7 @@ namespace Starflare.Tests
             var parts = machine.GetComponentsInChildren<RectTransform>(true);
             Assert.That(Text(machine, "Title"), Is.EqualTo("TRIPLE BAR"));
             Assert.That(parts.Count(t => t.name.StartsWith("Bulb ")), Is.EqualTo(22));
-            Assert.That(parts.Count(t => t.name.StartsWith("Payline ")), Is.EqualTo(3), "a one-line machine's line across each reel");
+            Assert.That(parts.Count(t => t.name.StartsWith("Payline ")), Is.EqualTo(4), "a one-line machine's line across each reel");
             Assert.That(parts.Any(t => t.name == "Cabinet Picture"), Is.False);
         }
 

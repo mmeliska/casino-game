@@ -31,7 +31,7 @@ namespace Starflare.Game
         public const string PullTabsLine = "Kasia's LAST CALL box. A dollar a ticket.";
         public const string BlackjackLine = "Six decks, $5 to $100 a hand.";
         public const string ScratchersLine = "Ten tickets on the roll, $1 to $5.";
-        public const string TripleBarLine = "Triple Bar. Three reels, old school.";
+        public const string TripleBarLine = "Triple Bar. Four reels, old school.";
         public const string LuckyLanesLine = "Lucky Lanes, by the counter.";
         public const string BowlingLine = "Ten frames on a lane of your own.";
     }

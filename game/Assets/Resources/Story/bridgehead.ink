@@ -125,7 +125,7 @@ TRUCKER: I've got a load due up north by morning.
 -> END
 
 
-// Getting up from the three-reel by the scratcher rack: Mitch, still not looking up.
+// Getting up from the four-reel by the scratcher rack: Mitch, still not looking up.
 === bridgehead_slots_get_up ===
 # plate: bridgehead_store
 # pose: mitch_neutral
