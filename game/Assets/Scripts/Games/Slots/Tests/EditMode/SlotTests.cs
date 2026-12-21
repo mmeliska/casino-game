@@ -7,8 +7,8 @@ namespace Starflare.Tests
 {
     public class SlotTests
     {
-        // Bridgehead's strips, by index: a symbol on every even stop, a blank on every odd one.
-        // The middle row is the payline, so a symbol at index i is on the line at stop i - 1.
+        // Bridgehead's four strips have no blanks. The middle row is the payline, so a symbol at
+        // index i is on the line at stop i - 1.
         static int OnLine(int index, int length) => (index - 1 + length) % length;
 
         static SlotSpin TripleBar(int credits, params int[] symbolIndexes)
@@ -21,12 +21,18 @@ namespace Starflare.Tests
         public void TripleBar_IsTheWorstMachineInTown_AndSaysSoInItsOdds()
         {
             var rules = SlotRules.TripleBar();
+            Assert.That(rules.Columns, Is.EqualTo(4), "four reels, as the redrawn store has it");
             var one = SlotOdds.Of(rules, 1);
             var max = SlotOdds.Of(rules, rules.MaxCredits);
-            Assert.That(one.ReturnToPlayer, Is.EqualTo(0.8603).Within(0.0005));
-            Assert.That(max.ReturnToPlayer, Is.EqualTo(0.8790).Within(0.0005), "betting max earns the 7s' bonus");
-            Assert.That(one.HitRate, Is.EqualTo(0.2225).Within(0.0005), "a win about one pull in four and a half");
+            Assert.That(one.ReturnToPlayer, Is.EqualTo(0.8611).Within(0.0005));
+            Assert.That(max.ReturnToPlayer, Is.EqualTo(0.8811).Within(0.0005), "betting max earns the 7s' bonus");
+            Assert.That(1 / one.HitRate, Is.EqualTo(5.2).Within(0.05), "a win about one pull in five");
             Assert.That(max.ReturnToPlayer, Is.LessThan(0.95), "under the 6/5 poker machine next to it");
+
+            double sevens = rules.Reels.Aggregate(1.0, (p, reel) => p * reel.Count(s => s == "seven") / reel.Count);
+            Assert.That(1 / sevens, Is.EqualTo(10000).Within(1), "four 7s once in 10,000 pulls");
+            Assert.That(rules.Reels.All(reel => reel.Contains("bell")), Is.True, "the bell from the store's picture");
+            Assert.That(rules.Reels.Any(reel => reel.Contains(SlotRules.Blank)), Is.False, "no blanks");
         }
 
         /// <summary>
@@ -82,44 +88,56 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void TripleBar_ThreeSevens_Pay200ForOne_And1200AtMaxBet()
+        public void TripleBar_FourSevens_Pay200ForOne_And1200AtMaxBet()
         {
-            Assert.That(TripleBar(1, 0, 0, 0).Payout, Is.EqualTo(200));
-            Assert.That(TripleBar(2, 0, 0, 0).Payout, Is.EqualTo(400));
-            Assert.That(TripleBar(3, 0, 0, 0).Payout, Is.EqualTo(1200));
-            Assert.That(TripleBar(3, 0, 0, 0).Net, Is.EqualTo(1197));
-            Assert.That(TripleBar(1, 0, 0, 0).LineSymbols(0), Is.EqualTo(new[] { "seven", "seven", "seven" }));
+            Assert.That(TripleBar(1, 0, 0, 0, 0).Payout, Is.EqualTo(200));
+            Assert.That(TripleBar(2, 0, 0, 0, 0).Payout, Is.EqualTo(400));
+            Assert.That(TripleBar(3, 0, 0, 0, 0).Payout, Is.EqualTo(1200));
+            Assert.That(TripleBar(3, 0, 0, 0, 0).Net, Is.EqualTo(1197));
+            Assert.That(TripleBar(1, 0, 0, 0, 0).LineSymbols(0), Is.EqualTo(new[] { "seven", "seven", "seven", "seven" }));
+            Assert.That(TripleBar(3, 0, 0, 0, 1).Payout, Is.EqualTo(120), "three 7s and a bell: 40 a credit, no max bonus");
         }
 
         [Test]
         public void ALine_PaysOnlyItsBestMatch()
         {
-            var cherries = TripleBar(1, 4, 6, 10);
-            Assert.That(cherries.LineSymbols(0), Is.EqualTo(new[] { "cherry", "cherry", "cherry" }));
-            Assert.That(cherries.Payout, Is.EqualTo(20), "three cherries, not three plus two plus one");
-            Assert.That(cherries.Wins.Single().Pay.Label, Is.EqualTo("CHERRY CHERRY CHERRY"));
+            var cherries = TripleBar(1, 1, 2, 1, 3);
+            Assert.That(cherries.LineSymbols(0), Is.EqualTo(new[] { "cherry", "cherry", "cherry", "cherry" }));
+            Assert.That(cherries.Payout, Is.EqualTo(20), "four cherries, not four plus three plus two");
+            Assert.That(cherries.Wins.Single().Pay.Label, Is.EqualTo("CHERRY x4"));
 
-            Assert.That(TripleBar(1, 12, 5, 8).Payout, Is.EqualTo(0), "a triple bar, a blank and a triple bar");
-            Assert.That(TripleBar(1, 12, 10, 8).Payout, Is.EqualTo(80), "three triple bars");
-            Assert.That(TripleBar(1, 2, 4, 8).Payout, Is.EqualTo(5), "one of each bar is any bar");
+            Assert.That(TripleBar(1, 8, 6, 7, 4).Payout, Is.EqualTo(100), "four triple bars");
+            Assert.That(TripleBar(1, 8, 6, 7, 1).Payout, Is.EqualTo(20), "three triple bars and a bell");
+            Assert.That(TripleBar(1, 8, 7, 7, 4).Payout, Is.EqualTo(0), "a triple bar, a cherry, then bars");
+            Assert.That(TripleBar(1, 2, 3, 7, 1).Payout, Is.EqualTo(2), "one of each bar is any bar");
+            Assert.That(TripleBar(1, 2, 3, 7, 4).Payout, Is.EqualTo(5), "four bars of any kind");
+        }
+
+        [Test]
+        public void Bells_PayThreeOrFourFromTheLeft()
+        {
+            Assert.That(TripleBar(1, 4, 4, 3, 1).Payout, Is.EqualTo(30), "four bells");
+            Assert.That(TripleBar(1, 4, 4, 3, 0).Payout, Is.EqualTo(8), "three bells");
+            Assert.That(TripleBar(1, 4, 4, 0, 1).Payout, Is.EqualTo(0), "two bells pay nothing");
         }
 
         [Test]
         public void Cherries_CountFromTheLeftReel()
         {
-            Assert.That(TripleBar(1, 4, 1, 0).Payout, Is.EqualTo(2), "one cherry on the left reel");
-            Assert.That(TripleBar(1, 4, 6, 0).Payout, Is.EqualTo(10), "two from the left");
-            Assert.That(TripleBar(1, 2, 6, 10).Payout, Is.EqualTo(0), "cherries not starting on the left reel pay nothing");
+            Assert.That(TripleBar(1, 1, 1, 0, 0).Payout, Is.EqualTo(0), "one cherry on the left reel pays nothing on four reels");
+            Assert.That(TripleBar(1, 1, 2, 2, 0).Payout, Is.EqualTo(2), "two from the left");
+            Assert.That(TripleBar(1, 1, 2, 1, 0).Payout, Is.EqualTo(5), "three from the left");
+            Assert.That(TripleBar(1, 2, 2, 1, 3).Payout, Is.EqualTo(0), "cherries not starting on the left reel pay nothing");
         }
 
         [Test]
         public void TheWindow_ShowsTheStripAroundEachStop_WrappingRound()
         {
             var rules = SlotRules.TripleBar();
-            var spin = new SlotSpin(rules, 1, new[] { 21, 0, 1 });
-            Assert.That(spin.At(0, 0), Is.EqualTo(SlotRules.Blank), "the last stop, a blank, above the 7");
+            var spin = new SlotSpin(rules, 1, new[] { 19, 0, 1, 0 });
+            Assert.That(spin.At(0, 0), Is.EqualTo("cherry"), "the last stop, above the 7");
             Assert.That(spin.At(0, 1), Is.EqualTo("seven"));
-            Assert.That(spin.At(0, 2), Is.EqualTo(SlotRules.Blank));
+            Assert.That(spin.At(0, 2), Is.EqualTo("cherry"));
             Assert.That(spin.At(1, 0), Is.EqualTo("seven"));
             Assert.That(spin.At(2, 1), Is.EqualTo("bar1"));
         }
@@ -154,8 +172,8 @@ namespace Starflare.Tests
         {
             var rules = SlotRules.TripleBar();
             var random = new Random(7);
-            var seen = new int[22];
-            for (int i = 0; i < 22 * 200; i++) seen[SlotSpin.Pull(rules, 1, 100, random).Stops[0]]++;
+            var seen = new int[20];
+            for (int i = 0; i < 20 * 200; i++) seen[SlotSpin.Pull(rules, 1, 100, random).Stops[0]]++;
             Assert.That(seen.Min(), Is.GreaterThan(140), "every stop comes up about as often as any other");
 
             Assert.That(() => SlotSpin.Pull(rules, 3, 2, random), Throws.InvalidOperationException);
@@ -260,5 +278,19 @@ namespace Starflare.Tests
             Assert.That(LightShow.IsLit(LightPattern.Jackpot, 0, 22, 0), Is.Not.EqualTo(LightShow.IsLit(LightPattern.Jackpot, 1, 22, 0)));
             Assert.That(LightShow.IsLit(LightPattern.Jackpot, 0, 22, 0), Is.Not.EqualTo(LightShow.IsLit(LightPattern.Jackpot, 0, 22, LightShow.JackpotStep)));
         }
+
+        [Test]
+        public void TheTripleBarsReels_AreDarkLikeTheStores_AndItsSymbolsShowOnThem()
+        {
+            // The redrawn store's machine has dark reels (Mike, 2026-12-20); painted symbols
+            // must still stand out on them while the pictures are missing.
+            var look = SlotLook.TripleBar();
+            float face = Bright(look.ReelFace);
+            Assert.That(face, Is.LessThan(0.15f));
+            foreach (var id in new[] { "seven", "bar3", "bar2", "bar1", "bell" })
+                Assert.That(Bright(look.For(id).Ink) - face, Is.GreaterThan(0.15f), id);
+        }
+
+        static float Bright(UnityEngine.Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
     }
 }

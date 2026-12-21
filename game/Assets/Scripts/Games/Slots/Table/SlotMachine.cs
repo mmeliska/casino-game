@@ -1192,7 +1192,8 @@ namespace Starflare.Slots
             var title = MakeText(card.transform, "Pays", 44, TextAnchor.MiddleCenter, 60);
             title.color = Paper;
             title.fontStyle = FontStyles.Bold;
-            var per = Look.PaytableByCount ? $"In a row from the left, on each line, at your bet. {Rules.Lines.Count} lines."
+            var per = Look.PaytableByCount
+                ? Rules.Lines.Count > 1 ? $"In a row from the left, on each line, at your bet. {Rules.Lines.Count} lines." : "In a row from the left, at your bet."
                 : Rules.Lines.Count > 1 ? $"Each line, by your bet on it. {Rules.Lines.Count} lines." : "By your bet.";
             var note = MakeText(card.transform, per, 28, TextAnchor.MiddleCenter, 40);
             note.color = GlassBar.Label;

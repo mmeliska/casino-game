@@ -61,7 +61,7 @@ POKER_CABINETS = ["bridgehead", "kasia", "lanes"]
 
 # Each machine's symbols in sheet order, as SlotRules names them.
 SYMBOL_SHEETS = {
-    "triplebar": ["seven", "bar3", "bar2", "bar1", "cherry"],
+    "triplebar": ["seven", "bar3", "bar2", "bar1", "bell", "cherry"],
     "luckylanes": ["seven", "strike", "spare", "lane", "pins", "shoes", "redball", "blueball"],
 }
 

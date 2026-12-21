@@ -91,33 +91,43 @@ namespace Starflare.Slots
         }
 
         /// <summary>
-        /// Bridgehead's cheap three-reel (the Bridges; Mike, 2026-11-22): cherries, bars and a 7,
-        /// a blank between every symbol, one payline across the middle of three rows. 86% back at
-        /// one credit and 88% at three, the worst machine in town (its 6/5 poker is about 95%); a
-        /// win about one pull in four and a half; three 7s once in 10,648 pulls.
+        /// Bridgehead's cheap reel machine (the Bridges; Mike, 2026-11-22), plain and old with no
+        /// theme. Four reels and a bell since the store was redrawn with them (Mike, 2026-12-20):
+        /// 7s, triple, double and single BAR, bells and cherries, no blanks, three rows with one
+        /// payline across the middle, paying three or four in a row from the left (cherries two).
+        /// 86% back at one credit and 88% at three, the worst machine in town (its 6/5 poker is
+        /// about 95%); a win about one pull in five; four 7s once in 10,000 pulls, $200 a credit or
+        /// $400 at max (strips and pays proposed, Claude, 2026-12-20).
         /// </summary>
         public static SlotRules TripleBar()
         {
-            const string seven = "seven", bar3 = "bar3", bar2 = "bar2", bar1 = "bar1", cherry = "cherry";
+            const string seven = "seven", bar3 = "bar3", bar2 = "bar2", bar1 = "bar1", bell = "bell", cherry = "cherry";
+            string[] Strip(string strip) => strip.Split(' ');
+            var pays = new System.Collections.Generic.List<SlotPay>();
+            void Pays(string name, int three, int four, params string[] symbols)
+            {
+                pays.Add(new SlotPay($"{name} x4", 4, four, symbols));
+                pays.Add(new SlotPay($"{name} x3", 3, three, symbols));
+            }
+            Pays("7", 40, 200, seven);
+            pays[0].PaysAtMaxBet = 400;
+            Pays("TRIPLE BAR", 20, 100, bar3);
+            Pays("DOUBLE BAR", 10, 50, bar2);
+            Pays("BELL", 8, 30, bell);
+            Pays("SINGLE BAR", 5, 20, bar1);
+            Pays("CHERRY", 5, 20, cherry);
+            pays.Add(new SlotPay("CHERRY x2", 2, 2, cherry));
+            Pays("ANY BAR", 2, 5, bar1, bar2, bar3);
             return new SlotRules("triplebar", "TRIPLE BAR", 3,
                 new[]
                 {
-                    WithBlanks(seven, bar1, cherry, bar2, bar1, cherry, bar3, cherry, bar1, bar2, cherry),
-                    WithBlanks(seven, bar1, bar2, cherry, bar1, bar3, bar1, bar2, cherry, bar3, bar1),
-                    WithBlanks(seven, bar1, bar2, bar1, bar3, cherry, bar1, bar2, bar1, bar3, bar2),
+                    Strip("seven cherry bar1 cherry bell cherry bar2 cherry bar3 cherry bell bar1 cherry seven cherry bar2 bell cherry bar1 cherry"),
+                    Strip("seven bar1 cherry bar2 bell bar1 bar3 cherry bar1 bell bar2 seven bar1 cherry bar3 bell cherry bar2 bar1 cherry"),
+                    Strip("seven cherry bar1 bell bar2 bar1 cherry bar3 bell bar1 seven bar2 cherry bar1 bell bar3 cherry bar2 bar1 cherry"),
+                    Strip("seven bell bar1 cherry bar3 bar1 bar2 cherry bell bar1 seven cherry bar2 bar1 bell bar3 cherry bar1 bar2 cherry"),
                 },
-                new[] { new[] { 1, 1, 1 } },
-                new[]
-                {
-                    new SlotPay("7 7 7", 3, 200, seven) { PaysAtMaxBet = 400 },
-                    new SlotPay("TRIPLE BAR", 3, 80, bar3),
-                    new SlotPay("DOUBLE BAR", 3, 40, bar2),
-                    new SlotPay("SINGLE BAR", 3, 20, bar1),
-                    new SlotPay("CHERRY CHERRY CHERRY", 3, 20, cherry),
-                    new SlotPay("CHERRY CHERRY", 2, 10, cherry),
-                    new SlotPay("ANY BAR", 3, 5, bar1, bar2, bar3),
-                    new SlotPay("CHERRY", 1, 2, cherry),
-                })
+                new[] { new[] { 1, 1, 1, 1 } },
+                pays.ToArray())
             {
                 CreditValue = 1,
                 MaxCredits = 3,
