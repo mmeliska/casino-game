@@ -1,5 +1,9 @@
 ## 22 Dec 2026
 
+### The urethane ball's hook is round
+
+The urethane ball still broke too sharply at the end of the oil (Mike). Its grip is now 1.0 on oil and 0.3 off it, where it was 0.7 and 0.6. It grips little more on the dry lane than in the oil, so the hook comes on gradually. At its sharpest it bends half as hard as before, and well under half as hard as the reactive. On the long house shot it goes nearly straight and hooks only a little at the end. On the shorter lane six it hooks a little more, and still round. It still comes back between the house ball and the reactive. The regulars who throw it move in again: the 13 board at 8 for 175 and up, the 15 at 10 for 150 and up. See [Bowling](#bowling).
+
 ### Night one tells you when it's over
 
 After you meet [Kasia](#kasia) on night one, nothing pointed you anywhere. Now she ends the night with "Play a few, then get some sleep. Come see me tomorrow." A new goal on Objectives, "See Kasia tomorrow", points you to the motel that night and to the Tap the next day. It's done when she asks about the coupons (Mike). Night one, [Dot](#dot)'s hint no longer says Kasia's short a pair of hands, since Kasia has nothing for you till day two. She says "Get some sleep, hon. Things look better in the morning." Both lines are drafts (Claude).
