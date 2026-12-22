@@ -52,6 +52,40 @@ namespace Starflare.Tests
             }));
         }
 
+        /// <summary>Asking if he needs a hand is how you hear of the lane shift (Mike, 2026-12-22, #28).</summary>
+        [Test]
+        public void AskingIfHeNeedsAHand_TellsYouOfTheLaneShift()
+        {
+            var story = Story();
+            Assert.That(story.Flag(StoryContract.AskedLaneShift), Is.False);
+            Play(story, StoryContract.Knots.Juan);
+            Choose(story, "Ask if he needs a hand.");
+            Assert.That(story.Flag(StoryContract.AskedLaneShift), Is.True);
+        }
+
+        /// <summary>
+        /// On league night, till ten, Juan stands in front of the league's full lanes, not empty ones
+        /// (Mike, 2026-12-22, #27).
+        /// </summary>
+        [TestCase(20, "lanes_league_night")]
+        [TestCase(22, "lanes_lanes_night")]
+        public void OnLeagueNight_JuanStandsInFrontOfTheLeague(int hour, string plate)
+        {
+            var state = new PlayerState();
+            var story = new StoryBridge(_json, null, state);
+            story.SetMet(StoryContract.People.Juan);
+            story.Set(StoryContract.JuanIntroduced, true);
+            var clock = state.Clock;
+            int minutes = ((int)System.DayOfWeek.Tuesday - (int)clock.Weekday + 7) % 7 * GameClock.MinutesPerDay + hour * 60 - clock.MinuteOfDay;
+            if (minutes <= 0) minutes += 7 * GameClock.MinutesPerDay;
+            state.PassTime(minutes);
+            story.Sync(state);
+            story.Ink.ChoosePathString(StoryContract.Knots.Juan);
+            story.Ink.Continue();
+            string tag = story.Ink.currentTags.Single(t => t.StartsWith("plate:")).Substring("plate:".Length).Trim();
+            Assert.That(Art.ScenePlate(tag, state.Clock), Is.EqualTo(plate));
+        }
+
         static StoryBridge Story()
         {
             var state = new PlayerState();

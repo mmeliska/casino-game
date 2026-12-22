@@ -391,6 +391,10 @@ DOT: Check your phone, hon. The map will show you the way.
     DOT: That box won't walk itself to the Lanes, hon. Follow the big bowling pin.
 - met !? juan && offered_coupons:
     DOT: Kasia says she had an errand for you. Ask her about it, hon.
+// Night one, Kasia hasn't anything for you yet: she asks from day two (KasiasTap.OffersTheCoupons),
+// so Dot sends you to bed (Mike, 2026-12-22, #26; line drafted by Claude, for Mike to check).
+- met !? juan && day <= 1:
+    DOT: Get some sleep, hon. Things look better in the morning.
 - met !? juan:
     DOT: Kasia's always short a pair of hands. Stop in and see her.
 - bar_back_day > 0 && not did_bar_back:

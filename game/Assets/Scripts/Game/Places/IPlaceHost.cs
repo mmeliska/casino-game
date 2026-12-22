@@ -30,7 +30,11 @@ namespace Starflare.Game
         /// </summary>
         void PlaySceneOver(string knot, ICoachable game, Action then);
 
-        /// <summary>The place screen: the view's plate for the time of day, with these actions under the top bar.</summary>
+        /// <summary>
+        /// The place screen: the view's plate for the time of day, with these actions under the top
+        /// bar. An action that's null is shown faint and can't be taken: something you can see but
+        /// can't have yet, such as a ball you're short for (Mike, 2026-12-22).
+        /// </summary>
         void ShowPlace(string view, params (string label, UnityAction action)[] actions);
 
         /// <summary>

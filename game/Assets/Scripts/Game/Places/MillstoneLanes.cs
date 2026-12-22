@@ -230,9 +230,14 @@ namespace Starflare.Game
         /// <summary>How warm Juan is: a sub night counts two, a challenge won one, open bowling nothing (Mike, 2026-11-23). Saying you'll come and not showing costs one (2026-12-18).</summary>
         public static int Standing(int subNights, int challengesWon, int noShows = 0) => 2 * subNights + challengesWon - noShows;
 
-        /// <summary>You know Juan well enough for him to take you on: any day after the coupons.</summary>
+        /// <summary>
+        /// Juan's told you about the lane shift: you asked if he needs a hand, which you can any day
+        /// after the coupons. Till then it's on no Calendar or Jobs list, and there's no shift to work
+        /// (Mike, 2026-12-22, #28).
+        /// </summary>
         public static bool LaneShiftKnown(StoryBridge story, GameClock clock) =>
-            story.Met(StoryContract.People.Juan) && clock.Day > story.Int(StoryContract.CouponsDay);
+            story.Met(StoryContract.People.Juan) && clock.Day > story.Int(StoryContract.CouponsDay)
+            && story.Flag(StoryContract.AskedLaneShift);
 
         /// <summary>Juan's taking someone on for the afternoon (<see cref="Hours.LaneShift"/>), and you haven't worked it today.</summary>
         public static bool LaneShiftOn(StoryBridge story, GameClock clock) =>
@@ -609,8 +614,9 @@ namespace Starflare.Game
 
         /// <summary>
         /// The balls and shoes for sale, each gone once bought (Mike, 2026-11-23), sold by Jeff
-        /// or Kristi, not Juan (Mike, 2026-12-02). Only what you can pay for is on offer. What
-        /// you buy goes in Items, and you keep every ball (Mike, 2026-12-18).
+        /// or Kristi, not Juan (Mike, 2026-12-02). Everything you don't have is on the counter
+        /// with its price; what you can't pay for yet is there but faint, and can't be taken
+        /// (Mike, 2026-12-22, #29). What you buy goes in Items, and you keep every ball (Mike, 2026-12-18).
         /// </summary>
         List<(string, UnityAction)> ForSale()
         {
@@ -619,10 +625,10 @@ namespace Starflare.Game
             foreach (var ball in _rules.BallsForSale(OwnedBalls))
             {
                 int price = _rules.PriceOf(ball);
-                if (price <= cash) items.Add(($"I'll take the {ball.Name.ToLowerInvariant()}, {UiKit.Money(price)}", () => BuyBall(ball, price)));
+                items.Add(($"I'll take the {ball.Name.ToLowerInvariant()}, {UiKit.Money(price)}", price <= cash ? () => BuyBall(ball, price) : (UnityAction)null));
             }
-            if (!_host.Story.Has(StoryContract.Items.BowlingShoes) && _rules.ShoesPrice <= cash)
-                items.Add(($"I'll take a pair of shoes, {UiKit.Money(_rules.ShoesPrice)}", BuyShoes));
+            if (!_host.Story.Has(StoryContract.Items.BowlingShoes))
+                items.Add(($"I'll take a pair of shoes, {UiKit.Money(_rules.ShoesPrice)}", _rules.ShoesPrice <= cash ? BuyShoes : (UnityAction)null));
             return items;
         }
 

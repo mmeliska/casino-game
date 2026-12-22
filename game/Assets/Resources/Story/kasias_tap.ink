@@ -67,6 +67,8 @@ VAR dance_keen = false
 // until Ray comes asking (A1.5). opened_envelope is whether you've looked inside (its page in
 // the phone's Items); Raffy made you promise not to.
 VAR opened_envelope = false
+// Night one, Kasia told you to sleep and come see her tomorrow (objectives.ink, `objective_see_kasia`).
+VAR kasia_said_tomorrow = false
 
 
 // Night one: you can't sleep, so you walk to the Tap. A regular moment, not a beat yet.
@@ -107,6 +109,12 @@ KASIA: If anybody tells you different, you send them to me.
 // Pull tabs from night one (Mike, 2026-12-14): illegal, but too small for anyone to mind.
 KASIA: I keep pull tabs under the counter too. A dollar a ticket, if you ask.
 KASIA: Go on and try one if you like. I'll be down at the taps.
+// First night guidance (Mike, 2026-12-22, #25): she has nothing for you tonight, so she says
+// when to come back; her coupon job waits for day two (coupon_job). Line drafted by Claude, for Mike to check.
+{day <= 1:
+    ~ kasia_said_tomorrow = true
+    KASIA: Play a few, then get some sleep. Come see me tomorrow.
+}
 -> END
 
 

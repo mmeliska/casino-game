@@ -1,3 +1,25 @@
+## 22 Dec 2026
+
+### Night one tells you when it's over
+
+After you meet [Kasia](#kasia) on night one, nothing pointed you anywhere. Now she ends the night with "Play a few, then get some sleep. Come see me tomorrow." A new goal on Objectives, "See Kasia tomorrow", points you to the motel that night and to the Tap the next day. It's done when she asks about the coupons (Mike). Night one, [Dot](#dot)'s hint no longer says Kasia's short a pair of hands, since Kasia has nothing for you till day two. She says "Get some sleep, hon. Things look better in the morning." Both lines are drafts (Claude).
+
+### Juan's lane shift waits till you ask
+
+Juan's lane shift was in the Calendar and Jobs from the day after you met him, before you'd heard of it. Now it's there, and there to work, only once you've asked him "if he needs a hand" (Mike). A save that's worked a shift already counts as asked. See [Bowling](#bowling).
+
+### Juan on league night
+
+Talking to Juan out on the lanes on league night, Tuesday till 10, now shows the lanes full of league bowlers, as the place screen does, not empty lanes (Mike).
+
+### The counter shows what you can't afford yet
+
+The balls and shoes at the Lanes' counter are all listed with their prices. What you can't afford yet is faint and can't be bought (Mike). Before, it wasn't listed at all, so buying the urethane ball seemed to take the reactive off the counter.
+
+### The urethane ball hooks less, and late
+
+The urethane ball now plays straighter, with a hook at the end. On the same throw it comes back less than the reactive and more than the house ball (Mike). Its grip is 0.7 on oil and 0.6 off it, where it was 1.2 and 1.0. The numbers are for tuning. The regulars who throw it stand further in: the 19 board at 12.5 for 175 and up, the 15 at 9 for 150 and up. They still bowl their averages. See [Bowling](#bowling).
+
 ## 21 Dec 2026
 
 ### The phone's Settings is now Objectives

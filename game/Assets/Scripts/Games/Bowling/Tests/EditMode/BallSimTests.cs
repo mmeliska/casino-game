@@ -22,6 +22,9 @@ namespace Starflare.Tests
         /// <summary>Medium hook, slow, an outside line on the light boards.</summary>
         static readonly Throw Arc = new Throw(15, 7, 50, 13);
 
+        /// <summary>Medium hook at an everyday speed, up the middle of the oil.</summary>
+        static readonly Throw Middle = new Throw(20, 14, 50, 16);
+
         [Test]
         public void ANegativeHook_TurnsTheOtherWay_AndNearZeroRollsStraight()
         {
@@ -65,16 +68,24 @@ namespace Starflare.Tests
             Assert.That(path.EntryAngle, Is.InRange(4.0, 8.0));
         }
 
+        /// <summary>
+        /// The urethane ball plays straighter, with a hook at the end (Mike, 2026-12-22, #30): on
+        /// the same throw it comes back less than the pearl, more than the house ball, and late.
+        /// </summary>
         [Test]
-        public void HookMedium_SlowOnTheLightBoards_ArcsTheWholeWay()
+        public void TheUrethane_HooksLate_AndLessThanThePearl()
         {
-            var path = Roll(Arc, BowlingBall.Urethane);
-            foreach (var s in path.Samples)
-                if (s.Feet >= 5 && s.Slip > 0)
-                    Assert.That(s.Curvature, Is.GreaterThan(0), $"Still turning at {s.Feet:0.0} ft");
-            Assert.That(path.TurnShareBy(30), Is.GreaterThan(0.4), "Friction gets hold of it early.");
-            Assert.That(BusiestFiveFeet(path), Is.LessThan(0.4), "No straight-then-snap.");
-            Assert.That(path.RolledFt, Is.LessThan(45), "It's spent before the pins.");
+            foreach (var t in new[] { Snap, Arc, Middle })
+            {
+                double house = Roll(t, BowlingBall.House).EntryBoard;
+                var urethane = Roll(t, BowlingBall.Urethane);
+                double reactive = Roll(t, BowlingBall.Reactive).EntryBoard;
+                Assert.That(urethane.Gutter, Is.False, $"{t}");
+                Assert.That(urethane.EntryBoard, Is.GreaterThan(house + 2).And.LessThan(reactive - 1), $"{t}: between the two");
+            }
+            var middle = Roll(Middle, BowlingBall.Urethane);
+            Assert.That(middle.TurnShareBy(30), Is.LessThan(0.25), "Straight through the front.");
+            Assert.That(middle.TurnDoneBy(0.5), Is.GreaterThan(38), "The hook's at the end.");
         }
 
         [Test]
@@ -94,7 +105,7 @@ namespace Starflare.Tests
             var urethane = Roll(Snap, BowlingBall.Urethane);
             var reactive = Roll(Snap, BowlingBall.Reactive);
             Assert.That(house.Turn, Is.LessThan(urethane.Turn / 2), "Plastic barely grips.");
-            Assert.That(reactive.TurnShareBy(36), Is.LessThan(urethane.TurnShareBy(36)), "The pearl skids longer.");
+            Assert.That(reactive.EntryBoard, Is.GreaterThan(urethane.EntryBoard), "The pearl comes back furthest.");
         }
 
         [Test]

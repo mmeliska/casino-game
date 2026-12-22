@@ -29,6 +29,13 @@ VAR coupons_day = -1
 // Juan's lane shift: the last day you worked one, and how many.
 VAR lane_shift_day = -1
 VAR lane_shifts_worked = 0
+// Whether Juan's told you about the lane shift: you asked if he needs a hand. Till then it's on no
+// Calendar or Jobs list, and there's no shift to work (Mike, 2026-12-22, #28).
+VAR asked_lane_shift = false
+// The lanes from the seats, set by the code before each scene (MillstoneLanes.LanesView): full
+// of league bowlers Tuesday 7 to 10, else the everyday lanes. Juan's scenes out on the lanes
+// show it, so he's never standing in empty lanes on league night (Mike, 2026-12-22, #27).
+VAR lanes_view = "lanes_lanes"
 // S1: Chuy's ask for the league's shirts, after your first sub night.
 VAR shirts_asked = false
 VAR chipped_in_shirts = false
@@ -75,7 +82,7 @@ VAR first_frame_with_juan = false
 ~ juan_introduced = true
 ~ items -= coupon_box
 ~ coupons_day = day
-# plate: lanes_lanes_night
+# plate: {lanes_view}
 Pins crash at the far end. Nobody cheers.
 A man in a work shirt is wiping down the ball returns.
 # pose: juan_flat
@@ -414,7 +421,7 @@ JUAN: Yeah, I know this one. Come on, I'll show you.
 // him: the oil, the gossip, the late game. Sub for his league, or take his regulars' money,
 // and he warms up (bowling spec). Tuesday is day % 7 == 2.
 === juan_comes_over ===
-# plate: lanes_lanes_night
+# plate: {lanes_view}
 Juan comes up from the far lanes, wiping his hands.
 {wedding_over && not juan_told_flare:
     -> juan_flare ->
@@ -520,6 +527,7 @@ JUAN: And the late game's out back after the last frame.
 // His lane shift (THE LANE SHIFT, below): never on the coupons night, when he's only just met you.
 + {not on_lane && day > coupons_day} [Ask if he needs a hand.]
     # pose: juan_neutral
+    ~ asked_lane_shift = true
     JUAN: I could use one on Tuesday, Friday and Saturday afternoons.
     JUAN: You'd spray shoes, take out trash and wipe down. It's ${lane_shift_pay}, cash, for four hours.
     JUAN: Find me on the lanes between noon and two. After that I've managed.
@@ -694,7 +702,7 @@ JUAN: Next time, tell them early. They can find somebody.
 // nothing. Lines drafted (Claude, 2026-12-18).
 === juan_game ===
 ~ juan_game_day = 0
-# plate: lanes_lanes_night
+# plate: {lanes_view}
 # pose: juan_neutral
 JUAN: You made it. Forget the counter, this one's on me.
 {juan_standing() >= 6:
@@ -832,7 +840,7 @@ JUAN: It's your game now. If you've got a question, come find me.
 // "Ask Juan for advice" mid-game (Mike, 2026-12-02): the game waits while you step off the lane
 // and ask him. Back to the lane after.
 === juan_advice ===
-# plate: lanes_lanes
+# plate: {lanes_view}
 You step off the approach. Juan's by the ball returns.
 # pose: juan_neutral
 JUAN: {~What do you need?|Yeah? Ask away.|Are you stuck on something?}
@@ -841,7 +849,7 @@ JUAN: {~What do you need?|Yeah? Ask away.|Are you stuck on something?}
 
 // Getting up from the lane, any night but a sub night: a break point.
 === bowl_get_up ===
-# plate: lanes_lanes_night
+# plate: {lanes_view}
 {
 - walked_out_on != "": {walked_out_on} takes your ${walked_out_stake} without a word. Then bowls your frames for practice.
 - games_bowled == 0: Shoes back on the counter. Not the ball return.
@@ -857,7 +865,7 @@ JUAN: {~What do you need?|Yeah? Ask away.|Are you stuck on something?}
 // A short team, on a Tuesday between 6:30 and 7:30: the lanes ask at a break point, once.
 === league_sub_ask ===
 ~ sub_asked_day = day
-# plate: lanes_lanes_night
+# plate: {lanes_view}
 # pose: juan_flat
 JUAN: Chuy's team is short one. You've got shoes on.
 JUAN: It's three games, and the side pot's five a game.
@@ -872,7 +880,7 @@ JUAN: It's three games, and the side pot's five a game.
 
 // After a sub night: the team's word. Finish all three and Juan hears about it.
 === league_sub_done ===
-# plate: lanes_lanes_night
+# plate: {lanes_view}
 {
 - not sub_finished: CHUY: Leaving us one short. We'll remember that.
 - sub_games_won >= 2: CHUY: We won two out of three. You can bowl for us anytime.
@@ -885,7 +893,7 @@ JUAN: It's three games, and the side pot's five a game.
 // S1: after your first full sub night, Chuy asks for the league's shirts.
 === bowl_shirts ===
 ~ shirts_asked = true
-# plate: lanes_lanes_night
+# plate: {lanes_view}
 CHUY: The league's forty dollars short for team shirts.
 CHUY: Everybody's kicking in what they can.
 * {bankroll >= 40} [Hand Chuy forty dollars.]

@@ -34,6 +34,26 @@
     ~ return "slack-water"
 }
 
+// Night one, Kasia sends you to bed and tells you to come see her tomorrow (Mike, 2026-12-22, #25).
+// Seen through when she asks you about the coupons (coupon_job), which she does from day two.
+=== function objective_see_kasia()
+{
+- not kasia_said_tomorrow:
+    ~ return ""
+- offered_coupons || met ? juan:
+    See Kasia tomorrow
+    She had an errand for you.
+    ~ return "done"
+- day <= 1:
+    See Kasia tomorrow
+    Kasia says play a few, then get some sleep. Come see her tomorrow.
+    ~ return "slack-water"
+- else:
+    See Kasia tomorrow
+    Kasia said to come see her today.
+    ~ return "kasias-tap"
+}
+
 // Raffy's envelope, before Ray comes asking (A1.3). Once he asks, it's Ray's envelope below.
 === function objective_hold_envelope()
 {

@@ -71,6 +71,43 @@ namespace Starflare.Tests
             Assert.That((bar.Group, bar.PlaceId), Is.EqualTo((PhoneObjectives.Group.Done, "")));
         }
 
+        /// <summary>Kasia's night one ends on when to come back (Mike, 2026-12-22, #25); on another day she has no such line.</summary>
+        static void MeetKasia(StoryBridge story, int day)
+        {
+            story.Set(StoryContract.Day, day);
+            story.Ink.ChoosePathString(StoryContract.Knots.NightOne);
+            while (story.Ink.canContinue || story.Ink.currentChoices.Count > 0)
+            {
+                while (story.Ink.canContinue) story.Ink.Continue();
+                if (story.Ink.currentChoices.Count > 0) story.Ink.ChooseChoiceIndex(0);
+            }
+        }
+
+        [Test]
+        public void SeeKasiaTomorrow_IsTheMotel_ThenTheTap_ThenDoneWhenSheAsks()
+        {
+            var (state, story) = At(Checkpoints.CheckedIn);
+            MeetKasia(story, 1);
+            var see = Entry(state, story, StoryContract.Objectives.SeeKasia);
+            Assert.That((see.Name, see.Group, see.PlaceId), Is.EqualTo(("See Kasia tomorrow", PhoneObjectives.Group.Open, SlackWaterMotel.PlaceId)));
+            Assert.That(see.About, Does.Contain("sleep"));
+
+            story.Set(StoryContract.Day, 2);
+            Assert.That(Entry(state, story, StoryContract.Objectives.SeeKasia).PlaceId, Is.EqualTo(KasiasTap.PlaceId));
+
+            story.Set(StoryContract.OfferedCoupons, true);
+            see = Entry(state, story, StoryContract.Objectives.SeeKasia);
+            Assert.That((see.Group, see.PlaceId), Is.EqualTo((PhoneObjectives.Group.Done, "")));
+        }
+
+        [Test]
+        public void SeeKasiaTomorrow_NotIfYouFirstMeetHerOnALaterDay()
+        {
+            var (state, story) = At(Checkpoints.CheckedIn);
+            MeetKasia(story, 2);
+            Assert.That(List(state, story).Select(e => e.Id), Has.None.EqualTo(StoryContract.Objectives.SeeKasia));
+        }
+
         [Test]
         public void RaffysEnvelope_IsYoursToHold_ThenRaysToSettle()
         {

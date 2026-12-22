@@ -48,7 +48,8 @@ namespace Starflare.Tests
         [Test]
         public void Oil_IsSlick_AndTheLanePastIt_Grips()
         {
-            var ball = BowlingBall.Urethane;
+            // A cover that grips just as the lane does, on oil and off it.
+            var ball = new BowlingBall("plain", "Plain ball", 1, 1);
             var oil = new LaneOil(LanePattern.House);
             double onOil = oil.FrictionAt(LaneGeometry.Point(20, 20), ball);
             double outside = oil.FrictionAt(LaneGeometry.Point(3, 20), ball);

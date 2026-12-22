@@ -546,6 +546,33 @@ namespace Starflare.Tests
             Assert.That(lane.Game.Fee, Is.EqualTo(2), "Your own shoes: no rental.");
         }
 
+        /// <summary>
+        /// What you can't pay for yet stays on the counter, faint, and can't be taken (Mike,
+        /// 2026-12-22, #29): the urethane ball leaves you short for the reactive, but it's still there.
+        /// </summary>
+        [Test]
+        public void WhatYouCantAffordYet_IsOnTheCounter_ButCantBeTaken()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            host.Story.Set(StoryContract.BowledAtLanes, true);
+            host.State.Spend(host.State.BankrollNow - 60);
+            Make(host);
+            host.Press("Go to the counter");
+            host.Press(Shop);
+            Assert.That(host.CanPress("I'll take the urethane ball, $40"), Is.True);
+            Assert.That(host.CanPress("I'll take the reactive ball, $120"), Is.False, "Short for it, but it's there.");
+            host.Press("I'll take the urethane ball, $40");
+            Assert.That(host.Labels, Has.Member("I'll take the reactive ball, $120"), "Still for sale after the urethane.");
+            Assert.That(host.CanPress("I'll take the reactive ball, $120"), Is.False);
+            Assert.That(host.CanPress("I'll take a pair of shoes, $30"), Is.False, "$20 left.");
+
+            host.State.Earn(200);
+            host.Press("That's all, thanks");
+            host.Press(Shop);
+            Assert.That(host.CanPress("I'll take the reactive ball, $120"), Is.True);
+        }
+
         /// <summary>You keep every ball you buy, and the one you pick stays in your hand for the visit (Mike, 2026-12-18).</summary>
         [Test]
         public void BuyingTheSecondBall_KeepsTheFirst_AndTheLaneHasThemAll()
@@ -918,6 +945,9 @@ namespace Starflare.Tests
             public IEnumerable<string> Labels => _actions.Select(a => Starflare.Ui.UiKit.Unmarked(a.label));
 
             public void Press(string label) => _actions.First(a => Starflare.Ui.UiKit.Unmarked(a.label) == label).action();
+
+            /// <summary>Whether a shown action can be taken: one you can't yet is there, faint, with no action.</summary>
+            public bool CanPress(string label) => _actions.First(a => Starflare.Ui.UiKit.Unmarked(a.label) == label).action != null;
 
             /// <summary>The label the back button takes, or null.</summary>
             public string WayOut => _actions.Where(a => Starflare.Ui.UiKit.IsWayOut(a.label)).Select(a => Starflare.Ui.UiKit.Unmarked(a.label)).FirstOrDefault();
