@@ -14,6 +14,7 @@ INCLUDE items.ink
 INCLUDE jobs.ink
 INCLUDE wallet.ink
 INCLUDE messages.ink
+INCLUDE objectives.ink
 
 EXTERNAL spend(amount)
 EXTERNAL earn(amount)

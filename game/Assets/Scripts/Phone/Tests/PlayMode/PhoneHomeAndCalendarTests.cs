@@ -117,7 +117,7 @@ namespace Starflare.Tests
                 new PhoneCalendar.Day("Today · Wed, May 6, Year 1", new[]
                 {
                     new PhoneCalendar.Entry("8:00 PM", "Bar-back shift at Kasia's Tap", yours: true),
-                    new PhoneCalendar.Entry("12:00 PM – 12:00 AM", "Kasia's Tap is open"),
+                    new PhoneCalendar.Entry("7:00 PM – 10:00 PM", "League night at Millstone Lanes"),
                 }),
                 new PhoneCalendar.Day("Tomorrow · Thu, May 7, Year 1", new PhoneCalendar.Entry[0]),
             }, () => home = true);

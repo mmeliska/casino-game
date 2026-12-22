@@ -309,6 +309,19 @@ namespace Starflare.Game
             public static readonly string[] All = { Errand, BarBack, Wedding, Mornings, LaneShift };
         }
 
+        /// <summary>The function that says where a goal on the phone's Objectives stands, its name and its page (objectives.ink), by its <see cref="Objectives"/> id.</summary>
+        public static string ObjectiveFunction(string id) => "objective_" + id;
+
+        /// <summary>The story's goals on the phone's Objectives; each has its function in objectives.ink and its place in <see cref="ObjectiveBook"/>.</summary>
+        public static class Objectives
+        {
+            public const string TheBar = "the_bar", HoldEnvelope = "hold_envelope", RayEnvelope = "ray_envelope",
+                Starflare = "starflare";
+
+            /// <summary>In story order: Objectives's Done lists them the other way, the latest first.</summary>
+            public static readonly string[] All = { TheBar, HoldEnvelope, RayEnvelope, Starflare };
+        }
+
         /// <summary>The function that says how a debt came about (wallet.ink), by its <see cref="Debts"/> id.</summary>
         public static string DebtFunction(string id) => "debt_" + id;
 
