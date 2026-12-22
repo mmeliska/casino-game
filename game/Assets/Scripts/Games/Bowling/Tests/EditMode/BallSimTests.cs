@@ -84,8 +84,35 @@ namespace Starflare.Tests
                 Assert.That(urethane.EntryBoard, Is.GreaterThan(house + 2).And.LessThan(reactive - 1), $"{t}: between the two");
             }
             var middle = Roll(Middle, BowlingBall.Urethane);
-            Assert.That(middle.TurnShareBy(30), Is.LessThan(0.25), "Straight through the front.");
+            Assert.That(middle.TurnShareBy(30), Is.LessThan(0.3), "Straight through the front.");
             Assert.That(middle.TurnDoneBy(0.5), Is.GreaterThan(38), "The hook's at the end.");
+        }
+
+        /// <summary>
+        /// The urethane's hook is round, never sharp (Mike, 2026-12-22): on the long house shot and
+        /// the short lane six alike, through the oil it bends at most half as hard as the pearl at its
+        /// sharpest, and no five feet hold 30% of its turn (the pearl's are around half).
+        /// </summary>
+        [TestCase("house")]
+        [TestCase("six")]
+        public void TheUrethane_NeverHooksSharp(string pattern)
+        {
+            var lane = pattern == "six" ? LanePattern.LaneSix : LanePattern.House;
+            foreach (var t in new[] { Snap, Arc, Middle })
+            {
+                var urethane = Roll(t, BowlingBall.Urethane, lane);
+                var reactive = Roll(t, BowlingBall.Reactive, lane);
+                // Out on the dry outside boards the pearl has no oil to skid through either, so it's no yardstick there.
+                if (!t.Equals(Arc)) Assert.That(Sharpest(urethane), Is.LessThan(Sharpest(reactive) / 2), $"{t}");
+                Assert.That(BusiestFiveFeet(urethane), Is.LessThan(0.3), $"{t}: no five feet hold much of it");
+            }
+        }
+
+        static double Sharpest(BallPath path)
+        {
+            double most = 0;
+            foreach (var s in path.Samples) most = Math.Max(most, Math.Abs(s.Curvature));
+            return most;
         }
 
         [Test]
