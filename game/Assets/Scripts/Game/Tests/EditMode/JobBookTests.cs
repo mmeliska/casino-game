@@ -115,6 +115,36 @@ namespace Starflare.Tests
             Assert.That(Jobs(state, story).Select(j => j.Id), Has.No.Member(StoryContract.Jobs.LaneShift), "not the day you meet him");
         }
 
+        /// <summary>
+        /// The lane shift is only yours once you've asked Juan if he needs a hand (Mike, 2026-12-22,
+        /// #28): before that it's on no list, and there's none to work.
+        /// </summary>
+        [Test]
+        public void TheLaneShift_NotTillYouveAskedJuan()
+        {
+            var (state, story) = At(Checkpoints.LaneShift);
+            story.Set(StoryContract.AskedLaneShift, false);
+            Assert.That(Jobs(state, story).Select(j => j.Id), Has.No.Member(StoryContract.Jobs.LaneShift));
+            Assert.That(CalendarBook.Build(state, story).SelectMany(d => d.Entries).Select(e => e.What),
+                Has.None.Contains("lane shift"));
+            Assert.That(MillstoneLanes.LaneShiftOn(story, state.Clock), Is.False);
+
+            story.Set(StoryContract.AskedLaneShift, true);
+            Assert.That(Jobs(state, story).Select(j => j.Id), Has.Member(StoryContract.Jobs.LaneShift));
+            Assert.That(MillstoneLanes.LaneShiftOn(story, state.Clock), Is.True);
+        }
+
+        /// <summary>A save from before you had to ask, that's worked a shift, has been told.</summary>
+        [Test]
+        public void ASaveThatsWorkedALaneShift_KnowsAboutIt()
+        {
+            var (state, story) = At(Checkpoints.LaneShift);
+            story.Set(StoryContract.AskedLaneShift, false);
+            story.Set(StoryContract.LaneShiftsWorked, 2);
+            var loaded = new StoryBridge(_json, story.SaveJson(), state);
+            Assert.That(loaded.Flag(StoryContract.AskedLaneShift), Is.True);
+        }
+
         /// <summary>Every job has its words at every beat, and opening the app never moves the story on.</summary>
         [Test]
         public void EveryJob_SaysWhatItIs_AndReadingItChangesNothing()

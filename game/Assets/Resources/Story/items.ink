@@ -30,7 +30,7 @@ He left it with Juan, along with the first of what he owes you.
 ~ return "From Raffy, by way of Juan"
 
 === function about_urethane_ball()
-A used ball. It grips early and hooks in a long arc.
+A used ball. It rolls straighter, with a little hook at the end.
 You can switch balls before any throw.
 ~ return "Bought at Millstone Lanes"
 

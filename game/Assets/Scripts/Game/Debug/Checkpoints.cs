@@ -206,9 +206,13 @@ namespace Starflare.Game
                 GoTo(state, DayOfWeek.Monday, Hours.MorningShiftFrom);
             });
 
-        /// <summary>Juan's lane shift: Friday 12:30 p.m. at the Lanes; go in to watch, and "Work the lane shift" is there.</summary>
+        /// <summary>Juan's lane shift: you've asked him about it, it's Friday 12:30 p.m. at the Lanes; go in to watch, and "Work the lane shift" is there.</summary>
         public static readonly Checkpoint LaneShift = new Checkpoint("Jobs: lane shift", OnTheLanes, MillstoneLanes.PlaceId,
-            (state, story) => GoTo(state, DayOfWeek.Friday, GameClock.AfternoonStart + 30));
+            (state, story) =>
+            {
+                story.Set(StoryContract.AskedLaneShift, true);
+                GoTo(state, DayOfWeek.Friday, GameClock.AfternoonStart + 30);
+            });
 
         /// <summary>
         /// Messages: you've bowled a few games, and it's a Thursday, 2:30 p.m. at Kasia's Tap. Nurse a

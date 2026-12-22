@@ -106,7 +106,7 @@ namespace Starflare.Tests
         /// Dot is the hint person (Mike, 2026-12-15): asking what's worth doing points at the next
         /// step of the story, and the question's always there once you've met Kasia.
         /// </summary>
-        [TestCase("night one done", "always short a pair of hands")]
+        [TestCase("day two", "always short a pair of hands")]
         [TestCase("said no to the errand", "had an errand for you")]
         [TestCase("carrying the coupons", "walk itself to the Lanes")]
         [TestCase("Juan has the box", "asking after you")]
@@ -120,8 +120,9 @@ namespace Starflare.Tests
             var story = AtTheDesk(s =>
             {
                 s.SetMet(StoryContract.People.Kasia);
-                int step = System.Array.IndexOf(new[] { "night one done", "said no to the errand", "carrying the coupons", "Juan has the box",
+                int step = System.Array.IndexOf(new[] { "day two", "said no to the errand", "carrying the coupons", "Juan has the box",
                     "shift booked", "wedding booked", "wedding over", "Juan told you of the Flare", "met Mitch" }, where);
+                s.Set(StoryContract.Day, 2);
                 if (step == 1) s.Set(StoryContract.OfferedCoupons, true);
                 if (step == 2) s.SetHas(StoryContract.Items.CouponBox);
                 if (step >= 3) s.SetMet(StoryContract.People.Juan);
@@ -133,6 +134,23 @@ namespace Starflare.Tests
             });
             Assert.That(Ask(story, "Ask what's worth doing"), Does.Contain(hint));
             Assert.That(Choices(story), Has.Some.StartsWith("Ask what's worth doing"), "it stays");
+        }
+
+        /// <summary>
+        /// Night one, Kasia has nothing for you yet (she asks from day two), so Dot sends you to
+        /// bed rather than to a job (Mike, 2026-12-22, #26).
+        /// </summary>
+        [Test]
+        public void WhatsWorthDoing_NightOne_SendsYouToBed()
+        {
+            var story = AtTheDesk(s =>
+            {
+                s.SetMet(StoryContract.People.Kasia);
+                s.Set(StoryContract.Day, 1);
+            });
+            string hint = Ask(story, "Ask what's worth doing");
+            Assert.That(hint, Does.Contain("Get some sleep"));
+            Assert.That(hint, Does.Not.Contain("short a pair of hands"));
         }
 
         [Test]

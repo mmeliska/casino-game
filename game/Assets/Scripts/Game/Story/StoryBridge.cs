@@ -32,6 +32,7 @@ namespace Starflare.Game
                     Ink.state.LoadJson(savedState);
                     CarryOverMetFlags(savedState);
                     CarryOverItems(savedState);
+                    CarryOverLaneShift();
                 }
                 catch (Exception e) { Debug.LogWarning($"Couldn't read the story save, starting it fresh: {e.Message}"); }
             }
@@ -225,6 +226,15 @@ namespace Starflare.Game
         }
 
         /// <summary>
+        /// Before you had to ask Juan about the lane shift (Mike, 2026-12-22, #28) it was on any day
+        /// after the coupons; a save that's worked one has been told about it.
+        /// </summary>
+        void CarryOverLaneShift()
+        {
+            if (Int(StoryContract.LaneShiftsWorked) > 0) Set(StoryContract.AskedLaneShift, true);
+        }
+
+        /// <summary>
         /// Before the items list (Mike, 2026-12-18) what you carried was a variable each, carried
         /// over here the same way. Buying the reactive ball used to replace the urethane one, so an
         /// old save has at most one ball.
@@ -270,6 +280,7 @@ namespace Starflare.Game
             Set(StoryContract.DotIn, Rosters.DotIn(this, state.Clock));
             Set(StoryContract.DotBack, Rosters.BackWhen(Hours.DotsShifts, state.Clock));
             Set(StoryContract.CurtisIn, Hours.CurtissShifts.IsOn(state.Clock));
+            Set(StoryContract.LanesView, MillstoneLanes.LanesView(state.Clock));
             Set(StoryContract.MorningPay, Wages.Morning);
             Set(StoryContract.MorningPayTired, Wages.MorningTired);
             Set(StoryContract.LaneShiftPay, Wages.LaneShift);

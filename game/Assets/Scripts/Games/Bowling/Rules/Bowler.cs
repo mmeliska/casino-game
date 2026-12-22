@@ -222,13 +222,14 @@ namespace Starflare.Bowling
 
         /// <summary>
         /// A Lanes face with an average: the ball and the line a bowler of that average throws on
-        /// the house shot (a 175-plus bowler a urethane ball from the 23 board at 12.8, medium hook;
-        /// a 150 the urethane up the second arrow; below that the house ball from deep inside).
+        /// the house shot (a 175-plus bowler a urethane ball from the 19 board at 12.5, medium hook;
+        /// a 150 the urethane from the 15 at 9; below that the house ball from deep inside). Moved
+        /// in when the urethane was made to hook less and later (Mike, 2026-12-22, #30).
         /// </summary>
         public static Bowler WithAverage(string name, string face, int average)
         {
-            if (average >= 175) return new Bowler(name, face, average, BowlingBall.Urethane, new Throw(23, 12.8, 60, 16.5));
-            if (average >= 150) return new Bowler(name, face, average, BowlingBall.Urethane, new Throw(19, 10.5, 50, 16));
+            if (average >= 175) return new Bowler(name, face, average, BowlingBall.Urethane, new Throw(19, 12.5, 60, 16.5));
+            if (average >= 150) return new Bowler(name, face, average, BowlingBall.Urethane, new Throw(15, 9, 50, 16));
             return new Bowler(name, face, average, BowlingBall.House, new Throw(34, 25, 55, 15));
         }
 

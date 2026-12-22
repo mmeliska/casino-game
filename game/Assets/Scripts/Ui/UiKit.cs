@@ -220,6 +220,10 @@ namespace Starflare.Ui
         /// <summary>A choice button's height with one line of words; more lines make it taller (<see cref="Ui.ChoiceHeight"/>).</summary>
         public const float ChoiceHeight = 112;
 
+        /// <summary>How faint a choice you can't take yet is drawn: the same as a checklist's shut item.</summary>
+        public const float UnavailableAlpha = 0.4f;
+
+        /// <summary>A choice; with no <paramref name="onClick"/>, one you can see but can't take yet, drawn faint.</summary>
         public static Button MakeChoiceButton(Transform parent, string label, UnityAction onClick)
         {
             bool opensMenu = label.EndsWith(" " + MenuMark, System.StringComparison.Ordinal);
@@ -228,6 +232,12 @@ namespace Starflare.Ui
             layout.flexibleWidth = 1;
 
             var button = MakeChoiceGlass(image, onClick);
+            if (onClick == null)
+            {
+                // Something you can see but can't have yet, such as a ball you're short for (Mike, 2026-12-22, #29).
+                button.interactable = false;
+                image.gameObject.AddComponent<CanvasGroup>().alpha = UnavailableAlpha;
+            }
 
             string words = opensMenu ? label.Substring(0, label.Length - MenuMark.Length - 1) : label;
             var text = MakeText(image.transform, words, 44, TextAnchor.MiddleLeft, 0);
@@ -266,7 +276,7 @@ namespace Starflare.Ui
             colors.colorMultiplier = 1;
             colors.fadeDuration = 0.08f;
             button.colors = colors;
-            button.onClick.AddListener(onClick);
+            if (onClick != null) button.onClick.AddListener(onClick);
 
             var stripe = MakeImage(panel.transform, "Stripe", Teal);
             stripe.raycastTarget = false;

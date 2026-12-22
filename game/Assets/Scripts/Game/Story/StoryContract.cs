@@ -216,7 +216,13 @@ namespace Starflare.Game
             MorningsWorked = "mornings_worked";
 
         /// <summary>Juan's lane shift: the last day you worked one, and how many.</summary>
-        public const string LaneShiftDay = "lane_shift_day", LaneShiftsWorked = "lane_shifts_worked";
+        /// <summary>
+        /// The lanes as you see them from the seats, full while the league has them (Tuesday 7 to
+        /// 10): Juan's scenes out on the lanes show it as their plate (Mike, 2026-12-22, #27).
+        /// </summary>
+        public const string LanesView = "lanes_view";
+
+        public const string LaneShiftDay = "lane_shift_day", LaneShiftsWorked = "lane_shifts_worked", AskedLaneShift = "asked_lane_shift";
 
         /// <summary>The repeat jobs' pay (<see cref="Wages"/>), pushed before every scene.</summary>
         public const string MorningPay = "morning_pay", MorningPayTired = "morning_pay_tired", LaneShiftPay = "lane_shift_pay";
@@ -240,7 +246,7 @@ namespace Starflare.Game
             DidBarBack, BackRoomOpen, SatWithRosa, WeddingDay, WeddingMisses,
             WeddingAskedDay, WorkedWedding, WeddingOver, JuanToldFlare, WeddingRole, DancedWith, DanceKeen, OpenedEnvelope, MetMitchDay, TruckerPassed, HelpedTrucker, HelpedTruckerDay,
             Mornings, OfferedMornings, MorningsChecked, MorningsMissed, MorningsJustMissed, MorningsLost, MorningsWorked,
-            LaneShiftDay, LaneShiftsWorked, MorningPay, MorningPayTired, LaneShiftPay,
+            LaneShiftDay, LaneShiftsWorked, AskedLaneShift, LanesView, MorningPay, MorningPayTired, LaneShiftPay,
             OfferedCoupons, OfferedBarBack, BarBackDay, BarBackMisses, ShiftDay, ShiftHours, ShiftMinutes, RolledWithJuan, SawLateGame,
             BowledAtLanes, SubNights, ChallengesWon, SubAskedDay, SubTonightDay, TeamWaiting, LaneGames, JuanGameDay, JuanNoShows, CouponsDay, ShirtsAsked, ChippedInShirts,
             GamesBowled, BestGame, ChallengesWonTonight, SubGamesWon, SubFinished, WalkedOutOn, WalkedOutStake,
@@ -315,11 +321,11 @@ namespace Starflare.Game
         /// <summary>The story's goals on the phone's Objectives; each has its function in objectives.ink and its place in <see cref="ObjectiveBook"/>.</summary>
         public static class Objectives
         {
-            public const string TheBar = "the_bar", HoldEnvelope = "hold_envelope", RayEnvelope = "ray_envelope",
+            public const string TheBar = "the_bar", SeeKasia = "see_kasia", HoldEnvelope = "hold_envelope", RayEnvelope = "ray_envelope",
                 Starflare = "starflare";
 
             /// <summary>In story order: Objectives's Done lists them the other way, the latest first.</summary>
-            public static readonly string[] All = { TheBar, HoldEnvelope, RayEnvelope, Starflare };
+            public static readonly string[] All = { TheBar, SeeKasia, HoldEnvelope, RayEnvelope, Starflare };
         }
 
         /// <summary>The function that says how a debt came about (wallet.ink), by its <see cref="Debts"/> id.</summary>
