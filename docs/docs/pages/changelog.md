@@ -1,3 +1,13 @@
+## 21 Dec 2026
+
+### The phone's Settings is now Objectives
+
+The phone's eighth app is now Objectives, in place of Settings (Mike). It lists the things you've got to do that have no date or time: the story's goals, each something a person has pointed you at. They are find the bar you passed, hold Raffy's envelope, Ray wants his envelope, and see the Starflare. Goals you've seen through go under Done. A goal's page takes you there. Settings have no place yet: either a gear in the phone's status bar beside the battery, or another app (Mike), not decided. Its icon is the clipboard checklist that was Jobs', and Jobs now has a lunch pail (Mike's drawing). See [the GDD](#gdd).
+
+### Calendar, Jobs and Objectives each have one job
+
+The three phone apps no longer overlap (Mike). The Calendar is your dated to-do list: your bookings and what's on around town that you've heard of. It no longer lists when places are open; that's for the Map, later. Jobs is a classifieds page: what's yours, what's open and what you've done. Objectives has only the goals with no date or time.
+
 ## 20 Dec 2026
 
 ### Bridgehead is redrawn

@@ -203,8 +203,7 @@ namespace Starflare.Tests
             Assert.That(shown.Yours, Is.EqualTo("I'll be there."));
             Assert.That(shown.Theirs, Is.Not.Empty);
             Assert.That(shown.PlaceId, Is.EqualTo(MillstoneLanes.PlaceId));
-            var lanes = new CalendarBook.Known(MillstoneLanes.PlaceId, "Millstone Lanes", Hours.Lanes);
-            var mine = CalendarBook.Build(state, story, new[] { lanes })[0].Entries.Where(e => e.Yours).Select(e => e.What);
+            var mine = CalendarBook.Build(state, story)[0].Entries.Where(e => e.Yours).Select(e => e.What);
             Assert.That(mine, Has.Some.Contains("A game with Juan"));
 
             Assert.That(MillstoneLanes.JuanGameOn(story, state.Clock), Is.False, "not till he's holding the lane");

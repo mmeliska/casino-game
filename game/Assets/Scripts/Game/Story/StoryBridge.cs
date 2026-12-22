@@ -151,6 +151,18 @@ namespace Starflare.Game
         /// <summary>How the phone's Wallet says a debt came about, from its <c>debt_&lt;id&gt;</c> function in wallet.ink.</summary>
         public string AboutDebt(string debt) => Read(StoryContract.DebtFunction(debt)).printed;
 
+        /// <summary>
+        /// A goal on the phone's Objectives, from its <c>objective_&lt;id&gt;</c> function in objectives.ink: where it
+        /// stands ("" not showing, "open", "done", or the place id it's done at), its name (the first
+        /// line) and its page (the rest).
+        /// </summary>
+        public (string stands, string name, string about) Objective(string objective)
+        {
+            var (stands, printed) = ReadLines(StoryContract.ObjectiveFunction(objective));
+            int end = printed.IndexOf('\n');
+            return end < 0 ? (stands, printed.Trim(), "") : (stands, printed.Substring(0, end).Trim(), Paragraph(printed.Substring(end)));
+        }
+
         /// <summary>A text's words, from its <c>text_&lt;id&gt;</c> function in messages.ink.</summary>
         public string TextWords(string text) => Read(StoryContract.TextFunction(text)).printed;
 

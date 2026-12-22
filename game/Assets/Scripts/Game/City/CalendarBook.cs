@@ -9,33 +9,18 @@ namespace Starflare.Game
     /// 2026-12-13: "your shifts, appointments you've been told about, and what's on in each slot
     /// that you know about"). Your own bookings come first; then what's on around town, once
     /// someone's told you (league night once the Lanes are on your map, Rosa's nights once Kasia
-    /// has sent you to the back room, Juan's game once you've seen it); then the hours of the
-    /// places on your map that keep hours. A late night is listed under the day before, as the
-    /// slots count it.
+    /// has sent you to the back room, Juan's game once you've seen it). A place's opening hours
+    /// aren't here: they're for the Map, later (Mike, 2026-12-21). A late night is listed under
+    /// the day before, as the slots count it.
     /// </summary>
     public static class CalendarBook
     {
         /// <summary>How many days the Calendar looks ahead, today included.</summary>
         public const int DaysAhead = 7;
 
-        /// <summary>A place on your map, by its id, with its name and hours.</summary>
-        public readonly struct Known
+        public static List<PhoneCalendar.Day> Build(PlayerState state, StoryBridge story)
         {
-            public readonly string Id, Name;
-            public readonly Schedule Hours;
-
-            public Known(string id, string name, Schedule hours)
-            {
-                Id = id;
-                Name = name;
-                Hours = hours;
-            }
-        }
-
-        public static List<PhoneCalendar.Day> Build(PlayerState state, StoryBridge story, IEnumerable<Known> known)
-        {
-            var places = new List<Known>(known);
-            bool lanesKnown = places.Exists(p => p.Id == MillstoneLanes.PlaceId);
+            bool lanesKnown = MillstoneLanes.OnMapFor(story);
             var clock = state.Clock;
             var days = new List<PhoneCalendar.Day>();
             for (int day = clock.Night; day < clock.Night + DaysAhead; day++)
@@ -69,15 +54,6 @@ namespace Starflare.Game
                 if (story.Flag(StoryContract.SawLateGame) || story.Flag(StoryContract.RolledWithJuan))
                     AddWindows(Hours.Dice, "Juan's game behind the Lanes");
 
-                // The hours of the places that keep them.
-                foreach (var place in places)
-                {
-                    var windows = place.Hours.WindowsOn(day);
-                    if (AllDay(windows)) continue;
-                    if (windows.Count == 0) Add(false, GameClock.MinutesPerDay * 2, "Closed", place.Name);
-                    foreach (var (from, to) in windows) Add(false, from, Span(from, to), $"{place.Name} is open");
-                }
-
                 entries.Sort((a, b) => a.yours != b.yours ? (a.yours ? -1 : 1) : a.at.CompareTo(b.at));
                 var list = new List<PhoneCalendar.Entry>();
                 foreach (var e in entries) list.Add(e.entry);
@@ -102,9 +78,5 @@ namespace Starflare.Game
 
         /// <summary>"9:00 AM – 12:00 AM".</summary>
         static string Span(int from, int to) => $"{GameClock.TimeLabelAt(from)} – {GameClock.TimeLabelAt(to)}";
-
-        /// <summary>Open round the clock, like the motel: not worth a line.</summary>
-        static bool AllDay(IReadOnlyList<(int from, int to)> windows) =>
-            windows.Count == 1 && windows[0].from == GameClock.MorningStart && windows[0].to == GameClock.MorningStart + GameClock.MinutesPerDay;
     }
 }

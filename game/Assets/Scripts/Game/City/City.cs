@@ -64,6 +64,7 @@ namespace Starflare.Game
         PhoneJobs _jobs;
         PhoneWallet _wallet;
         PhoneMessages _messages;
+        PhoneObjectives _objectives;
         MessageBanner _banner;
         Hud _hud;
 
@@ -111,6 +112,7 @@ namespace Starflare.Game
             _jobs = gameObject.AddComponent<PhoneJobs>();
             _wallet = gameObject.AddComponent<PhoneWallet>();
             _messages = gameObject.AddComponent<PhoneMessages>();
+            _objectives = gameObject.AddComponent<PhoneObjectives>();
             _banner = gameObject.AddComponent<MessageBanner>();
             _hud = gameObject.AddComponent<Hud>();
             _hud.Init(State, OpenPhone, () => Look(true), () => Look(false));
@@ -195,7 +197,7 @@ namespace Starflare.Game
         /// <summary>The home screen's apps, by id.</summary>
         public const string MapApp = "map", CalendarApp = "calendar",
             MessagesApp = "messages", ContactsApp = "contacts", WalletApp = "wallet", ItemsApp = "items",
-            JobsApp = "jobs", SettingsApp = "settings";
+            JobsApp = "jobs", ObjectivesApp = "objectives";
 
 
         /// <summary>The phone, home screen and all, for tests.</summary>
@@ -206,6 +208,7 @@ namespace Starflare.Game
         public PhoneJobs Jobs => _jobs;
         public PhoneWallet Wallet => _wallet;
         public PhoneMessages Messages => _messages;
+        public PhoneObjectives Objectives => _objectives;
         public MessageBanner Banner => _banner;
         /// <summary>The unread count on the phone button, for tests.</summary>
         public int UnreadOnPhone => _hud.Unread;
@@ -213,7 +216,7 @@ namespace Starflare.Game
         /// <summary>
         /// The phone button: the home screen, with the day and time on top. While someone has
         /// just told you to use the phone (the top bar's pulse), the Map's tile pulses too. All
-        /// eight of the GDD's apps show; Settings doesn't open yet.
+        /// eight of the GDD's apps show; Objectives has Settings' old place (Mike, 2026-12-21).
         /// </summary>
         public void OpenPhone()
         {
@@ -229,7 +232,7 @@ namespace Starflare.Game
                 new PhoneHome.App(ItemsApp, "Items", () => { _home.Hide(); OpenItems(); }, Art.PhoneApp(ItemsApp)),
                 new PhoneHome.App(JobsApp, "Jobs", () => { _home.Hide(); OpenJobs(); }, Art.PhoneApp(JobsApp)),
                 new PhoneHome.App(ContactsApp, "Contacts", () => { _home.Hide(); OpenContacts(); }, Art.PhoneApp(ContactsApp)),
-                new PhoneHome.App(SettingsApp, "Settings", icon: Art.PhoneApp(SettingsApp)),
+                new PhoneHome.App(ObjectivesApp, PhoneObjectives.AppName, () => { _home.Hide(); OpenObjectives(); }, Art.PhoneApp(ObjectivesApp)),
             }, PhoneFrame.ClockLabel(State.Clock), _hud.PointingAtPhone ? MapApp : null);
         }
 
@@ -246,13 +249,8 @@ namespace Starflare.Game
         }
 
         /// <summary>The Calendar: the week ahead as far as you know it, worked out here so the app needn't read the story.</summary>
-        public void OpenCalendar()
-        {
-            var known = new List<CalendarBook.Known>();
-            foreach (var place in _places)
-                if (place.OnMap) known.Add(new CalendarBook.Known(place.Id, place.Name, place.OpenHours));
-            _calendar.Show(CalendarBook.Build(State, Story, known), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
-        }
+        public void OpenCalendar() =>
+            _calendar.Show(CalendarBook.Build(State, Story), OpenPhone, PhoneFrame.ClockLabel(State.Clock));
 
         /// <summary>
         /// Jobs: the work you've said yes to, what's open and what you've done, worked out here so the
@@ -321,6 +319,13 @@ namespace Starflare.Game
 
         string PlaceName(string id) => Array.Find(_places, p => p.Id == id)?.Name ?? "";
 
+        /// <summary>
+        /// Objectives: the story's goals, worked out here so the app needn't read the story. A goal's page
+        /// makes the trip, as a job's does (Mike, 2026-12-21).
+        /// </summary>
+        public void OpenObjectives() =>
+            _objectives.Show(ObjectiveBook.Build(Story, PlaceName), State.Place, TripLine, GoFromPhone, OpenPhone, PhoneFrame.ClockLabel(State.Clock));
+
         /// <summary>Contacts: everyone you've met and your conversations, worked out here so the app needn't read the story.</summary>
         public void OpenContacts()
         {
@@ -353,6 +358,7 @@ namespace Starflare.Game
             _jobs.Hide();
             _wallet.Hide();
             _messages.Hide();
+            _objectives.Hide();
             _current?.Leave();
             Art.ForgetLooks();
             State.MoveTo(id, TravelMinutes);

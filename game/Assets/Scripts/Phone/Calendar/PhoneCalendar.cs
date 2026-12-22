@@ -10,8 +10,8 @@ namespace Starflare.Phone
     /// <summary>
     /// The Calendar app: for planning only, with no skip (Mike, 2026-12-13). The days ahead, each
     /// with what you know is on: your own bookings (a shift, the wedding) in gold, then what's on
-    /// around town and when the places you know are open. The city works out what you know and
-    /// hands it over; the app only shows it.
+    /// around town. Opening hours are the Map's, later (Mike, 2026-12-21). The city works out what
+    /// you know and hands it over; the app only shows it.
     /// </summary>
     public sealed class PhoneCalendar : MonoBehaviour
     {

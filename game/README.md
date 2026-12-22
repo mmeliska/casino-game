@@ -106,4 +106,6 @@ The Wallet (`PhoneWallet`, `DebtBook`): your cash, what you owe (Kasia's ledger,
 
 Messages (`PhoneMessages`, `MessageBanner`, `TextBook`): people you've met text you at set times, with a banner on the place's screen and a red count on the phone button until you read it. Invitations take a yes or no; a yes goes on the Calendar, and Juan remembers if you don't show. Who texts and when is `TextBook.All`; the words are in `messages.ink`. The checkpoint "Messages: Juan's invitation" starts half an hour before one comes.
 
+Objectives (`PhoneObjectives`, `ObjectiveBook`): in Settings' old place, the story's goals with no date or time, from `objectives.ink`, then the ones you've done. Anything booked is the Calendar's and work is Jobs'. A goal's page takes you to its place.
+
 Not yet: Raffy's envelope (his portrait is in), table events, heat (the back room should raise it), debts, the place icons on the map, and the phone's other tabs.

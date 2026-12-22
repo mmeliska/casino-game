@@ -109,12 +109,19 @@ namespace Starflare.Phone
                 Spaced(PageText(page, "You're here.", BodySize, Dim, FontStyles.Italic), 16);
                 return null;
             }
+            var button = PageButton(page, $"Go to {place}", go);
+            if (trip.Length > 0) PageText(page, trip, SmallSize, Dim);
+            return button;
+        }
+
+        /// <summary>A page's button, a little clear of what's above it, at the height of a place's actions.</summary>
+        public static Button PageButton(Transform page, string label, Action onTap)
+        {
             Space(page, 8);
-            var button = MakeChoiceButton(page, $"Go to {place}", () => go());
+            var button = MakeChoiceButton(page, label, () => onTap());
             var layout = button.GetComponent<LayoutElement>();
             if (layout == null) layout = button.gameObject.AddComponent<LayoutElement>();
             layout.minHeight = layout.preferredHeight = ActionHeight;
-            if (trip.Length > 0) PageText(page, trip, SmallSize, Dim);
             return button;
         }
 
