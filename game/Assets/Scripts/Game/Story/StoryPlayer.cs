@@ -364,6 +364,7 @@ namespace Starflare.Game
             if (black && !_black.gameObject.activeSelf) _blackReveal.Play(BlackFadeSeconds);
             _black.gameObject.SetActive(black);
             _speaker.text = speaker;
+            _stage.Say(Cast.SpeakerId(speaker), text);
             _line.fontStyle = speaker.Length == 0 ? FontStyles.Italic : FontStyles.Normal;
             _fullLine = text;
             _shown = 0;

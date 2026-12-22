@@ -101,6 +101,25 @@ namespace Starflare.Game
             Restage();
         }
 
+        /// <summary>
+        /// A line comes up, said by <paramref name="who"/> (a cast id, or null for narration and
+        /// walk-ons): a moving figure's mouth moves to its own lines and stops for anyone else's.
+        /// </summary>
+        public void Say(string who, string line)
+        {
+            foreach (var figure in _figures) figure.Say(who != null && figure.Who == who ? line : "");
+        }
+
+        /// <summary>The debug panel switched styles: whoever's here changes where they stand.</summary>
+        public void ShowFiguresAgain()
+        {
+            foreach (var figure in _figures)
+                if (figure.Who != null) figure.ShowAgain(Art.Pose(figure.Tag), _reducedMotion);
+        }
+
+        /// <summary>The moving figure standing in a slot, or null if a painted pose or nobody is; for tests.</summary>
+        public LiveKasia LiveIn(int slot) => _figures[slot].Drawn;
+
         /// <summary>The screen turned or resized: everyone back to their spots for it.</summary>
         public void Arrange()
         {

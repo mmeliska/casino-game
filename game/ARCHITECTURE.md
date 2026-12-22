@@ -106,7 +106,14 @@ Inside `Game/`, the features:
   A1.1) and the games it seats you at.
 - `Story/`: the Ink boundary (`StoryContract`, `StoryBridge`), the scene player and its stage
   (`SceneStage`, `Staging`), and the conversation look (`SceneLook`, `SceneLooks`: design data,
-  defaults with overrides by place and character).
+  defaults with overrides by place and character). `Story/Figures/` is an experiment
+  (Mike, 2026-12-22), off until the debug panel picks one: Kasia moving, in code, as a drawing or
+  in 3D. A pose tag is a set of joint numbers (`KasiaPose`), `KasiaSkeleton` puts the joints on the
+  page, and `LiveKasia` moves her, with its numbers in `KasiaMotion`. Her look (`IKasiaLook`) is
+  `DrawnKasia` (ink shapes: `KasiaDrawing`, `InkMesh`, `InkPath`) or `ModelKasia` (her paintings as
+  skins on relief meshes, `KasiaSkin`, made from the poses by `tools/make_kasia_3d.py` into
+  `Resources/Figures`: run it again when a pose is redrawn, and read its outlines again first).
+  `StageFigure` shows her texture where her painting stands. The Ink scenes are the same either way.
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.
 

@@ -77,6 +77,14 @@ namespace Starflare.Game
         public static Sprite Insert(string tag) => Load("Inserts", tag);
 
         /// <summary>
+        /// A piece of a moving figure's skin (<c>kasia_joke_body</c>), and its shape
+        /// (<c>kasia_joke_shape</c>), under Resources/Figures: made from the painted pose by
+        /// tools/make_kasia_3d.py.
+        /// </summary>
+        public static Texture2D Figure(string tag) => Load<Texture2D>("Figures", tag);
+        public static TextAsset FigureShape(string pose) => Load<TextAsset>("Figures", pose + "_shape");
+
+        /// <summary>
         /// A slot symbol's picture, <c>{machine}_{symbol}</c> under Resources/Symbols, or null.
         /// Quiet when it's missing: a machine draws its own symbols until the art exists.
         /// </summary>
@@ -352,12 +360,14 @@ namespace Starflare.Game
             return plateTag;
         }
 
-        static Sprite Load(string folder, string tag)
+        static Sprite Load(string folder, string tag) => Load<Sprite>(folder, tag);
+
+        static T Load<T>(string folder, string tag) where T : Object
         {
-            var sprite = Find($"{folder}/{tag}");
-            if (sprite == null && Reported.Add($"{folder}/{tag}"))
+            var found = Find<T>($"{folder}/{tag}");
+            if (found == null && Reported.Add($"{folder}/{tag}"))
                 Debug.LogWarning($"No art yet for {folder}/{tag}; skipping it.");
-            return sprite;
+            return found;
         }
 
         /// <summary>The picture in the chosen art style, else the base art (<see cref="ArtStyles"/>).</summary>

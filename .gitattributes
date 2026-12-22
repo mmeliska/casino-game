@@ -22,3 +22,6 @@
 *.ttf      filter=lfs diff=lfs merge=lfs -text
 *.otf      filter=lfs diff=lfs merge=lfs -text
 *.fbx      filter=lfs diff=lfs merge=lfs -text
+
+# The moving figures' meshes (tools/make_kasia_3d.py)
+game/Assets/Resources/Figures/*.bytes filter=lfs diff=lfs merge=lfs -text

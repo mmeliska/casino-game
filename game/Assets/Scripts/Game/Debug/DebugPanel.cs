@@ -102,6 +102,19 @@ namespace Starflare.Game
             Label($"{(state.HasSigned ? state.Name : "(unsigned)")}  •  {state.Place}  •  {clock.DateLabel}, {GameClock.NameOf(clock.Slot)} {clock.TimeLabel}\n" +
                   $"Cash {Money(state.BankrollNow)}   Owed {Money(state.Debts)}   Best {Money(state.BestBankroll)}   Rounds {state.RoundsPlayed}");
 
+            // At the top while it's being tried. It changes whoever's on stage at once.
+            Heading("Kasia (an experiment; this device keeps it)");
+            Buttons(Array.ConvertAll(new[] { (FigureStyle.Painted, "Painted"), (FigureStyle.Drawn, "Drawn"), (FigureStyle.Model, "3D") }, pick =>
+            {
+                var (style, label) = pick;
+                return (style == LiveFigures.Style ? $"<color=#5cc9d1>{label}</color>" : label, (UnityAction)(() =>
+                {
+                    LiveFigures.Style = style;
+                    foreach (var stage in GetComponentsInChildren<SceneStage>(true)) stage.ShowFiguresAgain();
+                    Redraw();
+                }));
+            }));
+
             // Who asks first at the wedding (A1.4) follows the box; Other is "Prefer not to answer".
             Heading("Register box (checkpoints sign with it; changes this game too)");
             Buttons(BoxButton("Mr.", RegisterBox.Mr), BoxButton("Ms.", RegisterBox.Ms), BoxButton("Other", RegisterBox.PreferNotToAnswer));

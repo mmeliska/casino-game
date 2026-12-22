@@ -11,6 +11,9 @@ namespace Starflare.Game
     /// fade and rise, crossfades when the expression changes, dims when someone else speaks, and
     /// fades off. Every pose is cut head to feet, so fitting each to the figure's height keeps
     /// the character the same size and place whatever the expression.
+    ///
+    /// A character who moves (<see cref="LiveFigures"/>, when one's switched on) stands in the
+    /// same spot, light and shadow, but moves from pose to pose instead of crossfading.
     /// </summary>
     sealed class StageFigure
     {
@@ -20,6 +23,7 @@ namespace Starflare.Game
         readonly RectTransform _holder;
         readonly CanvasGroup _group;
         readonly Image _shadowLast, _shadow, _poseLast, _pose;
+        readonly RawImage _liveShadow, _live;
         readonly PictureGrade _light, _shade;
 
         Tween _presence = new Tween(0), _rise = new Tween(0), _scale = new Tween(1);
@@ -27,7 +31,8 @@ namespace Starflare.Game
         SceneLook _look;
         Vector2 _foot;
         float _height;
-        bool _leaving;
+        bool _leaving, _isLive;
+        LiveKasia _kasia;
 
         public StageFigure(Transform parent, string name)
         {
@@ -43,8 +48,10 @@ namespace Starflare.Game
             _shadow = Layer("Shadow");
             _poseLast = Layer("Last Pose");
             _pose = Layer("Pose");
-            _light = new PictureGrade(_pose, _poseLast);
-            _shade = new PictureGrade(_shadow, _shadowLast);
+            _liveShadow = LiveLayer("Live Shadow");
+            _live = LiveLayer("Live");
+            _light = new PictureGrade(_pose, _poseLast, _live);
+            _shade = new PictureGrade(_shadow, _shadowLast, _liveShadow);
             go.SetActive(false);
         }
 
@@ -53,6 +60,9 @@ namespace Starflare.Game
         public Sprite Sprite => _pose.sprite;
         public bool Shown => _holder.gameObject.activeSelf;
         public float Height => _height;
+
+        /// <summary>The moving figure standing here, or null while a painted pose is.</summary>
+        public LiveKasia Drawn => _isLive ? _kasia : null;
 
         /// <summary>Where the speaker's face is, in the stage's coordinates, for the vignette.</summary>
         public Vector2 Focus => _foot + new Vector2(0, _height * (1 - Framing.FocusDown));
@@ -63,7 +73,7 @@ namespace Starflare.Game
         public void Restyle(SceneLook look)
         {
             _look = look;
-            _shadow.color = _shadowLast.color = new Color(0, 0, 0, look.ShadowOpacity);
+            _shadow.color = _shadowLast.color = _liveShadow.color = new Color(0, 0, 0, look.ShadowOpacity);
             foreach (var shadow in new[] { _shadow, _shadowLast })
             {
                 Stretch(shadow.rectTransform);
@@ -81,6 +91,8 @@ namespace Starflare.Game
             _foot = foot;
             _height = height;
             _holder.sizeDelta = new Vector2(height * HolderWidth, height);
+            _live.rectTransform.sizeDelta = _liveShadow.rectTransform.sizeDelta = new Vector2(height * LiveKasia.Aspect, height);
+            _liveShadow.rectTransform.anchoredPosition = _look.ShadowOffset;
             Pose();
             ApplyGrades();
         }
@@ -96,6 +108,7 @@ namespace Starflare.Game
             _poseLast.enabled = _shadowLast.enabled = false;
             _shadow.sprite = sprite;
             _shadow.enabled = sprite != null;
+            ShowLive(LiveFigures.StyleFor(who), reducedMotion);
             _swap.Set(1);
             _brightness.Set(lit ? _look.SpeakerBrightness : _look.ListenerBrightness);
             _presence.Set(0);
@@ -109,10 +122,27 @@ namespace Starflare.Game
             ApplyGrades();
         }
 
+        /// <summary>The same pose where it stands, in whichever style's switched on now.</summary>
+        public void ShowAgain(Sprite sprite, bool reducedMotion)
+        {
+            Show(_pose, sprite);
+            _shadow.sprite = sprite;
+            _shadow.enabled = sprite != null;
+            _swap.Set(1);
+            Crossfade();
+            ShowLive(LiveFigures.StyleFor(Who), reducedMotion);
+            ApplyGrades();
+        }
+
         /// <summary>The same character, a new expression: the new pose fades in over the old.</summary>
         public void Swap(string tag, Sprite sprite)
         {
             Tag = tag;
+            if (_isLive)
+            {
+                _kasia.MoveTo(tag);
+                return;
+            }
             if (sprite == _pose.sprite) return;
             _poseLast.sprite = _pose.sprite;
             _poseLast.enabled = _pose.enabled;
@@ -129,6 +159,12 @@ namespace Starflare.Game
         /// <summary>Lit as the speaker, or dimmed while someone else talks.</summary>
         public void Light(bool lit) =>
             _brightness.To(lit ? _look.SpeakerBrightness : _look.ListenerBrightness, _look.Timing.Emphasis);
+
+        /// <summary>This line's theirs to say, or with an empty one, somebody else's. Only a moving figure has a mouth to move.</summary>
+        public void Say(string line)
+        {
+            if (_isLive) _kasia.Say(line);
+        }
 
         /// <summary>Fades off where it stands.</summary>
         public void Leave()
@@ -153,6 +189,7 @@ namespace Starflare.Game
         public bool Step(float seconds)
         {
             bool moved = false;
+            if (_isLive && Shown) _kasia.Step(seconds);
             if (_presence.Step(seconds) | _rise.Step(seconds) | _scale.Step(seconds))
             {
                 Pose();
@@ -180,6 +217,7 @@ namespace Starflare.Game
         {
             _light.Destroy();
             _shade.Destroy();
+            _kasia?.Dispose();
         }
 
         Image Layer(string name)
@@ -190,6 +228,36 @@ namespace Starflare.Game
             image.enabled = false;
             Stretch(image.rectTransform);
             return image;
+        }
+
+        RawImage LiveLayer(string name)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
+            go.transform.SetParent(_holder, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            var image = go.GetComponent<RawImage>();
+            image.raycastTarget = false;
+            image.enabled = false;
+            return image;
+        }
+
+        /// <summary>Puts the moving figure up in place of the painted pose, or takes it away.</summary>
+        void ShowLive(FigureStyle style, bool still)
+        {
+            bool on = _isLive = style != FigureStyle.Painted;
+            if (on)
+            {
+                if (_kasia == null || _kasia.Style != style)
+                {
+                    _kasia?.Dispose();
+                    _kasia = new LiveKasia(style);
+                }
+                _kasia.Enter(Tag, still);
+                _live.texture = _liveShadow.texture = _kasia.Texture;
+                _pose.enabled = _shadow.enabled = false;
+            }
+            _live.enabled = _liveShadow.enabled = on;
         }
 
         static void Show(Image image, Sprite sprite)
@@ -220,8 +288,8 @@ namespace Starflare.Game
         void ApplyGrades()
         {
             var sprite = _pose.sprite;
-            if (sprite == null || _height <= 0) return;
-            var shown = new Vector2(_height * sprite.rect.width / sprite.rect.height, _height);
+            if (sprite == null && !_isLive || _height <= 0) return;
+            var shown = new Vector2(_height * (_isLive ? LiveKasia.Aspect : sprite.rect.width / sprite.rect.height), _height);
             var light = Grade.None;
             light.Brightness = _brightness.Value;
             light.Light = _look.Light;

@@ -34,10 +34,20 @@ The bar hums.
 ";
 
         GameObject _go;
+        FigureStyle _style;
+
+        [SetUp]
+        public void PaintedPoses()
+        {
+            // This device's debug pick is put back afterwards.
+            _style = LiveFigures.Style;
+            LiveFigures.Style = FigureStyle.Painted;
+        }
 
         [TearDown]
         public void CleanUp()
         {
+            LiveFigures.Style = _style;
             if (_go != null) Object.Destroy(_go);
         }
 
@@ -90,6 +100,62 @@ The bar hums.
             Assert.That(Plate().material.GetFloat("_Brightness"), Is.EqualTo(1f), "back as drawn");
             Assert.That(Plate().material.GetVector("_Blur").x, Is.EqualTo(0f));
             Assert.That(Holder("Figure").gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>
+        /// The drawn Kasia (Mike, 2026-12-22) plays the same scene untouched: she stands where her
+        /// painting would, moves to a new pose, talks only on her own lines, and Dot's still painted.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SwitchedOn_KasiaIsDrawn_AndTalksOnlyOnHerOwnLines()
+        {
+            LiveFigures.Style = FigureStyle.Drawn;
+            _go = new GameObject("Story");
+            var player = _go.AddComponent<StoryPlayer>();
+            player.Init(Compile(Scene));
+            player.Play("talk", () => { });
+            var stage = player.Stage;
+            yield return null;
+            yield return Next();
+
+            var kasia = stage.LiveIn(0);
+            Assert.That(kasia, Is.Not.Null);
+            Assert.That(kasia.Talking, Is.True);
+            Assert.That(Pose("Figure").enabled, Is.False, "the painting's away");
+            Assert.That(Holder("Figure").Find("Live").GetComponent<RawImage>().enabled, Is.True);
+
+            yield return Next();
+            yield return Wait(0.8f);
+            Assert.That(stage.PoseIn(0), Is.EqualTo("kasia_joke"));
+            Assert.That(kasia.Shown[Part.Teeth], Is.EqualTo(1).Within(0.01f), "she's laughing");
+
+            yield return Next();
+            yield return Next();
+            Assert.That(stage.IsLit(1), Is.True, "Dot speaks");
+            Assert.That(kasia.Talking, Is.False);
+            Assert.That(stage.LiveIn(1), Is.Null);
+            Assert.That(Pose("Figure Beside").enabled, Is.True);
+
+            // Switched back mid-scene, her painting's there at once, in the pose she was in.
+            LiveFigures.Style = FigureStyle.Painted;
+            stage.ShowFiguresAgain();
+            Assert.That(stage.LiveIn(0), Is.Null);
+            Assert.That(Pose("Figure").enabled, Is.True);
+            Assert.That(Pose("Figure").sprite.name, Is.EqualTo("kasia_joke"));
+            LiveFigures.Style = FigureStyle.Drawn;
+            stage.ShowFiguresAgain();
+            Assert.That(stage.LiveIn(0).Style, Is.EqualTo(FigureStyle.Drawn));
+            Assert.That(Pose("Figure").enabled, Is.False);
+
+            // And straight from the drawing to the 3D one, which goes on moving.
+            LiveFigures.Style = FigureStyle.Model;
+            stage.ShowFiguresAgain();
+            kasia = stage.LiveIn(0);
+            Assert.That(kasia.Style, Is.EqualTo(FigureStyle.Model));
+            Assert.That(Holder("Figure").Find("Live").GetComponent<RawImage>().texture, Is.SameAs(kasia.Texture));
+            float was = kasia.Shown[Part.Yaw];
+            yield return Wait(0.4f);
+            Assert.That(kasia.Shown[Part.Yaw], Is.Not.EqualTo(was).Within(0.1f));
         }
 
         /// <summary>

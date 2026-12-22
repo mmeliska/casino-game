@@ -7,7 +7,7 @@ namespace Starflare.EditorTools
     /// Imports scene art (Resources/Plates, Poses and Inserts, and each art style's copy of them
     /// under Resources/Styles), the crowd faces (Resources/Faces), the scratcher tickets
     /// (Resources/Scratchers), the bowling pictures (Resources/Bowling), the blackjack felts (Resources/Tables), the slot cabinets and symbols (Resources/Slots, Resources/Symbols), the video poker cabinets (Resources/VideoPoker), the pull tabs (Resources/PullTabs; the prize card nine-sliced), the phone app icons (Resources/PhoneApps), the things you carry (Resources/Items), the games' icons (Resources/GameIcons) and the city map (Resources/Map)
-    /// as UI sprites, the bowling lane's textures (Resources/Bowling/lane_*) as repeating
+    /// as UI sprites, the moving figures' skins (Resources/Figures) as plain textures, the bowling lane's textures (Resources/Bowling/lane_*) as repeating
     /// textures, and the deck of cards (Resources/Cards) as a mipmapped atlas, so new images dropped in under their tag names work without touching the
     /// import settings.
     /// </summary>
@@ -15,6 +15,7 @@ namespace Starflare.EditorTools
     {
         // Styles/ holds each other art style's Plates, Poses and Inserts (ArtStyles).
         static readonly string[] Folders = { "Assets/Resources/Plates/", "Assets/Resources/Poses/", "Assets/Resources/Inserts/", "Assets/Resources/Faces/", "Assets/Resources/Scratchers/", "Assets/Resources/Bowling/", "Assets/Resources/Tables/", "Assets/Resources/Slots/", "Assets/Resources/Symbols/", "Assets/Resources/VideoPoker/", "Assets/Resources/PullTabs/", "Assets/Resources/PhoneApps/", "Assets/Resources/Items/", IconFolder, "Assets/Resources/Styles/", MapFolder };
+        const string FiguresFolder = "Assets/Resources/Figures/";
         const string MapFolder = "Assets/Resources/Map/";
         const string IconFolder = "Assets/Resources/GameIcons/";
 
@@ -28,6 +29,11 @@ namespace Starflare.EditorTools
             if (IsDeck(assetPath))
             {
                 DeckTexture((TextureImporter)assetImporter);
+                return;
+            }
+            if (assetPath.StartsWith(FiguresFolder))
+            {
+                FigureTexture((TextureImporter)assetImporter);
                 return;
             }
             bool isArt = false;
@@ -46,6 +52,20 @@ namespace Starflare.EditorTools
             importer.maxTextureSize = map ? 4096 : 2048;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             if (IsPrizeCard(assetPath)) PrizeCardBorders(importer);
+        }
+
+        /// <summary>
+        /// A moving figure's skin (tools/make_kasia_3d.py) goes on a mesh measured in its pixels, so
+        /// it keeps its exact size. Its colours already run on past its edges.
+        /// </summary>
+        static void FigureTexture(TextureImporter importer)
+        {
+            importer.textureType = TextureImporterType.Default;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.alphaIsTransparency = false;
+            importer.mipmapEnabled = false;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
         }
 
         /// <summary>

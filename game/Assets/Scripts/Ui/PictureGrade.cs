@@ -26,7 +26,7 @@ namespace Starflare.Ui
         Grade _applied;
         Vector2 _appliedSize;
 
-        public PictureGrade(params Image[] images)
+        public PictureGrade(params Graphic[] images)
         {
             var shader = Shader.Find(ShaderName);
             if (shader == null)
