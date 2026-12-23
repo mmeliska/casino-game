@@ -8,16 +8,13 @@ namespace Starflare.Game
     /// <summary>
     /// One painted pose as a skin for the 3D model: the painting with the forearms cut out of it, the
     /// forearms, a relief mesh for each, and where the eyes, brows and lips are. All of it is made
-    /// from the painting by tools/make_kasia_3d.py, which says what's in the file.
+    /// from the painting by tools/make_figure_3d.py, which says what's in the file.
     /// </summary>
-    public sealed class KasiaSkin : IDisposable
+    public sealed class FigureSkin : IDisposable
     {
-        /// <summary>Where she's seen from, on the page and in front of it. Far enough off that her hands aren't big.</summary>
-        public static readonly Vector3 Eye = new Vector3(212, 330, 1700);
-
         public readonly string Tag;
-        public readonly KasiaPose Pose;
-        public readonly KasiaSkeleton Bones = new KasiaSkeleton();
+        public readonly FigurePose Pose;
+        public readonly FigureSkeleton Bones;
         public readonly Texture2D BodyPicture, ArmsPicture;
         public readonly Mesh Body, Arms;
 
@@ -27,12 +24,16 @@ namespace Starflare.Game
         /// <summary>The line between the lips, the same way, and how far it sags. No length: her mouth's already open.</summary>
         public readonly Vector4 Lips;
         public readonly float LipSag;
+
+        /// <summary>The painted smile already shows her teeth, so the mouth opens under them and none are added.</summary>
+        public readonly bool ShowsTeeth;
         public readonly Vector4 Brows;
 
-        KasiaSkin(string tag, byte[] shape, Texture2D body, Texture2D arms)
+        FigureSkin(FigureBuild build, string tag, byte[] shape, Texture2D body, Texture2D arms)
         {
             Tag = tag;
-            Pose = KasiaPose.For(tag);
+            Pose = build.PoseFor(tag);
+            Bones = new FigureSkeleton(build);
             Bones.Take(Pose);
             BodyPicture = body;
             ArmsPicture = arms;
@@ -42,24 +43,25 @@ namespace Starflare.Game
             (EyeR, Lids.z, Lids.w) = (Line(file), file.ReadSingle(), file.ReadSingle());
             Lips = Line(file);
             LipSag = file.ReadSingle();
+            ShowsTeeth = file.ReadSingle() > 0;
             Brows = new Vector4(file.ReadSingle(), file.ReadSingle(), file.ReadSingle(), file.ReadSingle());
 
             int armCount = file.ReadInt32();
-            var mesh = new Relief();
+            var mesh = new Relief(build);
             for (int i = 0; i < 2; i++) mesh.AddBody(file);
             Body = mesh.Build(tag + " body");
-            mesh = new Relief();
+            mesh = new Relief(build);
             for (int i = 0; i < armCount; i++) mesh.AddArm(file, file.ReadInt32() == 0);
             Arms = mesh.Build(tag + " arms");
         }
 
         /// <summary>The skin for a pose, or null (reported by <see cref="Art"/>) if its files aren't there.</summary>
-        public static KasiaSkin Load(string tag)
+        public static FigureSkin Load(FigureBuild build, string tag)
         {
             var shape = Art.FigureShape(tag);
             var body = Art.Figure(tag + "_body");
             var arms = Art.Figure(tag + "_arms");
-            return shape == null || body == null || arms == null ? null : new KasiaSkin(tag, shape.bytes, body, arms);
+            return shape == null || body == null || arms == null ? null : new FigureSkin(build, tag, shape.bytes, body, arms);
         }
 
         public void Dispose()
@@ -80,6 +82,7 @@ namespace Starflare.Game
         /// <summary>A mesh made of grids of depths, each point sharing its weight between the bones.</summary>
         sealed class Relief
         {
+            readonly FigureBuild _build;
             Vector3[] _points = Array.Empty<Vector3>(), _normals = Array.Empty<Vector3>();
             Vector2[] _at = Array.Empty<Vector2>();
             Vector4[] _body = Array.Empty<Vector4>(), _loose = Array.Empty<Vector4>(), _arms = Array.Empty<Vector4>();
@@ -89,14 +92,15 @@ namespace Starflare.Game
             float _left, _top, _step;
             int _columns, _rows;
 
+            public Relief(FigureBuild build) => _build = build;
+
             public void AddBody(BinaryReader file)
             {
                 var depth = Grid(file);
                 float[] sleeveL = Floats(file), sleeveR = Floats(file), braid = Floats(file), towel = Floats(file), foreL = Floats(file), foreR = Floats(file);
                 Add(depth, depth, 0.5f, (i, p) =>
                 {
-                    float head = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(134, 172, p.y));
-                    _body[i] = new Vector4(KasiaSkeleton.OverFeet(p.y), KasiaSkeleton.Chest(p.y), head, 0);
+                    _body[i] = new Vector4(_build.OverFeet(p.y), _build.OfChest(p.y), _build.OfHead(p.y), 0);
                 }, (i, from) =>
                 {
                     _body[i].w = sleeveL[from];
@@ -108,8 +112,14 @@ namespace Starflare.Game
             public void AddArm(BinaryReader file, bool left)
             {
                 var depth = Grid(file);
-                float[] mask = Floats(file), hand = Floats(file);
-                Add(depth, mask, 0.01f, null, (i, from) => _arms[i] = left ? new Vector4(1, hand[from], 0, 0) : new Vector4(0, 0, 1, hand[from]));
+                float[] mask = Floats(file), hand = Floats(file), fore = Floats(file);
+                Add(depth, mask, 0.01f, null, (i, from) =>
+                {
+                    // Above the elbow a bare arm goes with the sleeve.
+                    _body[i].w = left ? 1 : 0;
+                    _loose[i].x = left ? 0 : 1;
+                    _arms[i] = left ? new Vector4(fore[from], hand[from], 0, 0) : new Vector4(0, 0, fore[from], hand[from]);
+                });
             }
 
             float[] Grid(BinaryReader file)
@@ -145,8 +155,9 @@ namespace Starflare.Game
                         var at = new Vector2(_left + column * _step, _top + row * _step);
                         float z = depth[from];
                         // Drawn in, so that seen in perspective it lands where it was painted.
-                        float nearer = (Eye.z - z) / Eye.z;
-                        _points[i] = new Vector3(Eye.x + (at.x - Eye.x) * nearer, Eye.y + (at.y - Eye.y) * nearer, z);
+                        var eye = _build.SeenFrom;
+                        float nearer = (eye.z - z) / eye.z;
+                        _points[i] = new Vector3(eye.x + (at.x - eye.x) * nearer, eye.y + (at.y - eye.y) * nearer, z);
                         int left = from - (column > 0 ? 1 : 0), right = from + (column < _columns - 1 ? 1 : 0);
                         int up = from - (row > 0 ? _columns : 0), down = from + (row < _rows - 1 ? _columns : 0);
                         _normals[i] = new Vector3((depth[left] - depth[right]) / (2 * _step), (depth[up] - depth[down]) / (2 * _step), 1).normalized;

@@ -107,13 +107,25 @@ Inside `Game/`, the features:
 - `Story/`: the Ink boundary (`StoryContract`, `StoryBridge`), the scene player and its stage
   (`SceneStage`, `Staging`), and the conversation look (`SceneLook`, `SceneLooks`: design data,
   defaults with overrides by place and character). `Story/Figures/` is an experiment
-  (Mike, 2026-12-22), off until the debug panel picks one: Kasia moving, in code, as a drawing or
-  in 3D. A pose tag is a set of joint numbers (`KasiaPose`), `KasiaSkeleton` puts the joints on the
-  page, and `LiveKasia` moves her, with its numbers in `KasiaMotion`. Her look (`IKasiaLook`) is
-  `DrawnKasia` (ink shapes: `KasiaDrawing`, `InkMesh`, `InkPath`) or `ModelKasia` (her paintings as
-  skins on relief meshes, `KasiaSkin`, made from the poses by `tools/make_kasia_3d.py` into
-  `Resources/Figures`: run it again when a pose is redrawn, and read its outlines again first).
-  `StageFigure` shows her texture where her painting stands. The Ink scenes are the same either way.
+  (Mike, 2026-12-22), off until the debug panel picks one: characters who move, in code. Kasia is
+  there as a drawing or in 3D, Dot in 3D. A pose tag is a set of joint numbers (`FigurePose`),
+  `FigureSkeleton` puts the joints on the page, and `LiveFigure` moves them, with its numbers in
+  `FigureMotion`. What's one person's own is her `FigureBuild` and her poses (`KasiaFigure`,
+  `DotFigure`). The look (`IFigureLook`) is `ModelFigure` (the paintings as skins on relief meshes,
+  `FigureSkin`, made from the poses by `tools/make_figure_3d.py` into `Resources/Figures`: run it
+  again when a pose is redrawn, and read its outlines again first) or, for Kasia, `DrawnKasia` (ink
+  shapes: `KasiaDrawing`, `InkMesh`, `InkPath`). Someone new is a build, their outlines in the tool,
+  and a line in `FigureBuild.For`. In 3D a new pose is a cut and a small settle, on
+  purpose (Mike, 2026-12-22): only the small movements within a pose are animated. `StageFigure` shows the texture where the painting stands. The
+  Ink scenes are the same either way.
+  `Story/Rooms/` is the same experiment for plates (Kasia's bar so far, and the motel office's lights): `RoomView` lies over a
+  plate's image and shows its 3D room when `LiveRooms` is on and it has one. `RoomSkin` is the
+  room (three layers of mesh wearing the plate), `RoomPicture` draws it from where you're standing,
+  and `RoomMotion` holds how the lights flicker and how far you'd stray: the view holds still
+  (Mike, 2026-12-22) unless the debug panel sets it moving. The rooms are made from the
+  plates by `tools/make_room_3d.py` into `Resources/Rooms`: run it again when a plate is redrawn, and
+  read its outlines again first. A plate that isn't a 3D room can still have its lights alive: mark
+  them in `RoomLights` (the motel office so far). A game's own backdrop stays painted.
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.
 

@@ -1,19 +1,25 @@
 namespace Starflare.Game
 {
     /// <summary>
-    /// How Kasia moves, all of it to tune by eye: how long a change of pose takes, how fast she
+    /// How a figure moves, all of it to tune by eye: how long a change of pose takes, how fast she
     /// breathes, talks and blinks, and how much of the idle movement there is.
     /// </summary>
-    public sealed class KasiaMotion
+    public sealed class FigureMotion
     {
         /// <summary>Scales everything she does while standing there: 0 holds her still, 1 is as designed.</summary>
         public float Liveliness = 1;
 
-        /// <summary>Seconds for a change of pose to reach her face, her head and the rest of her.</summary>
+        /// <summary>Seconds for a change of pose to reach a drawing's face, its head and the rest of it. In 3D a change is a cut.</summary>
         public float FaceSeconds = 0.22f, HeadSeconds = 0.38f, BodySeconds = 0.55f;
+
+        /// <summary>After a cut she lands a little low, in the painting's pixels, and comes up into the pose over this many seconds.</summary>
+        public float SettleBy = 3, SettleSeconds = 0.3f;
 
         /// <summary>Seconds a breath takes, in and out.</summary>
         public float BreathSeconds = 3.8f;
+
+        /// <summary>How deep she breathes: 0 is not at all. At 1 it was a little too much (Mike, 2026-12-23).</summary>
+        public float BreathDepth = 0.6f;
 
         /// <summary>How far she turns to and fro on her feet, in degrees, in 3D.</summary>
         public float TurnsBy = 6;

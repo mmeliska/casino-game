@@ -1,0 +1,61 @@
+using System;
+using UnityEngine;
+
+namespace Starflare.Game
+{
+    /// <summary>
+    /// What makes one character's moving figure theirs: the poses they have, and where their joints
+    /// are, in the pixels of their own paintings with y down. Left and right are the viewer's.
+    /// Everything that moves a figure (<see cref="LiveFigure"/>, <see cref="FigureSkeleton"/>,
+    /// <see cref="ModelFigure"/>) is the same for all of them. Someone new needs one of these, and
+    /// their outlines in tools/make_figure_3d.py.
+    /// </summary>
+    public sealed class FigureBuild
+    {
+        public string Who;
+
+        /// <summary>Their pose tags, the everyday one first.</summary>
+        public string[] Tags;
+
+        /// <summary>The pose for a tag; the everyday one for a tag they don't have.</summary>
+        public Func<string, FigurePose> PoseFor;
+
+        /// <summary>There's a drawing of them too, not only the 3D model. Only Kasia has one.</summary>
+        public bool IsDrawn;
+
+        /// <summary>The page they're drawn on: wider than the painting, with its middle in the same place, so an arm has room to swing.</summary>
+        public float Left, Width, Height;
+
+        /// <summary>The base of the neck, where the head turns, the waist, where the back leans, and the shoulders, in the everyday pose.</summary>
+        public Vector2 NeckBase, Waist, ShoulderL, ShoulderR;
+
+        /// <summary>The line down the middle of the chest, and where a shrug starts at the neck and is all there.</summary>
+        public float Middle, NeckL, NeckR, ShrugsL, ShrugsR;
+
+        // Heights where one part of them becomes the next: the head above the chin and none of it
+        // below the collar, and so on down.
+        public float Chin, Collar, ShoulderTop, ShoulderEnd, ChestEnd, WaistEnd;
+
+        /// <summary>From here down the hips' shift dies away, to nothing at the feet; and the same for a turn.</summary>
+        public float HipsEnd, FeetFrom, TurnsFrom, TurnsTo;
+
+        /// <summary>Where they're seen from, on the page and in front of it. Far enough off that their hands aren't big.</summary>
+        public Vector3 SeenFrom;
+
+        /// <summary>The page's width beside its height.</summary>
+        public float Aspect => Width / Height;
+
+        /// <summary>How much a height goes with the head: all of it above the chin.</summary>
+        public float OfHead(float y) => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Chin, Collar, y));
+
+        /// <summary>How much a height moves with the hips: none at the feet, all of it from the hips up.</summary>
+        public float OverFeet(float y) => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(HipsEnd, FeetFrom, y));
+
+        /// <summary>How much a height leans with the back: none below the waist, all of it at the chest.</summary>
+        public float OfChest(float y) => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(ChestEnd, WaistEnd, y));
+
+        /// <summary>The build of a character who can move, or null for everyone who's only painted.</summary>
+        public static FigureBuild For(string who) =>
+            who == StoryContract.People.Kasia ? KasiaFigure.Build : who == StoryContract.People.Dot ? DotFigure.Build : null;
+    }
+}

@@ -1,10 +1,10 @@
-// Draws a figure that's a painting on a relief mesh (KasiaSkin): the mesh is bent by bones and
+// Draws a figure that's a painting on a relief mesh (FigureSkin): the mesh is bent by bones and
 // turned, seen in perspective, and lit only for how far it has turned from how it was painted, so
 // at rest it's the painting exactly. Her eyelids, brows and lips move by sampling the painting
 // from a little further along; the inside of an open mouth is the one thing not in it.
 //
-// Passes: 0 what's solid, 1 its soft edges, 2 puts the result (or two, part way through a change of
-// painting) into the texture the stage shows, with a straight alpha.
+// Passes: 0 what's solid, 1 its soft edges, 2 puts the result into the texture the
+// stage shows, with a straight alpha.
 Shader "Starflare/Skinned Figure"
 {
     Properties { _MainTex ("Painting", 2D) = "black" {} }
@@ -30,6 +30,10 @@ Shader "Starflare/Skinned Figure"
         float4 _Turn;
         // How far the braid and the towel swing, and each shoulder's shrug.
         float4 _Loose;
+        // Across: where a shrug starts at the neck and is all there, left then right. Down: where it
+        // starts to die away and is gone, and where a turn does. Then the neck's middle, and 1 if an open
+        // mouth needs teeth.
+        float4 _Shrugs, _Heights, _Neck;
         // Towards the light, and how strongly turning to it shows.
         float4 _LightFrom;
 
@@ -86,12 +90,12 @@ Shader "Starflare/Skinned Figure"
             bend(p, n, p0, n0, _Bones[7], v.arms.z);
             bend(p, n, p0, n0, _Bones[8], v.arms.w);
 
-            float shoulder = (p0.x < 212 ? _Loose.z * ramp(190, 130, p0.x) : _Loose.w * ramp(240, 300, p0.x)) * (1 - ramp(180, 290, p0.y));
+            float shoulder = (p0.x < _Neck.x ? _Loose.z * ramp(_Shrugs.x, _Shrugs.y, p0.x) : _Loose.w * ramp(_Shrugs.z, _Shrugs.w, p0.x)) * (1 - ramp(_Heights.x, _Heights.y, p0.y));
             p.y -= shoulder * (1 - max(v.body.w, v.loose.x)) * v.body.y;
             p.x += _Loose.x * v.loose.y + _Loose.y * v.loose.z;
 
             // The turn: her boots stay planted and the head keeps some of its own way.
-            float turn = _Turn.x * lerp(1, _Turn.y, v.body.z) * (1 - smoothstep(400, 800, p0.y));
+            float turn = _Turn.x * lerp(1, _Turn.y, v.body.z) * (1 - smoothstep(_Heights.z, _Heights.w, p0.y));
             float s, c;
             sincos(turn, s, c);
             float across = p.x - _Turn.z;
@@ -161,7 +165,7 @@ Shader "Starflare/Skinned Figure"
                     float soft = 0.45;
                     inside = smoothstep(upper - soft, upper + soft, q.y) * (1 - smoothstep(lower - soft, lower + soft, q.y)) * saturate(open);
                     float teeth = min(open * 0.42, 4);
-                    tooth = saturate((q.y - upper - 0.6) / 0.6) * saturate((upper + teeth - q.y) / 0.7) * saturate((0.68 - abs(u)) / 0.12) * saturate((open - 2.2) / 1.5);
+                    tooth = saturate((q.y - upper - 0.6) / 0.6) * saturate((upper + teeth - q.y) / 0.7) * saturate((0.68 - abs(u)) / 0.12) * saturate((open - 2.2) / 1.5) * _Neck.y;
                     if (q.y < lips - open * 0.18) q.y += open * 0.18 * saturate(1 - (upper - q.y) / 7);
                     else if (q.y > lower) q.y -= open * 0.82 * pow(saturate(1 - (q.y - lower) / 26), 1.3);
                     else q.y = lips;
@@ -196,8 +200,7 @@ Shader "Starflare/Skinned Figure"
             return c;
         }
 
-        sampler2D _First, _Second;
-        float _Change;
+        sampler2D _Drawn;
 
         struct page { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0; };
 
@@ -213,16 +216,10 @@ Shader "Starflare/Skinned Figure"
             return o;
         }
 
-        // Both were drawn onto nothing, which leaves their colours already multiplied by their alpha.
+        // It was drawn onto nothing, which leaves its colours already multiplied by their alpha.
         fixed4 fragPage(page i) : SV_Target
         {
-            fixed4 c = tex2D(_First, i.uv);
-            if (_Change > 0)
-            {
-                // The new comes in over the old, which goes once the new is all there, so she never thins.
-                fixed4 over = tex2D(_Second, i.uv) * saturate(_Change / 0.7);
-                c = over + c * (1 - smoothstep(0.7, 1, _Change)) * (1 - over.a);
-            }
+            fixed4 c = tex2D(_Drawn, i.uv);
             c.rgb /= max(c.a, 0.004);
             return c;
         }

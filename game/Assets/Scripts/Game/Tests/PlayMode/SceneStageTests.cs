@@ -35,6 +35,7 @@ The bar hums.
 
         GameObject _go;
         FigureStyle _style;
+        bool _rooms;
 
         [SetUp]
         public void PaintedPoses()
@@ -42,13 +43,41 @@ The bar hums.
             // This device's debug pick is put back afterwards.
             _style = LiveFigures.Style;
             LiveFigures.Style = FigureStyle.Painted;
+            _rooms = LiveRooms.On;
+            LiveRooms.On = false;
         }
 
         [TearDown]
         public void CleanUp()
         {
             LiveFigures.Style = _style;
+            LiveRooms.On = _rooms;
             if (_go != null) Object.Destroy(_go);
+        }
+
+        [UnityTest]
+        public IEnumerator ThePlate_BecomesA3DRoom_WhenThatsPicked_AndGoesBack()
+        {
+            _go = new GameObject("Story");
+            var player = _go.AddComponent<StoryPlayer>();
+            player.Init(Compile(Scene));
+            player.Play("talk", () => { });
+            yield return null;
+            yield return null;
+            Assert.That(player.Stage.RoomShown, Is.Null);
+
+            LiveRooms.On = true;
+            yield return null;
+            yield return null;
+            Assert.That(player.Stage.RoomShown, Is.EqualTo("kasia_bar_night"));
+            var room = Plate().GetComponentInChildren<RawImage>();
+            Assert.That(room.texture, Is.Not.Null);
+            Assert.That(room.material, Is.SameAs(Plate().material), "it steps back with the plate");
+
+            LiveRooms.On = false;
+            yield return null;
+            yield return null;
+            Assert.That(player.Stage.RoomShown, Is.Null);
         }
 
         [UnityTest]

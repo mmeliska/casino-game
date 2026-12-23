@@ -4,46 +4,46 @@ using UnityEngine;
 namespace Starflare.Game
 {
     /// <summary>
-    /// Kasia, alive: she moves between her poses instead of swapping pictures, breathes and
-    /// shifts her weight, blinks, moves her mouth to the line she's saying, and her braid, towel
-    /// and earrings follow late. Her look (<see cref="IKasiaLook"/>: a drawing or a 3D model) shows
-    /// whatever pose this works out.
+    /// A character, alive: she breathes and
+    /// shifts her weight, blinks, moves her mouth to the line she's saying, and whatever hangs (a
+    /// braid, a towel, a shirt's tails) follows late. Her look (<see cref="IFigureLook"/>: a drawing or a 3D model) shows
+    /// whatever pose this works out. A drawing moves from one pose to the next; the 3D model, which wears
+    /// a painting for each, cuts to it and settles.
     /// For anyone who's asked for less motion she holds each pose still.
     /// </summary>
-    public sealed class LiveKasia : IDisposable
+    public sealed class LiveFigure : IDisposable
     {
-        readonly KasiaMotion _motion;
-        readonly IKasiaLook _look;
+        readonly FigureMotion _motion;
+        readonly IFigureLook _look;
         readonly System.Random _chance;
-        readonly KasiaPose _from = new KasiaPose(), _held = new KasiaPose(), _shown = new KasiaPose();
+        readonly FigurePose _from = new FigurePose(), _held = new FigurePose(), _shown = new FigurePose();
 
-        KasiaPose _to;
+        FigurePose _to;
         string _tag;
         bool _still;
-        float _time, _poseTime, _blinkIn, _blink;
+        float _time, _poseTime, _settling, _blinkIn, _blink;
         string _line = "";
         float _said;
         float _mouthOpen, _mouthWide, _talk;
         Spring _braid, _braidTip, _towel, _hair, _earring;
 
-        public LiveKasia(FigureStyle style, KasiaMotion motion = null, int seed = 0)
+        public LiveFigure(FigureBuild build, FigureStyle style, FigureMotion motion = null, int seed = 0)
         {
-            _motion = motion ?? new KasiaMotion();
+            _motion = motion ?? new FigureMotion();
             _chance = new System.Random(seed);
+            Build = build;
             Style = style;
-            _look = style == FigureStyle.Model ? new ModelKasia() : new DrawnKasia();
-            Enter("kasia_neutral", false);
+            _look = style == FigureStyle.Model ? new ModelFigure(build) : new DrawnKasia();
+            Enter(build.Tags[0], false);
         }
 
+        public FigureBuild Build { get; }
         public FigureStyle Style { get; }
 
         public Texture Texture => _look.Texture;
 
-        /// <summary>The picture's width beside its height.</summary>
-        public const float Aspect = KasiaDrawing.Width / KasiaDrawing.Height;
-
         /// <summary>The pose as last worked out, movement included.</summary>
-        public KasiaPose Shown => _shown;
+        public FigurePose Shown => _shown;
 
         public bool Talking => _said < _line.Length;
 
@@ -52,12 +52,12 @@ namespace Starflare.Game
         {
             _still = still;
             _tag = tag;
-            _to = KasiaPose.For(tag);
+            _to = Build.PoseFor(tag);
             _from.CopyFrom(_to);
             _held.CopyFrom(_to);
             _poseTime = still ? float.MaxValue : _motion.BodySeconds;
             _line = "";
-            _said = _talk = _mouthOpen = _blink = 0;
+            _said = _talk = _mouthOpen = _blink = _settling = 0;
             _mouthWide = 1;
             _blinkIn = NextBlink();
             _braid = _braidTip = _towel = _hair = _earring = default;
@@ -65,14 +65,25 @@ namespace Starflare.Game
             Draw();
         }
 
-        /// <summary>Moves from however she's standing now, part way through another move or not.</summary>
+        /// <summary>
+        /// Takes another pose: a drawing moves there from however it's standing now, part way through
+        /// another move or not, and the 3D model is there at once.
+        /// </summary>
         public void MoveTo(string tag)
         {
             if (tag == _tag) return;
             _tag = tag;
             _from.CopyFrom(_held);
-            _to = KasiaPose.For(tag);
+            _to = Build.PoseFor(tag);
             _poseTime = _still ? float.MaxValue : 0;
+            if (Style != FigureStyle.Model) return;
+            _from.CopyFrom(_to);
+            if (_still) return;
+            _poseTime = _motion.BodySeconds * GestureFrom;
+            _settling = _motion.SettleSeconds;
+            // A blink on the cut would look like a flicker.
+            _blink = 0;
+            _blinkIn = Mathf.Max(_blinkIn, _motion.SettleSeconds * 2);
         }
 
         /// <summary>She starts saying this; an empty line, or somebody else's, closes her mouth.</summary>
@@ -89,7 +100,7 @@ namespace Starflare.Game
             Draw();
         }
 
-        public void Draw() => _look.Draw(_shown, _tag, Mathf.Clamp01(_poseTime / _motion.BodySeconds));
+        void Draw() => _look.Draw(_shown, _tag);
 
         public void Dispose() => _look.Dispose();
 
@@ -99,17 +110,29 @@ namespace Starflare.Game
             _time += seconds;
             if (_poseTime < float.MaxValue) _poseTime += seconds;
             _held.Blend(_from, _to, Ease(_poseTime / _motion.BodySeconds), Ease(_poseTime / _motion.HeadSeconds), Ease(_poseTime / _motion.FaceSeconds));
+            // What hangs swings from her moving, not from a cut.
+            bool cut = Style == FigureStyle.Model && _settling >= _motion.SettleSeconds;
             Vector2 headWas = HeadAt(_shown);
             float hipsWere = _shown[Part.Sway] + _shown[Part.Lean];
             _shown.CopyFrom(_held);
             if (_still) return;
 
             Idle();
-            Gesture();
+            Settle(seconds);
+            Act();
             Talk(seconds);
             Blink(seconds);
-            if (seconds > 0) Swing(seconds, HeadAt(_shown) - headWas, _shown[Part.Sway] + _shown[Part.Lean] - hipsWere);
+            if (seconds > 0 && !cut) Swing(seconds, HeadAt(_shown) - headWas, _shown[Part.Sway] + _shown[Part.Lean] - hipsWere);
             Hang();
+        }
+
+        /// <summary>The end of a cut: up into the pose, quickly and then gently.</summary>
+        void Settle(float seconds)
+        {
+            if (_settling <= 0) return;
+            float left = _settling / _motion.SettleSeconds;
+            _shown[Part.Drop] += _motion.SettleBy * left * left * _motion.Liveliness;
+            _settling -= seconds;
         }
 
         /// <summary>Breath, and a slow shift of weight that never quite repeats.</summary>
@@ -117,7 +140,7 @@ namespace Starflare.Game
         {
             float live = _motion.Liveliness, t = _time;
             // In a little quicker than out.
-            float breath = Mathf.Sin(t * 2 * Mathf.PI / _motion.BreathSeconds + 0.4f * Mathf.Sin(t * 2 * Mathf.PI / _motion.BreathSeconds));
+            float breath = _motion.BreathDepth * Mathf.Sin(t * 2 * Mathf.PI / _motion.BreathSeconds + 0.4f * Mathf.Sin(t * 2 * Mathf.PI / _motion.BreathSeconds));
             _shown[Part.Breath] += breath * live;
             _shown[Part.ShrugL] += breath * 0.9f * live;
             _shown[Part.ShrugR] += breath * 0.9f * live;
@@ -132,14 +155,17 @@ namespace Starflare.Game
             _shown[Part.HandR] += 0.8f * Mathf.Sin(t * 0.8f + 1.5f) * live;
         }
 
-        /// <summary>What a pose does once she's in it: the laugh shakes and the hand waves it off; the worried hand rubs her neck.</summary>
-        void Gesture()
+        /// <summary>How far into a move the pose's gesture starts.</summary>
+        const float GestureFrom = 0.4f;
+
+        /// <summary>What a pose does once she's in it (<see cref="FigurePose.Does"/>).</summary>
+        void Act()
         {
             float live = _motion.Liveliness;
-            if (_tag == "kasia_joke")
+            float since = _poseTime - _motion.BodySeconds * GestureFrom;
+            float fade = Mathf.Clamp01(since * 4) * Mathf.Clamp01(1 - since / _motion.GestureSeconds);
+            if (_to.Does == Gesture.Laugh)
             {
-                float since = _poseTime - _motion.BodySeconds * 0.4f;
-                float fade = Mathf.Clamp01(since * 4) * Mathf.Clamp01(1 - since / _motion.GestureSeconds);
                 float shake = Mathf.Sin(since * 2 * Mathf.PI * 4.3f) * fade * live;
                 _shown[Part.Breath] += shake * 0.9f;
                 _shown[Part.ShrugL] += shake * 2;
@@ -147,10 +173,19 @@ namespace Starflare.Game
                 _shown[Part.HeadY] += shake * 1.1f;
                 _shown[Part.MouthOpen] = Mathf.Max(0.25f, _shown[Part.MouthOpen] * (0.6f + 0.4f * Mathf.Clamp01(fade * 2)) + shake * 0.1f);
                 float wave = Mathf.Sin(since * 2 * Mathf.PI * 1.7f) * fade * live;
-                _shown[Part.HandL] += wave * 15;
-                _shown[Part.ForeL] += wave * 6;
+                float left = 1 - _to[Part.PlantL], right = 1 - _to[Part.PlantR];
+                _shown[Part.HandL] += wave * 15 * left;
+                _shown[Part.ForeL] += wave * 6 * left;
+                _shown[Part.HandR] -= wave * 15 * right;
+                _shown[Part.ForeR] -= wave * 6 * right;
             }
-            else if (_tag == "kasia_asks")
+            else if (_to.Does == Gesture.Halt)
+            {
+                float pat = Mathf.Sin(since * 2 * Mathf.PI * 1.5f) * fade * live;
+                _shown[Part.ForeL] += pat * 4;
+                _shown[Part.HandL] += pat * 6;
+            }
+            else if (_to.Does == Gesture.Rub)
             {
                 float rub = Mathf.Sin(_time * 2.3f) * (0.6f + 0.4f * Mathf.Sin(_time * 0.7f)) * live;
                 _shown[Part.ForeL] += rub * 1.6f;
@@ -246,16 +281,11 @@ namespace Starflare.Game
         }
 
         /// <summary>Roughly where the top of her head is, for how fast it's moving.</summary>
-        static Vector2 HeadAt(KasiaPose p) =>
+        static Vector2 HeadAt(FigurePose p) =>
             new Vector2(p[Part.HeadX] + p[Part.Sway] + p[Part.Lean] * 4 + p[Part.Tilt] * 1.2f + p[Part.Turn] * 4, p[Part.HeadY]);
 
-        /// <summary>Away gently, arriving a touch past and settling back.</summary>
-        static float Ease(float t)
-        {
-            t = Mathf.Clamp01(t);
-            float s = t * t * (3 - 2 * t);
-            return s + 0.05f * Mathf.Sin(Mathf.PI * t) * t * 2 * (t > 0.5f ? 1 : t * 2);
-        }
+        /// <summary>Away gently and in gently.</summary>
+        static float Ease(float t) => Mathf.SmoothStep(0, 1, t);
 
         /// <summary>One thing hanging: pushed by a move, pulled back to still.</summary>
         struct Spring

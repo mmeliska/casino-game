@@ -26,6 +26,7 @@ namespace Starflare.Game
         RectTransform _area;
         Image _plate;
         PictureGrade _plateGrade;
+        RoomView _room;
         SceneLook _look = SceneLooks.Default;
         Tween _talk = new Tween(0);
         Vector2 _arrangedFor, _gradedAt;
@@ -55,7 +56,11 @@ namespace Starflare.Game
         {
             _area = area;
             _plate = plates[0];
-            _plateGrade = new PictureGrade(plates);
+            _room = RoomView.Over(_plate);
+            var graded = new Graphic[plates.Length + 1];
+            plates.CopyTo(graded, 0);
+            graded[plates.Length] = _room.Graphic;
+            _plateGrade = new PictureGrade(graded);
             // The spot beside goes on first, so the speaker's spot stands in front of it.
             _figures[1] = new StageFigure(area, "Figure Beside");
             _figures[0] = new StageFigure(area, "Figure");
@@ -118,7 +123,10 @@ namespace Starflare.Game
         }
 
         /// <summary>The moving figure standing in a slot, or null if a painted pose or nobody is; for tests.</summary>
-        public LiveKasia LiveIn(int slot) => _figures[slot].Drawn;
+        public LiveFigure LiveIn(int slot) => _figures[slot].Drawn;
+
+        /// <summary>The plate that's showing as a 3D room (<see cref="LiveRooms"/>), or null while it's painted; for tests.</summary>
+        public string RoomShown => _room.Room;
 
         /// <summary>The screen turned or resized: everyone back to their spots for it.</summary>
         public void Arrange()
@@ -212,6 +220,7 @@ namespace Starflare.Game
             bool moved = _talk.Step(step);
             foreach (var figure in _figures) moved |= figure.Step(step);
             if (moved || _dirty) ApplyPlate();
+            _room.Step(_talk.Value);
         }
 
         /// <summary>

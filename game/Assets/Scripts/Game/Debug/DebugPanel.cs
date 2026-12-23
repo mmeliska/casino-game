@@ -92,6 +92,14 @@ namespace Starflare.Game
         /// <summary>Slides the sheet down; a reload the flags asked for waits until it's off the screen.</summary>
         void Close() => _open = false;
 
+        /// <summary>One of a row of choices, lit if it's the one that's on.</summary>
+        (string, UnityAction) Pick(string label, bool on, Action choose) =>
+            (on ? $"<color=#5cc9d1>{label}</color>" : label, () =>
+            {
+                choose();
+                Redraw();
+            });
+
         void Redraw()
         {
             if (!IsOpen) return;
@@ -103,17 +111,24 @@ namespace Starflare.Game
                   $"Cash {Money(state.BankrollNow)}   Owed {Money(state.Debts)}   Best {Money(state.BestBankroll)}   Rounds {state.RoundsPlayed}");
 
             // At the top while it's being tried. It changes whoever's on stage at once.
-            Heading("Kasia (an experiment; this device keeps it)");
+            Heading("Kasia and Dot (an experiment; this device keeps it). Dot has no drawing");
             Buttons(Array.ConvertAll(new[] { (FigureStyle.Painted, "Painted"), (FigureStyle.Drawn, "Drawn"), (FigureStyle.Model, "3D") }, pick =>
             {
                 var (style, label) = pick;
-                return (style == LiveFigures.Style ? $"<color=#5cc9d1>{label}</color>" : label, (UnityAction)(() =>
+                return Pick(label, style == LiveFigures.Style, () =>
                 {
                     LiveFigures.Style = style;
                     foreach (var stage in GetComponentsInChildren<SceneStage>(true)) stage.ShowFiguresAgain();
-                    Redraw();
-                }));
+                });
             }));
+
+            Heading("Rooms: Kasia's bar in 3D, the motel office's lights (an experiment; this device keeps it)");
+            Buttons(
+                Pick("Painted", !LiveRooms.On, () => LiveRooms.On = false),
+                Pick("3D and lit", LiveRooms.On, () => LiveRooms.On = true));
+            Label("How much a 3D room moves");
+            Buttons(Array.ConvertAll(new[] { (0f, "Still"), (0.5f, "Half"), (1f, "Full"), (2f, "Double") }, pick =>
+                Pick(pick.Item2, Mathf.Approximately(LiveRooms.Movement, pick.Item1), () => LiveRooms.Movement = pick.Item1)));
 
             // Who asks first at the wedding (A1.4) follows the box; Other is "Prefer not to answer".
             Heading("Register box (checkpoints sign with it; changes this game too)");

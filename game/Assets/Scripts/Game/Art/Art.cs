@@ -79,10 +79,19 @@ namespace Starflare.Game
         /// <summary>
         /// A piece of a moving figure's skin (<c>kasia_joke_body</c>), and its shape
         /// (<c>kasia_joke_shape</c>), under Resources/Figures: made from the painted pose by
-        /// tools/make_kasia_3d.py.
+        /// tools/make_figure_3d.py.
         /// </summary>
         public static Texture2D Figure(string tag) => Load<Texture2D>("Figures", tag);
         public static TextAsset FigureShape(string pose) => Load<TextAsset>("Figures", pose + "_shape");
+
+        /// <summary>
+        /// A piece of a plate made into a 3D room (<c>kasia_bar_night_behind</c>), and its shape
+        /// (<c>kasia_bar_night_shape</c>), under Resources/Rooms: made from the plates by
+        /// tools/make_room_3d.py. Most plates haven't been, so ask first.
+        /// </summary>
+        public static Texture2D Room(string tag) => Load<Texture2D>("Rooms", tag);
+        public static TextAsset RoomShape(string plate) => Load<TextAsset>("Rooms", plate + "_shape");
+        public static bool HasRoom(string plate) => Find<TextAsset>($"Rooms/{plate}_shape") != null;
 
         /// <summary>
         /// A slot symbol's picture, <c>{machine}_{symbol}</c> under Resources/Symbols, or null.

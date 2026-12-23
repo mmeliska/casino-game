@@ -32,7 +32,7 @@ namespace Starflare.Game
         Vector2 _foot;
         float _height;
         bool _leaving, _isLive;
-        LiveKasia _kasia;
+        LiveFigure _figure;
 
         public StageFigure(Transform parent, string name)
         {
@@ -62,10 +62,13 @@ namespace Starflare.Game
         public float Height => _height;
 
         /// <summary>The moving figure standing here, or null while a painted pose is.</summary>
-        public LiveKasia Drawn => _isLive ? _kasia : null;
+        public LiveFigure Drawn => _isLive ? _figure : null;
 
         /// <summary>Where the speaker's face is, in the stage's coordinates, for the vignette.</summary>
         public Vector2 Focus => _foot + new Vector2(0, _height * (1 - Framing.FocusDown));
+
+        /// <summary>The moving figure's page is its own shape, whoever it is.</summary>
+        float LiveAspect => _figure?.Build.Aspect ?? 1;
 
         SceneLook.Framing Framing => OrientationLayout.IsLandscape ? _look.Landscape : _look.Portrait;
 
@@ -91,7 +94,7 @@ namespace Starflare.Game
             _foot = foot;
             _height = height;
             _holder.sizeDelta = new Vector2(height * HolderWidth, height);
-            _live.rectTransform.sizeDelta = _liveShadow.rectTransform.sizeDelta = new Vector2(height * LiveKasia.Aspect, height);
+            _live.rectTransform.sizeDelta = _liveShadow.rectTransform.sizeDelta = new Vector2(height * LiveAspect, height);
             _liveShadow.rectTransform.anchoredPosition = _look.ShadowOffset;
             Pose();
             ApplyGrades();
@@ -140,7 +143,7 @@ namespace Starflare.Game
             Tag = tag;
             if (_isLive)
             {
-                _kasia.MoveTo(tag);
+                _figure.MoveTo(tag);
                 return;
             }
             if (sprite == _pose.sprite) return;
@@ -163,7 +166,7 @@ namespace Starflare.Game
         /// <summary>This line's theirs to say, or with an empty one, somebody else's. Only a moving figure has a mouth to move.</summary>
         public void Say(string line)
         {
-            if (_isLive) _kasia.Say(line);
+            if (_isLive) _figure.Say(line);
         }
 
         /// <summary>Fades off where it stands.</summary>
@@ -189,7 +192,7 @@ namespace Starflare.Game
         public bool Step(float seconds)
         {
             bool moved = false;
-            if (_isLive && Shown) _kasia.Step(seconds);
+            if (_isLive && Shown) _figure.Step(seconds);
             if (_presence.Step(seconds) | _rise.Step(seconds) | _scale.Step(seconds))
             {
                 Pose();
@@ -217,7 +220,7 @@ namespace Starflare.Game
         {
             _light.Destroy();
             _shade.Destroy();
-            _kasia?.Dispose();
+            _figure?.Dispose();
         }
 
         Image Layer(string name)
@@ -248,13 +251,15 @@ namespace Starflare.Game
             bool on = _isLive = style != FigureStyle.Painted;
             if (on)
             {
-                if (_kasia == null || _kasia.Style != style)
+                var build = FigureBuild.For(Who);
+                if (_figure == null || _figure.Style != style || _figure.Build != build)
                 {
-                    _kasia?.Dispose();
-                    _kasia = new LiveKasia(style);
+                    _figure?.Dispose();
+                    _figure = new LiveFigure(build, style);
                 }
-                _kasia.Enter(Tag, still);
-                _live.texture = _liveShadow.texture = _kasia.Texture;
+                _figure.Enter(Tag, still);
+                _live.texture = _liveShadow.texture = _figure.Texture;
+                _live.rectTransform.sizeDelta = _liveShadow.rectTransform.sizeDelta = new Vector2(_height * LiveAspect, _height);
                 _pose.enabled = _shadow.enabled = false;
             }
             _live.enabled = _liveShadow.enabled = on;
@@ -289,7 +294,7 @@ namespace Starflare.Game
         {
             var sprite = _pose.sprite;
             if (sprite == null && !_isLive || _height <= 0) return;
-            var shown = new Vector2(_height * (_isLive ? LiveKasia.Aspect : sprite.rect.width / sprite.rect.height), _height);
+            var shown = new Vector2(_height * (_isLive ? LiveAspect : sprite.rect.width / sprite.rect.height), _height);
             var light = Grade.None;
             light.Brightness = _brightness.Value;
             light.Light = _look.Light;

@@ -7,17 +7,22 @@ using UnityEngine;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Kasia in code, as a drawing and in 3D: every tag she has a painting for has a pose, she gets from one to
-    /// another without jumping, her mouth follows her line, and for less motion she keeps still.
+    /// Kasia in code, as a drawing and in 3D, and Dot in 3D: every tag they have a painting for has a
+    /// pose, the drawing gets from one to another without jumping and the 3D ones cut, a mouth follows its line, and for less
+    /// motion they keep still.
     /// </summary>
-    public class LiveKasiaTests
+    public class LiveFigureTests
     {
         static readonly string[] Tags = { "kasia_neutral", "kasia_joke", "kasia_stern", "kasia_asks" };
 
-        LiveKasia _kasia;
+        static readonly string[] Everyones = KasiaFigure.Build.Tags.Concat(DotFigure.Build.Tags).ToArray();
+
+        static FigureBuild BuildOf(string tag) => FigureBuild.For(SceneLooks.CharacterOf(tag));
+
+        LiveFigure _kasia;
 
         [SetUp]
-        public void SetUp() => _kasia = new LiveKasia(FigureStyle.Drawn);
+        public void SetUp() => _kasia = new LiveFigure(KasiaFigure.Build, FigureStyle.Drawn);
 
         [TearDown]
         public void TearDown() => _kasia.Dispose();
@@ -26,14 +31,14 @@ namespace Starflare.Tests
         public void HerShadersAreFound()
         {
             Assert.That(Shader.Find(FigureTexture.ShaderName), Is.Not.Null);
-            Assert.That(Shader.Find(ModelKasia.ShaderName), Is.Not.Null);
+            Assert.That(Shader.Find(ModelFigure.ShaderName), Is.Not.Null);
         }
 
         [Test]
-        public void EveryPose_HasASkin_ThatFitsItsPainting([ValueSource(nameof(Tags))] string tag)
+        public void EveryPose_HasASkin_ThatFitsItsPainting([ValueSource(nameof(Everyones))] string tag)
         {
-            var skin = KasiaSkin.Load(tag);
-            Assert.That(skin, Is.Not.Null, "run tools/make_kasia_3d.py");
+            var skin = FigureSkin.Load(BuildOf(tag), tag);
+            Assert.That(skin, Is.Not.Null, "run tools/make_figure_3d.py");
             try
             {
                 var painting = Resources.Load<Sprite>("Poses/" + tag).rect.size;
@@ -52,54 +57,131 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void InASkinsOwnPose_NothingMoves([ValueSource(nameof(Tags))] string tag)
+        public void InASkinsOwnPose_NothingMoves([ValueSource(nameof(Everyones))] string tag)
         {
             // Which is what makes her the painting exactly when she's still.
-            var skin = KasiaSkin.Load(tag);
-            var bones = new KasiaSkeleton();
-            var pose = KasiaPose.For(tag);
+            var skin = FigureSkin.Load(BuildOf(tag), tag);
+            var bones = new FigureSkeleton(BuildOf(tag));
+            var pose = BuildOf(tag).PoseFor(tag);
             var moves = new Matrix4x4[9];
             bones.Take(pose);
-            ModelKasia.Bend(skin, pose, bones, moves);
+            ModelFigure.Bend(BuildOf(tag), skin, pose, bones, moves);
             foreach (var move in moves)
                 for (int i = 0; i < 16; i++) Assert.That(move[i], Is.EqualTo(Matrix4x4.identity[i]).Within(0.01f));
 
             // And a turned head takes her nose with it, toward the viewer's right.
             pose[Part.Turn] += 0.5f;
             bones.Take(pose);
-            ModelKasia.Bend(skin, pose, bones, moves);
+            ModelFigure.Bend(BuildOf(tag), skin, pose, bones, moves);
             var nose = new Vector3(214, 90, 70);
             Assert.That(moves[2].MultiplyPoint3x4(nose).x, Is.GreaterThan(nose.x + 5));
             skin.Dispose();
         }
 
         [Test]
-        public void In3D_SheChangesPainting_PartWayThroughTheMove()
+        public void SheBreathes_AsDeepAsTheMotionSays([Values(0, 0.6f)] float depth)
         {
-            var model = new ModelKasia();
-            var from = KasiaPose.For("kasia_neutral");
-            model.Draw(from, "kasia_neutral", 1);
-            Assert.That(model.Wearing, Is.EqualTo("kasia_neutral"));
-            model.Draw(from, "kasia_stern", 0);
-            Assert.That(model.Wearing, Is.EqualTo("kasia_neutral"), "the old one carries her off");
-            model.Draw(from, "kasia_joke", 0);
-            Assert.That(model.Wearing, Is.EqualTo("kasia_neutral"), "a change of mind before it shows");
-            model.Draw(KasiaPose.For("kasia_joke"), "kasia_joke", 0.8f);
-            Assert.That(model.Wearing, Is.EqualTo("kasia_joke"));
-            model.Draw(KasiaPose.For("kasia_joke"), "kasia_asks", 0);
-            Assert.That(model.Wearing, Is.EqualTo("kasia_joke"));
+            using var figure = new LiveFigure(KasiaFigure.Build, FigureStyle.Drawn, new FigureMotion { BreathDepth = depth });
+            float at = KasiaFigure.For("kasia_neutral")[Part.Breath], deepest = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                figure.Work(1 / 60f);
+                deepest = Mathf.Max(deepest, Mathf.Abs(figure.Shown[Part.Breath] - at));
+            }
+            Assert.That(deepest, Is.EqualTo(depth).Within(0.01f));
+        }
+
+        [Test]
+        public void In3D_AChangeOfPose_IsACut([Values("kasia", "dot")] string who)
+        {
+            var build = FigureBuild.For(who);
+            using var figure = new LiveFigure(build, FigureStyle.Model);
+            var small = new[] { Part.ForeL, Part.ForeR, Part.UpperL, Part.UpperR, Part.HeadX, Part.Tilt };
+            foreach (string tag in build.Tags.Skip(1).Append(build.Tags[0]))
+            {
+                for (int i = 0; i < 60; i++) figure.Work(1 / 60f);
+                figure.MoveTo(tag);
+                // From the very next frame she's in it, and only her small movements are left.
+                for (int i = 0; i < 90; i++)
+                {
+                    figure.Work(1 / 60f);
+                    foreach (var part in small)
+                        Assert.That(figure.Shown[part], Is.EqualTo(build.PoseFor(tag)[part]).Within(10), $"{tag} {part}, frame {i}");
+                    if (i < 10) Assert.That(figure.Shown[Part.EyeL], Is.EqualTo(build.PoseFor(tag)[Part.EyeL]).Within(0.01f), "no blink on the cut");
+                }
+            }
+        }
+
+        [Test]
+        public void In3D_SheWearsThePosesOwnPainting()
+        {
+            var model = new ModelFigure(KasiaFigure.Build);
+            foreach (string tag in Tags)
+            {
+                model.Draw(KasiaFigure.For(tag), tag);
+                Assert.That(model.Wearing, Is.EqualTo(tag));
+            }
             model.Dispose();
         }
 
         [Test]
-        public void OnlyKasiaMoves() => Assert.That(LiveFigures.StyleFor("dot"), Is.EqualTo(FigureStyle.Painted));
+        public void WhoeverIsntMadeInTheStyle_IsPainted()
+        {
+            var was = LiveFigures.Style;
+            try
+            {
+                LiveFigures.Style = FigureStyle.Model;
+                Assert.That(LiveFigures.StyleFor("kasia"), Is.EqualTo(FigureStyle.Model));
+                Assert.That(LiveFigures.StyleFor("dot"), Is.EqualTo(FigureStyle.Model));
+                Assert.That(LiveFigures.StyleFor("juan"), Is.EqualTo(FigureStyle.Painted));
+                LiveFigures.Style = FigureStyle.Drawn;
+                Assert.That(LiveFigures.StyleFor("kasia"), Is.EqualTo(FigureStyle.Drawn));
+                Assert.That(LiveFigures.StyleFor("dot"), Is.EqualTo(FigureStyle.Painted));
+            }
+            finally
+            {
+                LiveFigures.Style = was;
+            }
+        }
+
+        [Test]
+        public void EveryPaintedDot_HasAPose()
+        {
+            var painted = Resources.LoadAll<Sprite>("Poses").Select(s => s.name).Where(n => SceneLooks.CharacterOf(n) == "dot");
+            Assert.That(painted, Is.EquivalentTo(DotFigure.Build.Tags), "a new painted pose needs its numbers in DotFigure.For");
+        }
+
+        [Test]
+        public void ReadOffAPainting_AnArmGoesWhereItWasPainted()
+        {
+            var bones = new FigureSkeleton(DotFigure.Build);
+            // Leaning back with her shoulders level, which is the hardest of them.
+            bones.Take(DotFigure.Story());
+            Assert.That(Vector2.Distance(bones.Arm(true).Elbow, new Vector2(100, 290)), Is.LessThan(0.1f));
+            Assert.That(Vector2.Distance(bones.Arm(true).Wrist, new Vector2(76, 217)), Is.LessThan(0.1f));
+            Assert.That(Vector2.Distance(bones.Arm(false).Wrist, new Vector2(343, 208)), Is.LessThan(0.1f));
+        }
+
+        [Test]
+        public void DotsClaspedHands_StayClasped()
+        {
+            using var dot = new LiveFigure(DotFigure.Build, FigureStyle.Model);
+            var bones = new FigureSkeleton(DotFigure.Build);
+            bones.Take(dot.Shown);
+            for (int i = 0; i < 200; i++)
+            {
+                dot.Work(0.05f);
+                bones.Take(dot.Shown);
+                Assert.That(bones.Arm(false).Wrist.x - bones.Arm(true).Wrist.x, Is.EqualTo(68).Within(0.5f));
+            }
+        }
 
         [Test]
         public void EveryPaintedPose_HasADrawnOne()
         {
             var painted = Resources.LoadAll<Sprite>("Poses").Select(s => s.name).Where(n => SceneLooks.CharacterOf(n) == "kasia");
-            Assert.That(painted, Is.EquivalentTo(Tags), "a new painted pose needs its numbers in KasiaPose.For");
-            var poses = Tags.Select(KasiaPose.For).ToArray();
+            Assert.That(painted, Is.EquivalentTo(Tags), "a new painted pose needs its numbers in KasiaFigure.For");
+            var poses = Tags.Select(KasiaFigure.For).ToArray();
             for (int i = 1; i < poses.Length; i++)
                 Assert.That(poses[i][Part.ForeL], Is.Not.EqualTo(poses[0][Part.ForeL]), Tags[i] + " fell back to neutral");
         }
@@ -108,7 +190,7 @@ namespace Starflare.Tests
         public void EveryPose_DrawsOnThePage([ValueSource(nameof(Tags))] string tag)
         {
             var mesh = new InkMesh();
-            new KasiaDrawing().Draw(mesh, KasiaPose.For(tag));
+            new KasiaDrawing().Draw(mesh, KasiaFigure.For(tag));
             var built = new Mesh();
             mesh.CopyTo(built);
             var points = built.vertices;
@@ -141,7 +223,7 @@ namespace Starflare.Tests
             Assert.That(_kasia.Shown[Part.ForeL], Is.EqualTo(half).Within(6f), "no jump half way");
 
             Run(1);
-            Assert.That(_kasia.Shown[Part.ForeL], Is.EqualTo(KasiaPose.Stern()[Part.ForeL]).Within(0.01f));
+            Assert.That(_kasia.Shown[Part.ForeL], Is.EqualTo(KasiaFigure.Stern()[Part.ForeL]).Within(0.01f));
         }
 
         [Test]
@@ -153,7 +235,7 @@ namespace Starflare.Tests
             Assert.That(Share(Part.Smile), Is.GreaterThan(Share(Part.ForeL) + 0.2f));
         }
 
-        float Share(Part part) => Mathf.InverseLerp(KasiaPose.Neutral()[part], KasiaPose.Stern()[part], _kasia.Shown[part]);
+        float Share(Part part) => Mathf.InverseLerp(KasiaFigure.Neutral()[part], KasiaFigure.Stern()[part], _kasia.Shown[part]);
 
         [Test]
         public void HerMouth_MovesToHerLine_AndStops()
@@ -180,10 +262,10 @@ namespace Starflare.Tests
         [Test]
         public void Lips_MeetOnAnM_AndOpenOnAnA()
         {
-            Assert.That(LiveKasia.MouthFor('m').open, Is.EqualTo(0));
-            Assert.That(LiveKasia.MouthFor('A').open, Is.EqualTo(1));
-            Assert.That(LiveKasia.MouthFor('.').open, Is.EqualTo(0));
-            Assert.That(LiveKasia.MouthFor('w').wide, Is.LessThan(LiveKasia.MouthFor('e').wide));
+            Assert.That(LiveFigure.MouthFor('m').open, Is.EqualTo(0));
+            Assert.That(LiveFigure.MouthFor('A').open, Is.EqualTo(1));
+            Assert.That(LiveFigure.MouthFor('.').open, Is.EqualTo(0));
+            Assert.That(LiveFigure.MouthFor('w').wide, Is.LessThan(LiveFigure.MouthFor('e').wide));
         }
 
         [Test]
@@ -197,7 +279,7 @@ namespace Starflare.Tests
                 least = Mathf.Min(least, _kasia.Shown[Part.EyeL]);
             }
             Assert.That(least, Is.LessThan(0.1f), "at least once in six seconds");
-            Assert.That(KasiaPose.Neutral()[Part.EyeL], Is.GreaterThan(0.5f));
+            Assert.That(KasiaFigure.Neutral()[Part.EyeL], Is.GreaterThan(0.5f));
         }
 
         [Test]
@@ -210,7 +292,7 @@ namespace Starflare.Tests
             {
                 _kasia.Work(0.1f);
                 foreach (Part part in System.Enum.GetValues(typeof(Part)))
-                    if (part != Part.Count) Assert.That(_kasia.Shown[part], Is.EqualTo(KasiaPose.Stern()[part]).Within(0.001f), part.ToString());
+                    if (part != Part.Count) Assert.That(_kasia.Shown[part], Is.EqualTo(KasiaFigure.Stern()[part]).Within(0.001f), part.ToString());
             }
         }
 

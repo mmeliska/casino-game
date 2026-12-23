@@ -124,7 +124,7 @@ namespace Starflare.EditorTools
         {
             var settings = new SerializedObject(AssetDatabase.LoadAssetAtPath<Object>("ProjectSettings/GraphicsSettings.asset"));
             var included = settings.FindProperty("m_AlwaysIncludedShaders");
-            foreach (string name in new[] { Starflare.Ui.PictureGrade.ShaderName, Starflare.Ui.Additive.ShaderName, FigureTexture.ShaderName, ModelKasia.ShaderName })
+            foreach (string name in new[] { Starflare.Ui.PictureGrade.ShaderName, Starflare.Ui.Additive.ShaderName, FigureTexture.ShaderName, ModelFigure.ShaderName, RoomPicture.ShaderName })
             {
                 var shader = Shader.Find(name);
                 if (shader == null)

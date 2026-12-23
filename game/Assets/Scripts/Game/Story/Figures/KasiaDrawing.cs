@@ -7,8 +7,8 @@ namespace Starflare.Game
     /// <summary>
     /// Kasia, drawn in code: the look on her page (dark braid, bar towel, sleeves rolled up) and
     /// the proportions and colours of her painted poses, as shapes and ink lines. Give it a
-    /// <see cref="KasiaPose"/> and it draws her standing that way, back to front, into an
-    /// <see cref="InkMesh"/>. It holds the drawing and nothing about time: <see cref="LiveKasia"/>
+    /// <see cref="FigurePose"/> and it draws her standing that way, back to front, into an
+    /// <see cref="InkMesh"/>. It holds the drawing and nothing about time: <see cref="LiveFigure"/>
     /// moves her. Left and right are the viewer's.
     /// </summary>
     public sealed class KasiaDrawing
@@ -38,10 +38,10 @@ namespace Starflare.Game
         readonly Func<Vector2, Vector2> _body, _towel, _head, _face, _backHair;
         readonly List<Vector2> _spine = new List<Vector2>(32), _upper = new List<Vector2>(32), _lower = new List<Vector2>(32), _edge = new List<Vector2>(32);
         readonly Vector2[] _braid = new Vector2[BraidJoints];
-        readonly KasiaSkeleton _bones = new KasiaSkeleton();
+        readonly FigureSkeleton _bones = new FigureSkeleton(KasiaFigure.Build);
 
         InkMesh _m;
-        KasiaPose _p;
+        FigurePose _p;
 
         public KasiaDrawing()
         {
@@ -52,7 +52,7 @@ namespace Starflare.Game
             _backHair = p => Head(p - new Vector2(_p[Part.Turn] * 4, 0));
         }
 
-        public void Draw(InkMesh mesh, KasiaPose pose)
+        public void Draw(InkMesh mesh, FigurePose pose)
         {
             _m = mesh;
             _p = pose;
@@ -457,7 +457,7 @@ namespace Starflare.Game
         void Thumb(Limb arm)
         {
             if (arm.HandSize < 0.05f) return;
-            int i = KasiaPose.PalmPoints + 12;
+            int i = FigurePose.PalmPoints + 12;
             Finger(OnHand(arm, i), OnHand(arm, i + 1), OnHand(arm, i + 2), ThumbWidths, arm.HandSize);
         }
 
@@ -479,7 +479,7 @@ namespace Starflare.Game
             for (int i = 0; i < 4; i++)
             {
                 _upper.Add(OnHand(arm, i));
-                _lower.Add(OnHand(arm, KasiaPose.PalmPoints - 1 - i));
+                _lower.Add(OnHand(arm, FigurePose.PalmPoints - 1 - i));
             }
             Smooth(_upper);
             Smooth(_lower);
@@ -494,7 +494,7 @@ namespace Starflare.Game
             _m.Oval(arm.Hand, (WristWidth - 1.2f) * arm.HandSize, (WristWidth - 1.2f) * arm.HandSize, 0, Skin, 0);
             for (int finger = 3; finger >= 0; finger--)
             {
-                int i = KasiaPose.PalmPoints + finger * 3;
+                int i = FigurePose.PalmPoints + finger * 3;
                 Finger(OnHand(arm, i), OnHand(arm, i + 1), OnHand(arm, i + 2), FingerWidths, arm.HandSize);
             }
         }

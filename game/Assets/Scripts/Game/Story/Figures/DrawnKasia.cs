@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Starflare.Game
 {
     /// <summary>Kasia as ink shapes made in code: <see cref="KasiaDrawing"/> in a <see cref="FigureTexture"/>.</summary>
-    public sealed class DrawnKasia : IKasiaLook
+    public sealed class DrawnKasia : IFigureLook
     {
         /// <summary>The texture's pixels for each of the page's units; the painted poses are 1.</summary>
         const float PixelsPerUnit = 2;
@@ -14,7 +14,7 @@ namespace Starflare.Game
 
         public Texture Texture => _page.Texture;
 
-        public void Draw(KasiaPose shown, string tag, float arrived)
+        public void Draw(FigurePose shown, string tag)
         {
             _mesh.Clear();
             _drawing.Draw(_mesh, shown);
