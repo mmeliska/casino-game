@@ -37,7 +37,7 @@ namespace Starflare.Game
         /// <summary>Hands clasped in front of her, a big smile for whoever's at the desk.</summary>
         public static FigurePose Neutral()
         {
-            var p = Stand(sway: 0, lean: 0, tilt: -8, turn: 0.1f, nod: 0);
+            var p = FigureBuild.Stand(sway: 0, lean: 0, tilt: -8, turn: 0.1f, nod: 0);
             p.Face(brows: (1, 1, 1, 1), eyes: 0.7f, squint: 0.3f, look: Vector2.zero);
             p.Mouth(1, 1, 0);
             // Clasped, so both hands go with her hips and neither slides on the other.
@@ -49,7 +49,7 @@ namespace Starflare.Game
         /// <summary>Head back laughing at her own story, both hands up.</summary>
         public static FigurePose Story()
         {
-            var p = Stand(sway: 22, lean: -10, tilt: -8, turn: 0.6f, nod: -0.8f);
+            var p = FigureBuild.Stand(sway: 22, lean: -10, tilt: -8, turn: 0.6f, nod: -0.8f);
             p.Does = Gesture.Laugh;
             p[Part.HeadY] = -3;
             p[Part.ShrugL] = 20;
@@ -65,7 +65,7 @@ namespace Starflare.Game
         /// <summary>A palm up: not that, not here.</summary>
         public static FigurePose Warning()
         {
-            var p = Stand(sway: 5, lean: 0, tilt: -12, turn: 0.55f, nod: 0.2f);
+            var p = FigureBuild.Stand(sway: 5, lean: 0, tilt: -12, turn: 0.55f, nod: 0.2f);
             p.Does = Gesture.Halt;
             p[Part.HeadX] = 2;
             p[Part.HeadY] = 6;
@@ -79,7 +79,7 @@ namespace Starflare.Game
         /// <summary>Straight at you, arms at her sides.</summary>
         public static FigurePose TwoTen()
         {
-            var p = Stand(sway: -4, lean: 0, tilt: 0, turn: 0, nod: 0);
+            var p = FigureBuild.Stand(sway: -4, lean: 0, tilt: 0, turn: 0, nod: 0);
             p[Part.HeadX] = -4;
             p.Face(brows: (-1, -1, -1, -1), eyes: 0.75f, squint: 0.2f, look: Vector2.zero);
             p.Mouth(0.9f, -0.6f, 0);
@@ -91,7 +91,7 @@ namespace Starflare.Game
         /// <summary>Arms folded, chin up, looking past you.</summary>
         public static FigurePose Doorway()
         {
-            var p = Stand(sway: 22, lean: -10, tilt: 1, turn: 0.7f, nod: -0.8f);
+            var p = FigureBuild.Stand(sway: 22, lean: -10, tilt: 1, turn: 0.7f, nod: -0.8f);
             p[Part.HeadY] = -3;
             p[Part.ShrugL] = 16;
             p[Part.ShrugR] = -14;
@@ -102,12 +102,7 @@ namespace Starflare.Game
             return p;
         }
 
-        static FigurePose Stand(float sway, float lean, float tilt, float turn, float nod) => new FigurePose
-        {
-            [Part.Sway] = sway, [Part.Lean] = lean, [Part.Tilt] = tilt, [Part.Turn] = turn, [Part.Nod] = nod,
-        };
-
         static void Reach(FigurePose pose, bool left, Vector2 elbow, Vector2 wrist, float plant) =>
-            new FigureSkeleton(Build).Reach(pose, left, elbow, wrist, plant);
+            Build.Reach(pose, left, elbow, wrist, plant);
     }
 }

@@ -18,7 +18,8 @@ namespace Starflare.Game
 
     /// <summary>
     /// An experiment (Mike, 2026-12-22): characters who move, made in code, instead of a painted
-    /// pose for each expression. Kasia so far, as a drawing and as a 3D model, and Dot in 3D.
+    /// pose for each expression. Kasia as a drawing and as a 3D model, and Dot, Juan, Jeff and
+    /// Kristi in 3D.
     /// They're painted until the debug panel picks one, and this device remembers the pick, like the
     /// art style. The painted poses stay as they are: everyone else uses them, and so do the face
     /// squares over a game and in Contacts.

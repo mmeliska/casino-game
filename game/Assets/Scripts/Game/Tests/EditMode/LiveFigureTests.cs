@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Kasia in code, as a drawing and in 3D, and Dot in 3D: every tag they have a painting for has a
+    /// Kasia in code, as a drawing and in 3D, and Dot, Juan, Jeff and Kristi in 3D: every tag they have a painting for has a
     /// pose, the drawing gets from one to another without jumping and the 3D ones cut, a mouth follows its line, and for less
     /// motion they keep still.
     /// </summary>
@@ -15,7 +15,9 @@ namespace Starflare.Tests
     {
         static readonly string[] Tags = { "kasia_neutral", "kasia_joke", "kasia_stern", "kasia_asks" };
 
-        static readonly string[] Everyones = KasiaFigure.Build.Tags.Concat(DotFigure.Build.Tags).ToArray();
+        static readonly string[] InThreeD = { "kasia", "dot", "juan", "jeff", "kristi" };
+
+        static readonly string[] Everyones = InThreeD.SelectMany(who => FigureBuild.For(who).Tags).ToArray();
 
         static FigureBuild BuildOf(string tag) => FigureBuild.For(SceneLooks.CharacterOf(tag));
 
@@ -41,7 +43,10 @@ namespace Starflare.Tests
             Assert.That(skin, Is.Not.Null, "run tools/make_figure_3d.py");
             try
             {
-                var painting = Resources.Load<Sprite>("Poses/" + tag).rect.size;
+                // Juan's come in two sizes; all of his skins are the everyday one's.
+                var build = BuildOf(tag);
+                var painting = Resources.Load<Sprite>("Poses/" + build.Tags[0]).rect.size;
+                Assert.That(new Vector2(build.Width + build.Left * 2, build.Height), Is.EqualTo(painting), "the page has the painting in its middle");
                 foreach (var picture in new[] { skin.BodyPicture, skin.ArmsPicture })
                     Assert.That(new Vector2(picture.width, picture.height), Is.EqualTo(painting), "the mesh is measured in the painting's own pixels");
                 foreach (var mesh in new[] { skin.Body, skin.Arms })
@@ -92,7 +97,7 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void In3D_AChangeOfPose_IsACut([Values("kasia", "dot")] string who)
+        public void In3D_AChangeOfPose_IsACut([ValueSource(nameof(InThreeD))] string who)
         {
             var build = FigureBuild.For(who);
             using var figure = new LiveFigure(build, FigureStyle.Model);
@@ -131,9 +136,8 @@ namespace Starflare.Tests
             try
             {
                 LiveFigures.Style = FigureStyle.Model;
-                Assert.That(LiveFigures.StyleFor("kasia"), Is.EqualTo(FigureStyle.Model));
-                Assert.That(LiveFigures.StyleFor("dot"), Is.EqualTo(FigureStyle.Model));
-                Assert.That(LiveFigures.StyleFor("juan"), Is.EqualTo(FigureStyle.Painted));
+                foreach (string who in InThreeD) Assert.That(LiveFigures.StyleFor(who), Is.EqualTo(FigureStyle.Model));
+                Assert.That(LiveFigures.StyleFor("rosa"), Is.EqualTo(FigureStyle.Painted));
                 LiveFigures.Style = FigureStyle.Drawn;
                 Assert.That(LiveFigures.StyleFor("kasia"), Is.EqualTo(FigureStyle.Drawn));
                 Assert.That(LiveFigures.StyleFor("dot"), Is.EqualTo(FigureStyle.Painted));
@@ -145,10 +149,22 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void EveryPaintedDot_HasAPose()
+        public void EveryPaintingOfThem_HasAPose([ValueSource(nameof(InThreeD))] string who)
         {
-            var painted = Resources.LoadAll<Sprite>("Poses").Select(s => s.name).Where(n => SceneLooks.CharacterOf(n) == "dot");
-            Assert.That(painted, Is.EquivalentTo(DotFigure.Build.Tags), "a new painted pose needs its numbers in DotFigure.For");
+            var build = FigureBuild.For(who);
+            var painted = Resources.LoadAll<Sprite>("Poses").Select(s => s.name).Where(n => SceneLooks.CharacterOf(n) == who);
+            Assert.That(painted, Is.EquivalentTo(build.Tags), "a new painted pose needs its numbers in their figure's For");
+            for (int i = 1; i < build.Tags.Length; i++)
+                Assert.That(build.PoseFor(build.Tags[i])[Part.ForeL], Is.Not.EqualTo(build.PoseFor(build.Tags[0])[Part.ForeL]), build.Tags[i] + " fell back to the everyday one");
+        }
+
+        [Test]
+        public void EveryPainting_IsWithinReachOfItsShoulders([ValueSource(nameof(Everyones))] string tag)
+        {
+            // An arm read off wrong shows as one longer than anybody's.
+            var pose = BuildOf(tag).PoseFor(tag);
+            foreach (var part in new[] { Part.UpperLengthL, Part.UpperLengthR, Part.ForeLengthL, Part.ForeLengthR })
+                Assert.That(pose[part], Is.InRange(20f, 200f), part.ToString());
         }
 
         [Test]
@@ -163,16 +179,18 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void DotsClaspedHands_StayClasped()
+        public void ClaspedHandsAndFoldedArms_StayTogether([Values("dot_neutral", "juan_flat", "kristi_neutral")] string tag)
         {
-            using var dot = new LiveFigure(DotFigure.Build, FigureStyle.Model);
-            var bones = new FigureSkeleton(DotFigure.Build);
-            bones.Take(dot.Shown);
+            using var figure = new LiveFigure(BuildOf(tag), FigureStyle.Model);
+            var bones = new FigureSkeleton(BuildOf(tag));
+            bones.Take(BuildOf(tag).PoseFor(tag));
+            var apart = bones.Arm(false).Wrist - bones.Arm(true).Wrist;
+            figure.Enter(tag, false);
             for (int i = 0; i < 200; i++)
             {
-                dot.Work(0.05f);
-                bones.Take(dot.Shown);
-                Assert.That(bones.Arm(false).Wrist.x - bones.Arm(true).Wrist.x, Is.EqualTo(68).Within(0.5f));
+                figure.Work(0.05f);
+                bones.Take(figure.Shown);
+                Assert.That(Vector2.Distance(bones.Arm(false).Wrist - bones.Arm(true).Wrist, apart), Is.LessThan(0.5f));
             }
         }
 

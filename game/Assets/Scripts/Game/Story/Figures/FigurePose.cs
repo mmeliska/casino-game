@@ -47,14 +47,14 @@ namespace Starflare.Game
         /// <summary>The left hand rubs the back of the neck.</summary>
         Rub,
 
-        /// <summary>The raised left hand pats the air: hold on.</summary>
+        /// <summary>The raised left hand pats the air: hold on, or you there, or so I said to him.</summary>
         Halt,
     }
 
     /// <summary>
     /// How someone is standing: every joint and feature as a number, and the shape of each hand.
     /// Each character's named poses are their painted ones, under the same tags (<see cref="KasiaFigure"/>,
-    /// <see cref="DotFigure"/>), so an Ink scene's "# pose: kasia_joke" moves her there instead of
+    /// <see cref="DotFigure"/> and the rest), so an Ink scene's "# pose: kasia_joke" moves her there instead of
     /// changing a picture.
     /// </summary>
     public sealed class FigurePose

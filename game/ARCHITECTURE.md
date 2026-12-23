@@ -108,10 +108,10 @@ Inside `Game/`, the features:
   (`SceneStage`, `Staging`), and the conversation look (`SceneLook`, `SceneLooks`: design data,
   defaults with overrides by place and character). `Story/Figures/` is an experiment
   (Mike, 2026-12-22), off until the debug panel picks one: characters who move, in code. Kasia is
-  there as a drawing or in 3D, Dot in 3D. A pose tag is a set of joint numbers (`FigurePose`),
+  there as a drawing or in 3D; Dot, Juan, Jeff and Kristi in 3D. A pose tag is a set of joint numbers (`FigurePose`),
   `FigureSkeleton` puts the joints on the page, and `LiveFigure` moves them, with its numbers in
-  `FigureMotion`. What's one person's own is her `FigureBuild` and her poses (`KasiaFigure`,
-  `DotFigure`). The look (`IFigureLook`) is `ModelFigure` (the paintings as skins on relief meshes,
+  `FigureMotion`. What's one person's own is their `FigureBuild` and their poses (`KasiaFigure`,
+  `DotFigure` and so on). The look (`IFigureLook`) is `ModelFigure` (the paintings as skins on relief meshes,
   `FigureSkin`, made from the poses by `tools/make_figure_3d.py` into `Resources/Figures`: run it
   again when a pose is redrawn, and read its outlines again first) or, for Kasia, `DrawnKasia` (ink
   shapes: `KasiaDrawing`, `InkMesh`, `InkPath`). Someone new is a build, their outlines in the tool,

@@ -54,8 +54,29 @@ namespace Starflare.Game
         /// <summary>How much a height leans with the back: none below the waist, all of it at the chest.</summary>
         public float OfChest(float y) => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(ChestEnd, WaistEnd, y));
 
+        /// <summary>A pose to read off a painting: how the body and the head are held, before the face and the arms.</summary>
+        public static FigurePose Stand(float sway, float lean, float tilt, float turn, float nod, float headX = 0, float headY = 0) => new FigurePose
+        {
+            [Part.Sway] = sway, [Part.Lean] = lean, [Part.Tilt] = tilt, [Part.Turn] = turn, [Part.Nod] = nod,
+            [Part.HeadX] = headX, [Part.HeadY] = headY,
+        };
+
+        /// <summary>Gives a pose an arm by where its painting has the elbow and the wrist (<see cref="FigureSkeleton.Reach"/>).</summary>
+        public void Reach(FigurePose pose, bool left, Vector2 elbow, Vector2 wrist, float plant) =>
+            new FigureSkeleton(this).Reach(pose, left, elbow, wrist, plant);
+
         /// <summary>The build of a character who can move, or null for everyone who's only painted.</summary>
-        public static FigureBuild For(string who) =>
-            who == StoryContract.People.Kasia ? KasiaFigure.Build : who == StoryContract.People.Dot ? DotFigure.Build : null;
+        public static FigureBuild For(string who)
+        {
+            switch (who)
+            {
+                case StoryContract.People.Kasia: return KasiaFigure.Build;
+                case StoryContract.People.Dot: return DotFigure.Build;
+                case StoryContract.People.Juan: return JuanFigure.Build;
+                case StoryContract.People.Jeff: return JeffFigure.Build;
+                case StoryContract.People.Kristi: return KristiFigure.Build;
+                default: return null;
+            }
+        }
     }
 }
