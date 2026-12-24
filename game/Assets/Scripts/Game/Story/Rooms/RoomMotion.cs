@@ -25,6 +25,19 @@ namespace Starflare.Game
         public float LampGlow = 0.34f, TiredSeconds = 13;
 
         /// <summary>
+        /// How the rain and the snow outside a window fall: the plate's pixels a second for the far,
+        /// the middle and the near of it, how far it leans for each pixel down, how much of it there
+        /// is (0 to 1), and how strongly it shows by day and after dark.
+        /// </summary>
+        public Vector3 RainSpeed = new Vector3(420, 620, 860), SnowSpeed = new Vector3(16, 27, 44);
+        public float RainSlant = 0.22f, SnowSlant = 0.1f, RainAmount = 0.55f, SnowAmount = 0.6f;
+        public Vector2 RainStrength = new Vector2(0.6f, 0.34f), SnowStrength = new Vector2(0.95f, 0.7f);
+
+        /// <summary>The height of a drop's and a flake's cell, far, middle and near, and how many the pattern runs before it repeats: both as in the shader.</summary>
+        static readonly Vector3 RainCell = new Vector3(44, 72, 120), SnowCell = new Vector3(9, 16, 27);
+        const float Repeats = 256;
+
+        /// <summary>
         /// Where you're standing at a moment: across, up and in. It goes by the clock alone, so two
         /// screens showing the same room (the place, then a scene there) agree.
         /// </summary>
@@ -60,6 +73,44 @@ namespace Starflare.Game
             return Flicker * (gutter * 0.4f + slow * 0.3f);
         }
 
+        /// <summary>The rain or snow outside a window at a moment.</summary>
+        public Fall FallAt(float seconds, Falling kind, bool dark)
+        {
+            if (kind == Falling.Nothing) return default;
+            bool rain = kind == Falling.Rain;
+            Vector3 speed = rain ? RainSpeed : SnowSpeed, cell = rain ? RainCell : SnowCell;
+            var strength = rain ? RainStrength : SnowStrength;
+            // Counted in cells, starting over with the pattern, so it stays exact however long you sit there.
+            float Cells(int depth) => (float)((double)seconds * speed[depth] / cell[depth] % Repeats);
+            return new Fall(kind, rain ? RainAmount : SnowAmount, dark ? strength.y : strength.x, rain ? RainSlant : SnowSlant,
+                new Vector3(Cells(0), Cells(1), Cells(2)), Mathf.Repeat(seconds * 0.9f, 2 * Mathf.PI));
+        }
+
         float Glow(float t, int light) => LampGlow * (Mathf.PerlinNoise(t * 0.45f, light * 6.7f) - 0.5f);
+    }
+
+    /// <summary>The rain or snow outside a window at one moment, for the shader (<see cref="RoomMotion.FallAt"/>).</summary>
+    public readonly struct Fall
+    {
+        public readonly Falling Kind;
+
+        /// <summary>How much there is, how strongly it shows, and how far it leans for each pixel down.</summary>
+        public readonly float Amount, Strength, Slant;
+
+        /// <summary>How many cells the far, the middle and the near have come down.</summary>
+        public readonly Vector3 Fallen;
+
+        /// <summary>Where a flake's sway is in its round, 0 to 2 pi.</summary>
+        public readonly float Drift;
+
+        public Fall(Falling kind, float amount, float strength, float slant, Vector3 fallen, float drift)
+        {
+            Kind = kind;
+            Amount = amount;
+            Strength = strength;
+            Slant = slant;
+            Fallen = fallen;
+            Drift = drift;
+        }
     }
 }

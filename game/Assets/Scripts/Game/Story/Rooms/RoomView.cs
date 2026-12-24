@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Starflare.Game
 {
     /// <summary>
-    /// Shows a plate as a 3D room, or with its lights alive, over the plate itself, whenever <see cref="LiveRooms"/> is on and
+    /// Shows a plate as a 3D room, or with its lights alive and the weather moving outside its window, over the plate itself, whenever <see cref="LiveRooms"/> is on and
     /// the plate that's up has one. It goes by the picture the plate's image is showing, so the
     /// story and the place screens put plates up as they always have, and the image goes on
     /// deciding where the plate sits and how it's panned.
@@ -52,7 +52,8 @@ namespace Starflare.Game
             float column = rect.rect.width > 0 ? 0.5f - rect.anchoredPosition.x / rect.rect.width : 0.5f;
             float seconds = Time.unscaledTime;
             var stand = _motion.At(seconds, column, talk, _still || _room.IsFlat ? 0 : LiveRooms.Movement);
-            _picture.Draw(_room, sprite.texture, stand, i => _still ? 0 : _motion.LightAt(seconds, i, (LightKind)_room.Lights[i].w));
+            _picture.Draw(_room, sprite.texture, stand, i => _still ? 0 : _motion.LightAt(seconds, i, (LightKind)_room.Lights[i].w),
+                _room.Window != null ? _motion.FallAt(_still ? 0 : seconds, _room.Window.Falling, _room.Window.Dark) : default);
         }
 
         void Change(Sprite sprite)

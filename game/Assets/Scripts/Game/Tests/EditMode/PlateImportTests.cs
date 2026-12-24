@@ -9,9 +9,20 @@ namespace Starflare.Tests
         [Test]
         public void EveryPlateIsPackedSmallOnIPhone()
         {
-            var plates = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/Plates" });
-            Assert.That(plates, Is.Not.Empty);
-            foreach (var guid in plates)
+            AllPackedSmall(AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/Plates" }));
+        }
+
+        /// <summary>A room in layers stands in for its plates (RoomWindow).</summary>
+        [Test]
+        public void SoAreTheRoomsInLayers()
+        {
+            AllPackedSmall(AssetDatabase.FindAssets("motel_office t:Texture2D", new[] { "Assets/Resources/Rooms" }));
+        }
+
+        static void AllPackedSmall(string[] pictures)
+        {
+            Assert.That(pictures, Is.Not.Empty);
+            foreach (var guid in pictures)
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var settings = ((TextureImporter)AssetImporter.GetAtPath(path)).GetPlatformTextureSettings("iPhone");

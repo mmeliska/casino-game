@@ -122,10 +122,10 @@ namespace Starflare.Game
                 });
             }));
 
-            Heading("Rooms: Kasia's bar in 3D, the motel office's lights (an experiment; this device keeps it)");
+            Heading("Rooms: Kasia's bar in 3D, the motel office's lights and moving weather (an experiment; this device keeps it)");
             Buttons(
                 Pick("Painted", !LiveRooms.On, () => LiveRooms.On = false),
-                Pick("3D and lit", LiveRooms.On, () => LiveRooms.On = true));
+                Pick("Alive", LiveRooms.On, () => LiveRooms.On = true));
             Label("How much a 3D room moves");
             Buttons(Array.ConvertAll(new[] { (0f, "Still"), (0.5f, "Half"), (1f, "Full"), (2f, "Double") }, pick =>
                 Pick(pick.Item2, Mathf.Approximately(LiveRooms.Movement, pick.Item1), () => LiveRooms.Movement = pick.Item1)));

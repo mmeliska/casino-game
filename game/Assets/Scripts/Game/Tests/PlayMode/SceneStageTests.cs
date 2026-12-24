@@ -81,6 +81,20 @@ The bar hums.
         }
 
         [UnityTest]
+        public IEnumerator TheMotelOffice_IsShownInLayers_WhenRoomsAreAlive()
+        {
+            LiveRooms.On = true;
+            _go = new GameObject("Story");
+            var player = _go.AddComponent<StoryPlayer>();
+            player.Init(Compile(Scene.Replace("kasia_bar_night", "motel_office_night_rain")));
+            player.Play("talk", () => { });
+            yield return null;
+            yield return null;
+            Assert.That(player.Stage.RoomShown, Is.EqualTo("motel_office_night_rain"));
+            Assert.That(Plate().GetComponentInChildren<RawImage>().texture, Is.Not.Null);
+        }
+
+        [UnityTest]
         public IEnumerator AConversation_StepsThePlateBack_LightsTheSpeaker_AndRestoresThePlate()
         {
             _go = new GameObject("Story");

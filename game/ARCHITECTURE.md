@@ -125,7 +125,11 @@ Inside `Game/`, the features:
   (Mike, 2026-12-22) unless the debug panel sets it moving. The rooms are made from the
   plates by `tools/make_room_3d.py` into `Resources/Rooms`: run it again when a plate is redrawn, and
   read its outlines again first. A plate that isn't a 3D room can still have its lights alive: mark
-  them in `RoomLights` (the motel office so far). A game's own backdrop stays painted.
+  them in `RoomLights` (the motel office so far). The motel office is also in layers (Mike, 2026-12-24): one
+  room, see-through at the glass, with the view for the time and weather behind it and the rain or snow
+  falling between (`RoomWindow`; how it falls is in `RoomMotion.FallAt`). `tools/make_window_views.py`
+  makes the room and its views from the six plates: run it again when one is redrawn. The plates stay
+  while it's an experiment. A game's own backdrop stays painted.
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.
 

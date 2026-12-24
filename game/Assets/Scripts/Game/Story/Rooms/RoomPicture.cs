@@ -24,7 +24,8 @@ namespace Starflare.Game
             SizeId = Shader.PropertyToID("_RoomSize"), VanishId = Shader.PropertyToID("_Vanish"), StandId = Shader.PropertyToID("_Stand"),
             PlateId = Shader.PropertyToID("_MainTex"), BehindId = Shader.PropertyToID("_Behind"), LayersId = Shader.PropertyToID("_Layers"),
             LayerId = Shader.PropertyToID("_Layer"), LightsId = Shader.PropertyToID("_Lights"), BrighterId = Shader.PropertyToID("_Brighter"),
-            LightCountId = Shader.PropertyToID("_LightCount");
+            LightCountId = Shader.PropertyToID("_LightCount"), ViewId = Shader.PropertyToID("_View"), WindowId = Shader.PropertyToID("_Window"),
+            FallId = Shader.PropertyToID("_Fall"), FallenId = Shader.PropertyToID("_Fallen");
 
         readonly Material _material;
         readonly CommandBuffer _commands;
@@ -53,7 +54,8 @@ namespace Starflare.Game
 
         /// <param name="stand">Where you're standing: across, up and in (<see cref="RoomMotion.At"/>).</param>
         /// <param name="brighter">How much brighter each of the room's lights is than painted.</param>
-        public void Draw(RoomSkin room, Texture plate, Vector3 stand, Func<int, float> brighter)
+        /// <param name="fall">The rain or snow outside a room in layers (<see cref="RoomMotion.FallAt"/>).</param>
+        public void Draw(RoomSkin room, Texture plate, Vector3 stand, Func<int, float> brighter, Fall fall = default)
         {
             if (_material == null) return;
             for (int i = 0; i < room.Lights.Length; i++)
@@ -67,7 +69,13 @@ namespace Starflare.Game
             _block.SetVector(VanishId, room.Vanish);
             // Up on the page is less y.
             _block.SetVector(StandId, new Vector4(stand.x, -stand.y, stand.z, StillAt));
-            _block.SetTexture(PlateId, plate);
+            var window = room.Window;
+            _block.SetTexture(PlateId, window != null ? window.Room : plate);
+            _block.SetTexture(ViewId, window != null ? window.View : Texture2D.blackTexture);
+            // No width: no window.
+            _block.SetVector(WindowId, window != null ? new Vector4(window.Where.x, window.Where.y, window.Where.width, window.Where.height) : Vector4.zero);
+            _block.SetVector(FallId, new Vector4((float)fall.Kind, fall.Amount, fall.Strength, fall.Slant));
+            _block.SetVector(FallenId, new Vector4(fall.Fallen.x, fall.Fallen.y, fall.Fallen.z, fall.Drift));
             _block.SetTexture(BehindId, room.Behind);
             _block.SetTexture(LayersId, room.Layers);
             _block.SetVectorArray(LightsId, _lights);

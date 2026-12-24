@@ -1,7 +1,8 @@
 // Draws one layer of a 3D room (RoomSkin) into its picture (RoomPicture), back to front: the room,
 // what's in the middle of it, what's nearest. The meshes hold where each point was painted and how
 // near it is, which is all a step aside or forward needs, since the painting is itself a view in
-// perspective. From where it was painted it's the painting.
+// perspective. From where it was painted it's the painting. A room in layers (RoomWindow) is one
+// flat sheet, see-through at the glass, with the view and the weather behind it.
 Shader "Starflare/Painted Room"
 {
     Properties { _MainTex ("Plate", 2D) = "black" {} }
@@ -33,6 +34,61 @@ Shader "Starflare/Painted Room"
             int _Layer, _LightCount;
             float4 _Lights[MAX_LIGHTS];
             float _Brighter[MAX_LIGHTS];
+            // A room in layers: what's outside, and where on the plate it goes (no width: no window).
+            sampler2D _View;
+            float4 _Window;
+            // What's falling (1 rain, 2 snow), how much, how strongly it shows, its lean; then how many
+            // cells the far, middle and near have come down, and where the flakes' sway is.
+            float4 _Fall, _Fallen;
+
+            float hash(float2 p)
+            {
+                float3 q = frac(p.xyx * 0.1031);
+                q += dot(q, q.yzx + 33.33);
+                return frac((q.x + q.y) * q.z);
+            }
+
+            // One depth of rain, 0 to 1: a thin streak in some of the cells of a grid that slides down.
+            float rain(float2 at, float2 cell, float fallen, float width)
+            {
+                float across = (at.x + at.y * _Fall.w) / cell.x, column = floor(across);
+                float down = at.y / cell.y - fallen + hash(float2(column, 7)) * 8;
+                float row = floor(down) - 256 * floor(down / 256);
+                float2 drop = float2(column, row);
+                float x = abs(frac(across) - 0.2 - 0.6 * hash(drop + 31)) * cell.x, y = frac(down);
+                float size = 0.35 + 0.45 * hash(drop + 57);
+                return step(hash(drop), _Fall.y) * saturate(width + 0.5 - x) * smoothstep(0, 0.25, y) * (1 - smoothstep(size - 0.06, size, y));
+            }
+
+            // One depth of snow, the same way: a flake that sways as it comes.
+            float snow(float2 at, float cell, float fallen, float radius)
+            {
+                float across = (at.x + at.y * _Fall.w) / cell, column = floor(across);
+                float down = at.y / cell - fallen + hash(float2(column, 11)) * 8;
+                float row = floor(down) - 256 * floor(down / 256);
+                float2 flake = float2(column, row);
+                float2 middle = 0.3 + 0.4 * float2(hash(flake + 31), hash(flake + 57));
+                middle.x += 0.14 * sin(_Fallen.w + hash(flake + 83) * 6.2832);
+                float r = radius * (0.6 + 0.6 * hash(flake + 19));
+                return step(hash(flake), _Fall.y) * saturate(r + 0.5 - length(float2(frac(across), frac(down)) - middle) * cell);
+            }
+
+            fixed3 outside(float2 at)
+            {
+                float2 uv = (at - _Window.xy) / _Window.zw;
+                fixed3 c = tex2D(_View, float2(uv.x, 1 - uv.y)).rgb;
+                if (_Fall.x > 1.5)
+                {
+                    float flakes = max(snow(at, 9, _Fallen.x, 0.7) * 0.6, max(snow(at + 400, 16, _Fallen.y, 1.2) * 0.85, snow(at + 900, 27, _Fallen.z, 2)));
+                    c = lerp(c, fixed3(0.95, 0.97, 1), flakes * _Fall.z);
+                }
+                else if (_Fall.x > 0.5)
+                {
+                    float drops = max(rain(at, float2(7, 44), _Fallen.x, 0.35) * 0.5, max(rain(at + 400, float2(13, 72), _Fallen.y, 0.5) * 0.75, rain(at + 900, float2(27, 120), _Fallen.z, 0.8)));
+                    c = lerp(c, fixed3(0.78, 0.86, 0.95), drops * _Fall.z);
+                }
+                return c;
+            }
 
             struct v2f
             {
@@ -63,7 +119,9 @@ Shader "Starflare/Painted Room"
                 float2 uv = 1 - abs(1 - abs(i.uv));
                 uv.y = 1 - uv.y;
                 fixed4 layers = tex2D(_Layers, uv);
-                fixed3 c = tex2D(_MainTex, uv).rgb;
+                fixed4 plate = tex2D(_MainTex, uv);
+                fixed3 c = plate.rgb;
+                if (_Window.z > 0 && plate.a < 0.996) c = lerp(outside(i.uv * _RoomSize.xy), c, plate.a);
                 fixed there = 1;
                 if (_Layer == 0) c = lerp(c, tex2D(_Behind, uv).rgb, layers.b);
                 else if (_Layer == 1)

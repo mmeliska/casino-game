@@ -29,6 +29,9 @@ namespace Starflare.Game
         /// <summary>What flickers: where, its reach, and in w its <see cref="LightKind"/>.</summary>
         public readonly Vector4[] Lights;
 
+        /// <summary>The glass and what's outside it, if the room's in layers; else null.</summary>
+        public readonly RoomWindow Window;
+
         RoomSkin(string tag, byte[] shape, Texture2D behind, Texture2D layers)
         {
             Tag = tag;
@@ -45,9 +48,10 @@ namespace Starflare.Game
             for (int i = 0; i < Meshes.Length; i++) Meshes[i] = Build(file.ReadUInt16, columns, rows, step, margin, tag + " " + i);
         }
 
-        /// <summary>A plate that's only lit: one flat sheet, fine enough for a small light to be round.</summary>
-        RoomSkin(string tag, Vector2 size, Vector4[] lights)
+        /// <summary>A plate that's only lit, or in layers: one flat sheet, fine enough for a small light to be round.</summary>
+        RoomSkin(string tag, Vector2 size, Vector4[] lights, RoomWindow window)
         {
+            Window = window;
             Tag = tag;
             Size = size;
             Vanish = size / 2;
@@ -57,15 +61,16 @@ namespace Starflare.Game
             Meshes = new[] { Build(() => 4096, Mathf.CeilToInt(size.x / step) + 1, Mathf.CeilToInt(size.y / step) + 1, step, 0, tag) };
         }
 
-        /// <summary>Only lit: there's nothing to step aside and look behind.</summary>
+        /// <summary>One sheet: there's nothing to step aside and look behind.</summary>
         public bool IsFlat => Meshes.Length == 1;
 
-        /// <summary>What a plate can be shown as: a 3D room if it's been made into one, the plate with its lights alive if they're marked, or null.</summary>
+        /// <summary>What a plate can be shown as: a 3D room if it's been made into one, the plate with its lights alive and its window in layers if it has them, or null.</summary>
         public static RoomSkin For(Sprite plate)
         {
             if (Has(plate.name)) return Load(plate.name);
             var lights = RoomLights.For(plate.name);
-            return lights.Length > 0 ? new RoomSkin(plate.name, plate.rect.size, lights) : null;
+            var window = RoomWindow.For(plate.name);
+            return lights.Length > 0 || window != null ? new RoomSkin(plate.name, plate.rect.size, lights, window) : null;
         }
 
         /// <summary>Whether a plate's been made into a 3D room.</summary>

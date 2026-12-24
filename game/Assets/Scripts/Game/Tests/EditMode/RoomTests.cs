@@ -133,10 +133,18 @@ namespace Starflare.Tests
                     Assert.That(new Rect(Vector2.zero, room.Size).Contains((Vector2)light), Is.True, "off the plate");
 
                 picture.Draw(room, plate.texture, Vector3.zero, _ => 0);
-                Color32[] asPainted = Pixels(picture.Texture), painting = Pixels(plate.texture);
+                // It's in layers: one painting of the room for every weather (RoomWindowTests has what's outside the glass).
+                Color32[] asPainted = Pixels(picture.Texture), painting = Pixels(room.Window.Room);
                 float off = 0;
-                for (int i = 0; i < painting.Length; i++) off += Mathf.Abs(asPainted[i].g - painting[i].g);
-                Assert.That(off / painting.Length, Is.LessThan(6), "of 255");
+                int solid = 0;
+                for (int i = 0; i < painting.Length; i++)
+                {
+                    if (painting[i].a < 255) continue;
+                    solid++;
+                    off += Mathf.Abs(asPainted[i].g - painting[i].g);
+                }
+                Assert.That(solid, Is.GreaterThan(painting.Length / 2));
+                Assert.That(off / solid, Is.LessThan(6), "of 255");
 
                 // The table lamp up a little: its wall brightens, the far end of the counter doesn't.
                 picture.Draw(room, plate.texture, Vector3.zero, i => i == 3 ? 0.2f : 0);
