@@ -111,7 +111,7 @@ namespace Starflare.Game
                   $"Cash {Money(state.BankrollNow)}   Owed {Money(state.Debts)}   Best {Money(state.BestBankroll)}   Rounds {state.RoundsPlayed}");
 
             // At the top while it's being tried. It changes whoever's on stage at once.
-            Heading("Kasia, Dot, Juan, Jeff and Kristi (an experiment; this device keeps it). Only Kasia has a drawing");
+            Heading("Characters in scenes (an experiment; this device keeps it). Everyone's in 3D; only Kasia has a drawing");
             Buttons(Array.ConvertAll(new[] { (FigureStyle.Painted, "Painted"), (FigureStyle.Drawn, "Drawn"), (FigureStyle.Model, "3D") }, pick =>
             {
                 var (style, label) = pick;

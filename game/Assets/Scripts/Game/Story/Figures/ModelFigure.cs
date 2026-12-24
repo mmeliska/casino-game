@@ -18,7 +18,9 @@ namespace Starflare.Game
     public sealed class ModelFigure : IFigureLook
     {
         public const string ShaderName = "Starflare/Skinned Figure";
-        const float PixelsPerUnit = 2;
+
+        /// <summary>Texture pixels to one of the painting's, for a sharp edge; fewer for a painting so tall the texture would be more than a phone's screen can show.</summary>
+        const float PixelsPerUnit = 2, MostPixels = 2200;
         const int Samples = 4;
 
         /// <summary>To tune by eye: how far a full turn of the head is, in degrees; how much of it the body makes; how far a full nod is.</summary>
@@ -26,6 +28,9 @@ namespace Starflare.Game
 
         /// <summary>How much of the body's own turn the head follows: under 1, she keeps looking at you.</summary>
         const float HeadFollows = 0.35f;
+
+        /// <summary>How far in front of the page a hand on the head is, for where a turn of the head takes it.</summary>
+        const float HandStandsOut = 50;
 
         /// <summary>How far an open mouth (1) opens, and how much of that the jaw drops, in the painting's pixels.</summary>
         const float MouthOpens = 12, JawDrops = 0.3f;
@@ -72,8 +77,8 @@ namespace Starflare.Game
             }
             _material = new Material(shader) { name = ShaderName, hideFlags = HideFlags.HideAndDontSave };
             _commands = new CommandBuffer { name = "3D Figure" };
-            float width = build.Width, height = build.Height;
-            _page = new RenderTexture(Mathf.RoundToInt(width * PixelsPerUnit), Mathf.RoundToInt(height * PixelsPerUnit), 0, RenderTextureFormat.ARGB32)
+            float width = build.Width, height = build.Height, sharp = Mathf.Min(PixelsPerUnit, MostPixels / height);
+            _page = new RenderTexture(Mathf.RoundToInt(width * sharp), Mathf.RoundToInt(height * sharp), 0, RenderTextureFormat.ARGB32)
             {
                 name = "3D Figure", hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp,
             };
@@ -157,6 +162,8 @@ namespace Starflare.Game
                 _block.SetMatrixArray(BonesId, _matrices);
                 _block.SetTexture(PictureId, skin.BodyPicture);
                 _commands.DrawMesh(skin.Body, Matrix4x4.identity, _material, 0, pass, _block);
+                // With both hands in pockets or behind a back there's nothing in front.
+                if (skin.Arms.vertexCount == 0) continue;
                 // Her forearms are always in front: what a painting shows behind something was cut away.
                 turn.w = 0.4f;
                 _block.SetVector(TurnId, turn);
@@ -178,11 +185,18 @@ namespace Starflare.Game
             for (int side = 0; side < 2; side++)
             {
                 Limb now = bones.Arm(side == 0), was = skin.Bones.Arm(side == 0);
+                bool onHead = side == 0 && own.LeftHandOnHead;
+                if (onHead) now.Wrist = (Vector2)into[2].MultiplyPoint3x4(new Vector3(was.Wrist.x, was.Wrist.y, HandStandsOut)) + Swung(shown) - Swung(own);
                 into[3 + side] = Along(was.Shoulder, was.Elbow, now.Shoulder, now.Elbow);
                 into[5 + side * 2] = Along(was.Elbow, was.Wrist, now.Elbow, now.Wrist);
-                into[6 + side * 2] = Matrix4x4.Translate(now.Wrist) * Roll(now.HandAngle - was.HandAngle) * Matrix4x4.Translate(-was.Wrist);
+                into[6 + side * 2] = onHead
+                    ? Matrix4x4.Translate(Swung(shown) - Swung(own)) * into[2]
+                    : Matrix4x4.Translate(now.Wrist) * Roll(now.HandAngle - was.HandAngle) * Matrix4x4.Translate(-was.Wrist);
             }
         }
+
+        /// <summary>The left forearm by its own angle and length, so a hand on the head can still rub it.</summary>
+        static Vector2 Swung(FigurePose p) => p[Part.ForeLengthL] * InkMesh.Unit(p[Part.ForeL]);
 
         static Matrix4x4 Roll(float degrees) => Matrix4x4.Rotate(Quaternion.AngleAxis(degrees, Vector3.forward));
 

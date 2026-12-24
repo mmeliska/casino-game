@@ -75,6 +75,20 @@ namespace Starflare.Game
                 case StoryContract.People.Juan: return JuanFigure.Build;
                 case StoryContract.People.Jeff: return JeffFigure.Build;
                 case StoryContract.People.Kristi: return KristiFigure.Build;
+                case StoryContract.People.Gus: return GusFigure.Build;
+                case StoryContract.People.Mitch: return MitchFigure.Build;
+                case StoryContract.People.Sam: return SamFigure.Build;
+                case StoryContract.People.Chris: return ChrisFigure.Build;
+                case StoryContract.People.Curtis: return CurtisFigure.Build;
+                case StoryContract.People.Jalen: return JalenFigure.Build;
+                case StoryContract.People.Rosa: return RosaFigure.Build;
+                case StoryContract.People.Ray: return RayFigure.Build;
+                case StoryContract.People.Pete: return PeteFigure.Build;
+                case StoryContract.People.Doreen: return DoreenFigure.Build;
+                case StoryContract.People.Raffy: return RaffyFigure.Build;
+                case MaidOfHonorFigure.Who: return MaidOfHonorFigure.Build;
+                case BridesBrotherFigure.Who: return BridesBrotherFigure.Build;
+                case TruckerFigure.Who: return TruckerFigure.Build;
                 default: return null;
             }
         }

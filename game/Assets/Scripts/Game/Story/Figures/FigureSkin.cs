@@ -16,6 +16,8 @@ namespace Starflare.Game
         public readonly FigurePose Pose;
         public readonly FigureSkeleton Bones;
         public readonly Texture2D BodyPicture, ArmsPicture;
+
+        /// <summary>The body, and whatever of the arms is in front of it: empty when both hands are out of sight.</summary>
         public readonly Mesh Body, Arms;
 
         /// <summary>Each eye's middle, half length and slope in radians, and how far its lids are from that line.</summary>
@@ -51,7 +53,7 @@ namespace Starflare.Game
             for (int i = 0; i < 2; i++) mesh.AddBody(file);
             Body = mesh.Build(tag + " body");
             mesh = new Relief(build);
-            for (int i = 0; i < armCount; i++) mesh.AddArm(file, file.ReadInt32() == 0);
+            for (int i = 0; i < armCount; i++) mesh.AddArm(file, file.ReadInt32() == 0, Pose.LeftHandOnHead);
             Arms = mesh.Build(tag + " arms");
         }
 
@@ -109,7 +111,7 @@ namespace Starflare.Game
                 });
             }
 
-            public void AddArm(BinaryReader file, bool left)
+            public void AddArm(BinaryReader file, bool left, bool handOnHead)
             {
                 var depth = Grid(file);
                 float[] mask = Floats(file), hand = Floats(file), fore = Floats(file);
@@ -117,6 +119,8 @@ namespace Starflare.Game
                 {
                     // Above the elbow a bare arm goes with the sleeve.
                     _body[i].w = left ? 1 : 0;
+                    // A hand on the head keeps the head's share of the body's turn, as a sleeve that high does.
+                    if (left && handOnHead) _body[i].z = Mathf.Max(hand[from], _build.OfHead(_at[i].y));
                     _loose[i].x = left ? 0 : 1;
                     _arms[i] = left ? new Vector4(fore[from], hand[from], 0, 0) : new Vector4(0, 0, fore[from], hand[from]);
                 });

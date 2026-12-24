@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Starflare.Tests
 {
     /// <summary>
-    /// Kasia in code, as a drawing and in 3D, and Dot, Juan, Jeff and Kristi in 3D: every tag they have a painting for has a
+    /// Kasia in code, as a drawing and in 3D, and everyone else in 3D: every tag they have a painting for has a
     /// pose, the drawing gets from one to another without jumping and the 3D ones cut, a mouth follows its line, and for less
     /// motion they keep still.
     /// </summary>
@@ -15,7 +15,17 @@ namespace Starflare.Tests
     {
         static readonly string[] Tags = { "kasia_neutral", "kasia_joke", "kasia_stern", "kasia_asks" };
 
-        static readonly string[] InThreeD = { "kasia", "dot", "juan", "jeff", "kristi" };
+        static readonly string[] InThreeD =
+        {
+            "kasia", "dot", "juan", "jeff", "kristi", "gus", "mitch", "sam", "chris", "curtis", "jalen", "rosa", "ray", "pete",
+            "doreen", "raffy", "maid_of_honor", "brides_brother", "trucker",
+        };
+
+        /// <summary>Both hands in pockets or behind a back.</summary>
+        static readonly string[] NoHandsShow = { "gus_neutral", "jalen_neutral", "ray_hands_in_pockets", "pete_neutral", "pete_eyes_down", "trucker_neutral" };
+
+        /// <summary>Rosa at her table, cut off at the waist: no scene stands her there, and the blackjack table has its own pictures.</summary>
+        static readonly string[] OnlyPainted = { "rosa_table", "rosa_table_cards", "rosa_table_nod", "rosa_table_teaching" };
 
         static readonly string[] Everyones = InThreeD.SelectMany(who => FigureBuild.For(who).Tags).ToArray();
 
@@ -49,9 +59,10 @@ namespace Starflare.Tests
                 Assert.That(new Vector2(build.Width + build.Left * 2, build.Height), Is.EqualTo(painting), "the page has the painting in its middle");
                 foreach (var picture in new[] { skin.BodyPicture, skin.ArmsPicture })
                     Assert.That(new Vector2(picture.width, picture.height), Is.EqualTo(painting), "the mesh is measured in the painting's own pixels");
+                Assert.That(skin.Body.triangles.Length, Is.GreaterThan(1000));
+                Assert.That(skin.Arms.triangles.Length, NoHandsShow.Contains(tag) ? Is.Zero : (NUnit.Framework.Constraints.IResolveConstraint)Is.GreaterThan(600));
                 foreach (var mesh in new[] { skin.Body, skin.Arms })
                 {
-                    Assert.That(mesh.triangles.Length, Is.GreaterThan(1000));
                     Assert.That(mesh.vertices.All(p => !float.IsNaN(p.x + p.y + p.z) && p.z >= -0.01f && p.z < 120), Is.True);
                 }
             }
@@ -137,7 +148,7 @@ namespace Starflare.Tests
             {
                 LiveFigures.Style = FigureStyle.Model;
                 foreach (string who in InThreeD) Assert.That(LiveFigures.StyleFor(who), Is.EqualTo(FigureStyle.Model));
-                Assert.That(LiveFigures.StyleFor("rosa"), Is.EqualTo(FigureStyle.Painted));
+                Assert.That(LiveFigures.StyleFor("stella"), Is.EqualTo(FigureStyle.Painted));
                 LiveFigures.Style = FigureStyle.Drawn;
                 Assert.That(LiveFigures.StyleFor("kasia"), Is.EqualTo(FigureStyle.Drawn));
                 Assert.That(LiveFigures.StyleFor("dot"), Is.EqualTo(FigureStyle.Painted));
@@ -152,7 +163,7 @@ namespace Starflare.Tests
         public void EveryPaintingOfThem_HasAPose([ValueSource(nameof(InThreeD))] string who)
         {
             var build = FigureBuild.For(who);
-            var painted = Resources.LoadAll<Sprite>("Poses").Select(s => s.name).Where(n => SceneLooks.CharacterOf(n) == who);
+            var painted = Resources.LoadAll<Sprite>("Poses").Select(s => s.name).Where(n => SceneLooks.CharacterOf(n) == who).Except(OnlyPainted);
             Assert.That(painted, Is.EquivalentTo(build.Tags), "a new painted pose needs its numbers in their figure's For");
             for (int i = 1; i < build.Tags.Length; i++)
                 Assert.That(build.PoseFor(build.Tags[i])[Part.ForeL], Is.Not.EqualTo(build.PoseFor(build.Tags[0])[Part.ForeL]), build.Tags[i] + " fell back to the everyday one");
@@ -163,8 +174,9 @@ namespace Starflare.Tests
         {
             // An arm read off wrong shows as one longer than anybody's.
             var pose = BuildOf(tag).PoseFor(tag);
+            float tall = Mathf.Max(1, BuildOf(tag).Height / 1024);
             foreach (var part in new[] { Part.UpperLengthL, Part.UpperLengthR, Part.ForeLengthL, Part.ForeLengthR })
-                Assert.That(pose[part], Is.InRange(20f, 200f), part.ToString());
+                Assert.That(pose[part], Is.InRange(20f, 200f * tall), part.ToString());
         }
 
         [Test]
@@ -179,7 +191,56 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void ClaspedHandsAndFoldedArms_StayTogether([Values("dot_neutral", "juan_flat", "kristi_neutral")] string tag)
+        public void AHandOnTheHead_GoesWhereTheHeadDoes(
+            [Values("chris_stuck", "curtis_puzzled", "doreen_tired", "pete_appraising", "trucker_short", "raffy_nervous_laugh")] string tag)
+        {
+            var build = BuildOf(tag);
+            var skin = FigureSkin.Load(build, tag);
+            var bones = new FigureSkeleton(build);
+            var pose = build.PoseFor(tag);
+            pose[Part.Tilt] += 5;
+            pose[Part.Turn] += 0.1f;
+            pose[Part.Sway] += 3;
+            bones.Take(pose);
+            var moves = new Matrix4x4[9];
+            ModelFigure.Bend(build, skin, pose, bones, moves);
+            var wrist = skin.Bones.Arm(true).Wrist;
+            var hand = new Vector3(wrist.x, wrist.y, 50);
+            var withHead = moves[2].MultiplyPoint3x4(hand);
+            skin.Dispose();
+            Assert.That(Vector3.Distance(withHead, hand), Is.GreaterThan(2), "the head moved");
+            Assert.That(Vector3.Distance(moves[6].MultiplyPoint3x4(hand), withHead), Is.LessThan(0.01f), "the hand");
+            Assert.That(Vector2.Distance(moves[5].MultiplyPoint3x4(hand), withHead), Is.LessThan(0.5f), "and the end of the forearm");
+        }
+
+        [Test]
+        public void ALongSleeve_BendsWithTheForearm()
+        {
+            // Gus with his hand up: from the elbow to the cuff his jacket goes with the forearm, and above it with the upper arm.
+            var skin = FigureSkin.Load(GusFigure.Build, "gus_old_days");
+            try
+            {
+                Assert.That(At(new Vector2(40, 225)), Is.GreaterThan(0.9f), "the forearm of the sleeve");
+                Assert.That(At(new Vector2(98, 185)), Is.LessThan(0.1f), "the upper arm of it");
+                Assert.That(At(new Vector2(200, 300)), Is.LessThan(0.1f), "his front");
+            }
+            finally
+            {
+                skin.Dispose();
+            }
+
+            float At(Vector2 spot)
+            {
+                var weights = new List<Vector4>();
+                skin.Body.GetUVs(3, weights);
+                var spots = skin.Body.uv;
+                int nearest = Enumerable.Range(0, spots.Length).OrderBy(i => (spots[i] - spot).sqrMagnitude).First();
+                return weights[nearest].x;
+            }
+        }
+
+        [Test]
+        public void ClaspedHandsAndFoldedArms_StayTogether([Values("dot_neutral", "juan_flat", "kristi_neutral", "gus_eyes_down", "mitch_neutral", "rosa_neutral", "doreen_neutral")] string tag)
         {
             using var figure = new LiveFigure(BuildOf(tag), FigureStyle.Model);
             var bones = new FigureSkeleton(BuildOf(tag));

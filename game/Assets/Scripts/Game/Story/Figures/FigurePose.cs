@@ -69,6 +69,9 @@ namespace Starflare.Game
         /// <summary>The left hand goes behind her head, so that arm is drawn before it.</summary>
         public bool LeftArmBehindHead;
 
+        /// <summary>The left hand is on their head, at the chin or the back of it, and goes wherever the head does. Only the 3D model minds.</summary>
+        public bool LeftHandOnHead;
+
         /// <summary>Folded arms: the sleeves come round in front of the vest.</summary>
         public bool SleevesInFront;
 
@@ -87,6 +90,7 @@ namespace Starflare.Game
             Array.Copy(other.LeftHand, LeftHand, HandPoints);
             Array.Copy(other.RightHand, RightHand, HandPoints);
             LeftArmBehindHead = other.LeftArmBehindHead;
+            LeftHandOnHead = other.LeftHandOnHead;
             SleevesInFront = other.SleevesInFront;
         }
 
@@ -111,6 +115,7 @@ namespace Starflare.Game
             }
             var order = body < 0.5f ? from : to;
             LeftArmBehindHead = order.LeftArmBehindHead;
+            LeftHandOnHead = order.LeftHandOnHead;
             SleevesInFront = order.SleevesInFront;
         }
 
