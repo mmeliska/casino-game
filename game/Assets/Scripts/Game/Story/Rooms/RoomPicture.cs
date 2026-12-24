@@ -80,7 +80,7 @@ namespace Starflare.Game
             _block.SetTexture(WetId, window?.Wet != null ? window.Wet : Texture2D.blackTexture);
             _block.SetTexture(LightId, window?.Light != null ? window.Light : Texture2D.blackTexture);
             _block.SetTexture(OpenId, window?.Open != null ? window.Open : Texture2D.whiteTexture);
-            _block.SetVector(ExtrasId, new Vector4(window?.Light != null ? 1 : 0, window?.FallSize ?? 1, 0, 0));
+            _block.SetVector(ExtrasId, new Vector4(window?.Light != null ? 1 : 0, window?.FallSize ?? 1, window?.Horizon ?? 0, 0));
             _block.SetVector(FallId, new Vector4((float)fall.Kind, fall.Amount, fall.Strength, fall.Slant));
             _block.SetVector(FallenId, new Vector4(fall.Fallen.x, fall.Fallen.y, fall.Fallen.z, fall.Drift));
             _block.SetTexture(BehindId, room.Behind);

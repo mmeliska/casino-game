@@ -5,7 +5,8 @@
   <place>_view_<when>.png   what's outside, only the part round the glass (RoomWindow.cs has where)
   <place>_light_<when>.png  how much lighter or darker than _room.png it's painted then, a half or a third the size
   <place>_wet.png           what's only there when it's wet out, see-through round it
-  <place>_open.png          where rain and snow fall: red far off, green in the middle, blue up close
+  <place>_open.png          where rain and snow fall: red far off, green in the middle, blue up close;
+                            see-through but for the wet ground outdoors, where the rain splashes
 A place outdoors has no room: its views are the whole plate, with the weather in front of them.
 The rain and snow painted in the open sky come out, since the game draws it falling (RoomMotion).
 
@@ -282,6 +283,25 @@ WIRES = [[(192, 0), (212, 0), (290, 42), (390, 92), (484, 116), (478, 129), (385
          [(118, 143), (180, 111), (240, 63), (298, 0), (314, 0), (256, 63), (190, 119), (118, 157)], [(118, 155), (180, 133), (250, 87), (330, 0), (351, 0), (260, 93), (190, 139), (118, 169)],
          [(118, 16), (136, 0), (182, 0), (180, 18), (128, 98), (118, 98)]]
 
+# The splashes painted on the wet ground, which the game draws landing: the middle of the rings, how far
+# they reach across and down, and how tall the drop is.
+SPLASHES = {
+    "day_rain": [(343, 707, 26, 6, 14), (386, 786, 17, 6, 28), (432, 823, 27, 7, 32), (509, 859, 27, 10, 30), (562, 858, 17, 7, 22), (590, 889, 30, 8, 24), (689, 899, 14, 6, 22),
+                 (624, 823, 22, 7, 0), (214, 883, 36, 8, 10), (1060, 826, 20, 8, 14), (1143, 813, 14, 5, 22), (1174, 813, 9, 4, 30), (1226, 815, 11, 5, 28), (1283, 869, 9, 4, 16),
+                 (1313, 889, 17, 8, 14), (1440, 912, 32, 10, 18), (1507, 882, 20, 8, 18), (1561, 902, 34, 10, 16), (1614, 864, 18, 7, 16), (937, 909, 9, 4, 20)],
+    "night_rain": [(377, 758, 11, 4, 20), (406, 787, 11, 4, 42), (417, 819, 16, 5, 14), (601, 848, 15, 5, 28), (824, 876, 20, 8, 38), (220, 888, 12, 5, 24), (1233, 823, 15, 5, 32),
+                   (1259, 880, 17, 6, 24), (1216, 915, 30, 10, 46), (1543, 891, 22, 8, 20), (1639, 893, 18, 6, 60), (1416, 908, 12, 4, 26)],
+}
+
+
+def splashes(when):
+    outlines = []
+    for x, y, across, down, tall in SPLASHES[when]:
+        round_it = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        outlines.append([(x + (across + 3) * np.cos(a), y + (down + 3) * np.sin(a)) for a in round_it])
+        outlines.append([(x - 6, y - tall - 3), (x + 6, y - tall - 3), (x + 6, y), (x - 6, y)])
+    return outlines
+
 
 def forecourt(check):
     place = "bridgehead_forecourt"
@@ -293,7 +313,10 @@ def forecourt(check):
         # On a clear day there's nothing to move: that stays the plate.
         if when in ("day", "night"):
             continue
-        view = without_streaks(paint[when], sky) if "rain" in when else without_weather(paint[when], when, sky)
+        if "rain" in when:
+            view = without_streaks(paint[when], np.maximum(sky, inside(splashes(when), size, 1)))
+        else:
+            view = without_weather(paint[when], when, sky)
         save(f"{place}_view_{when}", view)
         if check:
             Image.fromarray(np.clip(view, 0, 255).astype(np.uint8)).save(Path(check) / f"{place}_{when}.png")
@@ -305,7 +328,8 @@ def forecourt(check):
     small = lambda a: np.asarray(picture(a).resize((w // 2, h // 2), Image.BOX), np.float32)
     # The nearest falls between you and the canopy too, but a lot of it there looks like a leak.
     near = 1 - 0.65 * inside(DRY, size, 3)
-    save(f"{place}_open", np.dstack([small(far), small(middle), small(near)]))
+    wet = np.clip((down - 640) / 110, 0, 1) * (1 - inside(DRY + PUMPS + POLE, size, 2)) * (1 - inside(STORE_FRONT, size, 2))
+    save(f"{place}_open", np.dstack([small(far), small(middle), small(near), small(wet)]), "RGBA")
 
 
 PLACES = {"motel_office": office, "bridgehead_store": store, "bridgehead_forecourt": forecourt}

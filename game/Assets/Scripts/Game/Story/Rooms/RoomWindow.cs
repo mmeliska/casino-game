@@ -33,6 +33,9 @@ namespace Starflare.Game
             /// <summary>Some of what's outside keeps the rain and snow off, or stands in front of it.</summary>
             public bool Sheltered;
 
+            /// <summary>The row the ground runs out to, for the rain to splash on it, or 0 for none.</summary>
+            public float Horizon;
+
             /// <summary>How large the rain and snow look: 1 through a window.</summary>
             public float FallSize = 1;
 
@@ -50,7 +53,7 @@ namespace Starflare.Game
         {
             new Place("motel_office", new Rect(852, 186, 818, 372)),
             new Place("bridgehead_store", new Rect(1172, 52, 488, 684)) { Wet = new Rect(976, 612, 144, 300), Lit = true, Sheltered = true },
-            new Place("bridgehead_forecourt", new Rect(0, 0, 1668, 943)) { Outdoors = true, Sheltered = true, FallSize = 1.5f },
+            new Place("bridgehead_forecourt", new Rect(0, 0, 1668, 943)) { Outdoors = true, Sheltered = true, FallSize = 1.5f, Horizon = 490 },
         };
 
         /// <summary>The room and what's outside it. Outdoors the room is all see-through.</summary>
@@ -64,7 +67,7 @@ namespace Starflare.Game
 
         public readonly Falling Falling;
         public readonly bool Dark;
-        public readonly float FallSize;
+        public readonly float FallSize, Horizon;
 
         RoomWindow(Place place, string when)
         {
@@ -72,6 +75,7 @@ namespace Starflare.Game
             Dark = when.StartsWith("night");
             Where = place.View;
             FallSize = place.FallSize;
+            Horizon = place.Horizon;
             Room = place.Outdoors ? Texture2D.blackTexture : Art.Room(place.Name + "_room");
             View = Art.Room($"{place.Name}_view_{when}");
             if (place.Lit && when != RoomFrom) Light = Art.Room($"{place.Name}_light_{when}");

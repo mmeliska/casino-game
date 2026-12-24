@@ -33,6 +33,9 @@ namespace Starflare.Game
         public float RainSlant = 0.22f, SnowSlant = 0.1f, RainAmount = 0.55f, SnowAmount = 0.6f;
         public Vector2 RainStrength = new Vector2(0.6f, 0.34f), SnowStrength = new Vector2(0.95f, 0.7f);
 
+        /// <summary>The seconds between drops landing on one spot of wet ground, rings and all.</summary>
+        public float SplashSeconds = 1.1f;
+
         /// <summary>The height of a drop's and a flake's cell, far, middle and near, and how many the pattern runs before it repeats: both as in the shader.</summary>
         static readonly Vector3 RainCell = new Vector3(44, 72, 120), SnowCell = new Vector3(9, 16, 27);
         const float Repeats = 256;
@@ -83,7 +86,8 @@ namespace Starflare.Game
             // Counted in cells, starting over with the pattern, so it stays exact however long you sit there.
             float Cells(int depth) => (float)((double)seconds * speed[depth] / cell[depth] % Repeats);
             return new Fall(kind, rain ? RainAmount : SnowAmount, dark ? strength.y : strength.x, rain ? RainSlant : SnowSlant,
-                new Vector3(Cells(0), Cells(1), Cells(2)), Mathf.Repeat(seconds * 0.9f, 2 * Mathf.PI));
+                new Vector3(Cells(0), Cells(1), Cells(2)),
+                rain ? (float)((double)seconds / SplashSeconds % Repeats) : Mathf.Repeat(seconds * 0.9f, 2 * Mathf.PI));
         }
 
         float Glow(float t, int light) => LampGlow * (Mathf.PerlinNoise(t * 0.45f, light * 6.7f) - 0.5f);
@@ -100,7 +104,7 @@ namespace Starflare.Game
         /// <summary>How many cells the far, the middle and the near have come down.</summary>
         public readonly Vector3 Fallen;
 
-        /// <summary>Where a flake's sway is in its round, 0 to 2 pi.</summary>
+        /// <summary>Where a flake's sway is in its round, 0 to 2 pi. In rain, how many drops have landed on each spot of wet ground.</summary>
         public readonly float Drift;
 
         public Fall(Falling kind, float amount, float strength, float slant, Vector3 fallen, float drift)

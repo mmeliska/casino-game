@@ -37,15 +37,16 @@ Shader "Starflare/Painted Room"
             // A room in layers: what's outside, and where on the plate it goes (no width: no window).
             sampler2D _View;
             float4 _Window;
-            // Where the far, the middle and the near of the weather show, over the same place.
+            // Where the far, the middle and the near of the weather show, over the same place, and in its alpha the wet ground.
             sampler2D _Open;
             // How the light differs from the room's own (a quarter is no change), and what's only there in the wet and where.
             sampler2D _Light, _Wet;
             float4 _WetWhere;
-            // Whether there's a light, and how large the rain and snow look.
+            // Whether there's a light, how large the rain and snow look, and the row wet ground runs out to (0: none).
             float4 _Extras;
             // What's falling (1 rain, 2 snow), how much, how strongly it shows, its lean; then how many
-            // cells the far, middle and near have come down, and where the flakes' sway is.
+            // cells the far, middle and near have come down, and where the flakes' sway is (in rain, how
+            // many drops have landed on each spot of the ground).
             float4 _Fall, _Fallen;
 
             float hash(float2 p)
@@ -80,12 +81,41 @@ Shader "Starflare/Painted Room"
                 return step(hash(flake), _Fall.y) * saturate(r + 0.5 - length(float2(frac(across), frac(down)) - middle) * cell);
             }
 
+            // Drops landing on wet ground: a spike, then two rings that spread and fade. It's worked out
+            // on the ground itself, in heights of the eye, so they lie flat and shrink into the distance.
+            float splash(float2 at, float2 shift)
+            {
+                float below = max(at.y - _Extras.z, 1);
+                // The painting's view: about 1500 of its pixels deep.
+                float2 ground = float2(at.x - _RoomSize.x * 0.5, 1500) / below;
+                float2 spot = ground / 0.3 + shift, cell = floor(spot);
+                float turn = _Fallen.w + hash(cell + 3), drop = floor(turn) - 256 * floor(turn / 256), since = frac(turn);
+                float2 which = cell + drop * 17.3;
+                float2 off = (frac(spot) - 0.5 - 0.4 * (float2(hash(which + 31), hash(which + 57)) - 0.5)) * 0.3;
+                // Where on the page it landed, for the spike to stand up from.
+                float2 landed = ground - off;
+                landed = float2(landed.x, 1) * 1500 / landed.y;
+                float2 page = float2(at.x - _RoomSize.x * 0.5, below) - landed;
+                float away = max(length(off), 1e-4), size = 0.06 + 0.04 * hash(which + 83);
+                float perPixel = length(float2(off.x, off.y * 1500 / below)) / (away * below);
+                float reach = size * sqrt(since);
+                float rings = saturate(1.3 - abs(away - reach) / perPixel) + 0.7 * saturate(1.3 - abs(away - reach * 0.5) / perPixel);
+                float tall = 0.05 * below * saturate(1 - since * 5);
+                float spike = saturate(1.2 - abs(page.x)) * step(-tall, page.y) * step(page.y, 0) * step(since, 0.2);
+                return step(hash(which), _Fall.y) * saturate(rings * (1 - since) + spike);
+            }
+
             fixed3 outside(float2 at)
             {
                 float2 uv = (at - _Window.xy) / _Window.zw;
                 uv.y = 1 - uv.y;
                 fixed3 c = tex2D(_View, uv).rgb;
-                fixed3 open = tex2D(_Open, uv).rgb;
+                fixed4 open = tex2D(_Open, uv);
+                if (_Extras.z > 0 && _Fall.x > 0.5 && _Fall.x < 1.5 && open.a > 0)
+                {
+                    float landing = max(splash(at, 0), splash(at, float2(41.5, 23.37)));
+                    c = lerp(c, fixed3(0.82, 0.88, 0.95), landing * open.a * saturate(_Fall.z * 1.4));
+                }
                 at /= _Extras.y;
                 if (_Fall.x > 1.5)
                 {

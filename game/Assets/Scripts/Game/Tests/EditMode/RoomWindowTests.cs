@@ -37,7 +37,7 @@ namespace Starflare.Tests
         static readonly RectInt BigPane = new RectInt(1550, 140, 90, 90), Counter = new RectInt(480, 300, 440, 320), Sign = new RectInt(1015, 660, 45, 100), Sun = new RectInt(1130, 660, 60, 60);
 
         // The forecourt's sky, and the canopy's underside.
-        static readonly RectInt Sky = new RectInt(850, 0, 400, 50), Underside = new RectInt(620, 240, 220, 60);
+        static readonly RectInt Sky = new RectInt(850, 0, 400, 50), Underside = new RectInt(620, 240, 220, 60), Lot = new RectInt(1000, 770, 500, 160), UnderTheCanopy = new RectInt(660, 668, 50, 12);
 
         [Test]
         public void EveryPlate_HasItsView_TheSizeItsPlacedAt([ValueSource(nameof(Plates)), ValueSource(nameof(Store))] string plate)
@@ -113,6 +113,16 @@ namespace Starflare.Tests
             var (now, next) = AMomentApart(plate);
             Assert.That(Changed(now, next, Sky), Is.GreaterThan(0.02f));
             Assert.That(Changed(now, next, Underside), Is.LessThan(Changed(now, next, Sky) * 0.7f));
+        }
+
+        [Test]
+        public void TheRain_SplashesOnTheOpenLot_AndNowhereElse([Values("bridgehead_forecourt_day_rain", "bridgehead_forecourt_night_rain")] string plate)
+        {
+            // The same rain in the air, a little later on the ground.
+            Fall Rain(float landed) => new Fall(Falling.Rain, 0.55f, 0.5f, 0.22f, Vector3.zero, landed);
+            Color32[] now = Draw(plate, Rain(3)), next = Draw(plate, Rain(3.3f));
+            Assert.That(Changed(now, next, Lot), Is.GreaterThan(0.01f));
+            foreach (var part in new[] { Sky, Underside, UnderTheCanopy }) Assert.That(Changed(now, next, part), Is.Zero, part.ToString());
         }
 
         [Test]

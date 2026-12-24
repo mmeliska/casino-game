@@ -130,7 +130,7 @@ Inside `Game/`, the features:
   falling between (`RoomWindow`; how it falls is in `RoomMotion.FallAt`). Bridgehead's store is too, with a
   small picture of how the light inside differs for each time and weather and the wet floor sign as its own piece;
   its forecourt is outdoors, so the weather falls in front of the plate at three depths, and a mask keeps it off what
-  the canopy covers. `tools/make_window_views.py` makes all of it from the plates: run it again when one is redrawn. The plates stay
+  the canopy covers and says where the ground's wet, for the rain to splash on. `tools/make_window_views.py` makes all of it from the plates: run it again when one is redrawn. The plates stay
   while it's an experiment. A game's own backdrop stays painted.
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.
