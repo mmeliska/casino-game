@@ -59,7 +59,7 @@ namespace Starflare.EditorTools
         }
 
         /// <summary>A room in layers and its views (tools/make_window_views.py) stand in for plates, so they're packed like them.</summary>
-        static bool IsLayeredRoom(string path) => path.StartsWith(RoomsFolder) && (path.EndsWith("_room.png") || path.Contains("_view_"));
+        static bool IsLayeredRoom(string path) => path.StartsWith(RoomsFolder) && (path.EndsWith("_room.png") || path.EndsWith("_wet.png") || path.EndsWith("_open.png") || path.Contains("_view_") || path.Contains("_light_"));
 
         /// <summary>
         /// The plates are the largest part of the iPhone build. 6x6 blocks take 0.7 MB a plate where

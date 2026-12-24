@@ -5,7 +5,7 @@ namespace Starflare.Game
     /// <summary>
     /// An experiment (Mike, 2026-12-22), to go with the 3D Kasia (<see cref="LiveFigures"/>): a plate
     /// shown as a 3D room wearing its own painting, where one's been made. Only Kasia's bar has so
-    /// far. The motel office is in layers instead, with the weather moving outside its window
+    /// far. The motel office and Bridgehead are in layers instead, with the weather moving outside
     /// (<see cref="RoomWindow"/>; Mike, 2026-12-24). Off until the debug panel turns it on; this device remembers the pick.
     /// </summary>
     public static class LiveRooms

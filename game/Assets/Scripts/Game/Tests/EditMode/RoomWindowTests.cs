@@ -6,7 +6,8 @@ namespace Starflare.Tests
 {
     /// <summary>
     /// A room in layers: one painting of the room, see-through at the glass, looks like each of the
-    /// plates it stands in for, and only what's outside the glass moves.
+    /// plates it stands in for, and only what's outside the glass moves. Bridgehead's forecourt is
+    /// outdoors: its weather falls in front of the plate, and less of it under the canopy.
     /// </summary>
     public class RoomWindowTests
     {
@@ -16,17 +17,35 @@ namespace Starflare.Tests
             "motel_office_night", "motel_office_night_rain", "motel_office_night_winter",
         };
 
+        static readonly string[] Store =
+        {
+            "bridgehead_store_day", "bridgehead_store_day_rain", "bridgehead_store_day_winter",
+            "bridgehead_store_night", "bridgehead_store_night_rain", "bridgehead_store_night_winter",
+        };
+
+        static readonly string[] Forecourt =
+        {
+            "bridgehead_forecourt_day_rain", "bridgehead_forecourt_day_winter", "bridgehead_forecourt_night_rain", "bridgehead_forecourt_night_winter",
+        };
+
         const int Wide = 1670, High = 942;
 
         // On the plate, y down: the middle of the window's left pane, and the desk.
         static readonly RectInt Glass = new RectInt(1215, 290, 200, 210), Desk = new RectInt(60, 560, 600, 200);
 
+        // The store's big pane above the canopy, its counter, the wet floor sign, and the sun on the floor by the mat.
+        static readonly RectInt BigPane = new RectInt(1550, 140, 90, 90), Counter = new RectInt(480, 300, 440, 320), Sign = new RectInt(1015, 660, 45, 100), Sun = new RectInt(1130, 660, 60, 60);
+
+        // The forecourt's sky, and the canopy's underside.
+        static readonly RectInt Sky = new RectInt(850, 0, 400, 50), Underside = new RectInt(620, 240, 220, 60);
+
         [Test]
-        public void EveryPlateOfTheOffice_HasItsView_TheSizeItsPlacedAt([ValueSource(nameof(Plates))] string plate)
+        public void EveryPlate_HasItsView_TheSizeItsPlacedAt([ValueSource(nameof(Plates)), ValueSource(nameof(Store))] string plate)
         {
             var window = RoomWindow.For(plate);
             Assert.That(window, Is.Not.Null, "run tools/make_window_views.py");
             Assert.That(new Vector2(window.View.width, window.View.height), Is.EqualTo(window.Where.size));
+            if (window.Wet != null) Assert.That(new Vector2(window.Wet.width, window.Wet.height), Is.EqualTo(window.WetWhere.size));
             Assert.That(new Vector2(window.Room.width, window.Room.height), Is.EqualTo(Art.Plate(plate).rect.size));
             Assert.That(window.Dark, Is.EqualTo(plate.Contains("night")));
             Assert.That(window.Falling, Is.EqualTo(plate.EndsWith("rain") ? Falling.Rain : plate.EndsWith("winter") ? Falling.Snow : Falling.Nothing));
@@ -54,11 +73,52 @@ namespace Starflare.Tests
         [Test]
         public void TheWeather_Moves_AndOnlyOutside([Values("motel_office_day_rain", "motel_office_night_rain", "motel_office_day_winter", "motel_office_night_winter")] string plate)
         {
-            var window = RoomWindow.For(plate);
-            var motion = new RoomMotion();
-            Color32[] now = Draw(plate, motion.FallAt(5, window.Falling, window.Dark)), next = Draw(plate, motion.FallAt(5.2f, window.Falling, window.Dark));
+            var (now, next) = AMomentApart(plate);
             Assert.That(Changed(now, next, Glass), Is.GreaterThan(0.02f));
             Assert.That(Changed(now, next, Desk), Is.Zero);
+        }
+
+        [Test]
+        public void TheStore_LooksLikeThePlate_TheSunAndTheSignIncluded([ValueSource(nameof(Store))] string plate)
+        {
+            Color32[] drawn = Draw(plate, default), painting = Pixels(Art.Plate(plate).texture);
+            float off = 0;
+            for (int i = 0; i < drawn.Length; i++) off += Mathf.Abs(drawn[i].g - painting[i].g);
+            Assert.That(off / drawn.Length, Is.LessThan(10), "of 255");
+            foreach (var part in new[] { BigPane, Counter, Sign, Sun })
+                Assert.That(Average(drawn, part), Is.EqualTo(Average(painting, part)).Within(6), part.ToString());
+        }
+
+        [Test]
+        public void TheStoresSign_IsOnlyOutInTheWet([ValueSource(nameof(Store))] string plate)
+        {
+            Assert.That(RoomWindow.For(plate).Wet != null, Is.EqualTo(plate.EndsWith("rain") || plate.EndsWith("winter")));
+        }
+
+        [Test]
+        public void TheStoresWeather_Moves_AndOnlyOutside([Values("bridgehead_store_day_rain", "bridgehead_store_night_winter")] string plate)
+        {
+            var (now, next) = AMomentApart(plate);
+            Assert.That(Changed(now, next, BigPane), Is.GreaterThan(0.02f));
+            Assert.That(Changed(now, next, Counter), Is.Zero);
+        }
+
+        [Test]
+        public void TheForecourt_LooksLikeThePlate_WithTheWeatherMoving_LessUnderTheCanopy([ValueSource(nameof(Forecourt))] string plate)
+        {
+            Color32[] drawn = Draw(plate, default), painting = Pixels(Art.Plate(plate).texture);
+            float off = 0;
+            for (int i = 0; i < drawn.Length; i++) off += Mathf.Abs(drawn[i].g - painting[i].g);
+            Assert.That(off / drawn.Length, Is.LessThan(5), "of 255");
+            var (now, next) = AMomentApart(plate);
+            Assert.That(Changed(now, next, Sky), Is.GreaterThan(0.02f));
+            Assert.That(Changed(now, next, Underside), Is.LessThan(Changed(now, next, Sky) * 0.7f));
+        }
+
+        [Test]
+        public void TheForecourt_StaysPainted_OnAClearDay([Values("bridgehead_forecourt_day", "bridgehead_forecourt_night")] string plate)
+        {
+            Assert.That(RoomWindow.For(plate), Is.Null);
         }
 
         [Test]
@@ -72,6 +132,13 @@ namespace Starflare.Tests
         {
             var fallen = new RoomMotion().FallAt(500000, kind, false).Fallen;
             for (int depth = 0; depth < 3; depth++) Assert.That(fallen[depth], Is.InRange(0, 256));
+        }
+
+        static (Color32[] now, Color32[] next) AMomentApart(string plate)
+        {
+            var window = RoomWindow.For(plate);
+            var motion = new RoomMotion();
+            return (Draw(plate, motion.FallAt(5, window.Falling, window.Dark)), Draw(plate, motion.FallAt(5.2f, window.Falling, window.Dark)));
         }
 
         static Color32[] Draw(string plate, Fall fall)

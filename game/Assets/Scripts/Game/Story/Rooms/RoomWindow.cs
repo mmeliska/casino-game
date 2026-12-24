@@ -2,47 +2,101 @@ using UnityEngine;
 
 namespace Starflare.Game
 {
-    /// <summary>What's coming down outside a window (<see cref="RoomMotion.FallAt"/>).</summary>
+    /// <summary>What's coming down outside (<see cref="RoomMotion.FallAt"/>).</summary>
     public enum Falling { Nothing, Rain, Snow }
 
     /// <summary>
-    /// A room in layers (an experiment, Mike, 2026-12-24): painted once, see-through where there's
-    /// glass, with the view for the time and weather behind it and the rain or snow falling between
-    /// them. tools/make_window_views.py makes the room and its views from the plates.
+    /// A place in layers (an experiment, Mike, 2026-12-24). A room is painted once, see-through where
+    /// there's glass, with the view for the time and weather behind it and the rain or snow falling
+    /// between them. Outdoors there's no room: the weather falls in front of the plate.
+    /// tools/make_window_views.py makes the pictures from the plates.
     /// </summary>
     public sealed class RoomWindow
     {
-        /// <summary>The rooms that have been split, and where on the plate their views go, in its pixels (the tool's VIEW).</summary>
-        static readonly (string place, Rect view)[] Rows =
+        /// <summary>A place that's been split, and which pictures it has.</summary>
+        sealed class Place
         {
-            ("motel_office", new Rect(852, 186, 818, 372)),
+            public readonly string Name;
+
+            /// <summary>Where on the plate its views go, in its pixels (the tool's VIEW and STORE_VIEW).</summary>
+            public readonly Rect View;
+
+            /// <summary>Where what's only there in the wet goes (the tool's WET).</summary>
+            public Rect Wet;
+
+            /// <summary>No room round it: the view's the whole plate, and a clear day stays painted.</summary>
+            public bool Outdoors;
+
+            /// <summary>The light in the room changes too, from the plate it was taken from.</summary>
+            public bool Lit;
+
+            /// <summary>Some of what's outside keeps the rain and snow off, or stands in front of it.</summary>
+            public bool Sheltered;
+
+            /// <summary>How large the rain and snow look: 1 through a window.</summary>
+            public float FallSize = 1;
+
+            public Place(string name, Rect view)
+            {
+                Name = name;
+                View = view;
+            }
+        }
+
+        /// <summary>The time every room was taken from: it needs no light of its own.</summary>
+        const string RoomFrom = "night";
+
+        static readonly Place[] Places =
+        {
+            new Place("motel_office", new Rect(852, 186, 818, 372)),
+            new Place("bridgehead_store", new Rect(1172, 52, 488, 684)) { Wet = new Rect(976, 612, 144, 300), Lit = true, Sheltered = true },
+            new Place("bridgehead_forecourt", new Rect(0, 0, 1668, 943)) { Outdoors = true, Sheltered = true, FallSize = 1.5f },
         };
 
+        /// <summary>The room and what's outside it. Outdoors the room is all see-through.</summary>
         public readonly Texture2D Room, View;
-        public readonly Rect Where;
+
+        /// <summary>How the light differs from the room's own, what's only there in the wet, and where each depth of the weather shows; null for a place that doesn't need it.</summary>
+        public readonly Texture2D Light, Wet, Open;
+
+        /// <summary>Where on the plate the view and the wet's picture go.</summary>
+        public readonly Rect Where, WetWhere;
+
         public readonly Falling Falling;
         public readonly bool Dark;
+        public readonly float FallSize;
 
-        RoomWindow(Texture2D room, Texture2D view, Rect where, string when)
+        RoomWindow(Place place, string when)
         {
-            Room = room;
-            View = view;
-            Where = where;
-            Falling = when.EndsWith("_rain") ? Falling.Rain : when.EndsWith("_winter") ? Falling.Snow : Falling.Nothing;
+            Falling = FallingWhen(when);
             Dark = when.StartsWith("night");
+            Where = place.View;
+            FallSize = place.FallSize;
+            Room = place.Outdoors ? Texture2D.blackTexture : Art.Room(place.Name + "_room");
+            View = Art.Room($"{place.Name}_view_{when}");
+            if (place.Lit && when != RoomFrom) Light = Art.Room($"{place.Name}_light_{when}");
+            if (place.Sheltered) Open = Art.Room(place.Name + "_open");
+            if (place.Wet.width > 0 && Falling != Falling.Nothing)
+            {
+                Wet = Art.Room(place.Name + "_wet");
+                WetWhere = place.Wet;
+            }
         }
 
         /// <summary>The window on a plate, or null for a plate that hasn't been split or a file that's missing (reported by <see cref="Art"/>).</summary>
         public static RoomWindow For(string plate)
         {
-            foreach (var (place, where) in Rows)
+            foreach (var place in Places)
             {
-                if (!plate.StartsWith(place + "_")) continue;
-                string when = plate.Substring(place.Length + 1);
-                Texture2D room = Art.Room(place + "_room"), view = Art.Room($"{place}_view_{when}");
-                return room == null || view == null ? null : new RoomWindow(room, view, where, when);
+                if (!plate.StartsWith(place.Name + "_")) continue;
+                string when = plate.Substring(place.Name.Length + 1);
+                if (place.Outdoors && FallingWhen(when) == Falling.Nothing) return null;
+                var window = new RoomWindow(place, when);
+                return window.Room == null || window.View == null ? null : window;
             }
             return null;
         }
+
+        static Falling FallingWhen(string when) => when.EndsWith("_rain") ? Falling.Rain : when.EndsWith("_winter") ? Falling.Snow : Falling.Nothing;
     }
 }

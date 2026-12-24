@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Splits a room painted once for each time and weather into one room and the views from its window
-(an experiment, Mike, 2026-12-24). The motel office's six plates are the same room; only what's
-outside the glass changes. Writes to Resources/Rooms/:
+"""Splits a place painted once for each time and weather into layers the game can move
+(an experiment, Mike, 2026-12-24). Writes to Resources/Rooms/, for RoomWindow.cs:
   <place>_room.png          the room, see-through where there's glass
   <place>_view_<when>.png   what's outside, only the part round the glass (RoomWindow.cs has where)
+  <place>_light_<when>.png  how much lighter or darker than _room.png it's painted then, a half or a third the size
+  <place>_wet.png           what's only there when it's wet out, see-through round it
+  <place>_open.png          where rain and snow fall: red far off, green in the middle, blue up close
+A place outdoors has no room: its views are the whole plate, with the weather in front of them.
 The rain and snow painted in the open sky come out, since the game draws it falling (RoomMotion).
 
-    python3 tools/make_window_views.py [--check folder]   (--check also writes pictures to look at)
+    python3 tools/make_window_views.py [place ...] [--check folder]   (--check also writes pictures to look at)
 """
 import sys
 from pathlib import Path
@@ -18,9 +21,12 @@ ROOT = Path(__file__).resolve().parent.parent
 PLATES = ROOT / "game/Assets/Resources/Plates"
 OUT = ROOT / "game/Assets/Resources/Rooms"
 
-PLACE = "motel_office"
 WHEN = ["day", "day_rain", "day_winter", "night", "night_rain", "night_winter"]
 ROOM_FROM = "night"
+
+
+# ---- The motel office
+
 # Left, top, width, height on the plate: every pane is inside it.
 VIEW = (852, 186, 818, 372)
 
@@ -79,6 +85,17 @@ def opened(a, size, axis):
     return slide(slide(a, size, axis, np.min), size, axis, np.max)
 
 
+def blurred(a, soft):
+    """Blurred keeping its fractions and its signs, which Pillow won't."""
+    r = int(np.ceil(soft * 3))
+    curve = np.exp(-0.5 * (np.arange(-r, r + 1) / soft) ** 2).astype(np.float32)
+    for axis in (0, 1):
+        pad = [(r, r) if i == axis else (0, 0) for i in range(a.ndim)]
+        wide = np.pad(a, pad, "edge")
+        a = sum(k * np.take(wide, range(i, i + a.shape[axis]), axis) for i, k in enumerate(curve / curve.sum()))
+    return a
+
+
 def without_weather(view, when, sky):
     if "rain" in when:
         plain = opened(view, 5, 1)
@@ -92,6 +109,15 @@ def without_weather(view, when, sky):
     # Round a speck too, where it fades into the sky.
     brighter = np.asarray(picture(brighter).filter(ImageFilter.MaxFilter(3)), np.float32) / 255
     return view + (plain - view) * (brighter * sky)[..., None]
+
+
+def without_streaks(view, sky):
+    """The same for a whole sky of painted rain: a streak is thin and only a little lighter than what's behind it."""
+    middle = lambda a: np.asarray(Image.fromarray(a.astype(np.uint8)).filter(ImageFilter.MedianFilter(9)), np.float32)
+    plain = middle(view)
+    streak = np.clip((view.mean(2) - plain.mean(2) - 1) / 4, 0, 1)
+    streak = np.asarray(picture(streak).filter(ImageFilter.MaxFilter(3)), np.float32) / 255
+    return view + (plain - view) * (streak * sky)[..., None]
 
 
 def patched_snow(view, missed):
@@ -111,19 +137,30 @@ def patched_snow(view, missed):
     return out
 
 
-def main(check):
-    paint = {w: np.asarray(Image.open(PLATES / f"{PLACE}_{w}.png").convert("RGB"), np.float32) for w in WHEN}
+def painted(place):
+    return {w: np.asarray(Image.open(PLATES / f"{place}_{w}.png").convert("RGB"), np.float32) for w in WHEN}
+
+
+def save(name, pixels, mode="RGB"):
+    Image.fromarray(np.clip(np.round(pixels), 0, 255).astype(np.uint8), mode).save(OUT / f"{name}.png")
+
+
+def cut(view):
+    left, top, wide, high = view
+    return slice(top, top + high), slice(left, left + wide)
+
+
+def see_through(glass):
+    return np.asarray(picture(glass).filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255
+
+
+def office(check):
+    paint = painted("motel_office")
     h, w = paint[ROOM_FROM].shape[:2]
-    size = (w, h)
-    left, top, wide, high = VIEW
-    part = (slice(top, top + high), slice(left, left + wide))
-
+    size, part = (w, h), cut(VIEW)
     glass = inside(WINDOW + DOOR, size) * (1 - inside([LAMP], size))
-    see_through = np.asarray(picture(glass).filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255
-
-    OUT.mkdir(parents=True, exist_ok=True)
-    alpha = np.round((1 - see_through) * 255)
-    Image.fromarray(np.dstack([paint[ROOM_FROM], alpha]).astype(np.uint8), "RGBA").save(OUT / f"{PLACE}_room.png")
+    clear = see_through(glass)
+    save("motel_office_room", np.dstack([paint[ROOM_FROM], (1 - clear) * 255]), "RGBA")
 
     sky = (inside(SKY, size, 1.5) * (1 - inside(CHIMNEYS, size, 0.7)) * glass)[part]
     # Along the top of the glass the paste is a pixel or two short as well.
@@ -133,17 +170,158 @@ def main(check):
         if when == "day_winter":
             same = np.abs(paint[when] - paint[ROOM_FROM]).max(2) < 14
             view = patched_snow(view, ((inside(MISSED, size) > 0.3) | same & edge)[part] & (glass > 0)[part])
-        view = without_weather(view, when, sky)
-        Image.fromarray(np.clip(view, 0, 255).astype(np.uint8)).save(OUT / f"{PLACE}_view_{when}.png")
+        view = np.floor(np.clip(without_weather(view, when, sky), 0, 255))
+        save(f"motel_office_view_{when}", view)
         if check:
             whole = paint[ROOM_FROM].copy()
-            a = see_through[part][..., None]
+            a = clear[part][..., None]
             whole[part] = whole[part] * (1 - a) + view * a
-            Image.fromarray(np.clip(whole, 0, 255).astype(np.uint8)).save(Path(check) / f"layered_{when}.png")
+            Image.fromarray(whole.astype(np.uint8)).save(Path(check) / f"motel_office_{when}.png")
+
+
+# ---- Bridgehead's store: the light inside changes too, and there's a sign on the wet floor.
+
+STORE_VIEW = (1172, 52, 488, 684)
+STORE_GLASS = [
+    [(1178.4, 315.8), (1206, 301.8), (1206, 447.5), (1178.4, 447.5)],
+    [(1218.4, 296.6), (1257.6, 275.8), (1257.6, 459), (1253.5, 459), (1253, 453), (1250, 449), (1218.4, 446.5)],
+    [(1329.4, 239.8), (1370.7, 216.6), (1371.5, 300), (1374.4, 563), (1352, 559.5), (1329.4, 559)],
+    [(1393.4, 203.2), (1432.8, 182.2), (1432.8, 255.5), (1393.4, 274.2)],
+    [(1458.4, 167.8), (1508.2, 140), (1508.2, 225), (1497, 224.5), (1458.4, 243)],
+    [(1540.9, 120.2), (1648.2, 58), (1651, 300), (1654, 590.5), (1590, 578.5), (1543, 569.5)],
+    [(1398.2, 329.8), (1440.5, 315.8), (1443, 696.5), (1400.2, 677.5)],
+    [(1466.9, 305.8), (1509.5, 292.8), (1512.4, 727.5), (1469, 707.5)],
+]
+URN = [(1296, 470), (1303, 463), (1327, 461), (1345, 462), (1350.5, 467), (1349.5, 475), (1347, 478), (1347, 521), (1349.5, 521), (1349.5, 528), (1347.5, 530), (1347.5, 546), (1351.5, 547), (1353.5, 553), (1353, 562), (1296, 562)]
+HANDLES = [[(1430, 500), (1434, 495.5), (1445, 495.5), (1445, 555), (1434, 553), (1430, 548)], [(1446, 496.5), (1474, 497.5), (1479, 502), (1479, 549), (1474, 555.5), (1446, 555.5)]]
+IN_HANDLES = [[(1437.8, 502.5), (1441, 502.5), (1441, 547), (1437.8, 546)], [(1466.9, 504), (1470.5, 504), (1472.5, 507), (1472.5, 547), (1467.5, 548.5)]]
+STORE_SKY = [
+    [(1172, 280), (1262, 270), (1262, 330), (1172, 336)], [(1325, 210), (1376, 210), (1376, 296), (1325, 306)],
+    [(1390, 170), (1512, 130), (1512, 280), (1390, 280)], [(1536, 50), (1656, 50), (1656, 224), (1600, 226), (1536, 262)],
+]
+# The sign and its reflection.
+WET = (976, 612, 144, 300)
+
+# What's near enough to hide the far rain, and what the canopy keeps the middle of it off.
+STORE_CANOPY = [[(1320, 344), (1466, 303), (1490, 294), (1660, 302), (1660, 350), (1541, 362), (1470, 374), (1320, 374)]]
+STORE_PUMPS = [[(1396, 360), (1413, 360), (1413, 540), (1396, 540)], [(1342, 424), (1376, 424), (1376, 540), (1342, 540)], [(1563, 336), (1585, 336), (1585, 404), (1563, 404)], [(1565, 402), (1628, 402), (1630, 565), (1560, 565)]]
+STORE_GROUND = [[(1172, 505), (1660, 505), (1660, 740), (1172, 740)]]
+
+# How many times smaller the light's picture is, finer by day for the sun's edges, and what counts as no change.
+LIGHT_SHRINK, LIGHT_ZERO = {"day": 2}, 64
+
+
+def store(check):
+    place = "bridgehead_store"
+    paint = painted(place)
+    h, w = paint[ROOM_FROM].shape[:2]
+    size, part = (w, h), cut(STORE_VIEW)
+    kept = inside([URN] + HANDLES, size) * (1 - inside(IN_HANDLES, size))
+    glass = inside(STORE_GLASS, size) * (1 - kept)
+    clear = see_through(glass)
+    room = paint[ROOM_FROM]
+    save(f"{place}_room", np.dstack([room, (1 - clear) * 255]), "RGBA")
+
+    # The sign's outline, and its reflection by how much yellower the floor is there.
+    at, wet = cut(WET), paint["night_rain"]
+    yellower = (wet[..., 0] - wet[..., 2]) - (room[..., 0] - room[..., 2])
+    reflection = np.clip(blurred(yellower, 1.5) / 25, 0, 1) * inside(SIGN_REFLECTION, size, 3)
+    sign = np.maximum(inside(SIGN, size, 0.6), reflection)
+    save(f"{place}_wet", np.dstack([wet, sign * 255])[at], "RGBA")
+    wet_room = room + (wet - room) * sign[..., None]
+
+    solid = 1 - np.asarray(picture(glass).filter(ImageFilter.MaxFilter(5)), np.float32) / 255
+    sky = (inside(STORE_SKY, size, 1.5) * glass)[part]
+    for when in WHEN:
+        base = room if when in ("day", "night") else wet_room
+        # Under the glass there's nothing to light: it takes what's round it.
+        shrink = LIGHT_SHRINK.get(when, 3)
+        soft = 0.5 * shrink
+        light = blurred((paint[when] - base) * solid[..., None], soft) / np.maximum(blurred(solid, soft), 0.02)[..., None]
+        small = Image.fromarray(np.clip(np.round(light + LIGHT_ZERO), 0, 255).astype(np.uint8)).resize((w // shrink, h // shrink), Image.BOX)
+        if when != ROOM_FROM:
+            small.save(OUT / f"{place}_light_{when}.png")
+        view = without_weather(paint[when][part], when, sky)
+        save(f"{place}_view_{when}", view)
+        if check:
+            lit = base + (np.asarray(small.resize(size, Image.BILINEAR), np.float32) - LIGHT_ZERO if when != ROOM_FROM else 0)
+            a = clear[part][..., None]
+            lit[part] = lit[part] * (1 - a) + view * a
+            Image.fromarray(np.clip(lit, 0, 255).astype(np.uint8)).save(Path(check) / f"{place}_{when}.png")
+            off = np.abs(np.clip(lit, 0, 255) - paint[when])
+            print(f"  {when}: {off.mean():.1f} off the painting, {np.abs(base - paint[when]).mean():.1f} without its light")
+
+    near = inside(STORE_CANOPY + STORE_PUMPS, size, 1)
+    ground = inside(STORE_GROUND, size, 6)
+    under = inside([[(1320, 350), (1660, 318), (1660, 560), (1320, 560)]], size, 4)
+    save(f"{place}_open", np.dstack([(1 - near) * (1 - ground), (1 - near) * (1 - under), np.ones((h, w))])[part] * 255)
     if check:
-        picture(see_through).save(Path(check) / "glass.png")
-    print(f"{PLACE}: a room and {len(WHEN)} views, {see_through.mean():.0%} of it glass")
+        picture(clear).save(Path(check) / f"{place}_glass.png")
+
+
+# The sign itself, and where its reflection is.
+SIGN = [[(989, 786), (1018, 632), (1022, 627), (1030, 625), (1078, 628), (1084, 635), (1108.5, 776), (1106, 780.5), (1092, 779.5), (1088, 774), (1084, 770), (1072.5, 768.5), (1069, 798), (1050, 797), (1047, 787), (1008, 782), (1005, 789.5), (992, 788.5)]]
+SIGN_REFLECTION = [[(984, 782), (1112, 776), (1086, 900), (990, 900)]]
+
+
+# ---- Bridgehead's forecourt, outdoors.
+
+POLE = [[(54, 0), (124, 0), (108, 560), (100, 800), (18, 800), (42, 420)], [(10, 136), (32, 136), (16, 590), (0, 590)]]
+CANOPY = [[(246, 232), (678, 21), (1270, 146), (1270, 234), (921, 298), (735, 335), (600, 329), (247, 302)]]
+PUMPS = [[(547, 298), (601, 298), (601, 640), (547, 640)], [(480, 425), (558, 425), (558, 625), (480, 625)], [(445, 550), (624, 550), (636, 645), (418, 645)],
+         [(642, 538), (706, 538), (706, 664), (642, 664)], [(851, 200), (921, 200), (921, 690), (851, 690)], [(742, 395), (860, 395), (860, 670), (742, 670)], [(712, 650), (970, 650), (970, 700), (712, 700)]]
+STORE_FRONT = [[(921, 290), (1270, 146), (1668, 22), (1668, 650), (921, 600)], [(1360, 70), (1412, 70), (1412, 130), (1360, 130)], [(1515, 14), (1568, 14), (1568, 80), (1515, 80)]]
+# Everything the canopy covers, down to its shadow at noon.
+DRY = [[(247, 302), (678, 146), (1270, 232), (1270, 625), (1000, 700), (800, 728), (420, 640), (440, 545), (480, 420), (547, 325)]]
+GROUND = 580
+
+# The open sky, clear of the wires, the lamp posts and the roofs.
+OPEN_SKY = [[(120, 165), (300, 128), (340, 0), (1668, 0), (1668, 18), (1270, 138), (678, 14), (244, 224), (244, 262), (120, 224)], [(124, 0), (345, 0), (345, 130), (124, 170)],
+            [(252, 306), (545, 330), (545, 385), (330, 312)], [(603, 334), (735, 340), (849, 315), (849, 392), (740, 392), (740, 425), (700, 435), (603, 400)]]
+WIRES = [[(192, 0), (212, 0), (290, 42), (390, 92), (484, 116), (478, 129), (385, 101), (290, 59)], [(160, 0), (197, 0), (275, 54), (340, 91), (462, 131), (452, 143), (335, 105), (262, 65)],
+         [(118, 143), (180, 111), (240, 63), (298, 0), (314, 0), (256, 63), (190, 119), (118, 157)], [(118, 155), (180, 133), (250, 87), (330, 0), (351, 0), (260, 93), (190, 139), (118, 169)],
+         [(118, 16), (136, 0), (182, 0), (180, 18), (128, 98), (118, 98)]]
+
+
+def forecourt(check):
+    place = "bridgehead_forecourt"
+    paint = painted(place)
+    h, w = paint[ROOM_FROM].shape[:2]
+    size = (w, h)
+    sky = inside(OPEN_SKY, size, 1.5) * (1 - inside(WIRES + CANOPY + STORE_FRONT, size, 1))
+    for when in WHEN:
+        # On a clear day there's nothing to move: that stays the plate.
+        if when in ("day", "night"):
+            continue
+        view = without_streaks(paint[when], sky) if "rain" in when else without_weather(paint[when], when, sky)
+        save(f"{place}_view_{when}", view)
+        if check:
+            Image.fromarray(np.clip(view, 0, 255).astype(np.uint8)).save(Path(check) / f"{place}_{when}.png")
+
+    down = np.repeat(np.arange(h, dtype=np.float32)[:, None], w, 1)
+    pole, hidden = inside(POLE, size, 1), inside(CANOPY + PUMPS + STORE_FRONT, size, 1)
+    far = (1 - hidden) * (1 - pole) * (1 - np.clip((down - GROUND + 20) / 60, 0, 1))
+    middle = (1 - inside(DRY, size, 3)) * (1 - pole) * (1 - np.clip((down - 640) / 160, 0, 1))
+    small = lambda a: np.asarray(picture(a).resize((w // 2, h // 2), Image.BOX), np.float32)
+    # The nearest falls between you and the canopy too, but a lot of it there looks like a leak.
+    near = 1 - 0.65 * inside(DRY, size, 3)
+    save(f"{place}_open", np.dstack([small(far), small(middle), small(near)]))
+
+
+PLACES = {"motel_office": office, "bridgehead_store": store, "bridgehead_forecourt": forecourt}
+
+
+def main(arguments):
+    check = None
+    if "--check" in arguments:
+        i = arguments.index("--check")
+        check = arguments[i + 1]
+        del arguments[i:i + 2]
+    OUT.mkdir(parents=True, exist_ok=True)
+    for place in arguments or PLACES:
+        PLACES[place](check)
+        print(f"{place}: {len(list(OUT.glob(place + '_*.png')))} pictures")
 
 
 if __name__ == "__main__":
-    main(sys.argv[sys.argv.index("--check") + 1] if "--check" in sys.argv else None)
+    main(sys.argv[1:])

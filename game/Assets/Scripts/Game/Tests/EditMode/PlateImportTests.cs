@@ -12,11 +12,11 @@ namespace Starflare.Tests
             AllPackedSmall(AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/Plates" }));
         }
 
-        /// <summary>A room in layers stands in for its plates (RoomWindow).</summary>
+        /// <summary>A place in layers stands in for its plates (RoomWindow).</summary>
         [Test]
-        public void SoAreTheRoomsInLayers()
+        public void SoAreThePlacesInLayers([Values("motel_office", "bridgehead_store", "bridgehead_forecourt")] string place)
         {
-            AllPackedSmall(AssetDatabase.FindAssets("motel_office t:Texture2D", new[] { "Assets/Resources/Rooms" }));
+            AllPackedSmall(AssetDatabase.FindAssets(place + " t:Texture2D", new[] { "Assets/Resources/Rooms" }));
         }
 
         static void AllPackedSmall(string[] pictures)

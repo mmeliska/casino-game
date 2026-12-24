@@ -81,16 +81,16 @@ The bar hums.
         }
 
         [UnityTest]
-        public IEnumerator TheMotelOffice_IsShownInLayers_WhenRoomsAreAlive()
+        public IEnumerator APlaceInLayers_IsShownThatWay_WhenRoomsAreAlive([Values("motel_office_night_rain", "bridgehead_store_day_winter", "bridgehead_forecourt_night_rain")] string plate)
         {
             LiveRooms.On = true;
             _go = new GameObject("Story");
             var player = _go.AddComponent<StoryPlayer>();
-            player.Init(Compile(Scene.Replace("kasia_bar_night", "motel_office_night_rain")));
+            player.Init(Compile(Scene.Replace("kasia_bar_night", plate)));
             player.Play("talk", () => { });
             yield return null;
             yield return null;
-            Assert.That(player.Stage.RoomShown, Is.EqualTo("motel_office_night_rain"));
+            Assert.That(player.Stage.RoomShown, Is.EqualTo(plate));
             Assert.That(Plate().GetComponentInChildren<RawImage>().texture, Is.Not.Null);
         }
 

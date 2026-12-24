@@ -1,8 +1,8 @@
 // Draws one layer of a 3D room (RoomSkin) into its picture (RoomPicture), back to front: the room,
 // what's in the middle of it, what's nearest. The meshes hold where each point was painted and how
 // near it is, which is all a step aside or forward needs, since the painting is itself a view in
-// perspective. From where it was painted it's the painting. A room in layers (RoomWindow) is one
-// flat sheet, see-through at the glass, with the view and the weather behind it.
+// perspective. From where it was painted it's the painting. A place in layers (RoomWindow)
+// is one flat sheet, see-through at the glass, with the view and the weather behind it.
 Shader "Starflare/Painted Room"
 {
     Properties { _MainTex ("Plate", 2D) = "black" {} }
@@ -37,6 +37,13 @@ Shader "Starflare/Painted Room"
             // A room in layers: what's outside, and where on the plate it goes (no width: no window).
             sampler2D _View;
             float4 _Window;
+            // Where the far, the middle and the near of the weather show, over the same place.
+            sampler2D _Open;
+            // How the light differs from the room's own (a quarter is no change), and what's only there in the wet and where.
+            sampler2D _Light, _Wet;
+            float4 _WetWhere;
+            // Whether there's a light, and how large the rain and snow look.
+            float4 _Extras;
             // What's falling (1 rain, 2 snow), how much, how strongly it shows, its lean; then how many
             // cells the far, middle and near have come down, and where the flakes' sway is.
             float4 _Fall, _Fallen;
@@ -76,15 +83,18 @@ Shader "Starflare/Painted Room"
             fixed3 outside(float2 at)
             {
                 float2 uv = (at - _Window.xy) / _Window.zw;
-                fixed3 c = tex2D(_View, float2(uv.x, 1 - uv.y)).rgb;
+                uv.y = 1 - uv.y;
+                fixed3 c = tex2D(_View, uv).rgb;
+                fixed3 open = tex2D(_Open, uv).rgb;
+                at /= _Extras.y;
                 if (_Fall.x > 1.5)
                 {
-                    float flakes = max(snow(at, 9, _Fallen.x, 0.7) * 0.6, max(snow(at + 400, 16, _Fallen.y, 1.2) * 0.85, snow(at + 900, 27, _Fallen.z, 2)));
+                    float flakes = max(snow(at, 9, _Fallen.x, 0.7) * 0.6 * open.r, max(snow(at + 400, 16, _Fallen.y, 1.2) * 0.85 * open.g, snow(at + 900, 27, _Fallen.z, 2) * open.b));
                     c = lerp(c, fixed3(0.95, 0.97, 1), flakes * _Fall.z);
                 }
                 else if (_Fall.x > 0.5)
                 {
-                    float drops = max(rain(at, float2(7, 44), _Fallen.x, 0.35) * 0.5, max(rain(at + 400, float2(13, 72), _Fallen.y, 0.5) * 0.75, rain(at + 900, float2(27, 120), _Fallen.z, 0.8)));
+                    float drops = max(rain(at, float2(7, 44), _Fallen.x, 0.35) * 0.5 * open.r, max(rain(at + 400, float2(13, 72), _Fallen.y, 0.5) * 0.75 * open.g, rain(at + 900, float2(27, 120), _Fallen.z, 0.8) * open.b));
                     c = lerp(c, fixed3(0.78, 0.86, 0.95), drops * _Fall.z);
                 }
                 return c;
@@ -121,6 +131,13 @@ Shader "Starflare/Painted Room"
                 fixed4 layers = tex2D(_Layers, uv);
                 fixed4 plate = tex2D(_MainTex, uv);
                 fixed3 c = plate.rgb;
+                float2 wet = (i.uv * _RoomSize.xy - _WetWhere.xy) / max(_WetWhere.zw, 1);
+                if (_WetWhere.z > 0 && all(wet > 0) && all(wet < 1))
+                {
+                    fixed4 there = tex2D(_Wet, float2(wet.x, 1 - wet.y));
+                    c = lerp(c, there.rgb, there.a);
+                }
+                if (_Extras.x > 0) c = saturate(c + tex2D(_Light, uv).rgb - 64.0 / 255);
                 if (_Window.z > 0 && plate.a < 0.996) c = lerp(outside(i.uv * _RoomSize.xy), c, plate.a);
                 fixed there = 1;
                 if (_Layer == 0) c = lerp(c, tex2D(_Behind, uv).rgb, layers.b);

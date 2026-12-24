@@ -25,7 +25,9 @@ namespace Starflare.Game
             PlateId = Shader.PropertyToID("_MainTex"), BehindId = Shader.PropertyToID("_Behind"), LayersId = Shader.PropertyToID("_Layers"),
             LayerId = Shader.PropertyToID("_Layer"), LightsId = Shader.PropertyToID("_Lights"), BrighterId = Shader.PropertyToID("_Brighter"),
             LightCountId = Shader.PropertyToID("_LightCount"), ViewId = Shader.PropertyToID("_View"), WindowId = Shader.PropertyToID("_Window"),
-            FallId = Shader.PropertyToID("_Fall"), FallenId = Shader.PropertyToID("_Fallen");
+            FallId = Shader.PropertyToID("_Fall"), FallenId = Shader.PropertyToID("_Fallen"), OpenId = Shader.PropertyToID("_Open"),
+            LightId = Shader.PropertyToID("_Light"), WetId = Shader.PropertyToID("_Wet"), WetWhereId = Shader.PropertyToID("_WetWhere"),
+            ExtrasId = Shader.PropertyToID("_Extras");
 
         readonly Material _material;
         readonly CommandBuffer _commands;
@@ -72,8 +74,13 @@ namespace Starflare.Game
             var window = room.Window;
             _block.SetTexture(PlateId, window != null ? window.Room : plate);
             _block.SetTexture(ViewId, window != null ? window.View : Texture2D.blackTexture);
-            // No width: no window.
-            _block.SetVector(WindowId, window != null ? new Vector4(window.Where.x, window.Where.y, window.Where.width, window.Where.height) : Vector4.zero);
+            // No width: no window, or nothing that's only there in the wet.
+            _block.SetVector(WindowId, window != null ? Corner(window.Where) : Vector4.zero);
+            _block.SetVector(WetWhereId, window != null ? Corner(window.WetWhere) : Vector4.zero);
+            _block.SetTexture(WetId, window?.Wet != null ? window.Wet : Texture2D.blackTexture);
+            _block.SetTexture(LightId, window?.Light != null ? window.Light : Texture2D.blackTexture);
+            _block.SetTexture(OpenId, window?.Open != null ? window.Open : Texture2D.whiteTexture);
+            _block.SetVector(ExtrasId, new Vector4(window?.Light != null ? 1 : 0, window?.FallSize ?? 1, 0, 0));
             _block.SetVector(FallId, new Vector4((float)fall.Kind, fall.Amount, fall.Strength, fall.Slant));
             _block.SetVector(FallenId, new Vector4(fall.Fallen.x, fall.Fallen.y, fall.Fallen.z, fall.Drift));
             _block.SetTexture(BehindId, room.Behind);
@@ -92,6 +99,8 @@ namespace Starflare.Game
             }
             Graphics.ExecuteCommandBuffer(_commands);
         }
+
+        static Vector4 Corner(Rect at) => new Vector4(at.x, at.y, at.width, at.height);
 
         public void Dispose()
         {
