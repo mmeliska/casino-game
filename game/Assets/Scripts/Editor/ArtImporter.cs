@@ -14,11 +14,12 @@ namespace Starflare.EditorTools
     public sealed class ArtImporter : AssetPostprocessor
     {
         // Styles/ holds each other art style's Plates, Poses and Inserts (ArtStyles).
-        static readonly string[] Folders = { "Assets/Resources/Plates/", "Assets/Resources/Poses/", "Assets/Resources/Inserts/", "Assets/Resources/Faces/", "Assets/Resources/Scratchers/", "Assets/Resources/Bowling/", "Assets/Resources/Tables/", "Assets/Resources/Slots/", "Assets/Resources/Symbols/", "Assets/Resources/VideoPoker/", "Assets/Resources/PullTabs/", "Assets/Resources/PhoneApps/", "Assets/Resources/Items/", IconFolder, "Assets/Resources/Styles/", MapFolder };
+        static readonly string[] Folders = { PlatesFolder, "Assets/Resources/Poses/", "Assets/Resources/Inserts/", "Assets/Resources/Faces/", "Assets/Resources/Scratchers/", "Assets/Resources/Bowling/", "Assets/Resources/Tables/", "Assets/Resources/Slots/", "Assets/Resources/Symbols/", "Assets/Resources/VideoPoker/", "Assets/Resources/PullTabs/", "Assets/Resources/PhoneApps/", "Assets/Resources/Items/", IconFolder, "Assets/Resources/Styles/", MapFolder };
         const string FiguresFolder = "Assets/Resources/Figures/";
         const string RoomsFolder = "Assets/Resources/Rooms/";
         const string MapFolder = "Assets/Resources/Map/";
         const string IconFolder = "Assets/Resources/GameIcons/";
+        const string PlatesFolder = "Assets/Resources/Plates/";
 
         void OnPreprocessTexture()
         {
@@ -53,6 +54,21 @@ namespace Starflare.EditorTools
             importer.maxTextureSize = map ? 4096 : 2048;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             if (IsPrizeCard(assetPath)) PrizeCardBorders(importer);
+            if (assetPath.StartsWith(PlatesFolder)) SmallerOnIPhone(importer);
+        }
+
+        /// <summary>
+        /// The plates are the largest part of the iPhone build. 6x6 blocks take 0.7 MB a plate where
+        /// CompressedHQ's 4x4 takes 1.6, and side by side at three times the size they look the same;
+        /// 8x8 breaks up the neon's glow (Mike, 2026-12-24).
+        /// </summary>
+        static void SmallerOnIPhone(TextureImporter importer)
+        {
+            var settings = importer.GetPlatformTextureSettings("iPhone");
+            settings.overridden = true;
+            settings.maxTextureSize = importer.maxTextureSize;
+            settings.format = TextureImporterFormat.ASTC_6x6;
+            importer.SetPlatformTextureSettings(settings);
         }
 
         /// <summary>
