@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Starflare.Game
@@ -6,10 +7,11 @@ namespace Starflare.Game
     public enum Falling { Nothing, Rain, Snow }
 
     /// <summary>
-    /// A place in layers (an experiment, Mike, 2026-12-24). A room is painted once, see-through where
+    /// A place in layers (Mike, 2026-12-24). A room is painted once, see-through where
     /// there's glass, with the view for the time and weather behind it and the rain or snow falling
     /// between them. Outdoors there's no room: the weather falls in front of the plate.
-    /// tools/make_window_views.py makes the pictures from the plates.
+    /// tools/make_window_views.py makes the pictures from the paintings, and the game has nothing else
+    /// of these places: <see cref="Art.Plate"/> hands out a stand-in, and <see cref="RoomView"/> draws the layers over it.
     /// </summary>
     public sealed class RoomWindow
     {
@@ -56,6 +58,8 @@ namespace Starflare.Game
             new Place("bridgehead_forecourt", new Rect(0, 0, 1668, 943)) { Outdoors = true, Sheltered = true, FallSize = 1.5f, Horizon = 490 },
         };
 
+        static readonly string[] Whens = { "day", "day_rain", "day_winter", "night", "night_rain", "night_winter" };
+
         /// <summary>The room and what's outside it. Outdoors the room is all see-through.</summary>
         public readonly Texture2D Room, View;
 
@@ -90,15 +94,36 @@ namespace Starflare.Game
         /// <summary>The window on a plate, or null for a plate that hasn't been split or a file that's missing (reported by <see cref="Art"/>).</summary>
         public static RoomWindow For(string plate)
         {
+            var (place, when) = Split(plate);
+            if (place == null) return null;
+            var window = new RoomWindow(place, when);
+            return window.Room == null || window.View == null ? null : window;
+        }
+
+        /// <summary>Whether a plate's in layers, so there's no picture of it whole.</summary>
+        public static bool Has(string plate) => Split(plate).place != null;
+
+        /// <summary>
+        /// The picture nearest to a plate in layers, the plate's size, for its image to hold while the
+        /// layers are drawn over it: the room, or outdoors the view. Null if the file's missing.
+        /// </summary>
+        public static Texture2D Nearest(string plate)
+        {
+            var (place, when) = Split(plate);
+            return place == null ? null : Art.Room(place.Outdoors ? $"{place.Name}_view_{when}" : place.Name + "_room");
+        }
+
+        /// <summary>The place a plate shows and when, or no place if it isn't in layers.</summary>
+        static (Place place, string when) Split(string plate)
+        {
             foreach (var place in Places)
             {
                 if (!plate.StartsWith(place.Name + "_")) continue;
                 string when = plate.Substring(place.Name.Length + 1);
-                if (place.Outdoors && FallingWhen(when) == Falling.Nothing) return null;
-                var window = new RoomWindow(place, when);
-                return window.Room == null || window.View == null ? null : window;
+                bool split = Array.IndexOf(Whens, when) >= 0 && !(place.Outdoors && FallingWhen(when) == Falling.Nothing);
+                return split ? (place, when) : default;
             }
-            return null;
+            return default;
         }
 
         static Falling FallingWhen(string when) => when.EndsWith("_rain") ? Falling.Rain : when.EndsWith("_winter") ? Falling.Snow : Falling.Nothing;

@@ -49,6 +49,9 @@ namespace Starflare.Game
             _scratchers = gameObject.AddComponent<ScratcherCounter>();
             var roll = ScratchTicket.Bridgehead();
             _scratchers.Init(roll, Art.Plate(plate), Art.Focus(plate), WithArt(roll, TicketLook.Bridgehead()));
+            // The store's in layers. The two machines' cabinets are drawn with the store round them, so
+            // only the counter shows it.
+            RoomView.Over(_scratchers.Backdrop, alone: true);
             _scratchers.BreakPointReached += _ => PlayScene(StoryContract.Knots.BridgeheadScratchersGetUp, ShowStore);
         }
 

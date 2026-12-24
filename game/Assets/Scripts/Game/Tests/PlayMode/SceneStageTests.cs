@@ -81,9 +81,8 @@ The bar hums.
         }
 
         [UnityTest]
-        public IEnumerator APlaceInLayers_IsShownThatWay_WhenRoomsAreAlive([Values("motel_office_night_rain", "bridgehead_store_day_winter", "bridgehead_forecourt_night_rain")] string plate)
+        public IEnumerator APlaceInLayers_IsAlwaysShownThatWay([Values("motel_office_night_rain", "bridgehead_store_day_winter", "bridgehead_forecourt_night_rain")] string plate)
         {
-            LiveRooms.On = true;
             _go = new GameObject("Story");
             var player = _go.AddComponent<StoryPlayer>();
             player.Init(Compile(Scene.Replace("kasia_bar_night", plate)));
@@ -92,6 +91,45 @@ The bar hums.
             yield return null;
             Assert.That(player.Stage.RoomShown, Is.EqualTo(plate));
             Assert.That(Plate().GetComponentInChildren<RawImage>().texture, Is.Not.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator APlaceInLayers_FadesOut_AsItWas_UnderNoOneElsesPicture()
+        {
+            _go = new GameObject("Story");
+            var player = _go.AddComponent<StoryPlayer>();
+            player.Init(Compile("=== talk ===\n# plate: motel_office_day_rain\nRain on the glass.\n# plate: kasia_bar_night\nThe neon buzzes.\n-> END\n"));
+            player.Play("talk", () => { });
+            yield return null;
+            yield return null;
+            yield return Next();
+            var last = _go.GetComponentsInChildren<Image>(true).First(i => i.name == "Last Plate");
+            var room = last.GetComponentInChildren<RawImage>(true);
+            yield return null;
+            Assert.That(player.Stage.RoomShown, Is.Null, "Kasia's bar is painted");
+            Assert.That(room.enabled, Is.True, "the office fades out in its layers");
+            yield return Wait(0.12f);
+            // Read between the fade's step and the layers', so up to a frame apart.
+            Assert.That(room.color.a, Is.LessThan(1).And.EqualTo(last.color.a).Within(0.2f));
+            yield return Wait(1.5f);
+            Assert.That(room.enabled, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator APlateBehindAGame_ShowsItsLayers_WithNoStage()
+        {
+            _go = new GameObject("Canvas", typeof(Canvas));
+            var plate = new GameObject("Plate", typeof(Image)).GetComponent<Image>();
+            plate.transform.SetParent(_go.transform, false);
+            plate.sprite = Art.Plate("bridgehead_store_night_rain");
+            var room = RoomView.Over(plate, alone: true);
+            yield return null;
+            yield return null;
+            Assert.That(room.Room, Is.EqualTo("bridgehead_store_night_rain"));
+            plate.sprite = Art.Plate("bridgehead_store_day");
+            yield return null;
+            yield return null;
+            Assert.That(room.Room, Is.EqualTo("bridgehead_store_day"));
         }
 
         [UnityTest]

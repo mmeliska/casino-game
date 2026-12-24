@@ -122,7 +122,7 @@ namespace Starflare.Game
                 });
             }));
 
-            Heading("Rooms: Kasia's bar in 3D, the motel office's lights, moving weather there and at Bridgehead (an experiment; this device keeps it)");
+            Heading("Rooms: Kasia's bar in 3D (an experiment; this device keeps it)");
             Buttons(
                 Pick("Painted", !LiveRooms.On, () => LiveRooms.On = false),
                 Pick("Alive", LiveRooms.On, () => LiveRooms.On = true));

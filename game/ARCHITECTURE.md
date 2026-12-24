@@ -125,13 +125,17 @@ Inside `Game/`, the features:
   (Mike, 2026-12-22) unless the debug panel sets it moving. The rooms are made from the
   plates by `tools/make_room_3d.py` into `Resources/Rooms`: run it again when a plate is redrawn, and
   read its outlines again first. A plate that isn't a 3D room can still have its lights alive: mark
-  them in `RoomLights` (the motel office so far). The motel office is also in layers (Mike, 2026-12-24): one
+  them in `RoomLights` (the motel office so far). The motel office is also in layers, for good and not by the switch (Mike, 2026-12-24): one
   room, see-through at the glass, with the view for the time and weather behind it and the rain or snow
   falling between (`RoomWindow`; how it falls is in `RoomMotion.FallAt`). Bridgehead's store is too, with a
   small picture of how the light inside differs for each time and weather and the wet floor sign as its own piece;
   its forecourt is outdoors, so the weather falls in front of the plate at three depths, and a mask keeps it off what
-  the canopy covers and says where the ground's wet, for the rain to splash on. `tools/make_window_views.py` makes all of it from the plates: run it again when one is redrawn. The plates stay
-  while it's an experiment. A game's own backdrop stays painted.
+  the canopy covers and says where the ground's wet, for the rain to splash on. `tools/make_window_views.py` makes all of it from the paintings in `Images/`: run it again when one is redrawn. These places have no
+  picture under `Resources/Plates` (but the forecourt on a clear day, which has nothing to move): `Art.Plate` hands out a stand-in
+  with the plate's name and size, and whatever shows one lays a `RoomView` over it. `SceneStage` does for scenes and
+  place screens. Behind a game the venue does (`Bridgehead`, for the scratcher counter); the store's two machines have cabinets
+  that fill the screen, so nothing shows behind them.
+  Putting another place in layers: a `Place` line in `RoomWindow`, a function in the tool, and its tags in `LAYERS` in `tools/import_plates.py`.
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.
 

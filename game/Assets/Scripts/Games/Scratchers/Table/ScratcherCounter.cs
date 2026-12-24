@@ -88,6 +88,9 @@ namespace Starflare.Scratchers
             _root.SetActive(false);
         }
 
+        /// <summary>The venue's plate behind the counter, for the venue to bring to life.</summary>
+        public Image Backdrop => _plateImage;
+
         /// <summary>Puts the counter over another plate, for a venue you visit by day and by night.</summary>
         public void SetBackdrop(Sprite plate, float plateFocus)
         {

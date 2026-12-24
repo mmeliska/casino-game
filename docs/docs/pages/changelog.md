@@ -1,3 +1,9 @@
+## 24 Dec 2026
+
+### Rain and snow fall at the motel office and Bridgehead
+
+The rain and snow now move. They fall outside the motel office's window, outside [Bridgehead](#bridgehead)'s store and all over its forecourt, less under the canopy, and the rain splashes on the open lot (Mike). They follow the weather, as the painted rain and snow did. The store shows its moving weather behind the scratcher counter too. On a phone set to reduce motion, everything holds still. The other places are still painted.
+
 ## 22 Dec 2026
 
 ### The urethane ball's hook is round

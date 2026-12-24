@@ -26,7 +26,7 @@ namespace Starflare.Game
         RectTransform _area;
         Image _plate;
         PictureGrade _plateGrade;
-        RoomView _room;
+        RoomView[] _rooms;
         SceneLook _look = SceneLooks.Default;
         Tween _talk = new Tween(0);
         Vector2 _arrangedFor, _gradedAt;
@@ -56,10 +56,10 @@ namespace Starflare.Game
         {
             _area = area;
             _plate = plates[0];
-            _room = RoomView.Over(_plate);
-            var graded = new Graphic[plates.Length + 1];
+            _rooms = Array.ConvertAll(plates, plate => RoomView.Over(plate));
+            var graded = new Graphic[plates.Length * 2];
             plates.CopyTo(graded, 0);
-            graded[plates.Length] = _room.Graphic;
+            for (int i = 0; i < _rooms.Length; i++) graded[plates.Length + i] = _rooms[i].Graphic;
             _plateGrade = new PictureGrade(graded);
             // The spot beside goes on first, so the speaker's spot stands in front of it.
             _figures[1] = new StageFigure(area, "Figure Beside");
@@ -125,8 +125,8 @@ namespace Starflare.Game
         /// <summary>The moving figure standing in a slot, or null if a painted pose or nobody is; for tests.</summary>
         public LiveFigure LiveIn(int slot) => _figures[slot].Drawn;
 
-        /// <summary>The plate that's showing as a 3D room (<see cref="LiveRooms"/>), or null while it's painted; for tests.</summary>
-        public string RoomShown => _room.Room;
+        /// <summary>The plate that's showing in layers or as a 3D room (<see cref="RoomView"/>), or null while it's painted; for tests.</summary>
+        public string RoomShown => _rooms[0].Room;
 
         /// <summary>The screen turned or resized: everyone back to their spots for it.</summary>
         public void Arrange()
@@ -220,7 +220,12 @@ namespace Starflare.Game
             bool moved = _talk.Step(step);
             foreach (var figure in _figures) moved |= figure.Step(step);
             if (moved || _dirty) ApplyPlate();
-            _room.Step(_talk.Value);
+        }
+
+        /// <summary>After everything that puts a plate up, so a place in layers never shows its stand-in for a frame.</summary>
+        void LateUpdate()
+        {
+            foreach (var room in _rooms) room.Step(_talk.Value);
         }
 
         /// <summary>

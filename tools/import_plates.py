@@ -13,6 +13,9 @@ the pictures redrawn so far: the game shows the base art for the rest (ArtStyles
 already up to date are left alone; a file with no entry in SOURCES is listed, so a new
 picture gets its tag added here before it goes in. Run it with --dry-run to see what
 would change.
+
+The places in LAYERS don't go in as plates: the game shows them from the layers that
+tools/make_window_views.py cuts out of these same pictures, so run that when one is redrawn.
 """
 
 import argparse
@@ -131,6 +134,25 @@ SOURCES = {
 }
 
 
+# Views the game shows in layers, with the weather moving (RoomWindow.cs; Mike, 2026-12-24), and
+# when: a clear day outdoors has nothing to move, so that's still a plate.
+WEATHER = ["day_rain", "day_winter", "night_rain", "night_winter"]
+LAYERS = {
+    "motel_office": ["day", "night"] + WEATHER,
+    "bridgehead_store": ["day", "night"] + WEATHER,
+    "bridgehead_forecourt": WEATHER,
+}
+IN_LAYERS = {f"{view}_{when}" for view, whens in LAYERS.items() for when in whens}
+
+
+def painting(tag):
+    """The picture in Images/ that a plate tag is drawn in."""
+    for key, tags in SOURCES.items():
+        if tag == tags or isinstance(tags, list) and tag in tags:
+            return ROOT / "Images/Locations" / key
+    raise KeyError(tag)
+
+
 def folders(style):
     resources = ROOT / "game/Assets/Resources"
     if style == "base":
@@ -148,7 +170,7 @@ def main():
     if not source.is_dir():
         raise SystemExit(f"No drop folder at {source.relative_to(ROOT)}")
 
-    copied = unchanged = 0
+    copied = unchanged = layered = 0
     unmapped = []
     for path in sorted(source.rglob("*.png")):
         key = path.relative_to(source).as_posix()
@@ -157,6 +179,9 @@ def main():
             unmapped.append(key)
             continue
         for tag in [tags] if isinstance(tags, str) else tags:
+            if tag in IN_LAYERS:
+                layered += 1
+                continue
             dest = target / f"{tag}.png"
             if dest.exists() and filecmp.cmp(path, dest, shallow=False):
                 unchanged += 1
@@ -168,6 +193,8 @@ def main():
             copied += 1
 
     print(f"{copied} {'to copy' if args.dry_run else 'copied'}, {unchanged} already up to date.")
+    if layered:
+        print(f"{layered} are shown in layers: if you redrew one, run tools/make_window_views.py.")
     if unmapped:
         print("No plate tag in SOURCES for (add one to bring it in):")
         for key in unmapped:

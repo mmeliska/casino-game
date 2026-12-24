@@ -71,7 +71,31 @@ namespace Starflare.Game
 
         static readonly HashSet<string> Reported = new HashSet<string>();
 
-        public static Sprite Plate(string tag) => Load("Plates", FileFor(tag));
+        /// <summary>The stand-ins made so far for the plates of places in layers, by plate.</summary>
+        static readonly Dictionary<string, Sprite> StandIns = new Dictionary<string, Sprite>();
+
+        /// <summary>
+        /// A plate by its tag. A place in layers (<see cref="RoomWindow"/>) has no whole picture, so
+        /// its plate is a stand-in with the plate's name and size, which <see cref="RoomView"/> covers.
+        /// </summary>
+        public static Sprite Plate(string tag)
+        {
+            string file = FileFor(tag);
+            return RoomWindow.Has(file) ? StandIn(file) : Load("Plates", file);
+        }
+
+        /// <summary>The same sprite each time, so a screen can tell its plate hasn't changed.</summary>
+        static Sprite StandIn(string plate)
+        {
+            var picture = RoomWindow.Nearest(plate);
+            if (picture == null) return null;
+            if (StandIns.TryGetValue(plate, out var made) && made != null && made.texture == picture) return made;
+            var sprite = Sprite.Create(picture, new Rect(0, 0, picture.width, picture.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
+            sprite.name = plate;
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return StandIns[plate] = sprite;
+        }
+
         public static Sprite Pose(string tag) => Load("Poses", tag);
 
         public static Sprite Insert(string tag) => Load("Inserts", tag);
@@ -356,7 +380,7 @@ namespace Starflare.Game
         public static string ScenePlate(string tag, GameClock clock, System.Func<string, bool> hasPlate) =>
             ViewOf(tag) == tag ? PlateAt(tag, clock, hasPlate) : tag;
 
-        static bool HasPlate(string tag) => Find($"Plates/{FileFor(tag)}") != null;
+        static bool HasPlate(string tag) => RoomWindow.Has(FileFor(tag)) || Find($"Plates/{FileFor(tag)}") != null;
 
         /// <summary>Whether a style drew this plate itself, rather than showing the base art.</summary>
         static bool StyleHasPlate(string style, string tag) =>

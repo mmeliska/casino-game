@@ -1,5 +1,7 @@
+using System.IO;
 using NUnit.Framework;
 using Starflare.Game;
+using Starflare.State;
 using UnityEngine;
 
 namespace Starflare.Tests
@@ -59,10 +61,33 @@ namespace Starflare.Tests
         }
 
         [Test]
+        public void APlateInLayers_HasNoPictureOfItsOwn_AndAStandInOfItsNameAndSize([ValueSource(nameof(Plates)), ValueSource(nameof(Store)), ValueSource(nameof(Forecourt))] string plate)
+        {
+            Assert.That(Resources.Load<Sprite>("Plates/" + plate), Is.Null, "it would only make the game bigger");
+            var standIn = Art.Plate(plate);
+            Assert.That(standIn.name, Is.EqualTo(plate), "RoomView goes by it");
+            Assert.That(standIn.rect.width / standIn.rect.height, Is.EqualTo(Wide / (float)High).Within(0.01f));
+            Assert.That(Art.Plate(plate), Is.SameAs(standIn), "or every screen would think its plate had changed");
+        }
+
+        [Test]
+        public void ThePlaces_StillPickTheirPlate_ByTheTimeAndTheSky()
+        {
+            foreach (var view in new[] { "motel_office", "bridgehead_store", "bridgehead_forecourt" })
+            {
+                Assert.That(Art.PlateAt(view, new GameClock()), Does.StartWith(view + "_"));
+                Assert.That(RoomWindow.Has(view), Is.False);
+                Assert.That(RoomWindow.Has(view + "_night_rain"), Is.True);
+                Assert.That(RoomWindow.Has(view + "_night_rain_2"), Is.False, "there's one picture of each");
+                Assert.That(RoomWindow.Has(view + "_night_weekend"), Is.False);
+            }
+        }
+
+        [Test]
         public void InLayers_ItLooksLikeThePlate([ValueSource(nameof(Plates))] string plate)
         {
             var drawn = Draw(plate, default);
-            var painting = Pixels(Art.Plate(plate).texture);
+            var painting = Painting(plate);
             float off = 0;
             for (int i = 0; i < drawn.Length; i++) off += Mathf.Abs(drawn[i].g - painting[i].g);
             // The room's the night's, and the day's was painted a touch lighter.
@@ -81,7 +106,7 @@ namespace Starflare.Tests
         [Test]
         public void TheStore_LooksLikeThePlate_TheSunAndTheSignIncluded([ValueSource(nameof(Store))] string plate)
         {
-            Color32[] drawn = Draw(plate, default), painting = Pixels(Art.Plate(plate).texture);
+            Color32[] drawn = Draw(plate, default), painting = Painting(plate);
             float off = 0;
             for (int i = 0; i < drawn.Length; i++) off += Mathf.Abs(drawn[i].g - painting[i].g);
             Assert.That(off / drawn.Length, Is.LessThan(10), "of 255");
@@ -106,7 +131,7 @@ namespace Starflare.Tests
         [Test]
         public void TheForecourt_LooksLikeThePlate_WithTheWeatherMoving_LessUnderTheCanopy([ValueSource(nameof(Forecourt))] string plate)
         {
-            Color32[] drawn = Draw(plate, default), painting = Pixels(Art.Plate(plate).texture);
+            Color32[] drawn = Draw(plate, default), painting = Painting(plate);
             float off = 0;
             for (int i = 0; i < drawn.Length; i++) off += Mathf.Abs(drawn[i].g - painting[i].g);
             Assert.That(off / drawn.Length, Is.LessThan(5), "of 255");
@@ -129,6 +154,7 @@ namespace Starflare.Tests
         public void TheForecourt_StaysPainted_OnAClearDay([Values("bridgehead_forecourt_day", "bridgehead_forecourt_night")] string plate)
         {
             Assert.That(RoomWindow.For(plate), Is.Null);
+            Assert.That(Resources.Load<Sprite>("Plates/" + plate), Is.Not.Null);
         }
 
         [Test]
@@ -184,6 +210,25 @@ namespace Starflare.Tests
         }
 
         static int At(Vector2Int at) => (High - 1 - at.y) * Wide + at.x;
+
+        /// <summary>The painting the layers were cut from (tools/import_plates.py has which is which).</summary>
+        static Color32[] Painting(string plate)
+        {
+            string file = plate.Replace("_winter", "_snow")
+                .Replace("motel_office_", "slackwater_motel/inside_office_")
+                .Replace("bridgehead_store_", "bridge_head_fuel/inside_")
+                .Replace("bridgehead_forecourt_", "bridge_head_fuel/outside_");
+            var picture = new Texture2D(2, 2);
+            try
+            {
+                Assert.That(picture.LoadImage(File.ReadAllBytes(Path.Combine(Application.dataPath, "../../Images/Locations", file + ".png"))), Is.True, file);
+                return Pixels(picture);
+            }
+            finally
+            {
+                Object.DestroyImmediate(picture);
+            }
+        }
 
         static Color32[] Pixels(Texture texture)
         {

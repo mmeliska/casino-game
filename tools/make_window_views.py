@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Splits a place painted once for each time and weather into layers the game can move
-(an experiment, Mike, 2026-12-24). Writes to Resources/Rooms/, for RoomWindow.cs:
+(Mike, 2026-12-24), from the paintings in Images/Locations. The game has no plates of these places,
+only the layers. Writes to Resources/Rooms/, for RoomWindow.cs:
   <place>_room.png          the room, see-through where there's glass
   <place>_view_<when>.png   what's outside, only the part round the glass (RoomWindow.cs has where)
   <place>_light_<when>.png  how much lighter or darker than _room.png it's painted then, a half or a third the size
@@ -18,8 +19,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from import_plates import painting
+
 ROOT = Path(__file__).resolve().parent.parent
-PLATES = ROOT / "game/Assets/Resources/Plates"
 OUT = ROOT / "game/Assets/Resources/Rooms"
 
 WHEN = ["day", "day_rain", "day_winter", "night", "night_rain", "night_winter"]
@@ -139,7 +141,7 @@ def patched_snow(view, missed):
 
 
 def painted(place):
-    return {w: np.asarray(Image.open(PLATES / f"{place}_{w}.png").convert("RGB"), np.float32) for w in WHEN}
+    return {w: np.asarray(Image.open(painting(f"{place}_{w}")).convert("RGB"), np.float32) for w in WHEN}
 
 
 def save(name, pixels, mode="RGB"):
