@@ -91,6 +91,7 @@ namespace Starflare.Tests
 
             host.Press("Pull Tabs");
             Assert.That(counter.Deal, Is.Not.Null, "stepped up to the counter");
+            Assert.That(counter.GetComponentInChildren<RoomView>(true), Is.Not.Null, "the bar behind it has its crowd in");
             Button("1 for $1 Button", counter).onClick.Invoke();
             Button("Open the rest Button", counter).onClick.Invoke();
             Assert.That(host.State.BoxAt(KasiasTap.PlaceId).TicketsLeft, Is.EqualTo(PullTabGame.LastCall().BoxSize - 1));
@@ -299,6 +300,7 @@ namespace Starflare.Tests
             public PlayerState State { get; }
             public StoryBridge Story { get; }
             public ClockPace Pace { get; } = new ClockPace();
+            public RoomVisit Visit { get; } = new RoomVisit(1);
 
             public readonly List<string> Scenes = new List<string>();
             public readonly List<(string view, string how, int price, string pool)> Waits = new List<(string, string, int, string)>();

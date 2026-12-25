@@ -40,6 +40,7 @@ namespace Starflare.Game
         public PlayerState State { get; private set; }
         public StoryBridge Story { get; private set; }
         public ClockPace Pace { get; private set; }
+        public RoomVisit Visit { get; } = new RoomVisit();
 
         /// <summary>Every conversation so far, for the phone's Contacts; the playthrough saves it.</summary>
         public ConversationLog Log { get; private set; }
@@ -101,7 +102,7 @@ namespace Starflare.Game
 
             _fader = gameObject.AddComponent<ScreenFader>();
             _player = gameObject.AddComponent<StoryPlayer>();
-            _player.Init(Story.Ink, tag => Art.ScenePlate(tag, State.Clock));
+            _player.Init(Story.Ink, tag => Art.ScenePlate(tag, State.Clock), Visit);
             _player.LineShown += _recorder.Line;
             _player.ChoiceTaken += _recorder.Choice;
             _map = gameObject.AddComponent<PhoneMap>();
@@ -361,6 +362,7 @@ namespace Starflare.Game
             _objectives.Hide();
             _current?.Leave();
             Art.ForgetLooks();
+            Visit.Begin();
             State.MoveTo(id, TravelMinutes);
             _current = Find(id);
             _arriving = true;
@@ -573,7 +575,7 @@ namespace Starflare.Game
             stageGo.transform.SetParent(safe.transform, false);
             Stretch((RectTransform)stageGo.transform);
             _stage = stageGo.AddComponent<SceneStage>();
-            _stage.Init((RectTransform)stageGo.transform, _plate);
+            _stage.Init((RectTransform)stageGo.transform, Visit, _plate);
 
             var actionsGo = new GameObject("Actions", typeof(RectTransform));
             actionsGo.transform.SetParent(safe.transform, false);

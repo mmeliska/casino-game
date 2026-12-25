@@ -50,13 +50,14 @@ namespace Starflare.Game
         /// <summary>
         /// Builds the figures in <paramref name="area"/> (the safe area, under the dialogue) and
         /// grades <paramref name="plates"/>, the plate and the one fading out under it, the first
-        /// of which frames the vignette.
+        /// of which frames the vignette. Who's in behind them is the <paramref name="visit"/>'s
+        /// (<see cref="RoomCrowd"/>), or as painted without one.
         /// </summary>
-        public void Init(RectTransform area, params Image[] plates)
+        public void Init(RectTransform area, RoomVisit visit, params Image[] plates)
         {
             _area = area;
             _plate = plates[0];
-            _rooms = Array.ConvertAll(plates, plate => RoomView.Over(plate));
+            _rooms = Array.ConvertAll(plates, plate => RoomView.Over(plate, visit));
             var graded = new Graphic[plates.Length * 2];
             plates.CopyTo(graded, 0);
             for (int i = 0; i < _rooms.Length; i++) graded[plates.Length + i] = _rooms[i].Graphic;
@@ -125,7 +126,7 @@ namespace Starflare.Game
         /// <summary>The moving figure standing in a slot, or null if a painted pose or nobody is; for tests.</summary>
         public LiveFigure LiveIn(int slot) => _figures[slot].Drawn;
 
-        /// <summary>The plate that's showing in layers or as a 3D room (<see cref="RoomView"/>), or null while it's painted; for tests.</summary>
+        /// <summary>The plate that's showing in layers (<see cref="RoomView"/>), or null while it's painted; for tests.</summary>
         public string RoomShown => _rooms[0].Room;
 
         /// <summary>The screen turned or resized: everyone back to their spots for it.</summary>
@@ -225,7 +226,7 @@ namespace Starflare.Game
         /// <summary>After everything that puts a plate up, so a place in layers never shows its stand-in for a frame.</summary>
         void LateUpdate()
         {
-            foreach (var room in _rooms) room.Step(_talk.Value);
+            foreach (var room in _rooms) room.Step();
         }
 
         /// <summary>

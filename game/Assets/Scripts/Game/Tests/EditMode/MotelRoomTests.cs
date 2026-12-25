@@ -90,6 +90,7 @@ namespace Starflare.Tests
             public PlayerState State { get; }
             public StoryBridge Story { get; }
             public ClockPace Pace { get; } = new ClockPace();
+            public RoomVisit Visit { get; } = new RoomVisit(1);
             public string View;
             (string label, UnityAction action)[] _actions = new (string, UnityAction)[0];
 

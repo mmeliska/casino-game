@@ -17,6 +17,8 @@ namespace Starflare.Game
     {
         IReadOnlyList<IPlace> IDebugHost.Places => _city.Places;
 
+        RoomVisit IDebugHost.Visit => _city.Visit;
+
         IReadOnlyList<string> IDebugHost.Snapshots => _saves.Snapshots();
 
         partial void AddDebugPanel()

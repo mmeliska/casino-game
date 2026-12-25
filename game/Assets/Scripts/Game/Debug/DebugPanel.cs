@@ -46,6 +46,14 @@ namespace Starflare.Game
         static readonly int[] TiredChoices = { 14, 16, 18, 20 };
         static readonly int[] ExhaustedChoices = { 20, 24, 28, 36 };
 
+        static readonly (Busy busy, string label, int[] most)[] CrowdChoices =
+        {
+            (Busy.ByDay, "Day", new[] { 2, 3, 4, 5 }),
+            (Busy.SlowNight, "Slow night", new[] { 1, 2, 3 }),
+            (Busy.Weeknight, "Weeknight", new[] { 4, 5, 6 }),
+            (Busy.WeekendNight, "Weekend", new[] { 6, 7, 8 }),
+        };
+
         IDebugHost _host;
         GameObject _root;
         RectTransform _canvas;
@@ -122,13 +130,15 @@ namespace Starflare.Game
                 });
             }));
 
-            Heading("Rooms: Kasia's bar in 3D (an experiment; this device keeps it)");
-            Buttons(
-                Pick("Painted", !LiveRooms.On, () => LiveRooms.On = false),
-                Pick("Alive", LiveRooms.On, () => LiveRooms.On = true));
-            Label("How much a 3D room moves");
-            Buttons(Array.ConvertAll(new[] { (0f, "Still"), (0.5f, "Half"), (1f, "Full"), (2f, "Double") }, pick =>
-                Pick(pick.Item2, Mathf.Approximately(LiveRooms.Movement, pick.Item1), () => LiveRooms.Movement = pick.Item1)));
+            // Also being tried (Mike, 2026-12-25). It shows behind the sheet at once if you're in the bar.
+            Heading("Who's in at Kasia's: a new crowd each visit, and the most groups of 8 (this device keeps it)");
+            Wide("Someone else's in", _host.Visit.Begin);
+            foreach (var (busy, label, most) in CrowdChoices)
+                Buttons(Array.ConvertAll(most, n => Pick($"{label} {n}", n == CrowdSizes.Most(busy), () =>
+                {
+                    CrowdSizes.SetMost(busy, n);
+                    _host.Visit.Begin();
+                })));
 
             // Who asks first at the wedding (A1.4) follows the box; Other is "Prefer not to answer".
             Heading("Register box (checkpoints sign with it; changes this game too)");

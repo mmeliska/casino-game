@@ -3,26 +3,26 @@ using UnityEngine;
 namespace Starflare.Game
 {
     /// <summary>
-    /// How the view of a 3D room moves, all of it to tune by eye. Where you're standing is measured
-    /// in the painting's pixels: a step of 1 moves the back wall by 1 and something half as far off by 2.
+    /// How a place in layers moves, all of it to tune by eye: its lights flicker, and the rain or
+    /// snow falls outside. The view itself holds still (Mike, 2026-12-22).
     /// </summary>
     public sealed class RoomMotion
     {
-        /// <summary>You're never quite still: how far you sway each way, across and up, and the seconds it takes.</summary>
-        public Vector2 Sway = new Vector2(3.6f, 0.9f);
-        public Vector2 SwaySeconds = new Vector2(13, 8.5f);
-
-        /// <summary>How far you step in when someone starts talking, as a share of the way to something of nearness 1.</summary>
-        public float StepIn = 0.014f;
-
-        /// <summary>How far you step across, looking from one edge of the plate to the other on a portrait screen.</summary>
-        public float LookSteps = 8;
-
         /// <summary>How much every light flickers: 1 is as designed.</summary>
         public float Flicker = 1;
 
         /// <summary>How far a lamp's light rises and falls, and the seconds between a tired one's drops.</summary>
         public float LampGlow = 0.34f, TiredSeconds = 13;
+
+        /// <summary>
+        /// A television: about how long it holds a shot, the closest a shot goes in on the picture,
+        /// how much darker and brighter than painted one can be (much brighter and the ice goes
+        /// white), and how far one leans to blue or to amber.
+        /// </summary>
+        public float ShotSeconds = 3.4f, ShotClose = 1.8f, ShotDim = 0.45f, ShotBright = 0.12f, ShotColour = 0.14f;
+
+        /// <summary>How much of a change on the screens shows on the room round them.</summary>
+        public float ScreenGlow = 0.2f;
 
         /// <summary>
         /// How the rain and the snow outside a window fall: the plate's pixels a second for the far,
@@ -40,19 +40,6 @@ namespace Starflare.Game
         static readonly Vector3 RainCell = new Vector3(44, 72, 120), SnowCell = new Vector3(9, 16, 27);
         const float Repeats = 256;
 
-        /// <summary>
-        /// Where you're standing at a moment: across, up and in. It goes by the clock alone, so two
-        /// screens showing the same room (the place, then a scene there) agree.
-        /// </summary>
-        /// <param name="column">The column of the plate in the middle of the screen, 0 to 1.</param>
-        /// <param name="talk">How far into a conversation, 0 to 1.</param>
-        public Vector3 At(float seconds, float column, float talk, float movement)
-        {
-            float across = Mathf.Sin(seconds * 2 * Mathf.PI / SwaySeconds.x) + 0.3f * Mathf.Sin(seconds * 2 * Mathf.PI / (SwaySeconds.x * 0.43f) + 1);
-            float up = Mathf.Sin(seconds * 2 * Mathf.PI / SwaySeconds.y + 2);
-            return new Vector3(across * Sway.x + (column - 0.5f) * LookSteps, up * Sway.y, StepIn * talk) * movement;
-        }
-
         /// <summary>How much brighter or dimmer a light is than painted: by its <see cref="LightKind"/>.</summary>
         public float LightAt(float seconds, int light, LightKind kind)
         {
@@ -60,8 +47,8 @@ namespace Starflare.Game
             switch (kind)
             {
                 case LightKind.Television:
-                    float shot = Mathf.Floor(t / 1.7f);
-                    return Flicker * (0.09f * Mathf.Sin(shot * 12.9f) + 0.03f * Mathf.Sin(t * 5));
+                    float shot = Mathf.Floor(ShotTime(seconds, light));
+                    return Flicker * ScreenGlow * (Chance(shot, light) * 2 - 1 + 0.15f * Mathf.Sin(t * 5));
                 case LightKind.Lamp:
                     return Flicker * Glow(t, light);
                 case LightKind.TiredLamp:
@@ -75,6 +62,34 @@ namespace Starflare.Game
             float gutter = Mathf.PerlinNoise(t * 3.1f, light * 3.7f) - 0.5f, slow = Mathf.PerlinNoise(t * 0.7f, light * 5.3f + 40) - 0.5f;
             return Flicker * (gutter * 0.4f + slow * 0.3f);
         }
+
+        /// <summary>
+        /// What a television's showing: its painted picture, cut like a broadcast. Each shot is the
+        /// whole of it or closer in on some part, drifting slowly, in light of its own.
+        /// </summary>
+        public Shot ShotAt(float seconds, int screen)
+        {
+            float time = ShotTime(seconds, screen), shot = Mathf.Floor(time), into = time - shot;
+            // One in three shows the lot.
+            float closer = Mathf.Max(0, Chance(shot, screen + 10) * 1.5f - 0.5f);
+            float zoom = 1 + closer * (ShotClose - 1) + 0.03f * into, edge = 0.5f / zoom;
+            Vector2 from = new Vector2(Chance(shot, screen + 20), Chance(shot, screen + 30)), to = new Vector2(Chance(shot, screen + 40), Chance(shot, screen + 50));
+            var middle = Vector2.Lerp(from, to, 0.25f + 0.3f * into);
+            middle = new Vector2(Mathf.Lerp(edge, 1 - edge, middle.x), Mathf.Lerp(edge, 1 - edge, middle.y));
+            float bright = 1 + Flicker * (Mathf.Lerp(-ShotDim, ShotBright, Chance(shot, screen + 60)) + 0.04f * Mathf.Sin(seconds * 9 + screen * 2));
+            float cool = Flicker * ShotColour * (Chance(shot, screen + 70) * 2 - 1);
+            return new Shot(middle, zoom, new Color(bright * (1 - cool), bright, bright * (1 + cool)));
+        }
+
+        /// <summary>Counted in shots: some are held longer than others, and no two screens cut together.</summary>
+        float ShotTime(float seconds, int screen)
+        {
+            float t = seconds / ShotSeconds * (1 + 0.13f * (screen % 3)) + screen * 7.31f;
+            return t + 0.25f * Mathf.Sin(t * 2.3f);
+        }
+
+        /// <summary>A number from 0 to 1 that's this shot's own.</summary>
+        static float Chance(float shot, int which) => Mathf.Repeat(Mathf.Sin(shot % 1000 * 12.9898f + which * 78.233f) * 437.585f, 1);
 
         /// <summary>The rain or snow outside a window at a moment.</summary>
         public Fall FallAt(float seconds, Falling kind, bool dark)
@@ -91,6 +106,28 @@ namespace Starflare.Game
         }
 
         float Glow(float t, int light) => LampGlow * (Mathf.PerlinNoise(t * 0.45f, light * 6.7f) - 0.5f);
+    }
+
+    /// <summary>What's on a television at one moment (<see cref="RoomMotion.ShotAt"/>).</summary>
+    public readonly struct Shot
+    {
+        /// <summary>The painted picture, as it is.</summary>
+        public static readonly Shot Painted = new Shot(new Vector2(0.5f, 0.5f), 1, Color.white);
+
+        /// <summary>The middle of what it shows, across and down its painted picture from 0 to 1.</summary>
+        public readonly Vector2 Middle;
+
+        /// <summary>How far in: 2 shows half the picture's width.</summary>
+        public readonly float Zoom;
+
+        public readonly Color Light;
+
+        public Shot(Vector2 middle, float zoom, Color light)
+        {
+            Middle = middle;
+            Zoom = zoom;
+            Light = light;
+        }
     }
 
     /// <summary>The rain or snow outside a window at one moment, for the shader (<see cref="RoomMotion.FallAt"/>).</summary>

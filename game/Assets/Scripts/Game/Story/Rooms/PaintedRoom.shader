@@ -1,8 +1,7 @@
-// Draws one layer of a 3D room (RoomSkin) into its picture (RoomPicture), back to front: the room,
-// what's in the middle of it, what's nearest. The meshes hold where each point was painted and how
-// near it is, which is all a step aside or forward needs, since the painting is itself a view in
-// perspective. From where it was painted it's the painting. A place in layers (RoomWindow)
-// is one flat sheet, see-through at the glass, with the view and the weather behind it.
+// Draws a place in layers (RoomSkin) into its picture (RoomPicture): first the room, a flat sheet the
+// size of the plate and see-through at the glass, with the view and the weather behind it
+// (RoomWindow); then what's on its televisions (RoomMotion.ShotAt); then each group of people in it (RoomCrowd), a sheet where they sit. The lights are
+// worked out at the sheets' points.
 Shader "Starflare/Painted Room"
 {
     Properties { _MainTex ("Plate", 2D) = "black" {} }
@@ -25,13 +24,15 @@ Shader "Starflare/Painted Room"
 
             #define MAX_LIGHTS 16
 
-            sampler2D _MainTex, _Behind, _Layers;
+            sampler2D _MainTex;
             // The painting's size, and which way up the picture is.
             float4 _RoomSize;
-            float4 _Vanish;
-            // Across, down, in, and the nearness that stays put.
-            float4 _Stand;
-            int _Layer, _LightCount;
+            // Where on the plate this group goes (no width: it's the room).
+            float4 _Piece;
+            // A television: the middle of what it shows, how far in, and 1 in w (0: it isn't one); its
+            // light; and the corners of its picture on the plate, left then right.
+            float4 _Shot, _ShotLight, _ScreenTop, _ScreenBottom;
+            int _LightCount;
             float4 _Lights[MAX_LIGHTS];
             float _Brighter[MAX_LIGHTS];
             // A room in layers: what's outside, and where on the plate it goes (no width: no window).
@@ -137,13 +138,17 @@ Shader "Starflare/Painted Room"
                 float lit : TEXCOORD1;
             };
 
-            v2f vert(float4 v : POSITION)
+            v2f vert(float4 v : POSITION, float2 on : TEXCOORD0)
             {
-                float2 at = (v.xy - _Vanish.xy - _Stand.xy * (v.z - _Stand.w)) / (1 - _Stand.z * v.z) + _Vanish.xy;
                 v2f o;
-                float2 page = at / _RoomSize.xy * 2 - 1;
+                float2 page = v.xy / _RoomSize.xy * 2 - 1;
                 o.vertex = float4(page.x, page.y * _RoomSize.z, 0.5, 1);
                 o.uv = v.xy / _RoomSize.xy;
+                if (_Shot.w > 0)
+                {
+                    float2 from = _Shot.xy + (on - 0.5) / _Shot.z;
+                    o.uv = lerp(lerp(_ScreenTop.xy, _ScreenTop.zw, from.x), lerp(_ScreenBottom.xy, _ScreenBottom.zw, from.x), from.y) / _RoomSize.xy;
+                }
                 o.lit = 1;
                 for (int i = 0; i < _LightCount; i++)
                 {
@@ -155,10 +160,14 @@ Shader "Starflare/Painted Room"
 
             fixed4 frag(v2f i) : SV_Target
             {
-                // Past the painting's edge, its reflection: only ever a sliver.
-                float2 uv = 1 - abs(1 - abs(i.uv));
-                uv.y = 1 - uv.y;
-                fixed4 layers = tex2D(_Layers, uv);
+                if (_Shot.w > 0) return fixed4(saturate(tex2D(_MainTex, float2(i.uv.x, 1 - i.uv.y)).rgb * _ShotLight.rgb), 1);
+                if (_Piece.z > 0)
+                {
+                    float2 on = (i.uv * _RoomSize.xy - _Piece.xy) / _Piece.zw;
+                    fixed4 people = tex2D(_MainTex, float2(on.x, 1 - on.y));
+                    return fixed4(saturate(people.rgb * i.lit), people.a);
+                }
+                float2 uv = float2(i.uv.x, 1 - i.uv.y);
                 fixed4 plate = tex2D(_MainTex, uv);
                 fixed3 c = plate.rgb;
                 float2 wet = (i.uv * _RoomSize.xy - _WetWhere.xy) / max(_WetWhere.zw, 1);
@@ -169,15 +178,7 @@ Shader "Starflare/Painted Room"
                 }
                 if (_Extras.x > 0) c = saturate(c + tex2D(_Light, uv).rgb - 64.0 / 255);
                 if (_Window.z > 0 && plate.a < 0.996) c = lerp(outside(i.uv * _RoomSize.xy), c, plate.a);
-                fixed there = 1;
-                if (_Layer == 0) c = lerp(c, tex2D(_Behind, uv).rgb, layers.b);
-                else if (_Layer == 1)
-                {
-                    c = lerp(c, tex2D(_Behind, uv).rgb, layers.a);
-                    there = layers.g;
-                }
-                else there = layers.r;
-                return fixed4(saturate(c * i.lit), there);
+                return fixed4(saturate(c * i.lit), 1);
             }
             ENDCG
         }

@@ -114,7 +114,7 @@ He tucks a fifty under the flap, and he's gone before the pins reset.
 ~ met += ray
 ~ ray_asking = true
 ~ ray_asking_day = day
-# plate: kasia_bar_night
+# plate: kasia_bar
 A big man at the bar, loud, buying rounds nobody asked for.
 # pose: ray_neutral
 RAY: Buddy! A new face, and I love a new face. I'm Ray.
@@ -285,7 +285,7 @@ Nobody sees Raffy after that.
 // After you kept the cash, lied, or gave him up: Raffy's mother called the Tap.
 === raffys_mother ===
 ~ kasia_mom_called = true
-# plate: kasia_bar_night
+# plate: kasia_bar
 # pose: kasia_stern
 KASIA: Raffy's mother called the bar twice. Nobody's seen him.
 KASIA: I told her you were the last one he talked to.

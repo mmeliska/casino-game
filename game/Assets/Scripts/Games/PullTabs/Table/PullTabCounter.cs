@@ -108,6 +108,9 @@ namespace Starflare.PullTabs
             _root.SetActive(false);
         }
 
+        /// <summary>The venue's plate behind the counter, for the venue to bring to life.</summary>
+        public Image Backdrop => _plateImage;
+
         /// <summary>Steps you up to the bar with this state, the clock moving at this pace while you play.</summary>
         public void SitDown(PlayerState state, ClockPace pace)
         {

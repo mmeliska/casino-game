@@ -7,7 +7,7 @@ namespace Starflare.EditorTools
     /// Imports scene art (Resources/Plates, Poses and Inserts, and each art style's copy of them
     /// under Resources/Styles), the crowd faces (Resources/Faces), the scratcher tickets
     /// (Resources/Scratchers), the bowling pictures (Resources/Bowling), the blackjack felts (Resources/Tables), the slot cabinets and symbols (Resources/Slots, Resources/Symbols), the video poker cabinets (Resources/VideoPoker), the pull tabs (Resources/PullTabs; the prize card nine-sliced), the phone app icons (Resources/PhoneApps), the things you carry (Resources/Items), the games' icons (Resources/GameIcons) and the city map (Resources/Map)
-    /// as UI sprites, the moving figures' and 3D rooms' skins (Resources/Figures, Resources/Rooms) as plain textures, the bowling lane's textures (Resources/Bowling/lane_*) as repeating
+    /// as UI sprites, the moving figures' skins (Resources/Figures) and the places in layers (Resources/Rooms) as plain textures, the bowling lane's textures (Resources/Bowling/lane_*) as repeating
     /// textures, and the deck of cards (Resources/Cards) as a mipmapped atlas, so new images dropped in under their tag names work without touching the
     /// import settings.
     /// </summary>
@@ -36,7 +36,7 @@ namespace Starflare.EditorTools
             if (assetPath.StartsWith(FiguresFolder) || assetPath.StartsWith(RoomsFolder))
             {
                 FigureTexture((TextureImporter)assetImporter);
-                if (IsLayeredRoom(assetPath)) SmallerOnIPhone((TextureImporter)assetImporter);
+                if (assetPath.StartsWith(RoomsFolder)) SmallerOnIPhone((TextureImporter)assetImporter);
                 return;
             }
             bool isArt = false;
@@ -58,13 +58,11 @@ namespace Starflare.EditorTools
             if (assetPath.StartsWith(PlatesFolder)) SmallerOnIPhone(importer);
         }
 
-        /// <summary>A room in layers and its views (tools/make_window_views.py) stand in for plates, so they're packed like them.</summary>
-        static bool IsLayeredRoom(string path) => path.StartsWith(RoomsFolder) && (path.EndsWith("_room.png") || path.EndsWith("_wet.png") || path.EndsWith("_open.png") || path.Contains("_view_") || path.Contains("_light_"));
-
         /// <summary>
         /// The plates are the largest part of the iPhone build. 6x6 blocks take 0.7 MB a plate where
         /// CompressedHQ's 4x4 takes 1.6, and side by side at three times the size they look the same;
-        /// 8x8 breaks up the neon's glow (Mike, 2026-12-24).
+        /// 8x8 breaks up the neon's glow (Mike, 2026-12-24). The places in layers stand in for plates,
+        /// so they're packed like them.
         /// </summary>
         static void SmallerOnIPhone(TextureImporter importer)
         {
@@ -76,7 +74,7 @@ namespace Starflare.EditorTools
         }
 
         /// <summary>
-        /// A moving figure's skin (tools/make_figure_3d.py) or a 3D room's (tools/make_room_3d.py) goes on a mesh measured in its pixels, so
+        /// A moving figure's skin (tools/make_figure_3d.py) or a layer of a place goes on a mesh measured in its pixels, so
         /// it keeps its exact size. Its colours already run on past its edges.
         /// </summary>
         static void FigureTexture(TextureImporter importer)

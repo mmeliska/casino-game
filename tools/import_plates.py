@@ -15,7 +15,8 @@ picture gets its tag added here before it goes in. Run it with --dry-run to see 
 would change.
 
 The places in LAYERS don't go in as plates: the game shows them from the layers that
-tools/make_window_views.py cuts out of these same pictures, so run that when one is redrawn.
+tools/make_window_views.py (or for Kasia's bar, tools/make_crowd.py) cuts out of these same
+pictures, so run that when one is redrawn.
 """
 
 import argparse
@@ -134,13 +135,14 @@ SOURCES = {
 }
 
 
-# Views the game shows in layers, with the weather moving (RoomWindow.cs; Mike, 2026-12-24), and
-# when: a clear day outdoors has nothing to move, so that's still a plate.
+# Views the game shows in layers (Mike, 2026-12-24), and when: with the weather moving (RoomWindow.cs;
+# a clear day outdoors has nothing to move, so that's still a plate), or the crowd in pieces (RoomCrowd.cs).
 WEATHER = ["day_rain", "day_winter", "night_rain", "night_winter"]
 LAYERS = {
     "motel_office": ["day", "night"] + WEATHER,
     "bridgehead_store": ["day", "night"] + WEATHER,
     "bridgehead_forecourt": WEATHER,
+    "kasia_bar": ["day", "day_2", "night", "night_2", "night_3", "night_weekend", "night_weekend_2", "night_closed"],
 }
 IN_LAYERS = {f"{view}_{when}" for view, whens in LAYERS.items() for when in whens}
 
@@ -194,7 +196,7 @@ def main():
 
     print(f"{copied} {'to copy' if args.dry_run else 'copied'}, {unchanged} already up to date.")
     if layered:
-        print(f"{layered} are shown in layers: if you redrew one, run tools/make_window_views.py.")
+        print(f"{layered} are shown in layers: if you redrew one, run tools/make_window_views.py, or tools/make_crowd.py for Kasia's bar.")
     if unmapped:
         print("No plate tag in SOURCES for (add one to bring it in):")
         for key in unmapped:

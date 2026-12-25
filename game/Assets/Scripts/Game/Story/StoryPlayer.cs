@@ -68,6 +68,7 @@ namespace Starflare.Game
 
         Story _story;
         Func<string, string> _plateFor;
+        RoomVisit _visit;
         Action _onDone;
 
         GameObject _root;
@@ -132,9 +133,11 @@ namespace Starflare.Game
         /// <summary>
         /// <paramref name="plateFor"/> turns a "# plate:" tag into the plate to show (a bare view
         /// becomes its plate for the time of day); without it, tags are plates as written.
+        /// <paramref name="visit"/> is who's in behind the scene.
         /// </summary>
-        public void Init(Story story, Func<string, string> plateFor = null)
+        public void Init(Story story, Func<string, string> plateFor = null, RoomVisit visit = null)
         {
+            _visit = visit;
             _story = story;
             _plateFor = plateFor ?? (tag => tag);
             Build();
@@ -662,7 +665,7 @@ namespace Starflare.Game
             _stageArea = (RectTransform)stageGo.transform;
             Stretch(_stageArea);
             _stage = gameObject.AddComponent<SceneStage>();
-            _stage.Init(_stageArea, _plate, _lastPlate);
+            _stage.Init(_stageArea, _visit, _plate, _lastPlate);
 
             BuildInsert(safe.transform);
 

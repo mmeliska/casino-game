@@ -548,7 +548,7 @@ KASIA: My offer's still good. I can put ${book_limit} on the book for you.
 // Say no and it waits for you on her stool, "Ask about the errand" (Mike, 2026-12-15).
 // Taking the box opens Millstone Lanes; it's yours to carry until you meet Juan.
 === coupon_job ===
-# plate: kasia_bar_night
+# plate: kasia_bar
 ~ offered_coupons = true
 # pose: kasia_asks
 KASIA: Looking to get to know the town?
@@ -588,7 +588,7 @@ KASIA: Take them to Millstone Lanes, up the block. Follow the big bowling pin.
 // She books you for tomorrow night, eight till close, sixty cash (Mike, 2026-12-13). On the
 // night, the bar has "Tie on the apron" from 7:30 to 9:00 (bar_back_shift).
 === bar_back_job ===
-# plate: kasia_bar_night
+# plate: kasia_bar
 {offered_bar_back: -> again}
 ~ offered_bar_back = true
 # pose: kasia_asks
@@ -622,7 +622,7 @@ KASIA: The shift's still yours if you want it. Tomorrow night, eight till close.
 ~ bar_back_misses += 1
 ~ lean("flaky")
 ~ bar_back_day = shift_day
-# plate: kasia_bar_night
+# plate: kasia_bar
 # pose: kasia_stern
 {bar_back_misses > 1:
     KASIA: That's another shift you didn't show up for. I'm counting.
@@ -636,7 +636,7 @@ KASIA: I'll put you down for tomorrow night instead. Eight o'clock, till close.
 
 // The booked night: "Tie on the apron" at the bar. The shift runs till she closes.
 === bar_back_shift ===
-# plate: kasia_bar_night
+# plate: kasia_bar
 # pose: kasia_neutral
 KASIA: There you are. The apron's yours, and the cases are in the basement.
 # pose: none
@@ -679,7 +679,7 @@ KASIA: Here's your sixty. You showed up and didn't break anything.
 // Both jobs done: once, as you walk in, Kasia nods you toward the back door (A1.3).
 === back_room_invite ===
 ~ back_room_open = true
-# plate: kasia_bar_night
+# plate: kasia_bar
 # pose: kasia_neutral
 KASIA: You took the box to Juan, and you worked a shift on the ice.
 KASIA: You keep showing up. I notice that.
@@ -693,7 +693,7 @@ KASIA: She deals Wednesday to Sunday nights. Mind her.
 // Saturday you don't show up for, leaves one more chance: she asks again on a later day, or
 // rebooks (Mike, 2026-11-06). The second no or no-show and the wedding's over without you.
 === wedding_ask ===
-# plate: kasia_bar_night
+# plate: kasia_bar
 # pose: kasia_asks
 KASIA: Another wedding's booked the hall. I'm still short a pair of hands.
 -> ask
@@ -731,7 +731,7 @@ KASIA: It's Saturday night, starting at six o'clock.
 ~ wedding_day = 0
 ~ wedding_misses += 1
 ~ lean("flaky")
-# plate: kasia_bar_night
+# plate: kasia_bar
 # pose: kasia_stern
 KASIA: Saturday came, and so did the wedding. You didn't.
 {wedding_misses >= 2:

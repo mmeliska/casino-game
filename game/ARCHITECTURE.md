@@ -118,14 +118,10 @@ Inside `Game/`, the features:
   and a line in `FigureBuild.For`. Rosa's four table pictures have no skin: no scene uses them. In 3D a new pose is a cut and a small settle, on
   purpose (Mike, 2026-12-22): only the small movements within a pose are animated. `StageFigure` shows the texture where the painting stands. The
   Ink scenes are the same either way.
-  `Story/Rooms/` is the same experiment for plates (Kasia's bar so far, and the motel office's lights): `RoomView` lies over a
-  plate's image and shows its 3D room when `LiveRooms` is on and it has one. `RoomSkin` is the
-  room (three layers of mesh wearing the plate), `RoomPicture` draws it from where you're standing,
-  and `RoomMotion` holds how the lights flicker and how far you'd stray: the view holds still
-  (Mike, 2026-12-22) unless the debug panel sets it moving. The rooms are made from the
-  plates by `tools/make_room_3d.py` into `Resources/Rooms`: run it again when a plate is redrawn, and
-  read its outlines again first. A plate that isn't a 3D room can still have its lights alive: mark
-  them in `RoomLights` (the motel office so far). The motel office is also in layers, for good and not by the switch (Mike, 2026-12-24): one
+  `Story/Rooms/` draws the places in layers (Mike, 2026-12-24): `RoomView` lies over a plate's image,
+  `RoomSkin` is what that plate is made of, `RoomPicture` draws it, `RoomMotion` holds how the lights
+  flicker and the weather falls, and `RoomLights` marks where the lights are. The view itself holds
+  still (Mike, 2026-12-22). The motel office is one
   room, see-through at the glass, with the view for the time and weather behind it and the rain or snow
   falling between (`RoomWindow`; how it falls is in `RoomMotion.FallAt`). Bridgehead's store is too, with a
   small picture of how the light inside differs for each time and weather and the wet floor sign as its own piece;
@@ -135,6 +131,16 @@ Inside `Game/`, the features:
   with the plate's name and size, and whatever shows one lays a `RoomView` over it. `SceneStage` does for scenes and
   place screens. Behind a game the venue does (`Bridgehead`, for the scratcher counter); the store's two machines have cabinets
   that fill the screen, so nothing shows behind them.
+  Kasia's bar has no windows, so its layers are its people: the bar painted once with nobody in it, and
+  each group of customers a piece of its own where they sit (`RoomCrowd`, with the list in
+  `kasia_bar_crowd.json`). `tools/make_crowd.py` cuts them out of the paintings: run it again when one is
+  redrawn, and read its outlines again first. Who's in is drawn afresh from all the paintings for each visit
+  (Mike, 2026-12-25): the city owns the `RoomVisit`, begins a new one when you arrive somewhere, and hands it to
+  whatever shows a plate, so a scene, a game and the place screen all have the same people in. `CrowdSizes` is how
+  many (on the debug panel). A group painted partly behind another has a `needs` in the list, and only comes with one
+  of those; after changing an outline, look at it beside each neighbour with nobody in front. With no visit, a plate shows its own painting's crowd. The televisions'
+  screens are marked in `RoomLights.Screens`, and `RoomMotion.ShotAt` cuts what's on them. Its pull tab counter shows the layers too; the video
+  poker cabinet fills the screen.
   Putting another place in layers: a `Place` line in `RoomWindow`, a function in the tool, and its tags in `LAYERS` in `tools/import_plates.py`.
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.

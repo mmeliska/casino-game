@@ -57,6 +57,8 @@ namespace Starflare.Game
             _tabs = gameObject.AddComponent<PullTabCounter>();
             var tabs = PullTabGame.LastCall();
             _tabs.Init(tabs, PlaceId, Art.Plate("kasia_bar_night"), Art.Focus("kasia_bar_night"), Art.WithArt(tabs, PullTabLook.LastCall()));
+            // The bar's in layers. The machine's cabinet is drawn with the bar round it, so only the counter shows it.
+            RoomView.Over(_tabs.Backdrop, host.Visit, alone: true);
             _tabs.BreakPointReached += OnBreakPoint;
             _backRoom = gameObject.AddComponent<KasiasBackRoom>();
             _backRoom.Init(host, ShowBar);
@@ -305,7 +307,12 @@ namespace Starflare.Game
         /// Her pull tabs, from under the counter, any time she's open: illegal, but too small for Ed
         /// to care about, so no heat (gdd.md, "Heat"). Her box carries over in the save.
         /// </summary>
-        void BuyTabs() => _tabs.SitDown(_host.State, _host.Pace);
+        void BuyTabs()
+        {
+            // The bar as you left it, for the time it is: the same people are in.
+            _tabs.Backdrop.sprite = Art.Plate(Art.PlateAt("kasia_bar", _host.State.Clock));
+            _tabs.SitDown(_host.State, _host.Pace);
+        }
 
         /// <summary>Getting up from the machine or the pull tabs: straight back to the bar; Kasia talks when you take a stool or leave (Mike, 2026-12-14).</summary>
         void OnBreakPoint(BreakPoint point) => ShowBar();

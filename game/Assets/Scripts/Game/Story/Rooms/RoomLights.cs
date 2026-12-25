@@ -9,7 +9,7 @@ namespace Starflare.Game
         /// <summary>A flame: it gutters.</summary>
         Candle,
 
-        /// <summary>It cuts from shot to shot.</summary>
+        /// <summary>What televisions throw on the room round them, cutting from shot to shot. Their screens are <see cref="RoomLights.Screens"/>.</summary>
         Television,
 
         /// <summary>A bulb in a shade: it warms and dims a little, slowly.</summary>
@@ -23,8 +23,7 @@ namespace Starflare.Game
     }
 
     /// <summary>
-    /// The lights in the plates that haven't been made into 3D rooms: with the view held still
-    /// (Mike, 2026-12-22) they're all a room needs. Each is where it is on the plate, in the painting's
+    /// The lights in the places in layers (<see cref="RoomSkin"/>). Each is where it is on the plate, in the painting's
     /// pixels, its reach, and its kind. A new place is a few lines here. A plate gets every row
     /// its tag starts with and contains, so the weather's variants share.
     /// </summary>
@@ -32,6 +31,14 @@ namespace Starflare.Game
     {
         static readonly (string place, string when, Vector4[] lights)[] Rows =
         {
+            // The candles along the bar and on the tables, then the television. They're lit when nobody's in, so they're the room's.
+            ("kasia_bar", "", new[]
+            {
+                Light(135, 595, 95, LightKind.Candle), Light(512, 445, 60, LightKind.Candle), Light(985, 466, 70, LightKind.Candle), Light(1070, 588, 105, LightKind.Candle),
+                Light(693, 371, 60, LightKind.Candle), Light(959, 372, 60, LightKind.Candle), Light(1183, 372, 60, LightKind.Candle), Light(1328, 447, 60, LightKind.Candle),
+                Light(1602, 515, 95, LightKind.Candle),
+                Light(235, 215, 190, LightKind.Television),
+            }),
             ("motel_office", "", new[]
             {
                 Light(622, 57, 330, LightKind.TiredLamp),
@@ -48,6 +55,27 @@ namespace Starflare.Game
                 Light(1602, 391, 26, LightKind.FarLight),
             }),
         };
+
+        /// <summary>
+        /// The televisions' screens, each by its corners on the plate: top left, top right, bottom
+        /// right, bottom left. What's on them changes (<see cref="RoomMotion.ShotAt"/>).
+        /// </summary>
+        static readonly (string place, Vector2[] corners)[] Televisions =
+        {
+            // Over the bottles at Kasia's: the hockey, the two men at the desk, the ball game.
+            ("kasia_bar", new[] { new Vector2(119, 125), new Vector2(215.5f, 162.5f), new Vector2(204.5f, 286), new Vector2(107, 269) }),
+            ("kasia_bar", new[] { new Vector2(225, 167), new Vector2(296, 195), new Vector2(288, 299.5f), new Vector2(214.5f, 288) }),
+            ("kasia_bar", new[] { new Vector2(305, 198.5f), new Vector2(360, 220), new Vector2(351.5f, 308.5f), new Vector2(296.5f, 299) }),
+        };
+
+        /// <summary>The televisions on a plate, each by its four corners.</summary>
+        public static Vector2[][] Screens(string plate)
+        {
+            var screens = new List<Vector2[]>();
+            foreach (var (place, corners) in Televisions)
+                if (plate.StartsWith(place + "_")) screens.Add(corners);
+            return screens.ToArray();
+        }
 
         /// <summary>The lights on a plate; none for a plate nobody's marked.</summary>
         public static Vector4[] For(string plate)

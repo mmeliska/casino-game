@@ -35,7 +35,6 @@ The bar hums.
 
         GameObject _go;
         FigureStyle _style;
-        bool _rooms;
 
         [SetUp]
         public void PaintedPoses()
@@ -43,45 +42,17 @@ The bar hums.
             // This device's debug pick is put back afterwards.
             _style = LiveFigures.Style;
             LiveFigures.Style = FigureStyle.Painted;
-            _rooms = LiveRooms.On;
-            LiveRooms.On = false;
         }
 
         [TearDown]
         public void CleanUp()
         {
             LiveFigures.Style = _style;
-            LiveRooms.On = _rooms;
             if (_go != null) Object.Destroy(_go);
         }
 
         [UnityTest]
-        public IEnumerator ThePlate_BecomesA3DRoom_WhenThatsPicked_AndGoesBack()
-        {
-            _go = new GameObject("Story");
-            var player = _go.AddComponent<StoryPlayer>();
-            player.Init(Compile(Scene));
-            player.Play("talk", () => { });
-            yield return null;
-            yield return null;
-            Assert.That(player.Stage.RoomShown, Is.Null);
-
-            LiveRooms.On = true;
-            yield return null;
-            yield return null;
-            Assert.That(player.Stage.RoomShown, Is.EqualTo("kasia_bar_night"));
-            var room = Plate().GetComponentInChildren<RawImage>();
-            Assert.That(room.texture, Is.Not.Null);
-            Assert.That(room.material, Is.SameAs(Plate().material), "it steps back with the plate");
-
-            LiveRooms.On = false;
-            yield return null;
-            yield return null;
-            Assert.That(player.Stage.RoomShown, Is.Null);
-        }
-
-        [UnityTest]
-        public IEnumerator APlaceInLayers_IsAlwaysShownThatWay([Values("motel_office_night_rain", "bridgehead_store_day_winter", "bridgehead_forecourt_night_rain")] string plate)
+        public IEnumerator APlaceInLayers_IsAlwaysShownThatWay([Values("motel_office_night_rain", "bridgehead_store_day_winter", "bridgehead_forecourt_night_rain", "kasia_bar_night_weekend", "kasia_bar_night_closed")] string plate)
         {
             _go = new GameObject("Story");
             var player = _go.AddComponent<StoryPlayer>();
@@ -90,7 +61,9 @@ The bar hums.
             yield return null;
             yield return null;
             Assert.That(player.Stage.RoomShown, Is.EqualTo(plate));
-            Assert.That(Plate().GetComponentInChildren<RawImage>().texture, Is.Not.Null);
+            var room = Plate().GetComponentInChildren<RawImage>();
+            Assert.That(room.texture, Is.Not.Null);
+            Assert.That(room.material, Is.SameAs(Plate().material), "it steps back with the plate");
         }
 
         [UnityTest]
@@ -98,7 +71,7 @@ The bar hums.
         {
             _go = new GameObject("Story");
             var player = _go.AddComponent<StoryPlayer>();
-            player.Init(Compile("=== talk ===\n# plate: motel_office_day_rain\nRain on the glass.\n# plate: kasia_bar_night\nThe neon buzzes.\n-> END\n"));
+            player.Init(Compile("=== talk ===\n# plate: motel_office_day_rain\nRain on the glass.\n# plate: motel_lot_night\nThe neon buzzes.\n-> END\n"));
             player.Play("talk", () => { });
             yield return null;
             yield return null;
@@ -106,7 +79,7 @@ The bar hums.
             var last = _go.GetComponentsInChildren<Image>(true).First(i => i.name == "Last Plate");
             var room = last.GetComponentInChildren<RawImage>(true);
             yield return null;
-            Assert.That(player.Stage.RoomShown, Is.Null, "Kasia's bar is painted");
+            Assert.That(player.Stage.RoomShown, Is.Null, "the motel's lot is painted");
             Assert.That(room.enabled, Is.True, "the office fades out in its layers");
             yield return Wait(0.12f);
             // Read between the fade's step and the layers', so up to a frame apart.
@@ -130,6 +103,31 @@ The bar hums.
             yield return null;
             yield return null;
             Assert.That(room.Room, Is.EqualTo("bridgehead_store_day"));
+        }
+
+        [UnityTest]
+        public IEnumerator ANewVisit_RedrawsTheBar_WithNoNewPlate()
+        {
+            _go = new GameObject("Canvas", typeof(Canvas));
+            var plate = new GameObject("Plate", typeof(Image)).GetComponent<Image>();
+            plate.transform.SetParent(_go.transform, false);
+            plate.sprite = Art.Plate("kasia_bar_night_weekend");
+            var visit = new RoomVisit(1);
+            var room = RoomView.Over(plate, visit, alone: true);
+            yield return null;
+            yield return null;
+            var first = room.WhosIn;
+            Assert.That(first, Is.Not.Empty);
+            yield return null;
+            Assert.That(room.WhosIn, Is.EqualTo(first), "they stay put");
+            for (int i = 0; i < 5; i++)
+            {
+                visit.Begin();
+                yield return null;
+                yield return null;
+                if (!room.WhosIn.SequenceEqual(first)) yield break;
+            }
+            Assert.Fail("the same people five visits running");
         }
 
         [UnityTest]
@@ -298,7 +296,7 @@ KASIA: Which mornings?
             var plate = new GameObject("Plate", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             plate.transform.SetParent(area, false);
             var stage = _go.AddComponent<SceneStage>();
-            stage.Init(area, plate);
+            stage.Init(area, null, plate);
             stage.Begin(reducedMotion: true);
             stage.Speak("kasia_neutral");
             yield return null;
@@ -326,7 +324,7 @@ KASIA: Which mornings?
             plate.transform.SetParent(area, false);
             plate.rectTransform.sizeDelta = new Vector2(3400, 1920);
             var stage = _go.AddComponent<SceneStage>();
-            stage.Init(area, plate);
+            stage.Init(area, null, plate);
             stage.Begin(reducedMotion: true);
             stage.Speak("kasia_neutral");
             yield return Wait(0.4f);

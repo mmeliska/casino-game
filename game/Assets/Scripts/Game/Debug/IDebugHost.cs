@@ -17,6 +17,9 @@ namespace Starflare.Game
         /// <summary>How fast play moves the clock; the panel's pace buttons change it live.</summary>
         ClockPace Pace { get; }
 
+        /// <summary>This visit; a new one puts other people in at Kasia's at once.</summary>
+        RoomVisit Visit { get; }
+
         /// <summary>Every place built so far, open on the map or not.</summary>
         IReadOnlyList<IPlace> Places { get; }
 

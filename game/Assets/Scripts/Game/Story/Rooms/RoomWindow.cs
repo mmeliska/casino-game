@@ -10,8 +10,7 @@ namespace Starflare.Game
     /// A place in layers (Mike, 2026-12-24). A room is painted once, see-through where
     /// there's glass, with the view for the time and weather behind it and the rain or snow falling
     /// between them. Outdoors there's no room: the weather falls in front of the plate.
-    /// tools/make_window_views.py makes the pictures from the paintings, and the game has nothing else
-    /// of these places: <see cref="Art.Plate"/> hands out a stand-in, and <see cref="RoomView"/> draws the layers over it.
+    /// tools/make_window_views.py makes the pictures from the paintings.
     /// </summary>
     public sealed class RoomWindow
     {

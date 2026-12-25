@@ -57,7 +57,7 @@ namespace Starflare.Tests
         public void APlateThatHasntBeenSplit_HasNoWindow()
         {
             Assert.That(RoomWindow.For("motel_lot_night"), Is.Null);
-            Assert.That(RoomWindow.For("kasia_bar_night"), Is.Null);
+            Assert.That(RoomWindow.For("kasia_bar_night"), Is.Null, "in layers, but it has no windows (RoomCrowd)");
         }
 
         [Test]
@@ -184,7 +184,7 @@ namespace Starflare.Tests
             var picture = new RoomPicture(room.Size);
             try
             {
-                picture.Draw(room, sprite.texture, Vector3.zero, _ => 0, fall);
+                picture.Draw(room, sprite.texture, _ => 0, fall);
                 return Pixels(picture.Texture);
             }
             finally

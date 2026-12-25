@@ -14,6 +14,9 @@ namespace Starflare.Game
         /// <summary>How fast play moves the clock; the debug panel tunes it.</summary>
         ClockPace Pace { get; }
 
+        /// <summary>This visit, for who's in: the same people behind a scene, a game and the place screen.</summary>
+        RoomVisit Visit { get; }
+
         /// <summary>Plays one knot with the shared variables up to date, then calls back; the playthrough saves as it ends.</summary>
         void PlayScene(string knot, Action then);
 

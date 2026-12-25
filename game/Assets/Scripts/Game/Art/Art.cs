@@ -75,19 +75,19 @@ namespace Starflare.Game
         static readonly Dictionary<string, Sprite> StandIns = new Dictionary<string, Sprite>();
 
         /// <summary>
-        /// A plate by its tag. A place in layers (<see cref="RoomWindow"/>) has no whole picture, so
+        /// A plate by its tag. A place in layers (<see cref="RoomSkin"/>) has no whole picture, so
         /// its plate is a stand-in with the plate's name and size, which <see cref="RoomView"/> covers.
         /// </summary>
         public static Sprite Plate(string tag)
         {
             string file = FileFor(tag);
-            return RoomWindow.Has(file) ? StandIn(file) : Load("Plates", file);
+            return RoomSkin.Has(file) ? StandIn(file) : Load("Plates", file);
         }
 
         /// <summary>The same sprite each time, so a screen can tell its plate hasn't changed.</summary>
         static Sprite StandIn(string plate)
         {
-            var picture = RoomWindow.Nearest(plate);
+            var picture = RoomSkin.Nearest(plate);
             if (picture == null) return null;
             if (StandIns.TryGetValue(plate, out var made) && made != null && made.texture == picture) return made;
             var sprite = Sprite.Create(picture, new Rect(0, 0, picture.width, picture.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
@@ -109,13 +109,12 @@ namespace Starflare.Game
         public static TextAsset FigureShape(string pose) => Load<TextAsset>("Figures", pose + "_shape");
 
         /// <summary>
-        /// A piece of a plate made into a 3D room (<c>kasia_bar_night_behind</c>), and its shape
-        /// (<c>kasia_bar_night_shape</c>), under Resources/Rooms: made from the plates by
-        /// tools/make_room_3d.py. Most plates haven't been, so ask first.
+        /// A layer of a place (<c>kasia_bar_room</c>, <c>motel_office_view_day</c>), and the list
+        /// of where the bar's crowd goes (<c>kasia_bar_crowd</c>), under Resources/Rooms: made from
+        /// the paintings by tools/make_window_views.py and tools/make_crowd.py.
         /// </summary>
         public static Texture2D Room(string tag) => Load<Texture2D>("Rooms", tag);
-        public static TextAsset RoomShape(string plate) => Load<TextAsset>("Rooms", plate + "_shape");
-        public static bool HasRoom(string plate) => Find<TextAsset>($"Rooms/{plate}_shape") != null;
+        public static TextAsset RoomList(string tag) => Load<TextAsset>("Rooms", tag);
 
         /// <summary>
         /// A slot symbol's picture, <c>{machine}_{symbol}</c> under Resources/Symbols, or null.
@@ -380,7 +379,7 @@ namespace Starflare.Game
         public static string ScenePlate(string tag, GameClock clock, System.Func<string, bool> hasPlate) =>
             ViewOf(tag) == tag ? PlateAt(tag, clock, hasPlate) : tag;
 
-        static bool HasPlate(string tag) => RoomWindow.Has(FileFor(tag)) || Find($"Plates/{FileFor(tag)}") != null;
+        static bool HasPlate(string tag) => RoomSkin.Has(FileFor(tag)) || Find($"Plates/{FileFor(tag)}") != null;
 
         /// <summary>Whether a style drew this plate itself, rather than showing the base art.</summary>
         static bool StyleHasPlate(string style, string tag) =>

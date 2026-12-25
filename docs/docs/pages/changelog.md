@@ -1,8 +1,20 @@
+## 25 Dec 2026
+
+### Different people at Kasia's every visit
+
+Each time you arrive at [Kasia](#kasia)'s, the crowd is mixed afresh from all six pictures (Mike). They stay for the whole visit, behind scenes and the pull tab counter too. By day there are one to three groups in, on slow weeknights one or two, on other weeknights three to five and on weekend nights six to eight. The numbers are proposed, to tune, and are on the debug panel. After close, the chairs are up as before. Scenes at the bar now show the bar as it is at that hour, not always a slow night. Only night one, when it's nearly empty, is always quiet.
+
+The three televisions over the bar now change shots like a broadcast. Before, they only dimmed a little, too faintly to see (Mike).
+
 ## 24 Dec 2026
+
+### Kasia's bar is one room with the crowd in pieces
+
+[Kasia](#kasia)'s bar is now painted once with nobody in it, and the customers are separate pieces put where they sit (Mike). The same six crowds and the closed bar come up as before, by how busy it is. The candles and the television now flicker, behind the pull tab counter too. The test of the bar in 3D is gone.
 
 ### Rain and snow fall at the motel office and Bridgehead
 
-The rain and snow now move. They fall outside the motel office's window, outside [Bridgehead](#bridgehead)'s store and all over its forecourt, less under the canopy, and the rain splashes on the open lot (Mike). They follow the weather, as the painted rain and snow did. The store shows its moving weather behind the scratcher counter too. On a phone set to reduce motion, everything holds still. The other places are still painted.
+The rain and snow now move. They fall outside the motel office's window, outside [Bridgehead](#bridgehead)'s store and all over its forecourt, less under the canopy, and the rain splashes on the open lot (Mike). They follow the weather, as the painted rain and snow did. The store shows its moving weather behind the scratcher counter too. On a phone set to reduce motion, everything holds still. The other places still have their weather painted.
 
 ## 22 Dec 2026
 

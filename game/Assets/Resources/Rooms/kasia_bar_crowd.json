@@ -1,0 +1,329 @@
+{
+ "pieces": [
+  {
+   "name": "left_booth_1",
+   "x": 593,
+   "y": 314,
+   "needs": [
+    "bar_1",
+    "bar_3",
+    "bar_4",
+    "bar_5",
+    "bar_6"
+   ]
+  },
+  {
+   "name": "left_booth_2",
+   "x": 587,
+   "y": 314,
+   "needs": []
+  },
+  {
+   "name": "left_booth_3",
+   "x": 592,
+   "y": 314,
+   "needs": []
+  },
+  {
+   "name": "left_booth_4",
+   "x": 598,
+   "y": 314,
+   "needs": [
+    "bar_4",
+    "bar_5",
+    "bar_6"
+   ]
+  },
+  {
+   "name": "left_booth_5",
+   "x": 590,
+   "y": 314,
+   "needs": [
+    "bar_5"
+   ]
+  },
+  {
+   "name": "left_booth_6",
+   "x": 624,
+   "y": 314,
+   "needs": [
+    "bar_6"
+   ]
+  },
+  {
+   "name": "middle_booth_1",
+   "x": 908,
+   "y": 314,
+   "needs": [
+    "middle_5"
+   ]
+  },
+  {
+   "name": "middle_booth_4",
+   "x": 830,
+   "y": 314,
+   "needs": []
+  },
+  {
+   "name": "middle_booth_5",
+   "x": 832,
+   "y": 314,
+   "needs": [
+    "middle_5"
+   ]
+  },
+  {
+   "name": "middle_booth_6",
+   "x": 830,
+   "y": 314,
+   "needs": [
+    "middle_5"
+   ]
+  },
+  {
+   "name": "right_booth_2",
+   "x": 1116,
+   "y": 315,
+   "needs": []
+  },
+  {
+   "name": "right_booth_4",
+   "x": 1088,
+   "y": 314,
+   "needs": []
+  },
+  {
+   "name": "right_booth_5",
+   "x": 1092,
+   "y": 314,
+   "needs": [
+    "corner_5"
+   ]
+  },
+  {
+   "name": "right_booth_6",
+   "x": 1080,
+   "y": 314,
+   "needs": [
+    "corner_6"
+   ]
+  },
+  {
+   "name": "corner_1",
+   "x": 1261,
+   "y": 374,
+   "needs": []
+  },
+  {
+   "name": "corner_5",
+   "x": 1201,
+   "y": 366,
+   "needs": [
+    "right_booth_5"
+   ]
+  },
+  {
+   "name": "corner_6",
+   "x": 1156,
+   "y": 368,
+   "needs": [
+    "right_booth_6"
+   ]
+  },
+  {
+   "name": "corner_closed",
+   "x": 1190,
+   "y": 354,
+   "needs": []
+  },
+  {
+   "name": "middle_5",
+   "x": 798,
+   "y": 377,
+   "needs": [
+    "front_1",
+    "front_4",
+    "front_5",
+    "front_6"
+   ]
+  },
+  {
+   "name": "middle_closed",
+   "x": 776,
+   "y": 366,
+   "needs": []
+  },
+  {
+   "name": "wall_4",
+   "x": 1381,
+   "y": 391,
+   "needs": []
+  },
+  {
+   "name": "wall_5",
+   "x": 1411,
+   "y": 412,
+   "needs": []
+  },
+  {
+   "name": "wall_6",
+   "x": 1381,
+   "y": 402,
+   "needs": []
+  },
+  {
+   "name": "wall_closed",
+   "x": 1392,
+   "y": 395,
+   "needs": []
+  },
+  {
+   "name": "bar_1",
+   "x": 489,
+   "y": 358,
+   "needs": []
+  },
+  {
+   "name": "bar_3",
+   "x": 464,
+   "y": 360,
+   "needs": []
+  },
+  {
+   "name": "bar_4",
+   "x": 232,
+   "y": 272,
+   "needs": []
+  },
+  {
+   "name": "bar_5",
+   "x": 319,
+   "y": 366,
+   "needs": []
+  },
+  {
+   "name": "bar_6",
+   "x": 177,
+   "y": 272,
+   "needs": []
+  },
+  {
+   "name": "front_1",
+   "x": 827,
+   "y": 458,
+   "needs": [
+    "middle_5"
+   ]
+  },
+  {
+   "name": "front_3",
+   "x": 831,
+   "y": 429,
+   "needs": []
+  },
+  {
+   "name": "front_4",
+   "x": 816,
+   "y": 466,
+   "needs": []
+  },
+  {
+   "name": "front_5",
+   "x": 806,
+   "y": 467,
+   "needs": [
+    "middle_5"
+   ]
+  },
+  {
+   "name": "front_6",
+   "x": 806,
+   "y": 456,
+   "needs": [
+    "middle_5"
+   ]
+  },
+  {
+   "name": "front_closed",
+   "x": 794,
+   "y": 438,
+   "needs": []
+  }
+ ],
+ "crowds": [
+  {
+   "name": "1",
+   "who": [
+    "left_booth_1",
+    "middle_booth_1",
+    "right_booth_2",
+    "corner_1",
+    "middle_5",
+    "bar_1",
+    "front_1"
+   ]
+  },
+  {
+   "name": "2",
+   "who": [
+    "left_booth_2",
+    "right_booth_2"
+   ]
+  },
+  {
+   "name": "3",
+   "who": [
+    "left_booth_3",
+    "right_booth_2",
+    "bar_3",
+    "front_3"
+   ]
+  },
+  {
+   "name": "4",
+   "who": [
+    "left_booth_4",
+    "middle_booth_4",
+    "right_booth_4",
+    "wall_4",
+    "bar_4",
+    "front_4"
+   ]
+  },
+  {
+   "name": "5",
+   "who": [
+    "left_booth_5",
+    "middle_booth_5",
+    "right_booth_5",
+    "corner_5",
+    "middle_5",
+    "wall_5",
+    "bar_5",
+    "front_5"
+   ]
+  },
+  {
+   "name": "6",
+   "who": [
+    "left_booth_6",
+    "middle_booth_6",
+    "right_booth_6",
+    "corner_6",
+    "middle_5",
+    "wall_6",
+    "bar_6",
+    "front_6"
+   ]
+  },
+  {
+   "name": "closed",
+   "who": [
+    "corner_closed",
+    "middle_closed",
+    "wall_closed",
+    "front_closed"
+   ]
+  }
+ ]
+}

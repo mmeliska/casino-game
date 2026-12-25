@@ -170,6 +170,7 @@ namespace Starflare.Tests
             public PlayerState State { get; }
             public StoryBridge Story { get; }
             public ClockPace Pace { get; } = new ClockPace();
+            public RoomVisit Visit { get; } = new RoomVisit(1);
 
             public readonly List<string> Scenes = new List<string>();
             public ICoachable Coached;
