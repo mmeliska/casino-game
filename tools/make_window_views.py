@@ -10,9 +10,12 @@ only the layers. Writes to Resources/Rooms/, for RoomWindow.cs:
                             see-through but for the wet ground outdoors, where the rain splashes
 A place outdoors has no room: its views are the whole plate, with the weather in front of them.
 The rain and snow painted in the open sky come out, since the game draws it falling (RoomMotion).
+Every place outdoors but the forecourt is cut the same way (Mike, 2026-12-25), from the outlines in
+tools/outdoors/<place>.py, and has an _open picture for each weather: <place>_open_<when>.png.
 
     python3 tools/make_window_views.py [place ...] [--check folder]   (--check also writes pictures to look at)
 """
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -25,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "game/Assets/Resources/Rooms"
 
 WHEN = ["day", "day_rain", "day_winter", "night", "night_rain", "night_winter"]
+WEATHER = [when for when in WHEN if "_" in when]
 ROOM_FROM = "night"
 
 
@@ -110,6 +114,38 @@ def without_weather(view, when, sky):
     plain = np.asarray(Image.fromarray(plain.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32)
     brighter = np.clip(((view - plain).max(2) - 4) / 8, 0, 1)
     # Round a speck too, where it fades into the sky.
+    brighter = np.asarray(picture(brighter).filter(ImageFilter.MaxFilter(3)), np.float32) / 255
+    return view + (plain - view) * (brighter * sky)[..., None]
+
+
+def opened_along(a, size, step):
+    """Without whatever's bright and shorter than size along a line: step is one pixel of it, down and across."""
+    r = size // 2
+    h, w = a.shape[:2]
+
+    def along(b, pick):
+        wide = np.pad(b, [(r, r), (r, r)] + [(0, 0)] * (b.ndim - 2), "edge")
+        return pick([wide[r + i * step[0]:r + i * step[0] + h, r + i * step[1]:r + i * step[1] + w] for i in range(-r, r + 1)], 0)
+
+    return along(along(a, np.min), np.max)
+
+
+def calm(view, within, times=1.8):
+    """Where a picture's as smooth as its sky, with no leaf, twig, wire or roof near: 1 there, 0 where it's
+    busy. The sky's outline only has to keep off what's smooth itself. How smooth the sky is comes from the
+    calmest tenth of what's within the outline, so it holds by day and after dark."""
+    busy = blurred(np.abs(view - blurred(view, 2.5)).max(2), 6)
+    most = times * np.percentile(busy[within > 0.5], 10)
+    smooth = picture(np.clip((most - busy) / (most * 0.25), 0, 1)).filter(ImageFilter.MinFilter(7))
+    return np.asarray(smooth.filter(ImageFilter.GaussianBlur(2)), np.float32) / 255
+
+
+def without_flakes(view, sky, size=9):
+    """The painted snow out of a sky with branches across it: a flake is small every way, and a branch,
+    a wire or the snow lying along one is long one way, whichever way it slants."""
+    plain = np.max([opened_along(view, size, step) for step in ((0, 1), (1, 0), (1, 1), (1, -1))], 0)
+    plain = np.asarray(Image.fromarray(plain.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32)
+    brighter = np.clip(((view - plain).max(2) - 4) / 8, 0, 1)
     brighter = np.asarray(picture(brighter).filter(ImageFilter.MaxFilter(3)), np.float32) / 255
     return view + (plain - view) * (brighter * sky)[..., None]
 
@@ -296,9 +332,10 @@ SPLASHES = {
 }
 
 
-def splashes(when):
+def splashes(painted):
+    """Round each painted splash: its rings, and the drop standing up from them."""
     outlines = []
-    for x, y, across, down, tall in SPLASHES[when]:
+    for x, y, across, down, tall in painted:
         round_it = np.linspace(0, 2 * np.pi, 24, endpoint=False)
         outlines.append([(x + (across + 3) * np.cos(a), y + (down + 3) * np.sin(a)) for a in round_it])
         outlines.append([(x - 6, y - tall - 3), (x + 6, y - tall - 3), (x + 6, y), (x - 6, y)])
@@ -316,7 +353,7 @@ def forecourt(check):
         if when in ("day", "night"):
             continue
         if "rain" in when:
-            view = without_streaks(paint[when], np.maximum(sky, inside(splashes(when), size, 1)))
+            view = without_streaks(paint[when], np.maximum(sky, inside(splashes(SPLASHES[when]), size, 1)))
         else:
             view = without_weather(paint[when], when, sky)
         save(f"{place}_view_{when}", view)
@@ -334,7 +371,74 @@ def forecourt(check):
     save(f"{place}_open", np.dstack([small(far), small(middle), small(near), small(wet)]), "RGBA")
 
 
+# ---- The other places outdoors (Mike, 2026-12-25): one way of cutting them, and each one's outlines in tools/outdoors/.
+
+OUTDOORS = ["motel_lot", "kasia_front", "lanes_front", "lanes_backlot", "flare_front", "pq_landing"]
+
+# How far under cover the nearest of the weather still shows, as on the forecourt.
+UNDER_COVER = 0.35
+
+
+def outlines(place):
+    """A place's outlines: tools/outdoors/<place>.py says what each is."""
+    spec = importlib.util.spec_from_file_location(place, Path(__file__).resolve().parent / "outdoors" / f"{place}.py")
+    spot = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(spot)
+    return spot
+
+
+def of(spot, name, when):
+    """A place's outlines of one kind: what all its paintings share, and what only this one has (<NAME>_WHEN)."""
+    return list(getattr(spot, name, [])) + list(getattr(spot, name + "_WHEN", {}).get(when, []))
+
+
+def tinted(view, mask, colour, strength=0.6):
+    return view + (np.array(colour, np.float32) - view) * (mask * strength)[..., None]
+
+
+def outdoors(place):
+    def make(check):
+        spot = outlines(place)
+        for when in WEATHER:
+            paint = np.asarray(Image.open(painting(f"{place}_{when}")).convert("RGB"), np.float32)
+            h, w = paint.shape[:2]
+            size = (w, h)
+            masts = inside(of(spot, "MASTS", when), size, 1)
+            rain = "rain" in when
+            flake = getattr(spot, "FLAKE", 9)
+            flake = flake.get(when, 9) if isinstance(flake, dict) else flake
+            lift = (lambda sky: without_streaks(paint, sky)) if rain else (lambda sky: without_flakes(paint, sky, flake))
+            # The sky's outline runs over the trees: what's still busy with the weather out of it isn't sky.
+            sky = inside(of(spot, "SKY", when), size, 1.5) * (1 - masts)
+            if sky.max() > 0.5:
+                sky = sky * calm(lift(sky), sky, getattr(spot, "CALM", {}).get(when, 1.8 if when == "night_rain" else 3))
+            painted = inside(splashes(getattr(spot, "SPLASHES", {}).get(when, [])), size, 1)
+            view = lift(np.maximum(sky, painted) if rain else sky)
+            save(f"{place}_view_{when}", view)
+
+            down = np.repeat(np.arange(h, dtype=np.float32)[:, None], w, 1)
+            dry = inside(of(spot, "DRY", when), size, 3)
+            # A tree in front has sky through it, and what's far off shows there.
+            front = inside(of(spot, "FRONT", when), size, 1) * (1 - sky)
+            far = np.maximum(sky, inside(of(spot, "BEYOND", when), size, 1.5) * (1 - masts) * (1 - front))
+            far = far * (1 - np.clip((down - spot.FAR_ROW + 20) / 60, 0, 1))
+            middle = (1 - dry) * (1 - front) * (1 - np.clip((down - spot.MIDDLE_ROW) / 160, 0, 1))
+            near = 1 - (1 - UNDER_COVER) * dry
+            wet = inside(of(spot, "GROUND", when), size, 2) * (1 - inside(of(spot, "DRY", when) + of(spot, "OFF_GROUND", when), size, 2)) * np.clip((down - spot.WET_ROW) / 110, 0, 1)
+            small = lambda a: np.asarray(picture(a).resize((w // 2, h // 2), Image.BOX), np.float32)
+            save(f"{place}_open_{when}", np.dstack([small(far), small(middle), small(near), small(wet)]), "RGBA")
+            if check:
+                Image.fromarray(np.clip(view, 0, 255).astype(np.uint8)).save(Path(check) / f"{place}_{when}.png")
+                # Where each shows: the far weather red, the middle green, the wet ground blue, and what's dry dark.
+                shown = tinted(tinted(tinted(tinted(paint, dry, (0, 0, 0), 0.7), middle, (0, 255, 0), 0.25), far, (255, 0, 0), 0.45), wet, (0, 80, 255), 0.55)
+                Image.fromarray(np.clip(shown, 0, 255).astype(np.uint8)).save(Path(check) / f"{place}_{when}_open.jpg", quality=88)
+                # What came out of the painting, strong enough to see.
+                Image.fromarray(np.clip(128 + (paint - view) * 6, 0, 255).astype(np.uint8)).save(Path(check) / f"{place}_{when}_out.jpg", quality=88)
+    return make
+
+
 PLACES = {"motel_office": office, "bridgehead_store": store, "bridgehead_forecourt": forecourt}
+PLACES.update({place: outdoors(place) for place in OUTDOORS})
 
 
 def main(arguments):

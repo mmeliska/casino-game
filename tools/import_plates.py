@@ -142,6 +142,12 @@ LAYERS = {
     "motel_office": ["day", "night"] + WEATHER,
     "bridgehead_store": ["day", "night"] + WEATHER,
     "bridgehead_forecourt": WEATHER,
+    "motel_lot": WEATHER,
+    "pq_landing": WEATHER,
+    "kasia_front": WEATHER,
+    "flare_front": WEATHER,
+    "lanes_front": WEATHER,
+    "lanes_backlot": WEATHER,
     "kasia_bar": ["day", "day_2", "night", "night_2", "night_3", "night_weekend", "night_weekend_2", "night_closed"],
 }
 IN_LAYERS = {f"{view}_{when}" for view, whens in LAYERS.items() for when in whens}

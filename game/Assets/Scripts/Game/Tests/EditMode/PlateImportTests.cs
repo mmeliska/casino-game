@@ -14,7 +14,7 @@ namespace Starflare.Tests
 
         /// <summary>A place in layers stands in for its plates (RoomWindow, RoomCrowd).</summary>
         [Test]
-        public void SoAreThePlacesInLayers([Values("motel_office", "bridgehead_store", "bridgehead_forecourt", "kasia_bar")] string place)
+        public void SoAreThePlacesInLayers([Values("motel_office", "bridgehead_store", "bridgehead_forecourt", "kasia_bar", "motel_lot", "pq_landing", "kasia_front", "flare_front", "lanes_front", "lanes_backlot")] string place)
         {
             AllPackedSmall(AssetDatabase.FindAssets(place + " t:Texture2D", new[] { "Assets/Resources/Rooms" }));
         }

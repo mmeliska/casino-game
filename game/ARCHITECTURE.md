@@ -126,7 +126,7 @@ Inside `Game/`, the features:
   falling between (`RoomWindow`; how it falls is in `RoomMotion.FallAt`). Bridgehead's store is too, with a
   small picture of how the light inside differs for each time and weather and the wet floor sign as its own piece;
   its forecourt is outdoors, so the weather falls in front of the plate at three depths, and a mask keeps it off what
-  the canopy covers and says where the ground's wet, for the rain to splash on. `tools/make_window_views.py` makes all of it from the paintings in `Images/`: run it again when one is redrawn. These places have no
+  the canopy covers and says where the ground's wet, for the rain to splash on. Every other place outdoors is the same in the rain and snow (Mike, 2026-12-25): the motel's lot, Kasia's front, Millstone's front and back lot, the Flare's front and the Prairie Queen's landing. Their paintings differ in who's parked and how the snow lies, so each weather has a mask of its own, and all six are cut one way from the outlines in `tools/outdoors/<place>.py` (its sky, what's under cover, its open ground, the splashes painted on it): read them again when one is redrawn. `tools/make_window_views.py` makes all of it from the paintings in `Images/`: run it again when one is redrawn. These places have no
   picture under `Resources/Plates` (but the forecourt on a clear day, which has nothing to move): `Art.Plate` hands out a stand-in
   with the plate's name and size, and whatever shows one lays a `RoomView` over it. `SceneStage` does for scenes and
   place screens. Behind a game the venue does (`Bridgehead`, for the scratcher counter); the store's two machines have cabinets
@@ -141,7 +141,7 @@ Inside `Game/`, the features:
   of those; after changing an outline, look at it beside each neighbour with nobody in front. With no visit, a plate shows its own painting's crowd. The televisions'
   screens are marked in `RoomLights.Screens`, and `RoomMotion.ShotAt` cuts what's on them. Its pull tab counter shows the layers too; the video
   poker cabinet fills the screen.
-  Putting another place in layers: a `Place` line in `RoomWindow`, a function in the tool, and its tags in `LAYERS` in `tools/import_plates.py`.
+  Putting another place in layers: a `Place` line in `RoomWindow`, a function in the tool (outdoors, a file of outlines in `tools/outdoors/` and its name in the tool's `OUTDOORS`), and its tags in `LAYERS` in `tools/import_plates.py`.
 - `Save/`, `Art/`, `Debug/`: the save store, art lookup by tag, the debug panel and its
   checkpoints.
 

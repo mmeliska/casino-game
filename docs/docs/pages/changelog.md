@@ -1,5 +1,9 @@
 ## 25 Dec 2026
 
+### Rain and snow fall at every place outdoors
+
+The rain and snow now move at the other six outdoor views too: the [Slack Water](#slack-water)'s lot, the street outside [Kasia's Tap](#kasias-tap), [Millstone Lanes](#millstone-lanes) from the front and in the back lot, the front of [the Flare](#the-flare) and the [Prairie Queen](#prairie-queen)'s landing (Mike). As on [Bridgehead](#bridgehead)'s forecourt, they fall across the whole picture at three depths, less under an awning or a canopy, and the rain lands in rings on the open ground. The rain and snow that were painted in the open sky are taken out, so they don't hang still beside what's falling. A clear day or night is still the painting as it was.
+
 ### Different people at Kasia's every visit
 
 Each time you arrive at [Kasia](#kasia)'s, the crowd is mixed afresh from all six pictures (Mike). They stay for the whole visit, behind scenes and the pull tab counter too. By day there are one to three groups in, on slow weeknights one or two, on other weeknights three to five and on weekend nights six to eight. The numbers are proposed, to tune, and are on the debug panel. After close, the chairs are up as before. Scenes at the bar now show the bar as it is at that hour, not always a slow night. Only night one, when it's nearly empty, is always quiet.
