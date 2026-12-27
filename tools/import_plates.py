@@ -140,6 +140,7 @@ SOURCES = {
 WEATHER = ["day_rain", "day_winter", "night_rain", "night_winter"]
 LAYERS = {
     "motel_office": ["day", "night"] + WEATHER,
+    "motel_room": ["day", "night"] + WEATHER,
     "bridgehead_store": ["day", "night"] + WEATHER,
     "bridgehead_forecourt": WEATHER,
     "motel_lot": WEATHER,

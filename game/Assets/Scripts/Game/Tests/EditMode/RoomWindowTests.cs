@@ -28,6 +28,12 @@ namespace Starflare.Tests
             "bridgehead_store_night", "bridgehead_store_night_rain", "bridgehead_store_night_winter",
         };
 
+        static readonly string[] MotelRoom =
+        {
+            "motel_room_day", "motel_room_day_rain", "motel_room_day_winter",
+            "motel_room_night", "motel_room_night_rain", "motel_room_night_winter",
+        };
+
         static readonly string[] Forecourt =
         {
             "bridgehead_forecourt_day_rain", "bridgehead_forecourt_day_winter", "bridgehead_forecourt_night_rain", "bridgehead_forecourt_night_winter",
@@ -98,11 +104,14 @@ namespace Starflare.Tests
         // The store's big pane above the canopy, its counter, the wet floor sign, and the sun on the floor by the mat.
         static readonly RectInt BigPane = new RectInt(1550, 140, 90, 90), Counter = new RectInt(480, 300, 440, 320), Sign = new RectInt(1015, 660, 45, 100), Sun = new RectInt(1130, 660, 60, 60);
 
+        // The motel room's left pane, the rail at the foot of its blind, the lamp by the bed, its television and the sun on its carpet.
+        static readonly RectInt Pane = new RectInt(760, 240, 220, 45), BlindRail = new RectInt(760, 224, 220, 6), BedLamp = new RectInt(1395, 330, 55, 45), Set = new RectInt(195, 370, 40, 90), Carpet = new RectInt(490, 710, 130, 40);
+
         // The forecourt's sky, and the canopy's underside.
         static readonly RectInt Sky = new RectInt(850, 0, 400, 50), Underside = new RectInt(620, 240, 220, 60), Lot = new RectInt(1000, 770, 500, 160), UnderTheCanopy = new RectInt(660, 668, 50, 12);
 
         [Test]
-        public void EveryPlate_HasItsView_TheSizeItsPlacedAt([ValueSource(nameof(Plates)), ValueSource(nameof(Store))] string plate)
+        public void EveryPlate_HasItsView_TheSizeItsPlacedAt([ValueSource(nameof(Plates)), ValueSource(nameof(MotelRoom)), ValueSource(nameof(Store))] string plate)
         {
             var window = RoomWindow.For(plate);
             Assert.That(window, Is.Not.Null, "run tools/make_window_views.py");
@@ -121,7 +130,7 @@ namespace Starflare.Tests
         }
 
         [Test]
-        public void APlateInLayers_HasNoPictureOfItsOwn_AndAStandInOfItsNameAndSize([ValueSource(nameof(Plates)), ValueSource(nameof(Store)), ValueSource(nameof(Forecourt)), ValueSource(nameof(OutdoorPlates))] string plate)
+        public void APlateInLayers_HasNoPictureOfItsOwn_AndAStandInOfItsNameAndSize([ValueSource(nameof(Plates)), ValueSource(nameof(MotelRoom)), ValueSource(nameof(Store)), ValueSource(nameof(Forecourt)), ValueSource(nameof(OutdoorPlates))] string plate)
         {
             Assert.That(Resources.Load<Sprite>("Plates/" + plate), Is.Null, "it would only make the game bigger");
             var standIn = Art.Plate(plate);
@@ -133,7 +142,7 @@ namespace Starflare.Tests
         [Test]
         public void ThePlaces_StillPickTheirPlate_ByTheTimeAndTheSky()
         {
-            foreach (var view in new[] { "motel_office", "bridgehead_store", "bridgehead_forecourt" }.Concat(Outdoors.Select(place => place.View)))
+            foreach (var view in new[] { "motel_office", "motel_room", "bridgehead_store", "bridgehead_forecourt" }.Concat(Outdoors.Select(place => place.View)))
             {
                 Assert.That(Art.PlateAt(view, new GameClock()), Does.StartWith(view + "_"));
                 Assert.That(RoomWindow.Has(view), Is.False);
@@ -172,6 +181,25 @@ namespace Starflare.Tests
             Assert.That(off / drawn.Length, Is.LessThan(10), "of 255");
             foreach (var part in new[] { BigPane, Counter, Sign, Sun })
                 Assert.That(Average(drawn, part), Is.EqualTo(Average(painting, part)).Within(6), part.ToString());
+        }
+
+        [Test]
+        public void TheMotelRoom_LooksLikeThePlate_ItsLampsOutByDay([ValueSource(nameof(MotelRoom))] string plate)
+        {
+            Color32[] drawn = Draw(plate, default), painting = Painting(plate);
+            float off = 0;
+            for (int i = 0; i < drawn.Length; i++) off += Mathf.Abs(drawn[i].g - painting[i].g);
+            Assert.That(off / drawn.Length, Is.LessThan(11), "of 255");
+            foreach (var part in new[] { Pane, BlindRail, BedLamp, Set, Carpet })
+                Assert.That(Average(drawn, part), Is.EqualTo(Average(painting, part)).Within(8), part.ToString());
+        }
+
+        [Test]
+        public void TheMotelRoomsWeather_Moves_BehindTheBlind([Values("motel_room_day_rain", "motel_room_night_rain", "motel_room_day_winter", "motel_room_night_winter")] string plate)
+        {
+            var (now, next) = AMomentApart(plate);
+            Assert.That(Changed(now, next, Pane), Is.GreaterThan(0.02f));
+            foreach (var part in new[] { BlindRail, BedLamp, Carpet }) Assert.That(Changed(now, next, part), Is.Zero, part.ToString());
         }
 
         [Test]
@@ -320,6 +348,7 @@ namespace Starflare.Tests
         {
             string file = plate.Replace("_winter", "_snow")
                 .Replace("motel_office_", "slackwater_motel/inside_office_")
+                .Replace("motel_room_", "slackwater_motel/room_")
                 .Replace("bridgehead_store_", "bridge_head_fuel/inside_")
                 .Replace("bridgehead_forecourt_", "bridge_head_fuel/outside_");
             foreach (var place in Outdoors) file = file.Replace(place.View + "_", place.Painted);

@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Starflare.Game;
 using UnityEngine;
@@ -68,6 +69,16 @@ namespace Starflare.Tests
                 picture.Dispose();
                 room.Dispose();
             }
+        }
+
+        [Test]
+        public void TheMotelRoomsLamps_AreOnlyLitAtNight([Values("", "_rain", "_winter")] string weather)
+        {
+            Assert.That(RoomLights.For("motel_room_day" + weather), Is.Empty);
+            var night = RoomLights.For("motel_room_night" + weather);
+            Assert.That(night.Count(light => light.w == (float)LightKind.Lamp), Is.EqualTo(2));
+            Assert.That(night.Length, Is.LessThanOrEqualTo(RoomSkin.MaxLights));
+            Assert.That(night.Any(light => light.w == (float)LightKind.FarLight), Is.EqualTo(weather != "_winter"), "the far bank's lamps");
         }
 
         [Test]

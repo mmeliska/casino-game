@@ -125,7 +125,8 @@ Inside `Game/`, the features:
   room, see-through at the glass, with the view for the time and weather behind it and the rain or snow
   falling between (`RoomWindow`; how it falls is in `RoomMotion.FallAt`). Bridgehead's store is too, with a
   small picture of how the light inside differs for each time and weather and the wet floor sign as its own piece;
-  its forecourt is outdoors, so the weather falls in front of the plate at three depths, and a mask keeps it off what
+  your room at the motel is the same (Mike, 2026-12-26), with its half-drawn blind part of the view, a mask for each weather to keep it off the slats and the railing, and a light for the clear night too, since its lamps are out by day;
+  Bridgehead's forecourt is outdoors, so the weather falls in front of the plate at three depths, and a mask keeps it off what
   the canopy covers and says where the ground's wet, for the rain to splash on. Every other place outdoors is the same in the rain and snow (Mike, 2026-12-25): the motel's lot, Kasia's front, Millstone's front and back lot, the Flare's front and the Prairie Queen's landing. Their paintings differ in who's parked and how the snow lies, so each weather has a mask of its own, and all six are cut one way from the outlines in `tools/outdoors/<place>.py` (its sky, what's under cover, its open ground, the splashes painted on it): read them again when one is redrawn. `tools/make_window_views.py` makes all of it from the paintings in `Images/`: run it again when one is redrawn. These places have no
   picture under `Resources/Plates` (but the forecourt on a clear day, which has nothing to move): `Art.Plate` hands out a stand-in
   with the plate's name and size, and whatever shows one lays a `RoomView` over it. `SceneStage` does for scenes and

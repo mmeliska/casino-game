@@ -31,6 +31,9 @@ namespace Starflare.Game
             /// <summary>The light in the room changes too, from the plate it was taken from.</summary>
             public bool Lit;
 
+            /// <summary>Its lamps are out by day, further from lit than a light's picture goes, so the room's cut darker than any of its paintings and the clear night has a light too.</summary>
+            public bool LitAtNight;
+
             /// <summary>Some of what's outside keeps the rain and snow off, or stands in front of it.</summary>
             public bool Sheltered;
 
@@ -57,12 +60,14 @@ namespace Starflare.Game
                 new Place(name) { Outdoors = true, Sheltered = true, OpenByWhen = true, Horizon = horizon, FallSize = fallSize };
         }
 
-        /// <summary>The time every room was taken from: it needs no light of its own.</summary>
+        /// <summary>The time every room was taken from: it needs no light of its own, unless its place is LitAtNight.</summary>
         const string RoomFrom = "night";
 
         static readonly Place[] Places =
         {
             new Place("motel_office", new Rect(852, 186, 818, 372)),
+            // Its blind is part of the view, since what shows between the slats changes; the weather's kept off it (Mike, 2026-12-26).
+            new Place("motel_room", new Rect(744, 122, 528, 326)) { Lit = true, LitAtNight = true, Sheltered = true, OpenByWhen = true },
             new Place("bridgehead_store", new Rect(1172, 52, 488, 684)) { Wet = new Rect(976, 612, 144, 300), Lit = true, Sheltered = true },
             new Place("bridgehead_forecourt") { Outdoors = true, Sheltered = true, FallSize = 1.5f, Horizon = 490 },
             Place.Outside("motel_lot", horizon: 515),
@@ -100,8 +105,9 @@ namespace Starflare.Game
             View = Art.Room($"{place.Name}_view_{when}");
             // A place's paintings outdoors aren't all one size to the pixel.
             Where = place.Outdoors && View != null ? new Rect(0, 0, View.width, View.height) : place.View;
-            if (place.Lit && when != RoomFrom) Light = Art.Room($"{place.Name}_light_{when}");
-            if (place.Sheltered) Open = Art.Room(place.OpenByWhen ? $"{place.Name}_open_{when}" : place.Name + "_open");
+            if (place.Lit && (place.LitAtNight || when != RoomFrom)) Light = Art.Room($"{place.Name}_light_{when}");
+            // With a picture for each weather, there's none for a clear day.
+            if (place.Sheltered && !(place.OpenByWhen && Falling == Falling.Nothing)) Open = Art.Room(place.OpenByWhen ? $"{place.Name}_open_{when}" : place.Name + "_open");
             if (place.Wet.width > 0 && Falling != Falling.Nothing)
             {
                 Wet = Art.Room(place.Name + "_wet");

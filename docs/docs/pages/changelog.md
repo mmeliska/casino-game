@@ -1,3 +1,9 @@
+## 26 Dec 2026
+
+### Rain and snow fall outside your room
+
+Your room at the [Slack Water](#slack-water) is in layers now, like the motel office (Mike). Rain and snow fall outside the window, behind the blind and the railing. At night the two lamps glow a little unevenly and, except in snow, the lamps on the far bank twinkle. By day the lamps are out, as painted.
+
 ## 25 Dec 2026
 
 ### Rain and snow fall at every place outdoors

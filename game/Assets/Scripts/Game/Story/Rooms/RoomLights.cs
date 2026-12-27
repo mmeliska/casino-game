@@ -25,7 +25,8 @@ namespace Starflare.Game
     /// <summary>
     /// The lights in the places in layers (<see cref="RoomSkin"/>). Each is where it is on the plate, in the painting's
     /// pixels, its reach, and its kind. A new place is a few lines here. A plate gets every row
-    /// its tag starts with and contains, so the weather's variants share.
+    /// its tag starts with and contains, so the weather's variants share. A full stop is the end of
+    /// the tag: "_night." is only a clear night.
     /// </summary>
     public static class RoomLights
     {
@@ -53,6 +54,19 @@ namespace Starflare.Game
                 Light(1222, 392, 24, LightKind.FarLight), Light(1268, 390, 24, LightKind.FarLight), Light(1322, 391, 24, LightKind.FarLight),
                 Light(1376, 392, 24, LightKind.FarLight), Light(1418, 391, 24, LightKind.FarLight), Light(1470, 392, 24, LightKind.FarLight),
                 Light(1602, 391, 26, LightKind.FarLight),
+            }),
+            // The lamps on the dresser and by the bed: they're out by day.
+            ("motel_room", "_night", new[] { Light(50, 355, 230, LightKind.Lamp), Light(1422, 355, 200, LightKind.Lamp) }),
+            // The lamps along the far bank, which aren't in the same places in the rain. In the snow there are none.
+            ("motel_room", "_night.", new[]
+            {
+                Light(816, 358, 24, LightKind.FarLight), Light(845, 348, 24, LightKind.FarLight), Light(891, 357, 24, LightKind.FarLight), Light(985, 357, 24, LightKind.FarLight),
+                Light(1067, 359, 24, LightKind.FarLight), Light(1205, 345, 24, LightKind.FarLight), Light(1253, 359, 24, LightKind.FarLight),
+            }),
+            ("motel_room", "_night_rain", new[]
+            {
+                Light(774, 361, 24, LightKind.FarLight), Light(804, 362, 24, LightKind.FarLight), Light(849, 361, 24, LightKind.FarLight), Light(959, 361, 24, LightKind.FarLight),
+                Light(1079, 361, 24, LightKind.FarLight), Light(1173, 361, 24, LightKind.FarLight), Light(1230, 361, 24, LightKind.FarLight), Light(1247, 361, 24, LightKind.FarLight),
             }),
         };
 
@@ -82,7 +96,7 @@ namespace Starflare.Game
         {
             var lights = new List<Vector4>();
             foreach (var (place, when, row) in Rows)
-                if (plate.StartsWith(place + "_") && plate.Contains(when)) lights.AddRange(row);
+                if (plate.StartsWith(place + "_") && (plate + ".").Contains(when)) lights.AddRange(row);
             return lights.ToArray();
         }
 
