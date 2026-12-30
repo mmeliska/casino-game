@@ -1,6 +1,6 @@
 ## About
 
-Gus's rocket-age casino, the Starflare Club, called "the Flare": once the best in the city, now slowly fading. Gus's father, Mr. Hamilton, founded it. It stands on the Levee's waterfront where the river bends and meets the canal, across the water from the Slack Water Motel (Mike, 2026-11-02).
+Gus's rocket-age casino, the Starflare Club, called "the Flare": once the best in the city, now slowly fading. Gus's father, Mr. Hamilton, created it in an old office building, first as a supper club; the casino license came later. Gus always dreamed of expanding it into a proper hotel and casino, but he could never quite get the funds or the investors, so it has no hotel (Mike, 2026-12-28). It stands on the Levee's waterfront where the river bends and meets the canal, across the water from the Slack Water Motel (Mike, 2026-11-02).
 
 | District | Games | Bets | Getting in | Who you'll find |
 | --- | --- | --- | --- | --- |
@@ -18,7 +18,9 @@ Gus's rocket-age casino, the Starflare Club, called "the Flare": once the best i
 
 **The rocket sign** stays on the empty Flare until demolition, which comes right before the stadium's construction starts at the ground-breaking (A3.5; Mike, 2026-10-31). Then it goes into the District's storage until the District restores it and hangs it over the Starflare Field gate as a heritage piece. It's lost if the Flare burns first (O9). In outcome 5 Tae takes it from storage or the gate (Mike, 2026-10-29). The new Starflare always gets a brand-new sign.
 
-**The spaceman.** A life-size chrome astronaut statue by the front doors, waving. Regulars rub his boot toe for luck, worn shiny. If you helped the trucker (S3), he's saved on the last night and stands in the new Starflare's lobby.
+**The spaceman.** A life-size chrome astronaut statue by the front doors, waving. Regulars rub his boot toe for luck, worn shiny. If you helped the trucker (S3), he's saved on the last night: he leaves before dawn strapped down on the trucker's flatbed, and later stands in the new Starflare's lobby. If you didn't, the District's crew bolts a cover over him that night and hauls him away with the rest before the doors are chained, and he's gone for good (proposed, Claude, 2026-12-30). Either way his plinth is empty from then on, on the condemned front and the burned shell (Mike, 2026-12-30).
+
+**The condemned notice.** One blank white notice taped inside the chained doors; the game lays the words over it, so nothing is painted into the art (Mike, 2026-12-30): "CONDEMNED. Do not enter. City of Northlight." (wording proposed, Claude, 2026-12-30).
 
 **The burned shell.** If Umbra torches the empty Flare before demolition (O9), it's a setback you play through, not an ending: the Field is built on the burned site on its normal schedule (Mike, 2026-10-29).
 
@@ -42,13 +44,14 @@ The Levee's key light is this sign, flickering. Teal, coral, chrome and rust; th
 
 For ChatGPT. A plate is a background with no people; an insert is a close-up of one of the place's props. The how-to, the avoid lists and the settings are on [Plate prompts](#plates). Each tag is also the image's file name and the scene's `# plate:` or `# insert:` tag.
 
-**Drawn** (Mike, 2026-11-09): the source images are in `Images/Locations/StarFlare1`; each is in the game under the tag below, as a wide 16:9 plate. The Flare is a long red-brick building with mill chimneys on its roof, a boomerang canopy in coral and teal on V-shaped chrome struts with rows of bulbs, a teal pylon with gold starbursts carrying the coral rocket sign on the left, the chrome spaceman waving to the left of the glass doors. Inside, a deep navy carpet with coral starbursts, starburst chandeliers, neon cove lighting and rocket-themed slots. Gus's office (redrawn, Mike, 2026-11-25) has dark panelled walls, shelves with a model rocket, an old radio and a photo of two girls, a red tufted leather chair behind a wooden desk trimmed in chrome, and a window across the water to the Slack Water Motel's sign and the city. The nine inserts below, from the spaceman's boot to the tape, are drawn too (Mike, 2026-11-25), in `Images/Objects/` under their tags; the four that A1.6 and A1.7 use are in the game.
+**Drawn** (Mike, 2026-11-09; the front redrawn 2026-12-29): the source images are in `Images/Locations/starflare`; each is in the game under the tag below, as a wide 16:9 plate. The Flare is a two-storey red-brick office building with a railing round its flat roof, and the coral rocket sign stands on an open frame up there, as you see it across the river from the Slack Water. Added on below are low wings with curtained windows and a wide canopy edged in bulbs and a thin line of teal, on two columns. On the left a pylon carries a gold starburst over a bulb-lit sign that says "Starflare", the one place the name is painted into the art. The chrome spaceman waves to the left of the glass doors. The river is behind the building, so the Stacks aren't in this view: they are what you see coming out of the doors (Mike, 2026-12-28). Every front is redrawn (Mike, 2026-12-30). **Still the old sign** until it's redrawn: the close-up of the rocket, `flare_rocket_sign`. Inside, a deep navy carpet with coral starbursts, starburst chandeliers, neon cove lighting and rocket-themed slots. Gus's office (redrawn, Mike, 2026-11-25) has dark panelled walls, shelves with a model rocket, an old radio and a photo of two girls, a red tufted leather chair behind a wooden desk trimmed in chrome, and a window across the water to the Slack Water Motel's sign and the city. The nine inserts below, from the spaceman's boot to the tape, are drawn too (Mike, 2026-11-25), in `Images/Objects/` under their tags; the four that A1.6 and A1.7 use are in the game.
 
 | Source | Tag |
 | --- | --- |
 | `outside_day`, `_day_rain`, `_day_snow` | `flare_front_day`, `_day_rain`, `_day_winter` |
 | `outside_night`, `_night_rain`, `_night_snow` | `flare_front_night`, `_night_rain`, `_night_winter` |
-| `outside_predawn-closed` | `flare_front_dawn_covered` |
+| `outside_night_banner` | `flare_front_night_banner` |
+| `outside_predawn_covered` | `flare_front_dawn_covered` |
 | `outside_predawn_truck` | `flare_front_dawn_flatbed` |
 | `outside_condemned` | `flare_front_condemned` |
 | `outside_day_burned` | `flare_burned_day` |
@@ -57,7 +60,7 @@ For ChatGPT. A plate is a background with no people; an insert is a close-up of 
 | `lounge`, `lounge_closed` | `flare_lounge_night`, `flare_lounge_night_covered` |
 | `inside_gus_office_day`, `_night`, each with `_rain` and `_snow` | `flare_office_day`, `flare_office_night`, each with `_rain` and `_winter` |
 
-The `_closed` sources are the decline stage (Mike, 2026-11-09). `outside_day_snow` came out a different size; it's scaled and cropped to match the other fronts. Not drawn yet: the banner, the floor's last season and last night, the dark pit, the boxed-up office, the count room, the basement and every insert.
+The `_closed` sources are the decline stage (Mike, 2026-11-09). `outside_day_snow` came out a different size; it's scaled and cropped to match the other fronts. Not drawn yet: the floor's last season and last night, the dark pit, the boxed-up office, the count room, the basement and every insert.
 
 **Proposed, not settled:** the count room and basement.
 
@@ -68,7 +71,7 @@ Arriving at the Flare (A1.6): coffee with Gus under the rocket sign, rubbing the
 `flare_front_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of a low rocket-age supper-club casino: a boomerang-shaped entrance canopy with rows of bulbs, glass doors, a tall pylon carrying a big coral-and-teal neon rocket sign in the upper left, a life-size chrome astronaut statue waving beside the doors, mill chimneys trailing smoke behind. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The front of an old red-brick office building turned rocket-age supper-club casino: plain rows of office windows upstairs, a flat roof with a railing and a coral neon rocket sign on an open metal frame, a wide entrance canopy edged with bulbs and a thin line of teal neon on two columns, glass doors, a pylon in the upper left with a large gold starburst above a blank bulb-lit sign, a life-size chrome astronaut statue waving beside the doors. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### Out front by day
@@ -78,7 +81,7 @@ Daytime visits. Make it from the night front.
 `flare_front_day` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of a low rocket-age supper-club casino in daylight: a boomerang-shaped entrance canopy, glass doors, a tall pylon with an unlit rocket sign in the upper left, a chrome astronaut statue waving beside the doors, paint faded, mill chimneys trailing smoke behind. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The front of an old red-brick office building turned rocket-age supper-club casino in daylight: plain rows of office windows upstairs, a flat roof with a railing and a neon rocket sign on an open metal frame, a wide entrance canopy on two columns, its bulbs off, glass doors, a pylon in the upper left with a large gold starburst above a blank sign, a chrome astronaut statue waving beside the doors, paint faded. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The floor, the last season
@@ -93,52 +96,52 @@ Background plate, no people. Inside a fading rocket-age casino floor: a deep tea
 
 ### Out front, the banner
 
-Act 3 (A3.1): a banner hung on the sign by Bennett's people. The banner is blank; its words (FOR THE LEVEE) go in layout. Make it from the night front.
+Act 3 (A3.1): a banner hung on the rocket sign by Bennett's people, under the rocket and over the roof's edge (drawn, Mike, 2026-12-30); a phone held upright opens on it. The banner is blank; its words (FOR THE LEVEE) go in layout. Attach `outside_night.png` and edit it, wide like the other fronts; save it as `outside_night_banner.png` (Mike, 2026-12-30).
 
-`flare_front_night_banner` (plate, portrait 9:16)
+`flare_front_night_banner` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of a low rocket-age supper-club casino at night: a boomerang canopy with rows of bulbs, glass doors, a tall pylon with a coral-and-teal neon rocket sign in the upper left with a long blank cloth banner tied across it, a chrome astronaut statue waving beside the doors, mill chimneys trailing smoke behind. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image. Add one long, plain white cloth banner on the roof, tied with yellow rope to the legs of the coral rocket sign's metal frame. It hangs below the rocket, down over the roof railing to just above the upstairs windows, half as wide again as the rocket, reaching across the three middle windows without covering them, with a few creases and a slight sag. The banner is clean, bright white, completely blank and faces the viewer. It doesn't cover the rocket. The coral neon above throws a faint glow along its top edge. Keep the night sky, the lit signs, the bulbs and the lamps as they are, and keep the teal line on the canopy thin and faint. The chrome astronaut statue still waves beside the doors. Keep everything else exactly the same: the framing and image size, the two-storey red-brick building and its roof railing, the canopy and its two columns, the low wings, the planters and the dry paving. Same style as the original: gritty graphic-novel background art, bold clean black ink outlines, heavy shadows, cel shading, muted colours, with no added grain, specks or texture. No people, no smoke stacks or chimneys. The only lettering is the "Starflare" already on the sign.
 ```
 
 ### Out front, the spaceman covered
 
-The last night without the trucker (A3.3): the District's crew has bolted a cover over the spaceman. Make it from the night front.
+The last night without the trucker (A3.3): the District's crew has bolted a cover over the spaceman. Attach `outside_night.png` and edit it (Mike, 2026-12-30).
 
 `flare_front_dawn_covered` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of a rocket-age casino before dawn on its last night: a boomerang canopy with its bulbs still lit, glass doors open and lit inside, the coral rocket sign glowing on its pylon in the upper left, and beside the doors a statue-shaped bulk under a bolted grey tarp. Before dawn: grey-blue light, the neon still on and fading. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same casino just before dawn on its last night. Change the sky to deep grey-blue, with a thin band of paler light low down on the left, no stars, and let a little of that cold light fall on the brick and the paving. Keep the coral rocket sign, the gold starburst, the bulbs and the lamps lit, but slightly fainter against the paler sky, and keep the teal line on the canopy thin and faint. Cover the chrome astronaut statue completely with a heavy grey tarp, roped round the middle and bolted down to its round plinth, so only his shape shows, one arm still raised under the cloth. Dry paving. Palette: brick red, coral, maroon, brass and cream under grey-blue. Keep everything else exactly the same: the framing and image size, the two-storey red-brick building and its roof railing, the canopy and its two columns, the low wings, the planters and the paving. Same style as the original: gritty graphic-novel background art, bold clean black ink outlines, heavy shadows, cel shading, muted colours, with no added grain, specks or texture. No people, no smoke stacks or chimneys. The only lettering is the "Starflare" already on the sign.
 ```
 
 ### Out front, the flatbed
 
-The last night with the trucker (S3): his flatbed is backed up to the doors to save the spaceman. Make it from the night front.
+The last night with the trucker (S3): the spaceman is strapped down on his flatbed, ready to go. As drawn (Mike, 2026-12-30), the blankets cover all of him but his chrome boots. Attach `outside_night.png` and edit it (Mike, 2026-12-30).
 
 `flare_front_dawn_flatbed` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of a rocket-age casino before dawn on its last night: a boomerang canopy with its bulbs still lit, the coral rocket sign glowing on its pylon in the upper left, a flatbed truck backed up to the doors with straps ready beside a chrome astronaut statue. Before dawn: grey-blue light, the neon still on and fading. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same casino just before dawn on its last night. Change the sky to deep grey-blue, with a thin band of paler light low down on the left, no stars, and let a little of that cold light fall on the brick and the paving. Keep the coral rocket sign, the gold starburst, the bulbs and the lamps lit, but slightly fainter against the paler sky, and keep the teal line on the canopy thin and faint. Take the chrome astronaut statue off its round plinth, leaving the plinth empty beside the doors. Add an old, well-kept dark green flatbed truck parked side-on across the right half of the paving, in front of the right-hand column, facing left, with nobody in it and no markings on its doors. The same statue lies on his back on the flatbed, wrapped in grey moving blankets and held by yellow straps, with his helmet and his raised, waving hand showing. Keep the empty plinth and the glass doors in clear view to the left of the truck. The truck's wheels stand on the paving in the same perspective, with a soft shadow under it. Dry paving. Palette: brick red, coral, maroon, brass and cream under grey-blue. Keep everything else exactly the same: the framing and image size, the two-storey red-brick building and its roof railing, the canopy and its two columns, the low wings, the planters and the paving. Same style as the original: gritty graphic-novel background art, bold clean black ink outlines, heavy shadows, cel shading, muted colours, with no added grain, specks or texture. No people, no smoke stacks or chimneys. The only lettering is the "Starflare" already on the sign.
 ```
 
 ### Out front, condemned
 
-After the last night (A3.5): the empty Flare waiting for demolition, sign still on.
+After the last night (A3.5): the empty Flare waiting for demolition, the rocket sign still on. The spaceman is gone whichever way the last night went, so his plinth is empty, and the notice is blank, with its words in layout (Mike, 2026-12-30). Attach `outside_night.png` and edit it (Mike, 2026-12-30).
 
 `flare_front_condemned` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of an empty, condemned rocket-age casino at night: chained glass doors, a blank notice taped to them, a construction fence, the coral rocket sign still glowing on its pylon in the upper left, mill chimneys trailing smoke behind. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same casino at night, closed, empty and condemned. The coral rocket sign on the roof is the only thing still lit, and it throws a faint coral glow on the roof railing and the top of the brick. Turn off everything else: the gold starburst, the bulbs round the sign and the canopy, the teal line on the canopy, the ceiling lights, the strips on the columns, the wall lamps, the upstairs windows and every lamp inside. The rooms behind the glass are dark and empty, with no tables, chairs or slot machines. Chain and padlock the brass door handles, and tape a plain blank white notice to the inside of the glass. Remove the chrome astronaut statue, leaving its round plinth empty. Add a low chain-link construction fence along the front of the building, open in the middle so the doors are in clear view. The planters are overgrown and going brown, with a few weeds in the joints of the paving and dead leaves against the wall. Dim, cold moonlight so the building still reads clearly. Dry paving. Palette: brick red, faded maroon, dull brass and grey under navy, with coral only on the rocket. Keep everything else exactly the same: the framing and image size, the two-storey red-brick building and its roof railing, the canopy and its two columns, the low wings, the shape of the planters and the paving. Same style as the original: gritty graphic-novel background art, bold clean black ink outlines, heavy shadows, cel shading, muted colours, with no added grain, specks or texture. No people, no smoke stacks or chimneys. The only lettering is the "Starflare" already on the sign, unlit; the notice is blank.
 ```
 
 ### The burned shell
 
-Outcome O9: the empty Flare torched by Umbra. The sign is gone with it.
+Outcome O9: the empty Flare torched by Umbra. The rocket sign is gone with it, and the spaceman's plinth is already empty. Attach `outside_day.png` and edit it (Mike, 2026-12-30).
 
 `flare_burned_day` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The burned-out shell of a low rocket-age casino in grey daylight: blackened walls, a collapsed boomerang canopy, a charred, empty sign pylon, a construction fence, mill chimneys trailing smoke behind. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the burned-out shell of the same building, days after a fire, under a flat grey overcast sky. The brick walls still stand but are blackened with soot above every window. The roof has fallen in, with charred beams showing over the broken top of the walls, and the roof railing is bent and partly gone. Remove the coral rocket completely, leaving only its charred, twisted, empty frame. The canopy sags and has broken in the middle, with its bulbs smashed and its edge scorched and no teal line left; its two columns still stand. All the glass is gone, and through the doors and windows there is only black, burned wreckage. The pylon on the left is scorched, its gold starburst gone but for a bare broken stub, and the sign panel is burned black and blank. Remove the chrome astronaut statue, leaving its round plinth empty and sooty. The planters are burned bare. Fallen brick, charred wood and ash lie along the foot of the building, with the paving clear in the foreground. Add a low chain-link construction fence along the front, open in the middle. No flames, no smoke, no lights on. Flat, cold, neutral daylight. Palette: soot black, brick red, ash grey and tarnished brass. Keep the framing and image size, the angle of view, and the position and outline of the building, the canopy, the pylon, the planters and the paving exactly the same, so it is plainly the same place. Same style as the original: gritty graphic-novel background art, bold clean black ink outlines, heavy shadows, cel shading, muted colours, with no added grain, specks or texture. No people, no smoke stacks or chimneys. No lettering anywhere.
 ```
 
 ### The floor

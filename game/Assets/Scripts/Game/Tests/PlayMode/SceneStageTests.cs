@@ -52,7 +52,7 @@ The bar hums.
         }
 
         [UnityTest]
-        public IEnumerator APlaceInLayers_IsAlwaysShownThatWay([Values("motel_office_night_rain", "bridgehead_store_day_winter", "bridgehead_forecourt_night_rain", "kasia_bar_night_weekend", "kasia_bar_night_closed")] string plate)
+        public IEnumerator APlaceInLayers_IsAlwaysShownThatWay([Values("motel_office_night_rain", "motel_room_day_winter", "bridgehead_store_day_winter", "bridgehead_forecourt_night_rain", "kasia_bar_night_weekend", "kasia_bar_night_closed")] string plate)
         {
             _go = new GameObject("Story");
             var player = _go.AddComponent<StoryPlayer>();

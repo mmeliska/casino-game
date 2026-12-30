@@ -1,4 +1,36 @@
+## 30 Dec 2026
+
+### The Flare's last five fronts
+
+The prompts for the banner front, the two pre-dawn fronts, the condemned front and the burned shell on [the Flare](#the-flare) now start from the finished day and night pictures, so the building stays put (Mike). They keep the painted Starflare name and the new colours, with teal only as a faint line. The banner front is drawn and in the game (Mike), wide like the rest: a blank white banner tied under the rocket, which a phone held upright opens on. The two pre-dawn fronts, the condemned front and the burned shell are redrawn and in the game too (Mike), so every front is now the new building.
+
+### Where the spaceman goes
+
+If the trucker comes (S3), the spaceman leaves the last night strapped down on his flatbed. If not, the District's crew covers him and hauls him away for good (proposed). Either way his plinth is empty on the condemned and burned fronts (Mike). The condemned notice is blank in the art and the game lays its words over it: "CONDEMNED. Do not enter. City of Northlight." (wording proposed).
+
+## 29 Dec 2026
+
+### The front of the Flare is redrawn
+
+[The Flare](#the-flare) now looks like the old office building it began as (Mike): brick and office windows upstairs, the canopy and low wings added on below. The rocket stands on the roof, where you see it from the [Slack Water](#slack-water), and a gold starburst sign with the name is by the door. The clear, rainy and snowy fronts, by day and by night, are in the game, with their rain and snow falling round the new building. The pre-dawn, condemned and burned fronts are still the old building until they're redrawn. Gus's first scene now says the rocket sign hums in coral, not coral and teal.
+
+## 28 Dec 2026
+
+### The Starflare began in an old office building
+
+[Gus](#gus)'s dad, Mr. Hamilton, created [the Starflare](#the-flare) in an old office building (Mike). Before, the docs said only that he built it. It still opened as a rocket-age supper club and became a casino when the license came. Gus always dreamed of expanding it into a proper hotel and casino, but he could never quite get the funds or the investors. His profile used to say only that he wants to keep the place as his father left it. Now that is what he has left of a bigger dream. The outside of the Flare is being redrawn to match (Mike).
+
+## 26 Dec 2026
+
+### Rain and snow fall outside your room
+
+Your room at the [Slack Water](#slack-water) is in layers now, like the motel office (Mike). Rain and snow fall outside the window, behind the blind and the railing. At night the two lamps glow a little unevenly and, except in snow, the lamps on the far bank twinkle. By day the lamps are out, as painted.
+
 ## 25 Dec 2026
+
+### Rain and snow fall at every place outdoors
+
+The rain and snow now move at the other six outdoor views too: the [Slack Water](#slack-water)'s lot, the street outside [Kasia's Tap](#kasias-tap), [Millstone Lanes](#millstone-lanes) from the front and in the back lot, the front of [the Flare](#the-flare) and the [Prairie Queen](#prairie-queen)'s landing (Mike). As on [Bridgehead](#bridgehead)'s forecourt, they fall across the whole picture at three depths, less under an awning or a canopy, and the rain lands in rings on the open ground. The rain and snow that were painted in the open sky are taken out, so they don't hang still beside what's falling. A clear day or night is still the painting as it was.
 
 ### Different people at Kasia's every visit
 

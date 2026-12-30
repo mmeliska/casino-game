@@ -76,7 +76,7 @@ VAR gus_trust = 0
 ~ met += gus
 ~ met_gus_day = day
 # plate: flare_front
-Over the Long Bridge, the rocket sign hums over the water in coral and teal.
+Over the Long Bridge, the rocket sign hums over the water in coral.
 A big man in a red dinner jacket stands under it, holding two mugs.
 # pose: gus_welcome
 GUS: A new face! Good. We could use a few more of those around here.

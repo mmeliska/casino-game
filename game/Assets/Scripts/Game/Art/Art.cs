@@ -21,7 +21,8 @@ namespace Starflare.Game
         /// lot opens on Dot's office, at the far left of the redrawn lot (Mike, 2026-12-03); the
         /// river view on the same plates keeps its own framing. Kasia's bar was redrawn by how busy
         /// it is, with the bar and its machines down the left (Mike, 2026-12-12). After close it's
-        /// framed on the chairs up on the tables instead, by its whole tag.
+        /// framed on the chairs up on the tables instead, by its whole tag; so is the Flare's front
+        /// with Bennett's banner up (A3.1), on the banner and the doors under it.
         /// </summary>
         static readonly Dictionary<string, float> PlateFocus = new Dictionary<string, float>
         {
@@ -31,6 +32,7 @@ namespace Starflare.Game
             ["flare_bar"] = 0.5f,
             ["flare_floor"] = 0.6f,
             ["flare_front"] = 0.33f,
+            ["flare_front_night_banner"] = 0.57f,
             ["flare_lounge"] = 0.5f,
             ["flare_office"] = 0.72f,
             ["kasia_backroom"] = 0.58f,

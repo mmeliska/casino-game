@@ -68,7 +68,7 @@ Revaris cameras cover the city (Mike, 2026-10-26): casinos, bars, shops, motels 
 | [The Long Bridge](#long-bridge) | Between Backwater and the Levee | The main crossing; locals say don't carry winnings across before dawn |
 | The Stacks | [The Levee](#levee-streets) | The mill chimneys, outside every Levee window, still smoking: the mills were automated, not closed (Mike, 2026-12-01) |
 | The Starflare rocket sign | Over [the Flare](#the-flare) | The Levee's key light; its fate (storage, the Field gate, Tae, the fire) is on the Flare's page. The new Starflare always gets a brand-new sign |
-| The spaceman | By [the Flare's](#the-flare) front doors | A life-size chrome astronaut statue, waving; regulars rub his boot toe for luck. Saved on the last night if you helped the trucker (S3) |
+| The spaceman | By [the Flare's](#the-flare) front doors | A life-size chrome astronaut statue, waving; regulars rub his boot toe for luck. Saved on the last night if you helped the trucker (S3); hauled away if you didn't. His plinth is empty after that (Mike, 2026-12-30) |
 
 ## The city map
 
