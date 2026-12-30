@@ -186,6 +186,18 @@ namespace Starflare.Tests
             Assert.That(Art.Focus("kasia_bar_night_closed", ArtStyles.Base, none), Is.EqualTo(0.62f), "after close, on the chairs up");
         }
 
+        /// <summary>With Bennett's banner up (A3.1) the Flare's front is in, framed on the banner; every other front is framed on the spaceman and the doors.</summary>
+        [Test]
+        public void TheFlaresBanner_IsFramedOnTheBanner()
+        {
+            System.Func<string, string, bool> none = (style, tag) => false;
+            Assert.That(RoomSkin.Has("flare_front_night_banner"), Is.False, "a clear night: nothing to move");
+            Assert.That(Art.Plate("flare_front_night_banner"), Is.Not.Null);
+            Assert.That(Art.Focus("flare_front_night_banner", ArtStyles.Base, none), Is.EqualTo(0.57f));
+            Assert.That(Art.Focus("flare_front_night", ArtStyles.Base, none), Is.EqualTo(0.33f));
+            Assert.That(Art.Focus("flare_front_night_rain", ArtStyles.Base, none), Is.EqualTo(0.33f));
+        }
+
         /// <summary>The motel lot opens on Dot's office, and the arrival's river view on the same plates doesn't.</summary>
         [Test]
         public void TheMotelLot_IsFramedOnTheOffice()

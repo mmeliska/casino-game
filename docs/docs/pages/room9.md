@@ -43,7 +43,7 @@ If you approve this, these are the edits to Planning Tasks, the Story Map, North
 | Where | Now | After |
 | --- | --- | --- |
 | Room 9 mystery (task 8) | The founder's ledger; Bennett's first bribe from the founder; the founder gave Richard the key | Gus's camera deal; Bennett's squeeze; Gus gave Richard the key to a box holding the contract and his own recording of the squeeze |
-| Mr. Hamilton | Ran the illegal back room, paid Bennett, kept the ledger | Built the Flare in the rocket age, gave Pete his first job and pin; no plot role |
+| Mr. Hamilton | Ran the illegal back room, paid Bennett, kept the ledger | Created the Flare in the rocket age, in an old office building (Mike, 2026-12-28); gave Pete his first job and pin; no plot role |
 | The Flare's history (task 2) | A rocket-age supper club with illegal back-room games | A rocket-age supper club that later became a licensed casino; no back room, so it can't be confused with Kasia's |
 | Gus | Inherited the Flare "with its debts and secrets"; secretly gambles | Also signed Wren's camera deal knowing it was Umbra, to keep the Flare afloat |
 | Bennett | Took his first bribe from the founder; personal grudge from the old back room | Still takes bribes from the casino business; his grudge is that the Flare took his father's house |

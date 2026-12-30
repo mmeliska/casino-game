@@ -78,11 +78,11 @@ namespace Starflare.Tests
                 View = "lanes_backlot", Painted = "millstone_lanes/outside_rear_lot_",
                 Sky = new RectInt(700, 20, 300, 60), UnderCover = new RectInt(480, 430, 250, 150), OpenGround = new RectInt(600, 790, 450, 120), NoSplash = new RectInt(700, 672, 180, 20),
             },
-            // The sky over the roofs, the canopy's underside, the street, and the pavement under the canopy.
+            // The sky between the starburst and the rocket, under the canopy, the open paving, and the foot of the doors.
             new Outside
             {
-                View = "flare_front", Painted = "StarFlare1/outside_",
-                Sky = new RectInt(700, 20, 300, 120), UnderCover = new RectInt(700, 495, 300, 40), OpenGround = new RectInt(60, 850, 1550, 90), NoSplash = new RectInt(600, 808, 500, 24),
+                View = "flare_front", Painted = "starflare/outside_",
+                Sky = new RectInt(520, 20, 280, 120), UnderCover = new RectInt(700, 495, 300, 40), OpenGround = new RectInt(200, 850, 1250, 90), NoSplash = new RectInt(700, 725, 400, 14),
             },
             // The sky right of her stack, her lower gallery, the dock's planks, and the foot of the lamp by the booth.
             new Outside

@@ -74,8 +74,8 @@ namespace Starflare.Game
             Place.Outside("pq_landing", horizon: 452),
             Place.Outside("lanes_front", horizon: 550, fallSize: 1.8f),
             Place.Outside("lanes_backlot", horizon: 525, fallSize: 2),
-            // Its pavement and its roofs don't agree on a horizon: this is between them.
-            Place.Outside("flare_front", horizon: 680, fallSize: 1.75f),
+            // Its paving and its roof don't agree on a horizon: this is nearest the roof's.
+            Place.Outside("flare_front", horizon: 620, fallSize: 1.75f),
             // Close to the wall, so it all looks larger.
             Place.Outside("kasia_front", horizon: 640, fallSize: 2),
         };
