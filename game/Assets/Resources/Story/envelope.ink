@@ -236,7 +236,7 @@ The little black thumb drive goes in your pocket.
 
 // Ray's spot at the Flare's bar, while you still hold it.
 === ray_return ===
-# plate: flare_bar
+# plate: {saw_notice:flare_bar_night_decline|flare_bar}
 # pose: ray_neutral
 RAY: Buddy! You came to see me. I'm touched. What are we drinking?
 -> ray_takes_it

@@ -49,5 +49,5 @@ Augie at the Flare's bar: a coffee, never plays.
 `augie_coffee` (insert, square 1:1)
 
 ```
-Close-up insert panel. A full cup of black coffee on a saucer on a chrome-edged casino bar, untouched, a teal napkin under it. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. A full cup of black coffee on a saucer on a brass-edged walnut casino bar, untouched, a cream napkin under it. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
 ```

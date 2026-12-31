@@ -1,5 +1,11 @@
 ## 30 Dec 2026
 
+### Inside the Flare
+
+[The Flare's](#the-flare) floor is redrawn (Mike) and in the game: one wide room of maroon, brass and dark blue-green under a near-black ceiling of gold starbursts and ring lights. Brick pillars show where the old office building was opened up into its wings. The slots are on the left and the bar on the right, and the lounge is on the far side of the bar (Mike). You arrive to a maroon carpet, not a navy one with starbursts. The declining floor is redrawn to match (Mike) and in the game: half the lights out, the roulette table roped off, and a metal bucket under the leak. The bar is redrawn too, lit and declining (Mike, 2026-12-31): a free-standing oval under a brass canopy, with the band photo on the wall beside it. You walk round it to the lounge, also redrawn (Mike, 2026-12-31): the same bar on the left, six booths, the piano on its stage on the right, and Alice's stars overhead. The bar declines when the floor does, after the notice (A1.7); the covered piano waits for the last season (Mike, 2026-12-31).
+
+Every other inside prompt is rewritten from that picture. The lounge shows Alice's star ceiling and loses its drum kit, because Tae's father's kit is in the basement, and the office looks across to the Slack Water. The Flare's blackjack table, its map icons and the props seen there match. The rocket's close-up is redrawn as the coral rocket on the roof (Mike) and in the game. The Rocket Wheel isn't in the new floor; whether it stays is open.
+
 ### The Flare's last five fronts
 
 The prompts for the banner front, the two pre-dawn fronts, the condemned front and the burned shell on [the Flare](#the-flare) now start from the finished day and night pictures, so the building stays put (Mike). They keep the painted Starflare name and the new colours, with teal only as a faint line. The banner front is drawn and in the game (Mike), wide like the rest: a blank white banner tied under the rocket, which a phone held upright opens on. The two pre-dawn fronts, the condemned front and the burned shell are redrawn and in the game too (Mike), so every front is now the new building.

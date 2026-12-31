@@ -29,7 +29,7 @@ The Field open with the old rocket sign over its gate (A4.9, O7).
 `field_gate_night` (plate, portrait 9:16)
 
 ```
-Background plate, no people. The main gate of a new domed baseball stadium at night: a glass and concrete entrance, and over the gate an old restored coral-and-teal neon rocket sign, mill chimneys trailing smoke behind. Night: clean white LED light, teal and coral accents, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The main gate of a new domed baseball stadium at night: a glass and concrete entrance, and over the gate an old restored coral neon rocket sign, mill chimneys trailing smoke behind. Night: clean white LED light, teal and coral accents, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
 ```
 
 ### The rendering

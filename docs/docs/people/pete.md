@@ -54,7 +54,7 @@ The dark pit on the Flare's last night (A3.4): he hands you his gold rocket pin,
 `pete_pin_hand` (insert, square 1:1)
 
 ```
-Close-up insert panel. An older white man's hand, a charcoal suit sleeve over a white shirt cuff, held out open, palm up, a small gold rocket-shaped lapel pin lying in the palm. Most of the lights are dark. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
+Close-up insert panel. An older white man's hand, a charcoal suit sleeve over a white shirt cuff, held out open, palm up, a small gold rocket-shaped lapel pin lying in the palm. Most of the lights are dark. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
 ```
 
 ### The rating card
@@ -64,7 +64,7 @@ Your name scene at the pit, card in hand. The card never shows numbers. His hand
 `pete_rating_card` (insert, square 1:1)
 
 ```
-Close-up insert panel. An older white man's hand, a charcoal suit sleeve over a white shirt cuff, holding a small cream index card with blank ruled lines and a short pencil, against a casino pit podium. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
+Close-up insert panel. An older white man's hand, a charcoal suit sleeve over a white shirt cuff, holding a small cream index card with blank ruled lines and a short pencil, against a casino pit podium. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
 ```
 
 ## Backstory

@@ -45,7 +45,7 @@ The pitch and the loans. His hand is in frame; use the hand avoid list.
 `ray_cash_roll` (insert, square 1:1)
 
 ```
-Close-up insert panel. A thick white man's hand with a gold pinky ring, the cuff of a brown leather car coat at the wrist, holding out a fat roll of plain banknotes wrapped in a rubber band. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
+Close-up insert panel. A thick white man's hand with a gold pinky ring, the cuff of a brown leather car coat at the wrist, holding out a fat roll of plain banknotes wrapped in a rubber band. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
 ```
 
 ### The password
@@ -55,7 +55,7 @@ A1.9: he slips you the Cinder Room password. The password is a story key; any wr
 `ray_password` (insert, square 1:1)
 
 ```
-Close-up insert panel. A thick white man's hand with a gold pinky ring, the cuff of a brown leather car coat at the wrist, sliding a folded cocktail napkin across a polished casino bar top. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
+Close-up insert panel. A thick white man's hand with a gold pinky ring, the cuff of a brown leather car coat at the wrist, sliding a folded cocktail napkin across a polished casino bar top. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
 ```
 
 ## Backstory

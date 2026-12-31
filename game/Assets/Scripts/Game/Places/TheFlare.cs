@@ -35,6 +35,7 @@ namespace Starflare.Game
         const string Floor = "flare_floor";
         const string FloorDecline = "flare_floor_night_decline";
         const string Bar = "flare_bar";
+        const string BarDecline = "flare_bar_night_decline";
 
         /// <summary>The Flare's table: $5 to $100 (the <see cref="BlackjackRules"/> defaults are the Flare's).</summary>
         static readonly int[] FlareChips = { 5, 25, 100 };
@@ -71,7 +72,7 @@ namespace Starflare.Game
             _table.BreakPointReached += OnTableBreakPoint;
 
             _machine = gameObject.AddComponent<VideoPokerMachine>();
-            string plate = Art.PlateAt(Bar, host.State.Clock);
+            string plate = Art.PlateAt(BarView(host.Story), host.State.Clock);
             _machine.Init(Art.Plate(plate), Art.Focus(plate), new VideoPokerRules());
             _machine.BreakPointReached += _ => PlayScene(StoryContract.Knots.FlareMachineGetUp, ShowFloor);
         }
@@ -166,6 +167,9 @@ namespace Starflare.Game
 
         string FloorView() => _host.Story.Flag(StoryContract.SawNotice) ? FloorDecline : Floor;
 
+        /// <summary>The bar goes with the floor: its decline plate once you've seen the notice (Mike, 2026-12-31).</summary>
+        public static string BarView(StoryBridge story) => story.Flag(StoryContract.SawNotice) ? BarDecline : Bar;
+
         /// <summary>The table's picture for now, or the floor's plate behind a plain felt until it's drawn.</summary>
         void SitDown()
         {
@@ -180,7 +184,7 @@ namespace Starflare.Game
         /// <summary>The bar's plate for now behind the machine.</summary>
         void SitAtMachine()
         {
-            string plate = Art.PlateAt(Bar, _host.State.Clock);
+            string plate = Art.PlateAt(BarView(_host.Story), _host.State.Clock);
             _machine.SetBackdrop(Art.Plate(plate), Art.Focus(plate));
             _machine.SitDown(_host.State, _host.Pace);
             _lastNet = () => _machine.SittingNet;

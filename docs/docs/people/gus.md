@@ -48,7 +48,7 @@ Gus: a very heavyset white man in his late 50s, a broad, round, kind face, clean
 
 For ChatGPT. An insert is a square close-up panel. Portraits keep their hands empty, so whatever this character holds or hands over gets one. The how-to, the avoid lists (including the one for inserts with a hand in frame) and the settings are on [Plate prompts](#plates). Each prompt carries the light of the place where its scene happens. Each tag is also the image's file name and the scene's `# insert:` tag.
 
-**Proposed, not settled:** what the IOU is written on; the Flare's chip design (coral and teal clay, a rocket inlay).
+**Proposed, not settled:** what the IOU is written on; the Flare's chip design (coral and cream clay, a rocket inlay).
 
 ### The chipped mug
 
@@ -57,7 +57,7 @@ One of Alice's three touches, never captioned: he chipped it the night she died 
 `gus_mug` (insert, square 1:1)
 
 ```
-Close-up insert panel. A white diner coffee mug with a small coral rocket logo, a chip broken out of its rim, a little coffee left inside, on a cluttered wooden office desk. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. A white diner coffee mug with a small coral rocket logo, a chip broken out of its rim, a little coffee left inside, on a cluttered walnut office desk. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The IOU
@@ -87,7 +87,7 @@ The Flare's last night (A3.3): he presses one of the Flare's own chips into your
 `gus_lucky_chip` (insert, square 1:1)
 
 ```
-Close-up insert panel. A heavyset older white man's hand, the cuff of a dark red dinner jacket over a white shirt cuff at the wrist, holding out a single coral-and-teal clay casino chip with a small rocket inlay between thumb and forefinger. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
+Close-up insert panel. A heavyset older white man's hand, the cuff of a dark red dinner jacket over a white shirt cuff at the wrist, holding out a single coral-and-cream clay casino chip with a small rocket inlay between thumb and forefinger. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, one hand only, no face, no text, no lettering; labels blank.
 ```
 
 ## Backstory

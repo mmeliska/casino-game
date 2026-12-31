@@ -2,8 +2,8 @@
 // across the water from the Slack Water. Gus's fading rocket-age casino: out front under the
 // rocket sign, the floor, the bar, the lounge, and Gus's office upstairs. Included by
 // northlight.ink. Plates name the view (flare_front, flare_floor, flare_bar, flare_office);
-// the game picks the day or night plate. Once you've seen the notice (A1.7) the floor is its
-// decline plate, flare_floor_night_decline.
+// the game picks the day or night plate. Once you've seen the notice (A1.7) the floor and the bar
+// are their decline plates, flare_floor_night_decline and flare_bar_night_decline.
 //
 // The Flare half of A1.6 (coffee with Gus, the spaceman's boot) and A1.7 over a few visits:
 // Pete at the pit, Jalen at the bar, the decline and Gus's secret, Pete saying your name.
@@ -106,7 +106,7 @@ GUS: Look at the shine on that toe.
     # pose: gus_neutral
     GUS: Suit yourself. He's a patient fella, and he'll still be waving next time.
 - # plate: flare_floor
-Inside, a navy carpet is full of coral starbursts. Half the stools are empty.
+Inside, gold starburst lights hang over a maroon carpet. Half the stools are empty.
 # pose: gus_old_days
 GUS: You should've seen this floor when the band played.
 GUS: There was a line out the door.
@@ -494,7 +494,7 @@ PETE: Take the same seat next time. I'll know where to find you.
 
 // Getting up from the poker machine by the bar.
 === flare_machine_get_up ===
-# plate: flare_bar
+# plate: {saw_notice:flare_bar_night_decline|flare_bar}
 {
 - broke:
     The machine plays a little rocket tune for nobody. You're out.

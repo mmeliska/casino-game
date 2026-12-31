@@ -14,7 +14,7 @@ Gus's rocket-age casino, the Starflare Club, called "the Flare": once the best i
 
 **Gus's office.** Where Gus's secrets live: the tape of Rosa's table and the framed photo of Dot and her sister Alice.
 
-**The lounge.** A half-empty piano lounge; Miles or Audrey plays nightly and overhears everything. The piano is covered as the Flare declines. Alice picked the piano and repainted the lounge's star ceiling with one constellation wrong on purpose.
+**The lounge.** A half-empty piano lounge; Miles or Audrey plays nightly and overhears everything. The piano is covered in the Flare's last season (Mike, 2026-12-31). Alice picked the piano and repainted the lounge's star ceiling with one constellation wrong on purpose.
 
 **The rocket sign** stays on the empty Flare until demolition, which comes right before the stadium's construction starts at the ground-breaking (A3.5; Mike, 2026-10-31). Then it goes into the District's storage until the District restores it and hangs it over the Starflare Field gate as a heritage piece. It's lost if the Flare burns first (O9). In outcome 5 Tae takes it from storage or the gate (Mike, 2026-10-29). The new Starflare always gets a brand-new sign.
 
@@ -38,13 +38,13 @@ The weather changes it, too: see **At the doors** above.
 
 ## Look and mood
 
-The Levee's key light is this sign, flickering. Teal, coral, chrome and rust; the Stacks outside every window. **Let decline show:** the floor plate gets darker over time (more lights out, a roped-off table, the bucket under the roof leak, the piano covered) without anyone saying so. Each stage is its own plate, generated from the first so it stays the same room.
+The Levee's key light is this sign, flickering. The Flare has its own colours inside the Levee's: brick red, maroon, brass, cream and navy, with coral for the rocket, and teal only as a thin, faint line of neon on the canopy (Mike, 2026-12-29). **Inside** (Mike, 2026-12-30), it's maroon carpet and chairs, polished brass, dark blue-green panelled walls and a near-black ceiling hung with gold starbursts and ring lights, drawn in rough, inky brush lines with heavy black shadows. It's one wide room: the old office building in the middle, its brick pillars showing where the walls were opened up, with the slots in the left wing and the bar in the right. The lounge is on the far side of the bar. The chrome is the spaceman's. No windows show on the floor, at the bar or in the lounge; Gus's office, upstairs, looks over the river to the Slack Water. **Let decline show:** the floor plate gets darker over time (more lights out, a roped-off table, the bucket under the roof leak, the piano covered) without anyone saying so. Each stage is its own plate, generated from the first so it stays the same room.
 
 ## Plate prompts
 
 For ChatGPT. A plate is a background with no people; an insert is a close-up of one of the place's props. The how-to, the avoid lists and the settings are on [Plate prompts](#plates). Each tag is also the image's file name and the scene's `# plate:` or `# insert:` tag.
 
-**Drawn** (Mike, 2026-11-09; the front redrawn 2026-12-29): the source images are in `Images/Locations/starflare`; each is in the game under the tag below, as a wide 16:9 plate. The Flare is a two-storey red-brick office building with a railing round its flat roof, and the coral rocket sign stands on an open frame up there, as you see it across the river from the Slack Water. Added on below are low wings with curtained windows and a wide canopy edged in bulbs and a thin line of teal, on two columns. On the left a pylon carries a gold starburst over a bulb-lit sign that says "Starflare", the one place the name is painted into the art. The chrome spaceman waves to the left of the glass doors. The river is behind the building, so the Stacks aren't in this view: they are what you see coming out of the doors (Mike, 2026-12-28). Every front is redrawn (Mike, 2026-12-30). **Still the old sign** until it's redrawn: the close-up of the rocket, `flare_rocket_sign`. Inside, a deep navy carpet with coral starbursts, starburst chandeliers, neon cove lighting and rocket-themed slots. Gus's office (redrawn, Mike, 2026-11-25) has dark panelled walls, shelves with a model rocket, an old radio and a photo of two girls, a red tufted leather chair behind a wooden desk trimmed in chrome, and a window across the water to the Slack Water Motel's sign and the city. The nine inserts below, from the spaceman's boot to the tape, are drawn too (Mike, 2026-11-25), in `Images/Objects/` under their tags; the four that A1.6 and A1.7 use are in the game.
+**Drawn** (Mike, 2026-11-09; the front redrawn 2026-12-29): the source images are in `Images/Locations/starflare`; each is in the game under the tag below, as a wide 16:9 plate. The Flare is a two-storey red-brick office building with a railing round its flat roof, and the coral rocket sign stands on an open frame up there, as you see it across the river from the Slack Water. Added on below are low wings with curtained windows and a wide canopy edged in bulbs and a thin line of teal, on two columns. On the left a pylon carries a gold starburst over a bulb-lit sign that says "Starflare", the one place the name is painted into the art. The chrome spaceman waves to the left of the glass doors. The river is behind the building, so the Stacks aren't in this view: they are what you see coming out of the doors (Mike, 2026-12-28). Every front is redrawn (Mike, 2026-12-30). So is the close-up of the rocket sign, `flare_rocket_sign`. **The inside pictures are still the old look**, all teal walls and chrome, until they're redrawn from the prompts below, all but the floor, the bar and the lounge, each lit and declining (Mike, 2026-12-31): a deep navy carpet with coral starbursts, starburst chandeliers, neon cove lighting and rocket-themed slots. Gus's office (redrawn, Mike, 2026-11-25) has dark panelled walls, shelves with a model rocket, an old radio and a photo of two girls, a red tufted leather chair behind a wooden desk trimmed in chrome, and a window across the water to the Slack Water Motel's sign and the city. The nine inserts below, from the spaceman's boot to the tape, are drawn too (Mike, 2026-11-25), in `Images/Objects/` under their tags; the four that A1.6 and A1.7 use are in the game.
 
 | Source | Tag |
 | --- | --- |
@@ -62,36 +62,38 @@ For ChatGPT. A plate is a background with no people; an insert is a close-up of 
 
 The `_closed` sources are the decline stage (Mike, 2026-11-09). `outside_day_snow` came out a different size; it's scaled and cropped to match the other fronts. Not drawn yet: the floor's last season and last night, the dark pit, the boxed-up office, the count room, the basement and every insert.
 
-**Proposed, not settled:** the count room and basement.
+**Redrawing the inside.** `floor.png` sets the look; everything else is made from it. The floor, the bar and the lounge are done, lit and declining. Go on in this order: the office, then each room's later stages, then the inserts. Start each one in a new chat with only the pictures its note names, because the style drifts when an older picture is attached or too much is asked at once. All of them are wide.
+
+**Proposed, not settled:** whether the Rocket Wheel stays in the game (it isn't in the floor picture), the count room and the basement.
 
 ### Out front at night
 
-Arriving at the Flare (A1.6): coffee with Gus under the rocket sign, rubbing the spaceman's boot. Generate first; every front variant comes from it. Day and night, each in clear weather, rain and snow (`_rain`, `_winter`).
+Arriving at the Flare (A1.6): coffee with Gus under the rocket sign, rubbing the spaceman's boot. Every front variant comes from it. Day and night, each in clear weather, rain and snow (`_rain`, `_winter`); leave falling rain and snow out of the picture, because the game draws them. Drawn; the prompt describes the picture (Mike, 2026-12-29).
 
 `flare_front_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of an old red-brick office building turned rocket-age supper-club casino: plain rows of office windows upstairs, a flat roof with a railing and a coral neon rocket sign on an open metal frame, a wide entrance canopy edged with bulbs and a thin line of teal neon on two columns, glass doors, a pylon in the upper left with a large gold starburst above a blank bulb-lit sign, a life-size chrome astronaut statue waving beside the doors. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. At night, the front of an old two-storey red-brick office building turned rocket-age supper-club casino: plain rows of office windows upstairs, a flat roof with a railing, and on the roof a coral neon rocket sign, nose up and to the left, on an open metal frame. Added on below, low wings with curtained windows and a wide curved canopy edged in bulbs and a thin, faint line of teal, on two brass-collared columns, over brass-framed glass doors. On the left a pylon carries a large gold starburst over a cream sign edged in bulbs that says "Starflare" in maroon script. A life-size chrome astronaut statue waves from a round plinth to the left of the doors. Round concrete planters and wide paving in front. The rocket, the starburst, the bulbs and the lamps are lit; a clear navy sky with a few stars, dry paving. Palette: brick red, coral, maroon, brass and cream under navy. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. Clean linework, with no added grain, specks or texture. No people, no smoke stacks or chimneys. The only lettering is "Starflare" on the sign.
 ```
 
 ### Out front by day
 
-Daytime visits. Make it from the night front.
+Daytime visits. Make it from the night front. Drawn; the prompt describes the picture (Mike, 2026-12-29).
 
 `flare_front_day` (plate, landscape 16:9)
 
 ```
-Background plate, no people. The front of an old red-brick office building turned rocket-age supper-club casino in daylight: plain rows of office windows upstairs, a flat roof with a railing and a neon rocket sign on an open metal frame, a wide entrance canopy on two columns, its bulbs off, glass doors, a pylon in the upper left with a large gold starburst above a blank sign, a chrome astronaut statue waving beside the doors, paint faded. Clear, neutral afternoon daylight. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. In daylight, the front of an old two-storey red-brick office building turned rocket-age supper-club casino: plain rows of office windows upstairs, a flat roof with a railing, and on the roof a coral neon rocket sign, nose up and to the left, on an open metal frame. Added on below, low wings with curtained windows and a wide curved canopy edged in bulbs and a thin, faint line of teal, on two brass-collared columns, over brass-framed glass doors. On the left a pylon carries a large gold starburst over a cream sign edged in bulbs that says "Starflare" in maroon script. A life-size chrome astronaut statue waves from a round plinth to the left of the doors. Round concrete planters and wide paving in front. The bulbs are off, the paint is faded, and lamps glow inside; a blue sky with white clouds, dry paving. Clear, neutral afternoon daylight. Palette: brick red, coral, maroon, brass and cream. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. Clean linework, with no added grain, specks or texture. No people, no smoke stacks or chimneys. The only lettering is "Starflare" on the sign.
 ```
 
 ### The floor, the last season
 
-Act 3 before the closing (A3.1): the stadium drawing taped to the cage glass, the Rocket Wheel roped off, the floor emptier. Make it from the declining floor.
+Act 3 before the closing (A3.1): the stadium drawing taped to the cage, the floor emptier. Attach only the new `floor.png`, in a new chat, and edit it (not the declining one, which is already an edit); save it as `floor_lastseason.png`. The Rocket Wheel, roped off in A3.1, isn't in the floor picture; whether the game keeps it is open.
 
-`flare_floor_night_lastseason` (plate, portrait 9:16)
+`flare_floor_night_lastseason` (plate, landscape 16:9)
 
 ```
-Background plate, no people. Inside a fading rocket-age casino floor: a deep teal carpet with coral starbursts, half the starburst lights dark, the big Rocket Wheel on the far wall roped off with a velvet rope, a cashier's cage with a large architectural drawing taped to its glass, a bucket under a ceiling stain. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same casino in its last season, still open. Turn off two of the four starburst chandeliers, the largest ring light and about half of the small ceiling lights, so their bulbs are dark. Turn off the screens and lights of most of the slot machines. Put a maroon velvet rope on brass posts around the roulette table on the right. Take away about half of the chairs. Tape one large architect's drawing of a domed stadium, with no writing on it, across the bars of the cashier's cage. Stand one grey metal bucket with a wire handle on the carpet at the left side of the aisle, halfway back, under a brown water stain on the ceiling. Change nothing else: keep the room, the camera angle, the furniture, the carpet, the colours, the rough, inky brush lines and the heavy black shadows exactly as they are. Landscape 16:9. No people, no text, no lettering.
 ```
 
 ### Out front, the banner
@@ -146,210 +148,210 @@ Edit this image to show the burned-out shell of the same building, days after a 
 
 ### The floor
 
-The Flare in act 1: half-empty but lit (A1.6, A1.7). The base for every floor stage.
+The Flare in act 1: half-empty but lit (A1.6, A1.7). The base for every inside picture. Drawn (Mike, 2026-12-30, redrawn 2026-12-31); the prompt describes the picture. The words and numbers on its tables stay as they are for now: the tables are replaced once the Flare's games are built (Mike, 2026-12-31). The same room with people in it is `floor_crowd.png`, kept for cutting a crowd out of, as at Kasia's; it isn't in the game.
 
 `flare_floor_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. Inside a rocket-age casino floor: a deep teal carpet with coral starbursts, blackjack and roulette tables, rows of rocket-themed slot machines on the left, starburst chandeliers, a bar along the far wall, half the stools empty. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Background plate, no people. The main floor of an old supper-club casino, seen from just inside the front doors. A wide aisle of maroon block-patterned carpet runs up the middle to a brass-barred cashier's cage on the far wall, with a plain dark wooden door to its right. Two square red-brick pillars with brass trim stand on either side of the aisle, where the old office building's walls were opened up. A half-moon blackjack table on the left with its chairs along the curved side, a long roulette table on the right with its wheel at the far end, and two more card tables behind them, all in dark green felt with brass rims and maroon chairs; the felt has plain line markings with no words or numbers. Banks of rocket-topped slot machines on the left. At the back on the right, a free-standing oval bar under a round brass canopy, with lit bottles and maroon stools. Dark blue-green panelled walls with brass wall lamps, and a near-black ceiling with gold starburst chandeliers and ring lights repeating into the distance. Gritty graphic-novel background art: rough, inky brush lines, heavy black shadows, cel shading, glowing gold light in pools. Seen from standing height, with open carpet in the lower middle. Every seat is empty. Landscape 16:9. No people, no text, no lettering; signs blank.
 ```
 
 ### The floor, declining
 
-The decline shows (A1.7 on, act 2): dark floor lights, a bucket under the roof leak, a roped-off table. Make it from the floor plate.
+The decline shows (A1.7 on, act 2): half the starbursts out, a bucket under the roof leak, a roped-off table. Attach only the new `floor.png`, in a new chat, and edit it. The casino is still open, so some lights stay on. Drawn (Mike, 2026-12-30) as `floor_closed.png`.
 
 `flare_floor_night_decline` (plate, landscape 16:9)
 
 ```
-Background plate, no people. Inside a fading rocket-age casino floor: a deep teal carpet with coral starbursts, half the starburst lights dark, one table roped off with a velvet rope, a plastic bucket on the carpet under a ceiling stain, slot machines on the left with some screens dark. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same casino in decline, still open. Turn off two of the four starburst chandeliers, the largest ring light and about half of the small ceiling lights, so their bulbs are dark. Turn off the screens and lights of about half of the slot machines. Put a maroon velvet rope on brass posts around the roulette table on the right. Stand one grey metal bucket with a wire handle on the carpet at the left side of the aisle, halfway back, under a brown water stain on the ceiling. Change nothing else: keep the room, the camera angle, the furniture, the carpet, the colours, the rough, inky brush lines and the heavy black shadows exactly as they are. Landscape 16:9. No people, no text, no lettering.
 ```
 
 ### The floor, the last night
 
-The last night on the floor (A3.3): a wake, every game open, every light on one last time, the band photo off the wall.
+The last night on the floor (A3.3): a wake, every game open, every light on one last time. Attach only the new `floor.png`, in a new chat, and edit it; save it as `floor_lastnight.png`. The band photo comes down from the wall by the bar, not here.
 
-`flare_floor_lastnight` (plate, portrait 9:16)
+`flare_floor_lastnight` (plate, landscape 16:9)
 
 ```
-Background plate, no people. Inside a rocket-age casino floor on its last night: every starburst light on, every table uncovered, the Rocket Wheel big-wheel game lit on the far wall, glasses and chips left on tables, a pale rectangle on the wall where a photo hung, cardboard boxes by the bar. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same casino late on its last night. Every light stays on. Leave half-finished glasses and small stacks of chips on the tables and along the bar, and pull some of the chairs out, as if people have just stood up. Stand a few cardboard boxes against the far wall beside the cashier's cage. Change nothing else: keep the room, the camera angle, the furniture, the carpet, the colours, the rough, inky brush lines and the heavy black shadows exactly as they are. Landscape 16:9. No people, no text, no lettering.
 ```
 
 ### The dark pit
 
-Pete alone at the dark pit after closing (A3.4). Make it from the floor plate.
+Pete alone at the dark pit after closing (A3.4), on the last night. Attach only the new `floor.png`, in a new chat, and edit it; save it as `pit_dark.png`.
 
-`flare_pit_dark` (plate, portrait 9:16)
+`flare_pit_dark` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A casino pit after closing: blackjack tables with their covers on in a ring, the floor lights off, one work light left on over the pit stand, the rest of the room in deep shadow, far windows showing mill chimneys trailing smoke and a coral glow from the sign. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same casino after closing for the last time. Turn off every chandelier, ring light, ceiling light, wall lamp, slot machine and the bar's lights. Put plain dark cloth covers over all the tables. Add one small brass lamp, lit, on a narrow wooden stand beside the blackjack table on the left: it makes the only pool of warm light, on the carpet and the nearest chairs. Everything beyond it is in deep shadow, with only the edges of the brass catching a little light. Stand a few cardboard boxes against the far wall beside the cashier's cage. Change nothing else: keep the room, the camera angle, the furniture, the carpet, the colours, the rough, inky brush lines and the heavy black shadows exactly as they are. Landscape 16:9. No people, no text, no lettering.
 ```
 
 ### The bar
 
-Ray at the bar (from A1.5 on). Make it from the floor plate.
+Ray at the bar (from A1.5 on), and the video poker. It's the oval bar on the right of the floor, seen close up. It stands free, so you walk round it to the lounge on its far side, in the right wing (Mike, 2026-12-30), past the band photo on the wall (S4). Drawn (Mike, 2026-12-31) as `bar.png`; the prompt describes the picture.
 
 `flare_bar_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A rocket-age casino bar: a long curved bar with chrome stools and a mirrored back bar of bottles under a round neon-ringed ceiling, rocket-themed slot machines down the left, a roulette table and a blackjack table in the foreground, a deep navy carpet with coral starbursts, starburst chandeliers. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+The attached picture is the main floor of the same casino. Match its drawing style and materials exactly: the rough, inky brush lines, heavy black shadows, near-black ceiling, glowing gold lights, dark blue-green panelled walls with brass trim and maroon block-patterned carpet. Draw a new view: facing the free-standing oval bar at the back right of the attached picture, straight on and larger. A dark wood front with a brass foot rail, a row of eight maroon stools, three wide shelves of glowing bottles behind, and a round brass canopy with small lights above it. A red-brick pillar with a brass lamp stands to the left of the bar, and one framed old photograph of a band hangs on the wall to the right. A small round table with two maroon chairs at each front corner. A starburst chandelier on the left and a ring light on the right overhead. Seen from standing height, with open carpet in the lower middle. Every seat is empty. Landscape 16:9. No people, no text, no lettering; signs blank.
 ```
 
 ### The bar, declining
 
-The bar as the Flare declines: the slot screens dark, the back bar dimmer. Make it from the bar plate.
+The bar as the Flare declines: the starburst dark, the back bar dimmer, gaps among the bottles. An edit of `bar.png`. Drawn (Mike, 2026-12-31) as `bar_closed.png`. The game shows it from the notice on (A1.7), with the declining floor (Mike, 2026-12-31).
 
 `flare_bar_night_decline` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A fading rocket-age casino bar: a long curved bar with chrome stools and a dim back bar of bottles under a round neon-ringed ceiling, rocket-themed slot machines down the left with their screens dark, a roulette table and a blackjack table in the foreground, a deep navy carpet with coral starbursts. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same bar in decline, still open. Turn off the starburst chandelier and about half of the small lights in the canopy over the bar. Dim the light behind the bottles, and leave gaps on the shelves where bottles were. Change nothing else: keep the room, the camera angle, the furniture, the carpet, the colours, the rough, inky brush lines and the heavy black shadows exactly as they are. Landscape 16:9. No people, no text, no lettering.
 ```
 
 ### The lounge
 
-The half-empty piano lounge where Miles or Audrey plays (R7); the band photo by the lounge (S4).
+The half-empty piano lounge where Miles or Audrey plays (R7). It's in the right wing, on the far side of the bar (Mike, 2026-12-30). The star ceiling is Alice's, so it has to show. No drum kit: the band folded, and the drummer's kit is in the basement (S4). Attach only the new `bar.png`, in a new chat, because the two rooms share the bar. Drawn (Mike, 2026-12-31) as `lounge.png`: the bar is on the left and the piano on the right.
 
 `flare_lounge_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A small rocket-age piano lounge: a baby grand piano on a low stage, a painted midnight-blue ceiling of stars and constellations, curved booths, small round tables with candle lamps, mostly empty. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+The attached picture is the bar of the same casino. Match its drawing style exactly: the rough, inky brush lines, heavy black shadows, near-black ceiling and glowing gold lights. Match its materials too: dark blue-green panelled walls with brass trim, the same maroon block-patterned carpet, maroon chairs with brass-tipped legs, dark wood and polished brass. Draw a new room: the casino's small piano lounge, on the far side of that oval bar. A black baby grand piano with its lid up and a bench stands alone on a low curved stage on the right, in front of maroon velvet curtains, with one microphone stand. No drums or other instruments. Instead of the dark ceiling, a wide shallow dome fills the top third of the picture, hand-painted midnight blue with gold stars and thin gold constellation lines, with a brass rim of small warm bulbs. Six curved maroon booths along the back wall under closed maroon curtains, and a few small round tables with cream-shaded lamps. At the left edge, the curved end of the same bar, with its brass canopy, a few stools and lit bottles, so the two rooms plainly connect. Seen from standing height, with open carpet in the lower middle. Every seat is empty. Landscape 16:9. No people, no text, no lettering; signs blank.
 ```
 
 ### The lounge, piano covered
 
-The lounge as the Flare declines: the piano under a cloth. Make it from the lounge plate.
+The lounge in its last season: the piano under a cloth. It's kept for act 3, before the closing, with new lines (Mike, 2026-12-31), because until then somebody is always playing. An edit of `lounge.png`. Drawn (Mike, 2026-12-31) as `lounge_closed.png`.
 
 `flare_lounge_night_covered` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A small rocket-age piano lounge gone quiet: a baby grand piano under a dust cloth on a low stage, a painted midnight-blue star ceiling, empty curved booths, chairs up on some tables. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same lounge gone quiet. Close the piano's lid and cover the whole piano with one pale cream dust cloth that hangs to the floor. Turn off the stage lights and all but two of the table lamps. Turn the chairs at two of the tables upside down on top of them. Leave the painted star ceiling just as it is, a little dimmer, with every star and line in the same place. At the left edge, dim the light behind the bar's bottles and leave gaps on the shelves where bottles were. Change nothing else: keep the room, the camera angle, the furniture, the carpet, the colours, the rough, inky brush lines and the heavy black shadows exactly as they are. Landscape 16:9. No people, no text, no lettering.
 ```
 
 ### Gus's office
 
-Ray's first visit (A1.10), Ray collecting (A2.1), the photo of the two sisters (R1). Day and night, each in clear weather, rain and snow (`_rain`, `_winter`), the weather showing through the window.
+Upstairs, through the door by the cage, with the window over the river: Gus shows you the view and the power notice (A1.7), Ray's first visit (A1.10), Ray collecting (A2.1), the photo of the two sisters (R1). Day and night, each in clear weather, rain and snow (`_rain`, `_winter`), the weather showing through the window. Attach the old `inside_gus_office_night.png` first and the new `floor.png` second, and save it over the first. Then make the other five by editing the new one, changing only the light and the view.
 
 `flare_office_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A casino owner's office: a heavy old desk, a leather chair, framed old photographs on wood-panelled walls, a shelf of old videotapes, a window with mill chimneys trailing smoke outside, a lamp. Timeless retro details. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit the first attached image so it looks like it was drawn for the same casino as the second. Keep the first picture's room, camera angle, furniture and the view through the window. Redraw it in the second picture's style: rough, inky brush lines, heavy black shadows, a dark ceiling and glowing gold lamplight. Change the walls to dark wood panels with brass trim, all the chrome on the desk, shelves and walls to polished brass, the chairs to worn maroon leather, and the carpet to the second picture's maroon block pattern. Hang a few framed old photographs with nothing readable in them on the wall. Keep the model rocket, the radio, the framed photograph of two young women, the cream recipe tin under it and the shelf of old videotapes. Landscape 16:9. No people. No lettering except the motel sign across the river.
 ```
 
 ### Gus's office, boxed up
 
-Gus boxing up his office on the last night (A3.3). Make it from the office plate.
+Gus boxing up his office on the last night (A3.3); the sisters' photo and the recipe tin go in the same carton. The tapes are still there, for Bennett's inspectors to find (A3.5). Attach only the new `inside_gus_office_night.png`, in a new chat, and edit it; save it as `inside_gus_office_boxed.png`.
 
-`flare_office_boxed` (plate, portrait 9:16)
+`flare_office_boxed` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A casino owner's office being emptied: a heavy old desk, cardboard boxes half packed on the floor, pale rectangles on the wood-panelled walls where photographs hung, an shelf of old videotapes still in place, a lamp, mill chimneys trailing smoke outside the window. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+Edit this image to show the same office being packed up. Stand five or six cardboard boxes on the floor and the desk, some taped shut and some half full of books and frames. Take down the framed photographs, leaving paler rectangles on the wood panels, and clear most of the shelves. In the open box on the desk, the framed photograph of two young women and the cream recipe tin lie side by side. The shelf of old videotapes is still full. Change nothing else: keep the room, the camera angle, the view through the window, the furniture, the carpet, the colours, the rough, inky brush lines and the heavy black shadows exactly as they are. Landscape 16:9. No people, and no lettering except the motel sign across the river.
 ```
 
 ### The count room
 
-Stella counting the last drop (A3.3).
+Stella counting the last drop (A3.3). It's behind the cashier's cage. Attach only the new `floor.png`, in a new chat; save it as `count_room.png`.
 
-`flare_countroom_night` (plate, portrait 9:16)
+`flare_countroom_night` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A small casino count room: a steel counting table under a hard overhead light, a money-counting machine, empty cash boxes stacked, a barred cage window in the far wall. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+The attached picture is the main floor of the same casino. Match its drawing style exactly: the rough, inky brush lines and heavy black shadows. Draw a new room: the small count room behind the cashier's cage, a plain working room with none of the glamour. Old painted brick walls, cream above and maroon below, scuffed and chipped, a steel counting table under one hard white overhead light, an old money-counting machine, empty steel cash boxes stacked beside it, a grey safe, and in the far wall a barred brass window with a little gold light coming through from the casino floor. Deep shadow in the corners. Seen from standing height, with open floor in the lower middle. Landscape 16:9. No people, no text, no lettering; signs blank.
 ```
 
 ### The basement
 
-Tae's father's drum kit in the Flare's basement (S4, A3.3).
+Tae's father's drum kit in the Flare's basement (S4, A3.3): under a tarp, behind the one-armed bandits the Cinder Room didn't take. It's the kit in the band photo. Attach the new `floor.png` first, for the style, and `flare_band_photo.png` second, for the drums; save it as `basement.png`.
 
-`flare_basement` (plate, portrait 9:16)
+`flare_basement` (plate, landscape 16:9)
 
 ```
-Background plate, no people. A casino basement storeroom: stacked chairs and old slot machine cabinets, and an old drum kit under a dusty sheet with one cymbal showing, one bare bulb. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel background art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours, realistic perspective. Eye-level view from standing height, open floor in the lower middle of the frame. No people, no text, no lettering; signs blank.
+The first attached picture is the main floor of the same casino. Match its drawing style exactly: the rough, inky brush lines and heavy black shadows. Draw a new room: the basement storeroom of the old brick office building under it. Bare red-brick walls, stone footings, pipes along a low ceiling and a worn concrete floor. A row of old one-armed-bandit slot machines, dusty and dark, with stacked maroon chairs beside them. Behind the machines and a little to the left, in clear view, an old drum kit under a dusty canvas tarp, the tarp slipped enough to show one brass cymbal and the edge of a silver sparkle drum like the one in the second picture. One bare bulb hangs over it, the only light. Seen from standing height, with open floor in the lower middle. Landscape 16:9. No people, no text, no lettering; signs blank.
 ```
 
 ### The spaceman's boot
 
-Rubbing the spaceman's boot for luck (A1.6).
+Rubbing the spaceman's boot for luck (A1.6). Attach `outside_night.png`, so it's the same statue on the same plinth.
 
 `flare_spaceman_boot` (insert, square 1:1)
 
 ```
-Close-up insert panel. The boot of a chrome astronaut statue, the toe rubbed bright and shiny, the rest of the chrome dull, neon light glinting on it. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. The boots of the chrome astronaut statue in the attached picture, close up, standing on its round brass-edged plinth: the toe of one boot rubbed bright and shiny by years of hands, the rest of the chrome dull. Behind it, out of the way, the brass-framed glass doors and the warm bulbs of the canopy, with one small coral glint on the chrome from the rocket sign above. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The bucket
 
-The bucket under the roof leak: the Levee's recurring image of decline.
+The bucket under the roof leak: the Levee's recurring image of decline. Attach the new `floor_closed.png`, so it's the same bucket and carpet.
 
 `flare_bucket` (insert, square 1:1)
 
 ```
-Close-up insert panel. A plastic bucket on a teal casino carpet patterned with coral starbursts, a drip falling into it from above. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. The same grey metal bucket with a wire handle as in the attached picture, standing on the same maroon block-patterned casino carpet, a drip falling into it from above, the brass-tipped legs of a maroon chair at the edge of the frame. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The sign, flickering
 
-The rocket sign flickering: half its tubes dark.
+The rocket sign flickering: half its tubes dark (A1.7). Attach `outside_night.png`, so it's the same sign. Drawn, wide (Mike, 2026-12-30).
 
-`flare_rocket_sign` (insert, square 1:1)
+`flare_rocket_sign` (insert, landscape 16:9)
 
 ```
-Close-up insert panel. Close on a coral-and-teal neon rocket sign against the night sky, half its tubes dark and flickering. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. Close on the rocket sign from the roof of the attached picture, seen from below against a navy night sky: the same rocket, nose up and to the left, its dark metal body outlined in coral neon tubes, with one round porthole, three fins and a flame of neon at the tail, on its open, rusty metal frame, with a little of the roof railing at the bottom of the frame. Half of the coral tubes are dark, and the lit ones are uneven, as if flickering. No teal, no ring round it, no stars on it, no pylon. Palette: coral, dark steel and rust against navy. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The power notice
 
-Gus's secret (A1.7, Mike 2026-11-25): a past-due notice from the power company on his office desk, a shutoff date on it; he sets his chipped mug down on top of it. What it says goes in the caption, not the art.
+Gus's secret (A1.7, Mike 2026-11-25): a past-due notice from the power company on his office desk, a shutoff date on it; he sets his chipped mug down on top of it. What it says goes in the caption, not the art, so the paper has no readable words or numbers. Attach `gus_mug.png`, so it's the same mug.
 
 `flare_notice` (insert, square 1:1)
 
 ```
-Close-up insert panel. A utility bill lying on a heavy wooden office desk under lamplight, a large red rubber-stamp mark across the top and one date box circled, the edge of a white coffee mug with a small coral rocket logo at the side of the frame. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. A utility bill lying on a heavy walnut office desk with a brass edge, in the light of a brass desk lamp: a plain red rubber-stamp mark with nothing readable in it across the top, one empty date box circled in red pen, the printed lines only grey bars. At the side of the frame, the edge of the attached white coffee mug with its small coral rocket and its chipped rim. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The star ceiling
 
-Alice's touch: one constellation wrong on purpose (Stella points it out). Uncaptioned.
+Alice's touch: one constellation wrong on purpose (Stella points it out). Uncaptioned. Attach the new `lounge.png`, so it's the same ceiling.
 
 `flare_star_ceiling` (insert, square 1:1)
 
 ```
-Close-up insert panel. A hand-painted midnight-blue lounge ceiling of gold stars and constellation lines. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. Looking up at the hand-painted ceiling of the attached lounge: midnight blue, with gold stars and thin gold constellation lines, the brush marks showing, a brass rim of small warm bulbs along one edge. One constellation has a line that goes to the wrong star. Palette: midnight blue, gold and brass. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The covered piano
 
-Alice's touch: the piano, covered as the Flare declines. Uncaptioned.
+Alice's touch: the piano, covered in the Flare's last season. Uncaptioned. Attach the new `lounge_closed.png`, so it's the same cloth and stage.
 
 `flare_piano_covered` (insert, square 1:1)
 
 ```
-Close-up insert panel. The curve of a baby grand piano under a pale dust cloth, a candle lamp on a table in the foreground. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. The curve of a baby grand piano under a pale cream dust cloth on a low stage, maroon velvet curtains behind it, a cream-shaded lamp lit on a small table in the foreground. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The band photo
 
-The faded photo of the house band by the lounge (S4); the drummer is Tae's father. It comes off the wall on the last night. Uses the photo avoid list (see the how-to).
+The faded photo of the house band by the lounge (S4); the drummer is Tae's father, so he's a Korean-American man, and his silver kit is the one in the basement. It comes off the wall on the last night. Drawn, and the band is right: to match the new rooms, attach it and change only the wall round the frame. It hangs on the wall to the right of the bar, on the way round to the lounge. Uses the photo avoid list (see the how-to).
 
 `flare_band_photo` (insert, square 1:1)
 
 ```
-Close-up insert panel. A faded old framed photograph on a wall: a five-piece supper-club house band in matching jackets on a small stage, a drummer at the back, everyone smiling. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no text, no lettering.
+Close-up insert panel. A faded old framed photograph on a dark blue-green panelled wall: a five-piece supper-club house band in matching dinner jackets on a small stage in front of velvet curtains, with a piano, a double bass, a saxophone and a guitar, and at the back a Korean-American drummer behind a silver sparkle drum kit, everyone smiling. The photograph is faded brown and cream, in a narrow brass frame. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no text, no lettering.
 ```
 
 ### The sisters' photo
 
-The framed photo of Dot and her younger sister Alice on Gus's office shelf, with a tin recipe box under it (R1). Use Dot's approved sheet as a reference; Alice's look isn't settled. Uses the photo avoid list.
+The framed photo of Dot and her younger sister Alice on Gus's office shelf, with a tin recipe box under it (R1). Use Dot's approved sheet as a reference; Alice's look isn't settled. Attach the new `inside_gus_office_night.png`, so it's the same shelf. Uses the photo avoid list.
 
 `flare_sisters_photo` (insert, square 1:1)
 
 ```
-Close-up insert panel. A framed old photograph on a wooden shelf, a small tin recipe box beneath it: two sisters laughing on a beach, one in each of two bright shirts. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no text, no lettering.
+Close-up insert panel. A framed old photograph on a dark walnut shelf, a small cream tin recipe box beneath it: two sisters laughing on a beach, one in each of two bright shirts. Dark walnut panels behind, the edge of an old radio beside it. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no text, no lettering.
 ```
 
 ### The tape
 
-Gus's old surveillance tape of Rosa's table (M1), on the office shelf.
+Gus's old surveillance tape of Rosa's table (M1), on the office shelf. Attach the new `inside_gus_office_night.png`, so it's the same shelf.
 
 `flare_tape` (insert, square 1:1)
 
 ```
-Close-up insert panel. An old videotape in a plain case with a blank label, on a wooden shelf among others, lamplight. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. An old videotape in a plain case with a blank label, pulled a little way out from a row of others on a dark walnut shelf with a brass edge, lamplight. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Rough, inky brush lines. Close-up, no people, no text, no lettering; labels blank.
 ```

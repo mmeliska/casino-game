@@ -48,6 +48,17 @@ namespace Starflare.Tests
             Assert.That(TheFlare.ArrivalKnot(story, state.Clock.Day, newVisit: true), Is.EqualTo(StoryContract.Knots.FlareGreet), "Jalen waits for another day");
         }
 
+        /// <summary>The bar declines with the floor, once you've seen the notice (Mike, 2026-12-31).</summary>
+        [Test]
+        public void AfterTheNotice_TheBarShowsItsDecline()
+        {
+            var (_, story) = At(Checkpoints.MetJalen);
+            Assert.That(TheFlare.BarView(story), Is.EqualTo("flare_bar"));
+            (_, story) = At(Checkpoints.ARegular);
+            Assert.That(TheFlare.BarView(story), Is.EqualTo("flare_bar_night_decline"));
+            Assert.That(Art.Plate(TheFlare.BarView(story)), Is.Not.Null);
+        }
+
         [Test]
         public void GettingUp_MeetsPeteFirst_ThenHisWord()
         {

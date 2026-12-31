@@ -55,7 +55,7 @@ Act 1 or 2, after A1.7: a billing notice under his bus tray, the amount circled.
 `jalen_tuition_bill` (insert, square 1:1)
 
 ```
-Close-up insert panel. A folded billing notice half under a grey plastic bus tray of empty glasses on a service counter, one blank box on the notice circled in red pen. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. A folded billing notice half under a grey plastic bus tray of empty glasses on a service counter, one blank box on the notice circled in red pen. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The notebook, closed
@@ -65,7 +65,7 @@ An early seed: the notebook is closed when you walk up, and a textbook sits unde
 `jalen_notebook` (insert, square 1:1)
 
 ```
-Close-up insert panel. A small black notebook closed with an elastic band beside a handheld game console and a thick college textbook on a casino service counter. Night: teal and coral neon, chrome highlights. Palette: teal, coral, chrome, rust. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
+Close-up insert panel. A small black notebook closed with an elastic band beside a handheld game console and a thick college textbook on a casino service counter. Glowing gold light from old bulbs and lamps, heavy black shadows. Palette: maroon, brass, cream, dark wood and dark blue-green, with coral accents. Gritty graphic-novel art: bold black ink outlines, heavy shadows, cel shading, muted desaturated colours. Close-up, no people, no text, no lettering; labels blank.
 ```
 
 ### The lawyer's letter

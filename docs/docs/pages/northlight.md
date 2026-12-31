@@ -8,7 +8,7 @@ Northlight has five districts, poorest to richest, and the climb from one to the
 | --- | --- | --- | --- | --- | --- |
 | Backwater | The district across the river that voted no on casinos: bars can run licensed video gaming terminals, but every table game and bet is illegal (Mike, 2026-11-06). Mill families, back rooms, street dice | Old yellow streetlamps and lit windows as small warm pools under a navy night, bar neon, bowling-alley sign | Brick red, tired green, navy | The rocket sign across the river from the motel lot | Rain on asphalt, steam from mill grates |
 | The Bridges | The main crossing; gas-station slots | Gas-station canopy fluorescents | Flat white, oil-slick purple | The Long Bridge's lights over black water | Fog before dawn |
-| The Levee | Old downtown on the river; the Starflare, the riverboats, the Stacks | The rocket sign, flickering | Teal, coral, chrome, rust | The Stacks smoking against the sky; the bucket under the Flare's roof leak | River mist, the Prairie Queen's paddle lights |
+| The Levee | Old downtown on the river; the Starflare, the riverboats, the Stacks | The rocket sign, flickering | Teal, coral, chrome, rust; the Flare its own maroon, brass and cream | The Stacks smoking against the sky; the bucket under the Flare's roof leak | River mist, the Prairie Queen's paddle lights |
 | The Marquee Mile | Neon lakefront strip; hotel casinos and new money | Crisp white LED: hotel marquees, LED walls | Magenta, gold, lake blue | The North Light sweeping the strip | Wind off the lake, winter snow |
 | Silvershore | Old money; private clubs, resorts, yachts | Soft lamplight and candlelight in small pools, cool shadows | Ivory, deep green, brass | Yachts on a dark lake, the city glowing far off | Clear and still; no neon is the luxury |
 
@@ -190,11 +190,11 @@ Another sheet in exactly the same style, street-level view, night lighting, size
 Sheet 5, the Flare's site: `map_the_flare`, `map_flare_burned`, `map_field_site`, `map_starflare_field`
 
 ```
-Another sheet in exactly the same style, street-level view, night lighting, size and layout: four icons in a row on flat light grey, wide gaps, no text, no people. These four are the same city block at different times, so draw each on the same size and shape of ground, from exactly the same viewpoint. From left to right, in teal, coral, chrome and rust:
-1. A low rocket-age supper-club casino: a boomerang-shaped entrance canopy with rows of bulbs, glass doors, a tall pylon carrying a big coral-and-teal neon sign shaped like a rocket (a shape, no words), and a life-size chrome astronaut statue waving beside the doors.
-2. The same casino burned out: blackened walls, the boomerang canopy collapsed, the pylon charred and empty, a construction fence around it.
+Another sheet in exactly the same style, street-level view, night lighting, size and layout: four icons in a row on flat light grey, wide gaps, no text, no people. These four are the same city block at different times, so draw each on the same size and shape of ground, from exactly the same viewpoint. From left to right, in brick red, coral, maroon, brass and cream:
+1. An old two-storey red-brick office building turned supper-club casino: plain office windows upstairs, a coral neon sign shaped like a rocket on an open frame on the flat roof, a wide curved entrance canopy edged in bulbs on two columns, brass-framed glass doors, a pylon on the left carrying a large gold starburst over a blank cream sign edged in bulbs, and a life-size chrome astronaut statue waving beside the doors.
+2. The same casino burned out: blackened walls, the canopy broken in the middle, the rocket gone from its charred frame, the pylon scorched with no starburst, the statue gone from its plinth, a construction fence around it.
 3. The block cleared for a stadium: a construction fence with blank posters, an excavator, a tower crane and piles of dirt.
-4. A new domed baseball stadium of concrete and glass, with the same coral-and-teal rocket sign restored on an arch over its gate.
+4. A new domed baseball stadium of concrete and glass, with the same coral rocket sign restored on an arch over its gate.
 ```
 
 Sheet 6, the Marquee Mile: `map_harborlight`, `map_aurelian`, `map_marquee_mile`, `map_lakefront_land`
