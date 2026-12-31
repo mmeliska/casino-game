@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Starflare.Regulars;
 
 namespace Starflare.Bowling
 {
     /// <summary>What kind of game: open bowling on your own, a regular's challenge, or a league game you sub in.</summary>
     public enum GameKind { Open, Challenge, League }
-
-    /// <summary>How a money game came out, from your side.</summary>
-    public enum Outcome { Won, Lost, Push }
 
     /// <summary>
     /// One game of ten frames: who bowls in what order, a frame at a time, and what it settles

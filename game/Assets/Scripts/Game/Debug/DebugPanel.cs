@@ -256,6 +256,23 @@ namespace Starflare.Game
                     }))));
             }
 
+            // The throw's tuned on a phone, then fixed in the code (Mike, 2026-12-31).
+            var darts = new Darts.DartsRules();
+            DartsTuning.Apply(darts);
+            foreach (var (name, steps, get, _) in DartsTuning.Knobs)
+            {
+                Heading($"Darts: {name} (this device keeps it)");
+                float now = get(darts);
+                Buttons(Array.ConvertAll(steps, v =>
+                    (Math.Abs(v - now) < 0.001f ? $"<color=#5cc9d1>{v:0.##}</color>" : v.ToString("0.##"), (UnityAction)(() =>
+                    {
+                        DartsTuning.Set(name, v);
+                        foreach (var place in _host.Places)
+                            if (place is KasiasTap tap && tap.Darts != null) DartsTuning.Apply(tap.Darts.Rules);
+                        Redraw();
+                    }))));
+            }
+
             // Missing pictures in a style show the base art, so a style can be compared before it's finished.
             Heading("Art style (boots the game again; this device keeps it)");
             string current = ArtStyles.Current;

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Starflare.Bowling;
+using Starflare.Regulars;
 
 namespace Starflare.Tests
 {

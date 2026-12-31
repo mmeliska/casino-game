@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Starflare.Bowling;
+using Starflare.Regulars;
 
 namespace Starflare.Tests
 {
@@ -122,8 +123,8 @@ namespace Starflare.Tests
             int offers = 0, games = 0;
             for (int night = 0; night < 1000; night++)
             {
-                var challenges = new Challenges(Rules, night);
-                Assert.That(challenges.GamesBowled, Is.EqualTo(0), "Nobody asks before you've bowled.");
+                var challenges = new Challenges<Bowler>(Rules, night);
+                Assert.That(challenges.GamesPlayed, Is.EqualTo(0), "Nobody asks before you've bowled.");
                 bool last = false;
                 for (int g = 0; g < 10; g++)
                 {
@@ -131,7 +132,7 @@ namespace Starflare.Tests
                     games++;
                     if (offer == null) { last = false; continue; }
                     Assert.That(last, Is.False, "Never two in a row.");
-                    Assert.That(present, Does.Contain(offer.Bowler));
+                    Assert.That(present, Does.Contain(offer.Regular));
                     offers++;
                     last = true;
                 }
@@ -143,7 +144,7 @@ namespace Starflare.Tests
         public void ARegular_WhosLostThreeStraight_IsDoneForTheNight()
         {
             var chuy = Bowler.WithAverage("Chuy", "", 185);
-            var challenges = new Challenges(Rules, 1);
+            var challenges = new Challenges<Bowler>(Rules, 1);
             challenges.Settled(chuy, Outcome.Won);
             challenges.Settled(chuy, Outcome.Push);
             challenges.Settled(chuy, Outcome.Won);
@@ -153,7 +154,7 @@ namespace Starflare.Tests
             for (int g = 0; g < 200; g++)
                 Assert.That(challenges.AfterGame(new[] { chuy }, 500), Is.Null);
 
-            challenges = new Challenges(Rules, 1);
+            challenges = new Challenges<Bowler>(Rules, 1);
             challenges.Settled(chuy, Outcome.Won);
             challenges.Settled(chuy, Outcome.Won);
             challenges.Settled(chuy, Outcome.Lost);

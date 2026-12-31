@@ -3,6 +3,7 @@
     "rootNamespace": "Starflare.Tests",
     "references": [
         "Starflare.Bowling.Rules",
+        "Starflare.Regulars",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

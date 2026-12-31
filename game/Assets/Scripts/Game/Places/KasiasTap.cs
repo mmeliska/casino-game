@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Starflare.Darts;
 using Starflare.Phone;
 using Starflare.PullTabs;
 using Starflare.State;
@@ -14,7 +15,7 @@ namespace Starflare.Game
     /// Kasia's Tap, the first playable venue. You arrive on the sidewalk across from the mill
     /// gate; inside, night one's scene (A1.2), one of her two jobs (A1.3), her nod toward the
     /// back door once both are done, or her hello plays as you walk in, then you're at the bar,
-    /// where her games (video poker and pull tabs) are one item, "Games", and you can take a stool and talk with her (any
+    /// where her games (video poker, pull tabs and the dartboard) are one item, "Games", and you can take a stool and talk with her (any
     /// time she's open; Mike, 2026-12-14), or nurse a beer from it, or, once she's let you in, go through to Rosa's table (<see cref="KasiasBackRoom"/>). On the Saturday night she's booked you for,
     /// the bar has a way up to the wedding in the hall (A1.4). Getting up from the machine is a break
     /// point, where Kasia's scene for the moment plays (her book when you're broke, settling up
@@ -34,6 +35,13 @@ namespace Starflare.Game
         IPlaceHost _host;
         VideoPokerMachine _machine;
         PullTabCounter _tabs;
+        DartsTable _darts;
+        readonly DartsRules _dartsRules = new DartsRules();
+
+        /// <summary>Tonight's players and how you've done against them, kept while you're in and out; not saved.</summary>
+        DartsNight _dartsNight;
+        int _dartsNightOf;
+
         KasiasBackRoom _backRoom;
 
         /// <summary>The story needed Kasia as you walked in, so she's here till you leave, whatever her shift.</summary>
@@ -60,6 +68,10 @@ namespace Starflare.Game
             // The bar's in layers. The machine's cabinet is drawn with the bar round it, so only the counter shows it.
             RoomView.Over(_tabs.Backdrop, host.Visit, alone: true);
             _tabs.BreakPointReached += OnBreakPoint;
+            _darts = gameObject.AddComponent<DartsTable>();
+            _darts.Init(_dartsRules, Art.Plate("kasia_bar_night"), Art.Focus("kasia_bar_night"));
+            RoomView.Over(_darts.Backdrop, host.Visit, alone: true);
+            _darts.BreakPointReached += OnBreakPoint;
             _backRoom = gameObject.AddComponent<KasiasBackRoom>();
             _backRoom.Init(host, ShowBar);
         }
@@ -120,7 +132,8 @@ namespace Starflare.Game
         /// <summary>Her games, one item at the bar (Mike, 2026-12-17).</summary>
         void ShowGames() => GamesMenu.Show(_host, "kasia_bar", ShowBar,
             GamesMenu.Tile("video_poker", "Video Poker", GamesMenu.VideoPokerLine, () => _host.LeavePlaceScreen(SitDown)),
-            GamesMenu.Tile("pull_tabs", "Pull Tabs", GamesMenu.PullTabsLine, () => _host.LeavePlaceScreen(BuyTabs)));
+            GamesMenu.Tile("pull_tabs", "Pull Tabs", GamesMenu.PullTabsLine, () => _host.LeavePlaceScreen(BuyTabs)),
+            GamesMenu.Tile("darts", "Darts", GamesMenu.DartsLine, () => _host.LeavePlaceScreen(ThrowDarts)));
 
         /// <summary>
         /// Her stool: she comes over and talks. "Nurse a beer" is one of its choices (Mike,
@@ -314,7 +327,27 @@ namespace Starflare.Game
             _tabs.SitDown(_host.State, _host.Pace);
         }
 
-        /// <summary>Getting up from the machine or the pull tabs: straight back to the bar; Kasia talks when you take a stool or leave (Mike, 2026-12-14).</summary>
+        /// <summary>
+        /// The dartboard past the bottles (Mike, 2026-12-31): free, any time she's open. A bet with a
+        /// regular is too small for Ed to care about, so no heat, like the pull tabs.
+        /// </summary>
+        void ThrowDarts()
+        {
+            var clock = _host.State.Clock;
+            DartsTuning.Apply(_dartsRules);
+            if (_dartsNight == null || _dartsNightOf != clock.Night)
+            {
+                _dartsNight = new DartsNight(_dartsRules, DartsRegulars.Tonight(clock.Night, Art.Faces()), clock.Night);
+                _dartsNightOf = clock.Night;
+            }
+            _darts.Backdrop.sprite = Art.Plate(Art.PlateAt("kasia_bar", clock));
+            _darts.SitDown(_host.State, _host.Pace, _dartsNight, DartsRegulars.Faces(_dartsNight.Present));
+        }
+
+        /// <summary>The board, for the debug panel to tune while you play.</summary>
+        public DartsTable Darts => _darts;
+
+        /// <summary>Getting up from the machine, the pull tabs or the dartboard: straight back to the bar; Kasia talks when you take a stool or leave (Mike, 2026-12-14).</summary>
         void OnBreakPoint(BreakPoint point) => ShowBar();
     }
 }

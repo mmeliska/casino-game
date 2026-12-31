@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Starflare.Regulars;
 using UnityEngine;
 
 namespace Starflare.Bowling
@@ -21,6 +22,12 @@ namespace Starflare.Bowling
 
         public bool OwnShoes;
         public IReadOnlyList<Bowler> Regulars = new Bowler[0];
+
+        /// <summary>
+        /// Tonight's challenges so far, kept by the venue so a regular who's done for the night stays
+        /// done when you leave the lane and come back. Null starts them afresh.
+        /// </summary>
+        public Challenges<Bowler> Challenges;
 
         /// <summary>The regulars' and a sub night's bowlers' faces, by <see cref="Bowler.Face"/>; a missing one shows an initial.</summary>
         public IReadOnlyDictionary<string, Sprite> Faces = new Dictionary<string, Sprite>();

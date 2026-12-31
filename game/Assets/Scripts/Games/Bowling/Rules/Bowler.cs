@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Starflare.Regulars;
 
 namespace Starflare.Bowling
 {
@@ -10,12 +11,12 @@ namespace Starflare.Bowling
     /// same sims, so he feels it change too, and one rule moves him: a miss of two boards or more
     /// moves his stand a board toward the miss. That's all the AI there is.
     /// </summary>
-    public sealed class Bowler
+    public sealed class Bowler : IRegular
     {
-        public readonly string Name;
+        public string Name { get; }
 
         /// <summary>The face's id, for the venue's art; the rules never load it.</summary>
-        public readonly string Face;
+        public string Face { get; }
 
         public readonly int Average;
         public readonly BowlingBall Ball;
@@ -200,6 +201,9 @@ namespace Starflare.Bowling
             else if (entry <= Pocket - MissBoards) Stand = Math.Max(Throw.MinStand, Stand - 1);
         }
 
+        /// <summary>$10 from a bowler of 175 or better to start with, $5 below.</summary>
+        public int StakeStep => Average >= 175 ? 1 : 0;
+
         /// <summary>
         /// The stake he names for a game: $10 from a bowler of 175 or better and $5 below, a step
         /// up if he's ahead of you tonight and a step down if he's behind, and never more than
@@ -208,16 +212,7 @@ namespace Starflare.Bowling
         public int? StakeAgainst(NightRecord record, int bankroll, BowlingRules rules)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
-            var stakes = rules.Stakes;
-            int step = Average >= 175 ? 1 : 0;
-            if (record != null)
-            {
-                if (record.Won > record.Lost) step++;
-                else if (record.Lost > record.Won) step--;
-            }
-            step = Math.Max(0, Math.Min(stakes.Length - 1, step));
-            while (step >= 0 && stakes[step] > bankroll) step--;
-            return step < 0 ? (int?)null : stakes[step];
+            return Challenges<Bowler>.StakeAgainst(this, record, bankroll, rules.Stakes);
         }
 
         /// <summary>
@@ -239,11 +234,5 @@ namespace Starflare.Bowling
             double u = 1 - rng.NextDouble(), v = rng.NextDouble();
             return Math.Sqrt(-2 * Math.Log(u)) * Math.Cos(2 * Math.PI * v);
         }
-    }
-
-    /// <summary>A regular's games against you tonight, from his side: won, lost, and his losing run.</summary>
-    public sealed class NightRecord
-    {
-        public int Won, Lost, Pushed, LosingRun;
     }
 }

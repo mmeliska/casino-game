@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Starflare.Darts;
 using Starflare.Game;
 using Starflare.PullTabs;
 using Starflare.State;
@@ -103,8 +104,29 @@ namespace Starflare.Tests
             Assert.That(host.Scenes.Count, Is.EqualTo(scenes), "she doesn't talk on get-up");
         }
 
+        /// <summary>The dartboard (Mike, 2026-12-31): free from night one, and leaving it is straight back to the bar.</summary>
+        [Test]
+        public void Darts_AreAtTheBar_FreeToPlay_AndGettingUpIsBackToItQuietly()
+        {
+            var host = AtTheBar(21 * 60);
+            int cash = host.State.BankrollNow;
+            host.Press(GamesMenu.Label);
+            host.Press("Darts");
+            var board = _made.Last().GetComponent<DartsTable>();
+            Assert.That(board.transform.Find("Darts Canvas").GetComponentInChildren<RoomView>(true), Is.Not.Null, "the bar behind it has its crowd in");
+            Button("301 Button", board, "Darts Canvas").onClick.Invoke();
+            Assert.That(board.Game, Is.InstanceOf<Game301>());
+
+            int scenes = host.Scenes.Count;
+            host.View = null;
+            Button("Leave game Button", board, "Darts Canvas").onClick.Invoke();
+            Assert.That(host.View, Is.EqualTo("kasia_bar"));
+            Assert.That(host.Scenes.Count, Is.EqualTo(scenes), "nobody talks on get-up");
+            Assert.That(host.State.BankrollNow, Is.EqualTo(cash));
+        }
+
         /// <summary>
-        /// Her games are one item at the bar, "Games", opening Video Poker and Pull Tabs; "Nurse
+        /// Her games are one item at the bar, "Games", opening Video Poker, Pull Tabs and Darts; "Nurse
         /// a beer" has moved onto her stool (Mike, 2026-12-17).
         /// </summary>
         [Test]
@@ -115,7 +137,7 @@ namespace Starflare.Tests
 
             host.Press(GamesMenu.Label);
             Assert.That(host.View, Is.EqualTo("kasia_bar"));
-            Assert.That(host.Labels, Is.EqualTo(new[] { "Video Poker", "Pull Tabs", "Never mind" }));
+            Assert.That(host.Labels, Is.EqualTo(new[] { "Video Poker", "Pull Tabs", "Darts", "Never mind" }));
             host.Press("Never mind");
             Assert.That(host.Labels, Has.Member(Stool), "back to the bar");
         }
@@ -285,8 +307,8 @@ namespace Starflare.Tests
         }
 
         /// <summary>A button on the counter's own screen: the machine shares Kasia's object, and has a Leave button too.</summary>
-        static Button Button(string name, Component on) =>
-            on.transform.Find("Pull Tab Canvas").GetComponentsInChildren<Button>(true).First(b => b.name == name);
+        static Button Button(string name, Component on, string canvas = "Pull Tab Canvas") =>
+            on.transform.Find(canvas).GetComponentsInChildren<Button>(true).First(b => b.name == name);
 
         /// <summary>The city, stood in for: scenes are only noted (and end at once), and the place screen keeps its actions to press.</summary>
         sealed class FakeHost : IPlaceHost

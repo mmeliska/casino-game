@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using static Starflare.Ui.UiKit;
 
-namespace Starflare.Bowling
+namespace Starflare.Ui
 {
     /// <summary>
-    /// A regular's face with a line beside it, in the block under the lane (Mike, 2026-11-24):
-    /// what he says over a challenge ("Game for ten?"), and while he's up, "Leon's Turn" in
-    /// place of your meters. Until his face is drawn, the card shows his initial on a disc, as
+    /// A regular's face with a line beside it, in the block under a game (Mike, 2026-11-24, for
+    /// the lanes; darts too, 2026-12-31): what they say over a challenge ("Game for ten?"), and while
+    /// they're up, "Leon's Turn" in place of your controls. Until his face is drawn, the card shows his initial on a disc, as
     /// the back lot's circle does.
     /// </summary>
     public sealed class TalkPanel : MonoBehaviour

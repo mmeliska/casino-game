@@ -4,6 +4,7 @@
     "references": [
         "Starflare.Core",
         "Starflare.Bowling.Rules",
+        "Starflare.Regulars",
         "Starflare.Ui",
         "UnityEngine.UI",
         "Unity.TextMeshPro"

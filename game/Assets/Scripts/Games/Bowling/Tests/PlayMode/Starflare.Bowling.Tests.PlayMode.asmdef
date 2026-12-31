@@ -5,6 +5,7 @@
         "Starflare.Core",
         "Starflare.Ui",
         "Starflare.Bowling.Rules",
+        "Starflare.Regulars",
         "Starflare.Bowling",
         "UnityEngine.UI",
         "Unity.TextMeshPro",

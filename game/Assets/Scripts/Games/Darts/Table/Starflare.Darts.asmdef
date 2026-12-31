@@ -1,0 +1,21 @@
+{
+    "name": "Starflare.Darts",
+    "rootNamespace": "Starflare.Darts",
+    "references": [
+        "Starflare.Core",
+        "Starflare.Darts.Rules",
+        "Starflare.Regulars",
+        "Starflare.Ui",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

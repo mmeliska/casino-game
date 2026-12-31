@@ -1,7 +1,9 @@
 {
     "name": "Starflare.Bowling.Rules",
     "rootNamespace": "Starflare.Bowling",
-    "references": [],
+    "references": [
+        "Starflare.Regulars"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

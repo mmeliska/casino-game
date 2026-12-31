@@ -767,6 +767,38 @@ namespace Starflare.Tests
             Assert.That(host.Labels, Has.Member("Find and talk to Juan"));
         }
 
+        /// <summary>
+        /// The regulars remember tonight's games against you when you leave the lane, or the
+        /// building, and come back; another night starts afresh (Mike, 2026-12-31).
+        /// </summary>
+        [Test]
+        public void Bowling_TheRegularsRememberTonight_ButNotAnotherNight()
+        {
+            var host = new FakeHost();
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            var (lanes, lane) = AtTheDesk(host);
+            AskForALane(host);
+            var tonight = lane.Challenges;
+            Click(lane, "Leave game Button");
+            ToALane(host);
+            Assert.That(lane.Challenges, Is.SameAs(tonight), "Back on the lane.");
+
+            Click(lane, "Leave game Button");
+            StepOutside(host);
+            lanes.Arrive();
+            host.Press("Go inside");
+            AskForALane(host);
+            Assert.That(lane.Challenges, Is.SameAs(tonight), "Back in the building.");
+
+            Click(lane, "Leave game Button");
+            StepOutside(host);
+            At(host, DayOfWeek.Wednesday, 20 * 60);
+            lanes.Arrive();
+            host.Press("Go inside");
+            AskForALane(host);
+            Assert.That(lane.Challenges, Is.Not.SameAs(tonight), "Another night.");
+        }
+
         /// <summary>Watching the lanes, you can always go and talk to Juan, unless he's out back running the late game (Mike, 2026-12-02).</summary>
         [Test]
         public void WatchingTheLanes_YouCanAlwaysTalkToJuan()

@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Starflare.Bowling
+namespace Starflare.Ui
 {
     /// <summary>Flat shapes for the drawn views: quads, circles and lines into a graphic's mesh.</summary>
-    static class Shapes
+    public static class Shapes
     {
         /// <summary>Four corners in order around the edge.</summary>
         public static void Quad(VertexHelper vh, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color32 color)

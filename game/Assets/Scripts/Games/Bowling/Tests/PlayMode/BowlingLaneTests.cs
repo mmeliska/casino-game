@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Starflare.Bowling;
+using Starflare.Regulars;
+using Starflare.Ui;
 using Starflare.State;
 using TMPro;
 using UnityEngine;
@@ -431,6 +433,30 @@ namespace Starflare.Tests
             Assert.That(lane.WalkedOutStake, Is.EqualTo(stake));
         }
 
+        /// <summary>Beaten three straight, he stays done when you leave the lane and sit down again that night (Mike, 2026-12-31).</summary>
+        [Test]
+        public void ARegularDoneForTheNight_StaysDone_WhenYouSitDownAgain()
+        {
+            var state = new PlayerState();
+            var rules = new BowlingRules { ChallengeOdds = 2 }; // an offer after every game that didn't follow one
+            Bowler Chuy() => Bowler.WithAverage("Chuy", "", 185); // the venue makes him afresh each time
+            LaneSetup Setup(Challenges<Bowler> tonight) =>
+                new LaneSetup { Seed = 3, Regulars = new[] { Chuy() }, OwnShoes = true, Challenges = tonight };
+            var challenges = new Challenges<Bowler>(rules, 3);
+            var lane = MakeLane(state, Setup(challenges), rules);
+            for (int i = 0; i < rules.StraightLossesToQuit; i++) challenges.Settled(Chuy(), Outcome.Won);
+            Click(lane, "Leave game Button");
+
+            lane.SitDown(state, new ClockPace(), Setup(challenges));
+            while (state.RoundsPlayed == 0) BowlOne(lane);
+            Assert.That(lane.Offer, Is.Null, "He's done for the night.");
+            Click(lane, "Leave game Button");
+
+            lane.SitDown(state, new ClockPace(), Setup(new Challenges<Bowler>(rules, 3)));
+            while (state.RoundsPlayed == 1) BowlOne(lane);
+            Assert.That(lane.Offer, Is.Not.Null, "Another night, he's back.");
+        }
+
         [Test]
         public void ARegularsChallenge_IsTakenAndSettled_HisFaceUpForHisTurn()
         {
@@ -440,7 +466,7 @@ namespace Starflare.Tests
             var lane = MakeLane(state, new LaneSetup { Seed = 3, Regulars = new[] { chuy }, OwnShoes = true }, rules);
             while (state.RoundsPlayed == 0) BowlOne(lane);
             Assert.That(lane.Offer, Is.Not.Null);
-            Assert.That(lane.Offer.Bowler, Is.SameAs(chuy));
+            Assert.That(lane.Offer.Regular, Is.SameAs(chuy));
             int stake = lane.Offer.Stake;
             Assert.That(Text(lane, "Talk Title"), Is.EqualTo("Chuy"), "His face and name with the ask.");
             Assert.That(Text(lane, "Talk Line"), Does.Contain(stake == 5 ? "five" : stake == 10 ? "ten" : "twenty").IgnoreCase);
