@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Starflare.Bowling;
 using Starflare.Phone;
+using Starflare.Regulars;
 using Starflare.Slots;
 using Starflare.State;
 using Starflare.Ui;
@@ -66,6 +67,10 @@ namespace Starflare.Game
 
         /// <summary>The ball you last picked or bought this visit, or null: you start with your best.</summary>
         BowlingBall _ballInHand;
+        /// <summary>Tonight's challenges and the night they're for, kept while you're in and out; not saved.</summary>
+        Challenges<Bowler> _challenges;
+        int _challengesNight;
+
         VideoPokerMachine _poker;
         SlotMachine _slots;
         readonly BowlingRules _rules = new BowlingRules();
@@ -729,6 +734,13 @@ namespace Starflare.Game
             if (!subbing && _laneNumber == 0) _laneNumber = LaneFor(_host.State.Clock);
             var setup = Tonight(_host.State.Clock, subbing, _rules, subbing ? SubLane : _laneNumber);
             _subbing = setup.Match != null;
+            int night = _host.State.Clock.Night;
+            if (_challenges == null || _challengesNight != night)
+            {
+                _challenges = new Challenges<Bowler>(_rules, setup.Seed);
+                _challengesNight = night;
+            }
+            setup.Challenges = _challenges;
             // The house ball's always on the rack. You start with your best, or the one you last
             // picked or bought this visit.
             var balls = new List<BowlingBall> { BowlingBall.House };

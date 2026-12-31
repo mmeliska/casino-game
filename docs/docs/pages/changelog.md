@@ -1,3 +1,13 @@
+## 31 Dec 2026
+
+### Darts at Kasia's Tap
+
+The dartboard on the wall at [Kasia's Tap](#kasias-tap) can be played (Mike). It's 301 or Cricket on a free board, and now and then a regular comes over and names a stake, as at the Lanes. You hold and drag to aim while your hand sways, and a pulsing ring sets how hard you throw: let go as it turns gold. The spec is the new [Darts](#darts) page. Who the regulars are, what they say and all the numbers are proposed (Claude), to tune in playtests. The Darts icon isn't drawn yet; its prompt is on that page.
+
+### Done for the night means the night
+
+A league regular at [Millstone Lanes](#bowling) who has lost three straight to you now stays done if you leave the lane and come back that night (Mike), as at darts. Before, sitting down again started them over.
+
 ## 30 Dec 2026
 
 ### Inside the Flare

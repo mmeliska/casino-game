@@ -1,3 +1,5 @@
+using Starflare.Regulars;
+
 namespace Starflare.Bowling
 {
     /// <summary>

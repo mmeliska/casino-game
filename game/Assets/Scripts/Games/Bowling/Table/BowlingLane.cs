@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Starflare.Regulars;
 using Starflare.State;
 using Starflare.Ui;
 using TMPro;
@@ -129,7 +130,7 @@ namespace Starflare.Bowling
         public BowlingGame Game => _game;
 
         /// <summary>A regular at your lane between games, waiting on your answer.</summary>
-        public Offer Offer => _offer;
+        public Offer<Bowler> Offer => _offer;
 
         /// <summary>The board the ball sits on, your own count.</summary>
         public int StandBoard => _ball.Board;
@@ -158,10 +159,14 @@ namespace Starflare.Bowling
         LaneSetup _setup;
         LaneState _lane;
         System.Random _rng;
-        Challenges _challenges;
+        Challenges<Bowler> _challenges;
+
+        /// <summary>Who's come over and how they've done against you: the venue's for tonight, if it handed any in.</summary>
+        public Challenges<Bowler> Challenges => _challenges;
+
         LeagueMatch _match;
         BowlingGame _game;
-        Offer _offer;
+        Offer<Bowler> _offer;
         // A challenge just settled: his word stays under the lane until you tap Continue.
         bool _settled;
         PracticeFrame _practice;
@@ -241,7 +246,7 @@ namespace Starflare.Bowling
             WalkedOutOn = null;
             _lane = new LaneState(_setup.Oil ?? new LaneOil(LanePattern.House), _rules.Hand, _setup.Seed);
             _rng = new System.Random(unchecked(_setup.Seed * 7919 + 1));
-            _challenges = new Challenges(_rules, _setup.Seed);
+            _challenges = _setup.Challenges ?? new Challenges<Bowler>(_rules, _setup.Seed);
             _match = _setup.Match;
             _practice = _setup.Practice;
             _practiceBall = 0;
@@ -272,7 +277,7 @@ namespace Starflare.Bowling
         void FirstGame()
         {
             if (_match != null) NextLeagueGame();
-            else if (_setup.Friendly != null) StartChallenge(new Offer(_setup.Friendly, 0));
+            else if (_setup.Friendly != null) StartChallenge(new Offer<Bowler>(_setup.Friendly, 0));
             else StartOpenGame();
         }
 
@@ -389,12 +394,12 @@ namespace Starflare.Bowling
             Continue();
         }
 
-        void StartChallenge(Offer offer)
+        void StartChallenge(Offer<Bowler> offer)
         {
             _callout.Clear();
-            _game = BowlingGame.Challenge(offer.Bowler, offer.Stake);
-            _message = offer.Stake == 0 ? $"A friendly game with {offer.Bowler.Name}. You're up first."
-                : $"{offer.Bowler.Name} for {Money(offer.Stake)}. You're up first.";
+            _game = BowlingGame.Challenge(offer.Regular, offer.Stake);
+            _message = offer.Stake == 0 ? $"A friendly game with {offer.Regular.Name}. You're up first."
+                : $"{offer.Regular.Name} for {Money(offer.Stake)}. You're up first.";
             _lane.Rack();
             Continue();
         }
@@ -444,7 +449,7 @@ namespace Starflare.Bowling
                 case GameKind.Open:
                     _message = $"You bowled {score}.";
                     _offer = _challenges.AfterGame(_setup.Regulars, _state.BankrollNow);
-                    if (_offer != null) Say(_offer.Bowler, ChallengeTalk.Ask(_offer.Stake, GamesBowled));
+                    if (_offer != null) Say(_offer.Regular, ChallengeTalk.Ask(_offer.Stake, GamesBowled));
                     _step = Step.Between;
                     break;
                 case GameKind.Challenge:
@@ -466,7 +471,7 @@ namespace Starflare.Bowling
                     Say(him.Bowler, friendly ? ChallengeTalk.FriendlySettled(result, GamesBowled)
                         : ChallengeTalk.Settled(result, done, SendTo(him.Bowler), GamesBowled));
                     _offer = _challenges.AfterGame(_setup.Regulars, _state.BankrollNow);
-                    if (_offer != null) Say(_offer.Bowler, ChallengeTalk.Ask(_offer.Stake, GamesBowled));
+                    if (_offer != null) Say(_offer.Regular, ChallengeTalk.Ask(_offer.Stake, GamesBowled));
                     _settled = _offer == null;
                     _step = Step.Between;
                     break;
@@ -777,15 +782,15 @@ namespace Starflare.Bowling
             _offer = null;
             StartChallenge(offer);
             // He answers on his first turn, under "Chuy's Turn".
-            Say(offer.Bowler, ChallengeTalk.Taken(GamesBowled));
+            Say(offer.Regular, ChallengeTalk.Taken(GamesBowled));
             Refresh();
         }
 
         void WaveOff()
         {
             if (_step != Step.Between || _offer == null) return;
-            _message = $"{_offer.Bowler.Name} goes back to his lane.";
-            Say(_offer.Bowler, ChallengeTalk.WavedOff(GamesBowled));
+            _message = $"{_offer.Regular.Name} goes back to his lane.";
+            Say(_offer.Regular, ChallengeTalk.WavedOff(GamesBowled));
             _offer = null;
             Refresh();
         }

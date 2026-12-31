@@ -6,7 +6,7 @@ namespace Starflare.Game
 {
     /// <summary>
     /// A place's games are always one item, "Games", and the games themselves are the menu it
-    /// opens (Mike, 2026-12-17): at Kasia's Tap, Video Poker and Pull Tabs; at the Lanes' desk,
+    /// opens (Mike, 2026-12-17): at Kasia's Tap, Video Poker, Pull Tabs and Darts; at the Lanes' desk,
     /// Bowling, Video Poker and Slots. Each game is a tile, its icon (Images/Icons, by
     /// tools/import_icons.py) beside its name and a line about it: a grid in landscape, a list
     /// in portrait.
@@ -29,6 +29,7 @@ namespace Starflare.Game
         // The lines on the tiles, drafts (Claude, 2026-12-17), from each game's own rules.
         public const string VideoPokerLine = "Jacks or Better. A dollar a credit.";
         public const string PullTabsLine = "Kasia's LAST CALL box. A dollar a ticket.";
+        public const string DartsLine = "301 or Cricket. The board's free.";
         public const string BlackjackLine = "Six decks, $5 to $100 a hand.";
         public const string ScratchersLine = "Ten tickets on the roll, $1 to $5.";
         public const string TripleBarLine = "Triple Bar. Four reels, old school.";

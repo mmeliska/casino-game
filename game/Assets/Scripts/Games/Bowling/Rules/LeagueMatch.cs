@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Starflare.Regulars;
 
 namespace Starflare.Bowling
 {

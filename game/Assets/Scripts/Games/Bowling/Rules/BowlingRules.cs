@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Starflare.Regulars;
 
 namespace Starflare.Bowling
 {
@@ -10,7 +11,7 @@ namespace Starflare.Bowling
     /// the bowler names, and Juan's counter.
     /// </summary>
     [Serializable]
-    public sealed class BowlingRules
+    public sealed class BowlingRules : IChallengeTerms
     {
         /// <summary>Open bowling, a game.</summary>
         public int LaneFee = 2;
@@ -26,6 +27,10 @@ namespace Starflare.Bowling
 
         /// <summary>Losses in a row to you before a regular's done for the night.</summary>
         public int StraightLossesToQuit = 3;
+
+        IReadOnlyList<int> IChallengeTerms.Stakes => Stakes;
+        int IChallengeTerms.ChallengeOdds => ChallengeOdds;
+        int IChallengeTerms.StraightLossesToQuit => StraightLossesToQuit;
 
         /// <summary>The league's side pot, a bowler a game; winners split it.</summary>
         public int SidePot = 5;
